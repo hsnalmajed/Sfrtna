@@ -162,9 +162,27 @@ words/ ≤20 MB each, ours.json). 1,272,786 hotels, 49,436 Agoda cities.
 (Workers paid limit 100k; 25 MiB/file). Gap report: Sheet «مدن أجودا غير
 المغطاة في سفرتنا» https://claude.ai/artifact/H236Td8v2MEvgAH1oFHSpB
 (1,208 Agoda cities ≥100 hotels we lack; full list = release gap.tsv).
-**NEXT (Opus):** owner picks cities from the Sheet → add to our list (guide,
-photos, flights); fix «Shangri-La Chongqing» name search (hyphen/«la»);
-Agoda rate inside the Google list cards (agodaId).
+**NEXT (Opus) — owner 29 Nov 02:58: «add Agoda's missing cities under their
+countries, not only cities with airports; give me more than I ask».** Facts:
+we cover 133 countries / 415 cities; Agoda cities we lack inside OUR
+countries: 1,181 with ≥100 hotels, 2,105 ≥50, 4,629 ≥20 (gap.tsv; Sheet
+above). Plan (decided, build in waves, each city fully automated):
+1. City record from Agoda (AR/EN name, country, centre, Agoda city id) →
+   listed under its country in destinations, search, city box, discover.
+2. «How to get there»: 2 nearest airports with IATA (airports list, distance,
+   drive time) → flight search lands on that airport + the onward leg.
+3. Multi-city by land: arrive airport A, cities by road, leave from airport
+   B (open-jaw in multicity-results) + distances/times between cities.
+4. Guide: sights, photos (existing guide/photo pipelines; Unsplash
+   Production key needed — owner step pending), season, Agoda hotels (done),
+   countryside radius (done).
+5. More: car rental + intercity train/bus partners DIRECT (for the road legs).
+Waves: Arab-traveller countries first (TR, MY, ID, GE, AZ, EG, MA, GB, IT,
+TH, BA, CH, AT…), each by Agoda hotel count; first read how a city is built
+today: `src/lib/cities.ts` (COUNTRY_CITIES), `src/data/cityAirports.ts`,
+`src/data/cityCoords.ts`, `public/data/guide/<slug>.json`, `originInfo.ts`
+(nearest airport already exists), destinationPlace.ts, discoverPool.ts.
+Small fixes: «Shangri-La Chongqing» name search; Agoda rate in Google cards.
 Then: Skyscanner (impact.com + API), Klook direct, airlines.
 
 **NOW — Unsplash in the city galleries (BUILT 26 Nov, 6d27623 + 9c7948d).**
@@ -215,4 +233,4 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
   Booking-style, home hero, plan map).
 - Release gate: green again (26 Nov 01:30).
 
-**Recommended model for the next chat: Opus 5.5** (Agoda API build).
+**Recommended model for the next chat: Opus 5.5** (new cities from Agoda, wave 1).
