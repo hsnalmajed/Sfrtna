@@ -138,7 +138,9 @@ export async function GET(req: NextRequest) {
       reviews: r.reviews || 0,
       lat: r.lat,
       lng: r.lng,
-      km: r.km,
+      // Distance only when the traveller asked «within N km»: an Agoda city's own
+      // centre is the middle of its hotels, which can be far from the real one.
+      km: radius > 0 ? r.km : null,
       photo: agodaPhoto(r.photo, "400x300"),
       type: r.type,
       shard: r.shard,
