@@ -44,10 +44,23 @@ for (const [id, [name, nameAr, country, countryAr, , , hotels, , slug]] of citie
 }
 for (const list of cityIdx.values()) list.sort((a, b) => (b as number[])[5] - (a as number[])[5]);
 
+// Words held by more than COMMON hotels («شقة», «مربع»…) find nothing useful on
+// their own and make files too big to serve (25 MB limit): left out; the
+// query's other words still find those hotels.
+const COMMON = 6000;
+type Row = [number, string, string, number, number, number, number, number, string, string, number];
+const tileFiles = readdirSync(`${out}/g`);
+const count = new Map<string, number>();
+for (const f of tileFiles) {
+  for (const r of JSON.parse(readFileSync(`${out}/g/${f}`, "utf8")) as Row[])
+    for (const w of indexWords(r[1], r[2] || "")) count.set(w, (count.get(w) ?? 0) + 1);
+}
+const common = new Set([...count].filter(([, n]) => n > COMMON).map(([w]) => w));
+count.clear();
 const wordIdx = new Map<string, unknown[]>();
 let hotels = 0;
-for (const f of readdirSync(`${out}/g`)) {
-  const rows = JSON.parse(readFileSync(`${out}/g/${f}`, "utf8")) as [number, string, string, number, number, number, number, number, string, string, number][];
+for (const f of tileFiles) {
+  const rows = JSON.parse(readFileSync(`${out}/g/${f}`, "utf8")) as Row[];
   for (const r of rows) {
     hotels++;
     const c = cities.get(r[10]);
@@ -55,6 +68,7 @@ for (const f of readdirSync(`${out}/g`)) {
     const area = c && !c[8] ? [c[0], c[2]].filter(Boolean).join(", ") : "";
     const row = [slug, r[1], r[2] || "", Math.round(r[3]) || 0, "", area];
     for (const w of indexWords(r[1], r[2] || "")) {
+      if (common.has(w)) continue;
       const k = agodaWordKey(w);
       if (!k) continue;
       const list = wordIdx.get(k) ?? [];
@@ -63,5 +77,6 @@ for (const f of readdirSync(`${out}/g`)) {
     }
   }
 }
+console.log(`AGODA common words left out (> ${COMMON} hotels): ${common.size}: ${[...common].slice(0, 40).join(" ")}`);
 console.log(`AGODA cityidx: ${cities.size} cities, ${write("cityidx", cityIdx)}`);
 console.log(`AGODA words: ${hotels} hotels, ${write("words", wordIdx)}`);

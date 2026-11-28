@@ -6,6 +6,11 @@
 name: Agoda world
 on:
   workflow_dispatch:
+    inputs:
+      words_only:
+        description: "Rebuild only the search files from the published bundle"
+        type: boolean
+        default: false
   schedule:
     - cron: "37 3 3 * *"
 permissions:
@@ -19,7 +24,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Search files only (from the published bundle)
+        if: inputs.words_only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NODE_OPTIONS: --max-old-space-size=12000
+        run: |
+          set -e
+          mkdir -p /tmp/ag/w && gh release download agoda-data -p agoda-world.tar.zst -D /tmp/ag
+          zstd -dc /tmp/ag/agoda-world.tar.zst | tar -C /tmp/ag/w -xf - && rm /tmp/ag/agoda-world.tar.zst
+          rm -rf /tmp/ag/w/words /tmp/ag/w/cityidx
+          npx --yes tsx@4 scripts/agoda/build-words.ts /tmp/ag/w
+          cd /tmp/ag/w
+          echo "AGODA files: $(find . -type f | wc -l)  size: $(du -sh . | cut -f1)"
+          echo "AGODA biggest: $(find . -type f -printf '%s %p\n' | sort -n | tail -3 | tr '\n' ' ')"
+          tar -C /tmp/ag/w -cf - g d c cityidx words ours.json | zstd -q -15 -T0 -o /tmp/ag/agoda-world.tar.zst
+          gh release upload agoda-data /tmp/ag/agoda-world.tar.zst --clobber
+          echo "AGODA bundle: $(du -h /tmp/ag/agoda-world.tar.zst | cut -f1)"
       - name: Download (English + Arabic)
+        if: ${{ !inputs.words_only }}
         env:
           URL: ${{ secrets.AGODA_HOTEL_FILE_URL }}
         run: |
@@ -30,6 +53,7 @@ jobs:
           curl -sSfL -o ar.zip "${URL//_EN/_AR}"
           unzip -q en.zip -d en && unzip -q ar.zip -d ar && rm en.zip ar.zip
       - name: Build
+        if: ${{ !inputs.words_only }}
         env:
           NODE_OPTIONS: --max-old-space-size=12000
         run: |
@@ -45,6 +69,7 @@ jobs:
           tar -C /tmp/ag/w -cf - g d c cityidx words ours.json | zstd -q -15 -T0 -o /tmp/ag/agoda-world.tar.zst
           echo "AGODA bundle: $(du -h /tmp/ag/agoda-world.tar.zst | cut -f1)"
       - name: Publish to the release «agoda-data»
+        if: ${{ !inputs.words_only }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
