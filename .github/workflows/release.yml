@@ -123,6 +123,11 @@ jobs:
           else
             echo "::warning title=Agoda::no agoda-data bundle yet"
           fi
+          # Every Agoda hotel in the world (agoda-world.yml): g/ d/ c/ cityidx/ words/.
+          if gh release download agoda-data -p agoda-world.tar.zst -D /tmp/agoda 2>/dev/null; then
+            zstd -dc /tmp/agoda/agoda-world.tar.zst | tar -C public/data/agoda -xf -
+            echo "Agoda world: $(find public/data/agoda -type f | wc -l) files in all"
+          fi
       - name: Build once
         if: steps.guard.outputs.ready == 'true'
         run: npx opennextjs-cloudflare build 2>&1 | tail -n 40

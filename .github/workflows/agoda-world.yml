@@ -1,0 +1,52 @@
+# EVERY Agoda hotel in the world (1.27M), by Agoda's own cities: Agoda's
+# Hotel Data File EN + AR (secret AGODA_HOTEL_FILE_URL, never printed) →
+# build-world.py + build-words.ts → agoda-world.tar.zst on the release
+# «agoda-data» (with gap.tsv = Agoda cities we don't cover). release.yml
+# unpacks it into public/data/agoda/. Monthly + by hand.
+name: Agoda world
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 3 3 * *"
+permissions:
+  contents: write
+jobs:
+  world:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Download (English + Arabic)
+        env:
+          URL: ${{ secrets.AGODA_HOTEL_FILE_URL }}
+        run: |
+          set -e
+          mkdir -p /tmp/ag/en /tmp/ag/ar && cd /tmp/ag
+          if [ -z "$URL" ]; then echo "::error::AGODA_HOTEL_FILE_URL missing"; exit 1; fi
+          curl -sSfL -o en.zip "$URL"
+          curl -sSfL -o ar.zip "${URL//_EN/_AR}"
+          unzip -q en.zip -d en && unzip -q ar.zip -d ar && rm en.zip ar.zip
+      - name: Build
+        env:
+          NODE_OPTIONS: --max-old-space-size=12000
+        run: |
+          set -e
+          python3 -I scripts/agoda/build-world.py "$(ls /tmp/ag/en/*.csv)" "$(ls /tmp/ag/ar/*.csv)" /tmp/ag/w
+          rm -rf /tmp/ag/en /tmp/ag/ar
+          npx --yes tsx@4 scripts/agoda/build-words.ts /tmp/ag/w
+          cd /tmp/ag/w
+          echo "AGODA files: $(find . -type f | wc -l)  size: $(du -sh . | cut -f1)"
+          echo "AGODA biggest: $(find . -type f -printf '%s %p\n' | sort -n | tail -4 | tr '\n' ' ')"
+          head -25 gap.tsv | sed 's/^/AGODA gap /'
+          cp gap.tsv stats.txt /tmp/ag/
+          tar -C /tmp/ag/w -cf - g d c cityidx words ours.json | zstd -q -15 -T0 -o /tmp/ag/agoda-world.tar.zst
+          echo "AGODA bundle: $(du -h /tmp/ag/agoda-world.tar.zst | cut -f1)"
+      - name: Publish to the release «agoda-data»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view agoda-data >/dev/null 2>&1 || gh release create agoda-data --title "Agoda data (generated)" --notes "Built from Agoda's Hotel Data File." --latest=false
+          gh release upload agoda-data /tmp/ag/agoda-world.tar.zst /tmp/ag/gap.tsv /tmp/ag/stats.txt --clobber
