@@ -150,9 +150,21 @@ address) → `AgodaCatalog` on hotel results (cards, show more, details,
 Google Maps link, «عرض السعر في أجودا»). Price = per night before taxes and
 fees (agoda.com shows the same; TEST_PLAN). Name search reads
 `agoda/words/<3-letter key>` too (localHotels). Probe: `agoda-probe.yml`.
-**NEXT (Opus):** default order «popular» = most reviews; consider rating ×
-reviews; Agoda rate inside the Google list cards (has agodaId); then
-Skyscanner direct.
+**29 Nov 03:30 — EVERY AGODA HOTEL LIVE (951fade, release green):**
+`agoda-world.yml` (monthly; input words_only = rebuild search files only)
+→ `build-world.py` + `build-words.ts` → release asset agoda-world.tar.zst
+(268 MB; 1.6 GB, ~55k files: g/ tiles, d/ details, c/ cities, cityidx/,
+words/ ≤20 MB each, ours.json). 1,272,786 hotels, 49,436 Agoda cities.
+`/api/agoda-hotels` city=<ours>|cid=<Agoda> + radius 10/25/50/100 km
+(countryside), sort popular = rating×log(reviews) | rating | stars | near;
+`/api/agoda-cities?q=` (city box offers Agoda places after ours → results
+?acid=); hotel-name search covers the world. Site assets now ~71.6k files
+(Workers paid limit 100k; 25 MiB/file). Gap report: Sheet «مدن أجودا غير
+المغطاة في سفرتنا» https://claude.ai/artifact/H236Td8v2MEvgAH1oFHSpB
+(1,208 Agoda cities ≥100 hotels we lack; full list = release gap.tsv).
+**NEXT (Opus):** owner picks cities from the Sheet → add to our list (guide,
+photos, flights); fix «Shangri-La Chongqing» name search (hyphen/«la»);
+Agoda rate inside the Google list cards (agodaId).
 Then: Skyscanner (impact.com + API), Klook direct, airlines.
 
 **NOW — Unsplash in the city galleries (BUILT 26 Nov, 6d27623 + 9c7948d).**
