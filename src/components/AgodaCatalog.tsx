@@ -23,6 +23,7 @@ interface AgodaCard {
   lng: number;
   photo: string;
   type: string;
+  km: number | null;
   shard: number;
   perNight: number | null;
   crossedOut: number | null;
@@ -53,6 +54,7 @@ const fmt = (n: number, locale: "ar" | "en") => `⁨${Math.round(n).toLocaleStri
 
 export default function AgodaCatalog({
   citySlug,
+  agodaCityId,
   cityName,
   checkIn,
   checkOut,
@@ -61,7 +63,10 @@ export default function AgodaCatalog({
   rooms,
   locale,
 }: {
-  citySlug: string;
+  /** One of our cities… */
+  citySlug?: string;
+  /** …or one of Agoda's (a place we don't cover yet). */
+  agodaCityId?: number;
   cityName: string;
   checkIn: string;
   checkOut: string;
@@ -74,14 +79,19 @@ export default function AgodaCatalog({
   const t = useDictionary().hotelResults;
   const [query, setQuery] = useState("");
   const [typed, setTyped] = useState("");
-  const [sort, setSort] = useState<"popular" | "rating" | "stars">("popular");
+  const [sort, setSort] = useState<"popular" | "rating" | "stars" | "near">("popular");
+  // 0 = the city itself; else everything within that many km (countryside, resorts).
+  const [radius, setRadius] = useState(0);
   // One search = city, dates, party, name and sort; its pages accumulate.
   const base = useMemo(() => {
-    const p = new URLSearchParams({ city: citySlug, checkIn, checkOut, adults: String(adults), rooms: String(rooms), sort });
+    const p = new URLSearchParams({ checkIn, checkOut, adults: String(adults), rooms: String(rooms), sort });
+    if (citySlug) p.set("city", citySlug);
+    else if (agodaCityId) p.set("cid", String(agodaCityId));
+    if (radius) p.set("radius", String(radius));
     if (childrenAges.length) p.set("childrenAges", childrenAges.join(","));
     if (query) p.set("q", query);
     return `/api/agoda-hotels?${p.toString()}`;
-  }, [citySlug, checkIn, checkOut, adults, rooms, childrenAges, query, sort]);
+  }, [citySlug, agodaCityId, checkIn, checkOut, adults, rooms, childrenAges, query, sort, radius]);
   const [state, setState] = useState<{ base: string; pages: AgodaPage[]; gone: boolean; busy: boolean }>({ base: "", pages: [], gone: false, busy: false });
 
   // Debounced name search.
@@ -124,11 +134,28 @@ export default function AgodaCatalog({
   return (
     <section className="mt-10" aria-labelledby="agoda-all">
       <h2 id="agoda-all" className="font-display text-xl font-extrabold text-navy-950">
-        {t.agodaTitle.replace("{city}", cityName)}
+        {radius ? t.agodaTitleAround.replace("{n}", String(radius)).replace("{city}", cityName) : t.agodaTitle.replace("{city}", cityName)}
       </h2>
       {first && (
         <p className="mt-1 text-sm text-navy-600">{t.agodaSub.replace("{n}", first.total.toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US"))}</p>
       )}
+      <p className="mt-3 text-xs font-bold text-navy-700">{t.agodaAround}</p>
+      <ScrollRow className="mt-1 flex gap-2 pb-1" aria-label={t.agodaAround}>
+        {[0, 10, 25, 50, 100].map((r) => (
+          <button
+            key={r}
+            type="button"
+            aria-pressed={radius === r}
+            onClick={() => {
+              setRadius(r);
+              if (!r && sort === "near") setSort("popular");
+            }}
+            className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-bold ${radius === r ? "border-navy-900 bg-navy-900 text-white" : "border-navy-200 bg-white text-navy-800 hover:bg-navy-50"}`}
+          >
+            {r ? t.agodaWithin.replace("{n}", String(r)) : t.agodaInCity}
+          </button>
+        ))}
+      </ScrollRow>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <input
           type="search"
@@ -147,13 +174,14 @@ export default function AgodaCatalog({
           <option value="popular">{t.agodaSortPopular}</option>
           <option value="rating">{t.agodaSortRating}</option>
           <option value="stars">{t.agodaSortStars}</option>
+          {radius > 0 && <option value="near">{t.agodaSortNear}</option>}
         </select>
       </div>
       {first && !first.ratesOk && <p className="mt-3 rounded-xl bg-sun-50 px-4 py-2 text-sm text-navy-800">{t.agodaRatesDown}</p>}
       {first && first.matching === 0 && <p className="mt-4 text-sm text-navy-600">{t.agodaNone}</p>}
       <ul className="mt-4 grid gap-3">
         {shown.map((h) => (
-          <AgodaRow key={h.id} h={h} citySlug={citySlug} locale={locale} t={t} />
+          <AgodaRow key={h.id} h={h} citySlug={citySlug ?? ""} locale={locale} t={t} />
         ))}
       </ul>
       {loading && <p className="mt-3 text-center text-sm text-navy-600">{t.agodaLoading}</p>}
@@ -183,7 +211,12 @@ function AgodaRow({ h, citySlug, locale, t }: { h: AgodaCard; citySlug: string; 
     setOpen((o) => !o);
     if (info) return;
     try {
-      const res = await fetch(`/api/agoda-hotel?${new URLSearchParams({ city: citySlug, shard: String(h.shard), id: String(h.id) })}`);
+      const p = new URLSearchParams({ id: String(h.id) });
+      if (h.shard >= 0 && citySlug) {
+        p.set("city", citySlug);
+        p.set("shard", String(h.shard));
+      }
+      const res = await fetch(`/api/agoda-hotel?${p.toString()}`);
       const json = (await res.json()) as { result?: AgodaInfo | null };
       if (json.result) setInfo(json.result);
     } catch {
@@ -210,6 +243,9 @@ function AgodaRow({ h, citySlug, locale, t }: { h: AgodaCard; citySlug: string; 
             ) : null}
             {h.reviews ? <span>{t.agodaReviews.replace("{n}", h.reviews.toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US"))}</span> : null}
             {h.type && <span className="text-navy-500">{h.type}</span>}
+            {h.km !== null && h.km !== undefined && (
+              <span className="text-navy-500">📍 {t.agodaKm.replace("{n}", h.km.toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US"))}</span>
+            )}
           </div>
           <div className="mt-2">
             {h.perNight !== null ? (
@@ -243,9 +279,9 @@ function AgodaRow({ h, citySlug, locale, t }: { h: AgodaCard; citySlug: string; 
       </div>
       {open && info && (
         <div className="border-t border-navy-50 p-3 text-sm text-navy-800">
-          {info.photos.length > 0 && (
+          {(h.photo || info.photos.length > 0) && (
             <ScrollRow className="flex gap-2 pb-2">
-              {info.photos.map((src) => (
+              {[...(h.photo ? [h.photo.replace("?s=400x300", "?s=1024x768")] : []), ...info.photos].filter((v, i, a) => a.indexOf(v) === i).map((src) => (
                 // eslint-disable-next-line @next/next/no-img-element -- Agoda's hotel photo CDN
                 <img key={src} src={src} alt={name} loading="lazy" className="h-40 w-60 shrink-0 rounded-xl object-cover" />
               ))}

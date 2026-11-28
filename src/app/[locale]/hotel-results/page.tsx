@@ -51,6 +51,8 @@ function HotelResultsContent() {
   const sp = useSearchParams();
 
   const mode = sp.get("hmode") === "discover" ? "discover" : "known";
+  // One of Agoda's places we don't list ourselves (picked in the city box).
+  const agodaCityId = Math.max(0, Math.floor(Number(sp.get("acid")) || 0));
   const query = (mode === "known" ? sp.get("hotel") : sp.get("city"))?.trim() || "";
   // What the heading shows, when it differs from what is searched: the
   // flight page sends the city's English name to search with and the
@@ -333,9 +335,10 @@ function HotelResultsContent() {
                 )}
                 {/* Every Agoda hotel of the city (Agoda Partners, direct): our
                     copy of Agoda's hotel file + Agoda's live rate per page. */}
-                {findHotelCity(query)?.slug && (
+                {(findHotelCity(query)?.slug || agodaCityId > 0) && (
                   <AgodaCatalog
-                    citySlug={findHotelCity(query)!.slug}
+                    citySlug={findHotelCity(query)?.slug}
+                    agodaCityId={findHotelCity(query) ? undefined : agodaCityId}
                     cityName={label || query}
                     checkIn={checkIn}
                     checkOut={checkOut}

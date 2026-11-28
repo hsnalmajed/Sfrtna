@@ -151,7 +151,8 @@ function toLocal(h: StoredHotel): LocalHotel {
   const nameAr = h[2] || (/[\u0600-\u06FF]/.test(h[4]) ? h[4] : "") || (/[\u0600-\u06FF]/.test(h[1]) ? h[1] : "") || arabicHotelName(h[1], cityWords()) || undefined;
   return {
     name: h[1],
-    area: city ? `${city.nameEn}, ${city.countryEn}` : "",
+    // Agoda's hotels in places we don't list carry their own «City, Country».
+    area: city ? `${city.nameEn}, ${city.countryEn}` : String((h as unknown[])[5] ?? ""),
     areaAr: city ? `${city.nameAr}${city.countryAr ? `، ${city.countryAr}` : ""}` : undefined,
     nameAr,
     stars: h[3] || undefined,

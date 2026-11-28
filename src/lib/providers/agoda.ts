@@ -277,3 +277,101 @@ export async function agodaCityRates(cityId: number, q: AgodaQuery, sortBy = "Re
     search({ cityId, additional: { sortBy, maxResult: 30 } }, q)
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Every Agoda hotel in the world (agoda-world.yml → g/ d/ c/ cityidx/) */
+/* ------------------------------------------------------------------ */
+
+/** [id, name, nameAr, stars, rating/10, reviews, lat, lng, photo, type, agodaCityId] */
+export type AgodaWorldRow = [number, string, string, number, number, number, number, number, string, string, number];
+/** [name, nameAr, country, countryAr, lat, lng, hotels, tiles, ourSlug] */
+export type AgodaCityRec = [string, string, string, string, number, number, number, string[], string];
+
+const tileCache = new Map<string, AgodaWorldRow[]>();
+async function worldTile(key: string): Promise<AgodaWorldRow[]> {
+  if (!/^-?\d{1,3}_-?\d{1,3}$/.test(key)) return [];
+  const hit = tileCache.get(key);
+  if (hit) return hit;
+  const rows = (await readAgodaFile<AgodaWorldRow[]>(`g/${key}.json`)) ?? [];
+  if (tileCache.size > 24) tileCache.delete(tileCache.keys().next().value as string);
+  tileCache.set(key, rows);
+  return rows;
+}
+
+export async function agodaCity(cid: number): Promise<AgodaCityRec | null> {
+  if (!(cid > 0)) return null;
+  const bucket = await readAgodaFile<Record<string, AgodaCityRec>>(`c/${cid % 512}.json`);
+  return bucket?.[String(cid)] ?? null;
+}
+
+/** Agoda's own city ids for one of our cities (null when the world data is missing). */
+export async function agodaIdsOfOurCity(slug: string): Promise<number[] | null> {
+  const ours = await readAgodaFile<Record<string, number[]>>("ours.json");
+  return ours ? (ours[slug] ?? []) : null;
+}
+
+/** [cityId, name, nameAr, country, countryAr, hotels, ourSlug] — Agoda cities by a word of their name. */
+export type AgodaCityHit = [number, string, string, string, string, number, string];
+export async function agodaCitiesByWord(key: string): Promise<AgodaCityHit[]> {
+  if (!/^[0-9a-f]{1,5}(-[0-9a-f]{1,5}){0,2}$/.test(key)) return [];
+  return (await readAgodaFile<AgodaCityHit[]>(`cityidx/${key}.json`)) ?? [];
+}
+
+export const kmBetween = km;
+
+/**
+ * The hotels of an area: one of Agoda's cities (+ ours: within 8 km of our
+ * centre), or everything within `radius` km of the centre (countryside,
+ * resorts). Each with its distance from the centre.
+ */
+export async function agodaArea(opts: {
+  center: { lat: number; lng: number };
+  cityIds: number[];
+  tiles: string[];
+  radius: number;
+  ourCity: boolean;
+}): Promise<(AgodaWorldRow & { km?: number })[] | null> {
+  const { center, cityIds, radius, ourCity } = opts;
+  const keys = new Set<string>();
+  if (radius > 0) {
+    const dLat = radius / 111;
+    const dLng = radius / (111 * Math.max(0.2, Math.cos((center.lat * Math.PI) / 180)));
+    for (let la = Math.floor(center.lat - dLat); la <= Math.floor(center.lat + dLat); la++)
+      for (let lo = Math.floor(center.lng - dLng); lo <= Math.floor(center.lng + dLng); lo++) keys.add(`${la}_${lo}`);
+  } else {
+    for (const t of opts.tiles) keys.add(t);
+    if (ourCity)
+      for (const dy of [-0.1, 0, 0.1]) for (const dx of [-0.1, 0, 0.1]) keys.add(`${Math.floor(center.lat + dy)}_${Math.floor(center.lng + dx)}`);
+  }
+  const list = [...keys].slice(0, 16);
+  const tiles = await Promise.all(list.map(worldTile));
+  if (!tiles.some((t) => t.length)) return null;
+  const ids = new Set(cityIds);
+  const out: (AgodaWorldRow & { km?: number })[] = [];
+  for (const rows of tiles)
+    for (const r of rows) {
+      const d = km(center.lat, center.lng, r[6], r[7]);
+      const inside = radius > 0 ? d <= radius : ids.has(r[10]) || (ourCity && d <= 8);
+      if (!inside) continue;
+      const row = r.slice() as AgodaWorldRow & { km?: number };
+      row.km = Math.round(d * 10) / 10;
+      out.push(row);
+    }
+  return out;
+}
+
+export interface AgodaWorldDetails {
+  p?: string[];
+  a?: string;
+  o?: string;
+  oe?: string;
+  i?: string;
+  x?: string;
+  r?: number;
+  c?: string;
+}
+export async function agodaWorldDetails(id: number): Promise<AgodaWorldDetails | null> {
+  if (!(id > 0)) return null;
+  const file = await readAgodaFile<Record<string, AgodaWorldDetails>>(`d/${id % 4096}.json`);
+  return file?.[String(id)] ?? null;
+}

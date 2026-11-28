@@ -9,7 +9,7 @@ import TravelersPicker from "@/components/TravelersPicker";
 import DateRangeInput from "@/components/DateRangeInput";
 import Icon from "@/components/ui/Icon";
 import HotelNameInput from "@/components/HotelNameInput";
-import HotelCityInput, { findHotelCity } from "@/components/HotelCityInput";
+import HotelCityInput, { findHotelCity, type AgodaCityPick } from "@/components/HotelCityInput";
 import type { GuessedCity } from "@/lib/providers/localHotels";
 import { MAX_GUESTS_PER_ROOM, occupancy, roomFitsParty } from "@/lib/stayType";
 import {
@@ -102,6 +102,8 @@ export default function HotelPlanner({
   // the traveller is offered that city's hotels rather than a dead end.
   const [cityGuess, setCityGuess] = useState<GuessedCity | null>(null);
   const [cityEntry, setCityEntry] = useState(() => findHotelCity(sp.get("city") || ""));
+  // One of Agoda's other places (island, village, resort town), when picked.
+  const [agodaCity, setAgodaCity] = useState<AgodaCityPick | undefined>(undefined);
   const [city, setCity] = useState(() => {
     const found = findHotelCity(sp.get("city") || "");
     return found ? (locale === "ar" ? found.nameAr : found.nameEn) : sp.get("city") || "";
@@ -145,7 +147,7 @@ export default function HotelPlanner({
     }
     if (mode === "discover") {
       if (!city.trim()) next.city = dict.hotelForm.errorCity;
-      else if (!cityEntry) next.city = dict.hotelForm.errorPickCity;
+      else if (!cityEntry && !agodaCity) next.city = dict.hotelForm.errorPickCity;
     }
     if (!checkIn) next.departDate = dict.hotelForm.errorCheckIn;
     if (!checkOut) next.returnDate = dict.hotelForm.errorCheckOut;
@@ -186,6 +188,11 @@ export default function HotelPlanner({
       if (hotelLabel && hotelLabel !== hotel) params.set("label", hotelLabel);
       if (areaLabel && areaLabel !== hotelArea) params.set("areaLabel", areaLabel);
     } else {
+      if (!cityEntry && agodaCity) {
+        params.set("city", agodaCity.country ? `${agodaCity.name}, ${agodaCity.country}` : agodaCity.name);
+        params.set("label", locale === "ar" && agodaCity.nameAr ? agodaCity.nameAr : agodaCity.name);
+        params.set("acid", String(agodaCity.id));
+      }
       if (cityEntry) {
         params.set("city", cityEntry.nameEn);
         params.set("label", locale === "ar" ? cityEntry.nameAr : cityEntry.nameEn);
@@ -310,11 +317,19 @@ export default function HotelPlanner({
               onType={(text) => {
                 setCity(text);
                 setCityEntry(undefined);
+                setAgodaCity(undefined);
                 setErrors((prev) => ({ ...prev, city: "" }));
               }}
               onPick={(c) => {
                 setCity(locale === "ar" ? c.nameAr : c.nameEn);
                 setCityEntry(c);
+                setAgodaCity(undefined);
+                setErrors((prev) => ({ ...prev, city: "" }));
+              }}
+              onPickAgoda={(c) => {
+                setCity(locale === "ar" && c.nameAr ? c.nameAr : c.name);
+                setCityEntry(undefined);
+                setAgodaCity(c);
                 setErrors((prev) => ({ ...prev, city: "" }));
               }}
             />
