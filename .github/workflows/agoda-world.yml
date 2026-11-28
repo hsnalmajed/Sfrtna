@@ -31,7 +31,7 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=12000
         run: |
           set -e
-          mkdir -p /tmp/ag/w && gh release download agoda-data -p agoda-world.tar.zst -D /tmp/ag
+          mkdir -p /tmp/ag/w && gh release download agoda-data -R ${{ github.repository }} -p agoda-world.tar.zst -D /tmp/ag
           zstd -dc /tmp/ag/agoda-world.tar.zst | tar -C /tmp/ag/w -xf - && rm /tmp/ag/agoda-world.tar.zst
           rm -rf /tmp/ag/w/words /tmp/ag/w/cityidx
           npx --yes tsx@4 scripts/agoda/build-words.ts /tmp/ag/w
@@ -39,7 +39,7 @@ jobs:
           echo "AGODA files: $(find . -type f | wc -l)  size: $(du -sh . | cut -f1)"
           echo "AGODA biggest: $(find . -type f -printf '%s %p\n' | sort -n | tail -3 | tr '\n' ' ')"
           tar -C /tmp/ag/w -cf - g d c cityidx words ours.json | zstd -q -15 -T0 -o /tmp/ag/agoda-world.tar.zst
-          gh release upload agoda-data /tmp/ag/agoda-world.tar.zst --clobber
+          gh release upload agoda-data -R ${{ github.repository }} /tmp/ag/agoda-world.tar.zst --clobber
           echo "AGODA bundle: $(du -h /tmp/ag/agoda-world.tar.zst | cut -f1)"
       - name: Download (English + Arabic)
         if: ${{ !inputs.words_only }}

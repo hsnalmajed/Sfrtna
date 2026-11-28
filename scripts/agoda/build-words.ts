@@ -44,22 +44,15 @@ for (const [id, [name, nameAr, country, countryAr, , , hotels, , slug]] of citie
 }
 for (const list of cityIdx.values()) list.sort((a, b) => (b as number[])[5] - (a as number[])[5]);
 
-// Words held by more than COMMON hotels («شقة», «مربع»…) find nothing useful on
-// their own and make files too big to serve (25 MB limit): left out; the
-// query's other words still find those hotels.
-const COMMON = 6000;
+// A file holds the hotels of every word sharing its first three letters. The
+// host serves files up to 25 MB: when one is bigger, its most common words
+// («شقة», «مربع»…: they find nothing useful on their own) are left out until it
+// fits; the query's other words still find those hotels. Brand words stay.
+const LIMIT = 20e6;
 type Row = [number, string, string, number, number, number, number, number, string, string, number];
-const tileFiles = readdirSync(`${out}/g`);
-const count = new Map<string, number>();
-for (const f of tileFiles) {
-  for (const r of JSON.parse(readFileSync(`${out}/g/${f}`, "utf8")) as Row[])
-    for (const w of indexWords(r[1], r[2] || "")) count.set(w, (count.get(w) ?? 0) + 1);
-}
-const common = new Set([...count].filter(([, n]) => n > COMMON).map(([w]) => w));
-count.clear();
-const wordIdx = new Map<string, unknown[]>();
+const byKey = new Map<string, Map<string, unknown[]>>();
 let hotels = 0;
-for (const f of tileFiles) {
+for (const f of readdirSync(`${out}/g`)) {
   const rows = JSON.parse(readFileSync(`${out}/g/${f}`, "utf8")) as Row[];
   for (const r of rows) {
     hotels++;
@@ -68,15 +61,29 @@ for (const f of tileFiles) {
     const area = c && !c[8] ? [c[0], c[2]].filter(Boolean).join(", ") : "";
     const row = [slug, r[1], r[2] || "", Math.round(r[3]) || 0, "", area];
     for (const w of indexWords(r[1], r[2] || "")) {
-      if (common.has(w)) continue;
       const k = agodaWordKey(w);
       if (!k) continue;
-      const list = wordIdx.get(k) ?? [];
+      const m = byKey.get(k) ?? new Map<string, unknown[]>();
+      const list = m.get(w) ?? [];
       list.push(row);
-      wordIdx.set(k, list);
+      m.set(w, list);
+      byKey.set(k, m);
     }
   }
 }
-console.log(`AGODA common words left out (> ${COMMON} hotels): ${common.size}: ${[...common].slice(0, 40).join(" ")}`);
+const wordIdx = new Map<string, unknown[]>();
+const dropped: string[] = [];
+for (const [k, m] of byKey) {
+  const ws = [...m.entries()].sort((a, b) => b[1].length - a[1].length);
+  let rows = ws.flatMap(([, l]) => l);
+  while (ws.length > 1 && JSON.stringify(rows).length > LIMIT) {
+    dropped.push(`${ws[0][0]}(${ws[0][1].length})`);
+    ws.shift();
+    rows = ws.flatMap(([, l]) => l);
+  }
+  // One row per hotel and file (a hotel can hold two words of the same file).
+  wordIdx.set(k, [...new Set(rows)]);
+}
+console.log(`AGODA words left out to fit 25 MB: ${dropped.length}: ${dropped.join(" ")}`);
 console.log(`AGODA cityidx: ${cities.size} cities, ${write("cityidx", cityIdx)}`);
 console.log(`AGODA words: ${hotels} hotels, ${write("words", wordIdx)}`);
