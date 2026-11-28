@@ -36,3 +36,27 @@ for (const q of ["ميرال كراون", "Meral Crown", "هيلتون دبي"])
   const r = await get(`/api/hotel-suggest?q=${encodeURIComponent(q)}`);
   console.log("AGODA SUGGEST " + JSON.stringify({ q, n: r.items?.length, first: (r.items ?? []).slice(0, 3).map((x) => x.nameAr || x.name) }));
 }
+
+// Every Agoda hotel: distance (countryside), Agoda's own cities, city search.
+for (const [label, qs] of [
+  ["riyadh city", "city=riyadh"],
+  ["riyadh 50km", "city=riyadh&radius=50&sort=near"],
+  ["abha 25km", "city=abha&radius=25"],
+  ["chongqing (agoda only)", "cid=10084"],
+]) {
+  const r = await get(`/api/agoda-hotels?${qs}&${dates}`);
+  const h = r.result?.hotels ?? [];
+  console.log("AGODA AREA " + JSON.stringify({ label, world: r.result?.world, total: r.result?.total, priced: h.filter((x) => x.perNight).length, of: h.length, top: h.slice(0, 3).map((x) => [x.nameAr || x.name, x.km, x.rating, x.perNight]), err: r.error }));
+  if (h[0]) {
+    const d = await get(`/api/agoda-hotel?id=${h[0].id}`);
+    console.log("AGODA DETAIL " + JSON.stringify({ label, photos: d.result?.photos?.length, ar: Boolean(d.result?.overviewAr), addr: (d.result?.addressAr || d.result?.address || "").slice(0, 60) }));
+  }
+}
+for (const q of ["المالديف", "Chongqing", "تشونغتشينغ", "zermatt", "العلا"]) {
+  const r = await get(`/api/agoda-cities?q=${encodeURIComponent(q)}`);
+  console.log("AGODA CITIES " + JSON.stringify({ q, n: r.items?.length, first: (r.items ?? []).slice(0, 3).map((x) => `${x.nameAr || x.name} (${x.hotels})`) }));
+}
+for (const q of ["Baros Maldives", "هيلتون زيرمات", "Shangri-La Chongqing"]) {
+  const r = await get(`/api/hotel-suggest?q=${encodeURIComponent(q)}`);
+  console.log("AGODA SUGGEST " + JSON.stringify({ q, n: r.items?.length, first: (r.items ?? []).slice(0, 3).map((x) => `${x.nameAr || x.name} — ${x.areaAr || x.area}`) }));
+}
