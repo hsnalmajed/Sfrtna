@@ -12,7 +12,7 @@
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { ROUTES } from "../edge-guard.js";
+import { ROUTES, refuseRobotExit } from "../edge-guard.js";
 
 /** Routes whose code is kept but which the guard closes on purpose (404). None today. */
 const CLOSED = new Set([]);
@@ -61,6 +61,31 @@ for (const path of Object.keys(ROUTES)) {
     }
   }
   if (!found) problems.push(`${path}: guard has a rule but there is no route file`);
+}
+
+// Partner exits (/api/go/*): a person's tap goes on, robots do not
+// (edge-guard.js refuseRobotExit). Each case: headers → expected status.
+{
+  const CHROME = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
+  const IOS_APP = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
+  const cases = [
+    ["Chrome tap", { "user-agent": CHROME, "sec-fetch-mode": "navigate", "sec-fetch-site": "same-origin" }, null],
+    ["iPhone app tap (no Sec-Fetch)", { "user-agent": IOS_APP }, null],
+    ["mail link opened in browser", { "user-agent": CHROME, "sec-fetch-mode": "navigate", "sec-fetch-site": "none" }, null],
+    ["site check with token", { "user-agent": "x", "x-sfrtna-smoke": "t0k" }, null],
+    ["prefetch", { "user-agent": CHROME, "sec-purpose": "prefetch" }, 204],
+    ["no user agent", {}, 403],
+    ["Googlebot", { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" }, 403],
+    ["curl", { "user-agent": "curl/8.5.0" }, 403],
+    ["WhatsApp preview", { "user-agent": "WhatsApp/2.23.20.0" }, 403],
+    ["script fetch in a browser", { "user-agent": CHROME, "sec-fetch-mode": "cors" }, 403],
+    ["wrong token", { "user-agent": "python-requests/2.31", "x-sfrtna-smoke": "nope" }, 403],
+  ];
+  for (const [name, headers, want] of cases) {
+    const res = refuseRobotExit(new Request("https://sfrtna.com/api/go/klook?q=x", { headers }), { SMOKE_TOKEN: "t0k" });
+    const got = res ? res.status : null;
+    if (got !== want) problems.push(`partner exit filter, ${name}: expected ${want ?? "pass"}, got ${got ?? "pass"}`);
+  }
 }
 
 if (problems.length) {

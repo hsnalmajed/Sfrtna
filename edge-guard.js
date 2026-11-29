@@ -141,6 +141,39 @@ function deny(status, error, extra = {}) {
   });
 }
 
+/**
+ * The ways out to partners (/api/go/*) redirect to the partner with our tag,
+ * and the partner counts each one as OUR click. In Nov 2026 Travelpayouts
+ * showed 5,455 Klook clicks and 0 bookings: robots that ignore robots.txt,
+ * mail link scanners and link previews were "clicking" for us, and a
+ * partner reads many clicks with no bookings as invalid traffic. So only a
+ * person's own tap is sent on:
+ *   - a prefetch or prerender (Sec-Purpose / Purpose) → 204, nothing sent;
+ *   - no user agent, one that is not a browser's ("Mozilla/…"), or a known
+ *     robot, scanner or preview fetcher → 403;
+ *   - a browser that says it is NOT opening a page (Sec-Fetch-Mode other
+ *     than "navigate": a script's fetch, an image, a frame) → 403.
+ * A browser without Sec-Fetch headers (older ones) still goes through. The
+ * site check carrying SMOKE_TOKEN is let through so it can read the tag.
+ * Returns null for a real visit, else the answer to give.
+ */
+const NOT_A_PERSON =
+  /bot\b|bot\/|crawl|spider|slurp|scrap|preview|curl|wget|python|httpx|aiohttp|java\/|okhttp|go-http|node-fetch|axios|undici|headless|phantom|puppeteer|playwright|selenium|lighthouse|facebookexternalhit|whatsapp|telegram|discord|slack|skype|linkedin|pinterest|embedly|uptime|monitor|validator|proofpoint|mimecast|barracuda|safelinks|urlscan|virustotal|bitdefender|trendmicro/i;
+
+export function refuseRobotExit(request, env) {
+  const token = env?.SMOKE_TOKEN;
+  if (token && request.headers.get("x-sfrtna-smoke") === token) return null;
+  const purpose = `${request.headers.get("sec-purpose") || ""} ${request.headers.get("purpose") || ""}`;
+  if (/prefetch|prerender/i.test(purpose)) {
+    return new Response(null, { status: 204, headers: { "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
+  }
+  const ua = (request.headers.get("user-agent") || "").trim();
+  if (!ua.startsWith("Mozilla/") || NOT_A_PERSON.test(ua)) return deny(403, "forbidden", { "x-sfr-exit": "robot" });
+  const mode = request.headers.get("sec-fetch-mode");
+  if (mode && mode !== "navigate") return deny(403, "forbidden", { "x-sfr-exit": "not-a-tap" });
+  return null;
+}
+
 async function overLimit(binding, key) {
   if (!binding || typeof binding.limit !== "function") return false;
   try {
@@ -155,7 +188,7 @@ async function overLimit(binding, key) {
  * null → let the request through; a Response → answer with it instead.
  * @param {Request} request
  * @param {URL} url
- * @param {{ API_LIMIT?: { limit: Function }, API_LIMIT_HEAVY?: { limit: Function } }} env
+ * @param {{ API_LIMIT?: { limit: Function }, API_LIMIT_HEAVY?: { limit: Function }, SMOKE_TOKEN?: string }} env
  */
 export async function guardApi(request, url, env) {
   const path = url.pathname.replace(/\/+$/, "");
@@ -172,6 +205,10 @@ export async function guardApi(request, url, env) {
     rule.caller === "link" ||
     (rule.caller === "owner" ? fromOurPageOrTyped(request, url.origin) : fromOurPage(request, url.origin));
   if (!allowed) return deny(403, "forbidden");
+  if (path.startsWith("/api/go/")) {
+    const robot = refuseRobotExit(request, env);
+    if (robot) return robot;
+  }
 
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
   if (await overLimit(env?.API_LIMIT, ip)) return deny(429, "too_many_requests", { "retry-after": "60" });

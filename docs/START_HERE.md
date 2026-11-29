@@ -223,12 +223,12 @@ Small fixes: «Shangri-La Chongqing» name search; Agoda rate in Google cards.
 Then: Skyscanner (impact.com + API), airlines.
 **30 Nov 01:40 — KLOOK DIRECT LIVE:** every Klook button → `/api/go/klook`
 (www.klook.com …&aid=145685, utm/gclid dropped); fallback = Runtime var
-`KLOOK_DIRECT=off` → TP again. Site check tests both. **Own-click check:**
-smoke/e2e/mobile-taps never open a partner page (redirect:"manual", only
-buttons tapped) — EXCEPT the Allez check, which calls stay22.com/allez
-directly every 2 h (campaign=site_check). /api/go/* are robots-closed;
-TP's 5k+ clicks likely = bots ignoring robots → next: refuse known bot
-user-agents on /api/go/* (no redirect).
+`KLOOK_DIRECT=off` → TP again. Site check tests both. **30 Nov 02:20 — NO ROBOT CLICKS:** edge-guard
+`refuseRobotExit` on every /api/go/*: prefetch → 204; no/odd UA, robots,
+mail scanners, link previews, script fetches → 403 (x-sfr-exit header);
+SMOKE_TOKEN passes; cases tested in check-guard.mjs. Site check no longer
+calls stay22.com/allez (source check instead) → no check clicks a partner.
+Watch TP/Klook/Stay22 clicks drop next days.
 
 **NOW — Unsplash in the city galleries (BUILT 26 Nov, 6d27623 + 9c7948d).**
 `gallery2.ts unsplash` (one «City Country» search a city, ≤20 kept: those

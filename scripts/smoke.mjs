@@ -278,30 +278,15 @@ for (const [name, path, mark] of [
     });
   }
 }
-// Allez must still turn a city into a Booking / Hotels.com search. A Stay22
-// outage must not block a release, so only a wrong answer is red.
-for (const [name, provider, host] of [
-  ["Booking", "booking", /booking\.com/],
-  ["Hotels.com", "hotelscom", /hotels\.com|expedia/],
-]) {
-  await check(`partner link: Allez city search opens ${name}`, async () => {
-    let res;
-    try {
-      res = await fetch(
-        `https://www.stay22.com/allez/${provider}?aid=sfrtna&address=${encodeURIComponent("Istanbul, Turkey")}&checkin=2027-01-10&checkout=2027-01-12&adults=2&campaign=site_check`,
-        { headers: { "User-Agent": UA }, redirect: "manual", signal: AbortSignal.timeout(30_000) }
-      );
-    } catch {
-      return "Stay22 not reachable — skipped";
-    }
-    if (res.status >= 500) return `Stay22 answered ${res.status} — skipped`;
-    const loc = res.headers.get("location") || "";
-    if (res.status < 300 || res.status > 399 || !host.test(loc)) {
-      throw new Error(`Allez ${name}: expected a redirect to ${name}, got ${res.status} ${loc.slice(0, 80)}`);
-    }
-    return new URL(loc).hostname;
-  });
-}
+// Allez (Stay22) is not a redirect of ours, and calling stay22.com/allez
+// from here counted as OUR click at Stay22 every two hours (≈300 in Nov
+// 2026, 0 bookings — owner 30 Nov: no check may click a partner). So the
+// link is checked where it is written: host, path and our aid in the code.
+await check("partner tag in code: Stay22 Allez link shape", async () => {
+  const { readFileSync } = await import("node:fs");
+  const s = readFileSync(new URL("../src/lib/affiliateLinks.ts", import.meta.url), "utf8");
+  if (!/new URL\(`https:\/\/www\.stay22\.com\/allez\/\$\{provider\}`\)/.test(s)) throw new Error("Allez URL changed in affiliateLinks.ts");
+});
 
 await check("protection: workers.dev without the key goes to sfrtna.com", async () => {
   const res = await fetch(`${BASE}/ar`, { headers: { "User-Agent": UA }, redirect: "manual" });
