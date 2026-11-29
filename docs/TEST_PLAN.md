@@ -417,3 +417,8 @@ Cuelinks = paused; Airbnb programme ended 31 Mar 2021 (file correct).
   the same label, never mixed with other sites' tax-included totals.
 - Live (agoda-probe.yml): rates for 21–29 of each 30 shown; details 5 photos +
   Arabic overview; search «ميرال» / "Meral Crown" / «هيلتون دبي» find the hotels.
+
+## Hotels: partners first, Google second (owner 29 Nov 2026)
+- City search: Agoda's list (our copy of Agoda's file + live rate per page) leads; Google's list is asked only when Agoda's first page has no live price (or the city has no Agoda hotels).
+- Named hotel: Agoda card first (AgodaPinned, twin listings ≤1 km); Google's list only when Agoda has no price for it.
+- Checked 29 Nov: Madinah «فندق لفيف الخالدية» → Agoda id 91948701, 300.57 SAR/night before taxes (6–12 Dec, 2 adults); agoda.com app showed 246 SAR with an app-only «VIP Deal». Pai: 266 Agoda hotels, live rates.

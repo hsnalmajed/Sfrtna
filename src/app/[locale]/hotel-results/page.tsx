@@ -85,9 +85,12 @@ function HotelResultsContent() {
   const complete = Boolean(query && checkIn && checkOut);
   // No list from Google (allowance paced out, or down): our partners' list.
   const [listDown, setListDown] = useState(false);
-  // The searched hotel found on Agoda with a price: Google's «no price yet»
-  // card for it is then left out.
-  const [agodaPinned, setAgodaPinned] = useState(false);
+  // Owner 29 Nov: our partners' hotels first, Google only when they have
+  // nothing. "wait" = Agoda not answered yet (Google not asked meanwhile).
+  const [agodaPinned, setAgodaPinned] = useState<"wait" | "yes" | "no">("wait");
+  const [agodaCity, setAgodaCity] = useState<"wait" | "yes" | "no">("wait");
+  const onPinned = useCallback((found: boolean) => setAgodaPinned(found ? "yes" : "no"), []);
+  const onAgodaCity = useCallback((priced: boolean) => setAgodaCity(priced ? "yes" : "no"), []);
   // A named hotel (Booking): the list of its city first, that hotel on top and
   // framed apart; a card opens the hotel's own page (open=1).
   const openHotel = sp.get("open") === "1";
@@ -269,7 +272,7 @@ function HotelResultsContent() {
         ) : (
           <>
             {/* A hotel searched for by name: Agoda's card for it (live rate)
-                first, whatever Google's list has. */}
+                first; Google's list only when Agoda has no price for it. */}
             {hotelListFirst && findHotelCity(hotelArea) && (
               <AgodaPinned
                 name={query}
@@ -280,11 +283,12 @@ function HotelResultsContent() {
                 childrenAges={share.childrenAges}
                 rooms={rooms}
                 locale={locale}
-                onFound={setAgodaPinned}
+                onFound={onPinned}
               />
             )}
             {hotelListFirst && !listDown ? (
               <>
+                {(agodaPinned === "no" || !findHotelCity(hotelArea)) && (
                 <HotelList
                 cityQuery={hotelCityPlace(hotelArea) ?? hotelArea}
                 citySlug={hcity ?? findHotelCity(hotelArea)?.slug}
@@ -295,8 +299,8 @@ function HotelResultsContent() {
                 c={listCommon}
                 onUnavailable={onListDown}
                 pinned={{ name: query, label: label || query, token, href: pinnedHref }}
-                pinnedFallback={!agodaPinned}
               />
+                )}
                 {/* Then every Agoda hotel of the city, as on a city search. */}
                 {findHotelCity(hotelArea) && (
                   <AgodaCatalog
@@ -349,8 +353,28 @@ function HotelResultsContent() {
               />
             ) : (
               <div>
-                {!listDown && (
-                  <>
+                {/* Every Agoda hotel of the city (Agoda Partners, direct): our
+                    copy of Agoda's hotel file + Agoda's live rate per page. */}
+                {(findHotelCity(query)?.slug || agodaCityId > 0) && (
+                  <AgodaCatalog
+                    citySlug={findHotelCity(query)?.slug}
+                    agodaCityId={findHotelCity(query) ? undefined : agodaCityId}
+                    cityName={label || query}
+                    checkIn={checkIn}
+                    checkOut={checkOut}
+                    adults={share.adults}
+                    childrenAges={share.childrenAges}
+                    rooms={rooms}
+                    minStars={minStars}
+                    locale={locale}
+                    lead
+                    onFirstPage={onAgodaCity}
+                  />
+                )}
+                {/* Google's list only when our partners have nothing priced
+                    for this city (owner 29 Nov: partners first, then Google). */}
+                {!listDown && (agodaCity === "no" || !(findHotelCity(query)?.slug || agodaCityId > 0)) && (
+                  <div className="mt-10">
                     <h2 className="mb-4 font-display text-xl font-extrabold text-navy-950">
                       {t.topHotelsTitle.replace("{city}", label || query)}
                     </h2>
@@ -365,22 +389,7 @@ function HotelResultsContent() {
                       c={listCommon}
                       onUnavailable={onListDown}
                     />
-                  </>
-                )}
-                {/* Every Agoda hotel of the city (Agoda Partners, direct): our
-                    copy of Agoda's hotel file + Agoda's live rate per page. */}
-                {(findHotelCity(query)?.slug || agodaCityId > 0) && (
-                  <AgodaCatalog
-                    citySlug={findHotelCity(query)?.slug}
-                    agodaCityId={findHotelCity(query) ? undefined : agodaCityId}
-                    cityName={label || query}
-                    checkIn={checkIn}
-                    checkOut={checkOut}
-                    adults={share.adults}
-                    childrenAges={share.childrenAges}
-                    rooms={rooms}
-                    locale={locale}
-                  />
+                  </div>
                 )}
                 {/* Every hotel in the city: our partners' full list (thousands
                     in a big city), always under ours — Google gives about 20 a

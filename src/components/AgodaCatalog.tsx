@@ -61,7 +61,10 @@ export default function AgodaCatalog({
   adults,
   childrenAges,
   rooms,
+  minStars = 0,
   locale,
+  lead = false,
+  onFirstPage,
 }: {
   /** One of our cities… */
   citySlug?: string;
@@ -74,7 +77,13 @@ export default function AgodaCatalog({
   adults: number;
   childrenAges: number[];
   rooms: number;
+  /** The search form's «stars» filter. */
+  minStars?: number;
   locale: "ar" | "en";
+  /** The list leads the page (no top margin). */
+  lead?: boolean;
+  /** First page answered: whether any hotel has a live price (else the page asks Google). */
+  onFirstPage?: (priced: boolean) => void;
 }) {
   const t = useDictionary().hotelResults;
   const [query, setQuery] = useState("");
@@ -88,10 +97,11 @@ export default function AgodaCatalog({
     if (citySlug) p.set("city", citySlug);
     else if (agodaCityId) p.set("cid", String(agodaCityId));
     if (radius) p.set("radius", String(radius));
+    if (minStars) p.set("minStars", String(minStars));
     if (childrenAges.length) p.set("childrenAges", childrenAges.join(","));
     if (query) p.set("q", query);
     return `/api/agoda-hotels?${p.toString()}`;
-  }, [citySlug, agodaCityId, checkIn, checkOut, adults, rooms, childrenAges, query, sort, radius]);
+  }, [citySlug, agodaCityId, checkIn, checkOut, adults, rooms, childrenAges, query, sort, radius, minStars]);
   const [state, setState] = useState<{ base: string; pages: AgodaPage[]; gone: boolean; busy: boolean }>({ base: "", pages: [], gone: false, busy: false });
 
   // Debounced name search.
@@ -104,12 +114,20 @@ export default function AgodaCatalog({
     let live = true;
     fetch(`${base}&page=0`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((b: { result?: AgodaPage | null } | null) => live && setState({ base, pages: b?.result ? [b.result] : [], gone: !b?.result, busy: false }))
-      .catch(() => live && setState({ base, pages: [], gone: true, busy: false }));
+      .then((b: { result?: AgodaPage | null } | null) => {
+        if (!live) return;
+        setState({ base, pages: b?.result ? [b.result] : [], gone: !b?.result, busy: false });
+        onFirstPage?.(Boolean(b?.result?.hotels.some((h) => h.perNight != null)));
+      })
+      .catch(() => {
+        if (!live) return;
+        setState({ base, pages: [], gone: true, busy: false });
+        onFirstPage?.(false);
+      });
     return () => {
       live = false;
     };
-  }, [base]);
+  }, [base, onFirstPage]);
 
   const current = state.base === base ? state : null;
   const loading = !current || current.busy;
@@ -132,7 +150,7 @@ export default function AgodaCatalog({
   const left = last ? last.matching - (last.page + 1) * last.pageSize : 0;
 
   return (
-    <section className="mt-10" aria-labelledby="agoda-all">
+    <section className={lead ? "" : "mt-10"} aria-labelledby="agoda-all">
       <h2 id="agoda-all" className="font-display text-xl font-extrabold text-navy-950">
         {radius ? t.agodaTitleAround.replace("{n}", String(radius)).replace("{city}", cityName) : t.agodaTitle.replace("{city}", cityName)}
       </h2>
