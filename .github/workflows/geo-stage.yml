@@ -45,10 +45,11 @@ jobs:
           if [ -z "$BATCH" ]; then BATCH=$(ls scripts/geo/batch*.json | sort -V | tail -1); fi
           python3 scripts/geo/geocode_cities.py "$BATCH"
           python3 scripts/geo/stage_batch.py "$BATCH"
+          python3 scripts/geo/near_airports.py
 
       - name: Commit
         run: |
-          git add scripts/geo/out/*.geocoded.json scripts/geo/out/*.staged.json
+          git add scripts/geo/out/*.geocoded.json scripts/geo/out/*.staged.json src/data/cityNearAirports.ts
           if git diff --cached --quiet; then
             echo "Nothing new."
             exit 0

@@ -1997,6 +1997,9 @@ const ar = {
     quickFactsHeading: "قبل أن تقرر",
     factBestMonths: "أفضل وقت للزيارة",
     factCurrency: "العملة",
+    factNearAirport: "أقرب مطار",
+    factNearAirport2: "مطار آخر قريب",
+    factAirportKm: "{name} · {km} كم",
     factFlightTime: "مدة الطيران من {origin}",
     // Hours count like every other Arabic noun: ساعة / ساعتان / ساعات /
     // ساعة. "حوالي 3 ساعة" was exactly the mistake this whole pass has

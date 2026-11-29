@@ -3189,5 +3189,12 @@
    35.4954,
    30
   ]
+ },
+ "gateways": {
+  "jambi": "DJB",
+  "belitung": "TJQ",
+  "ende": "ENE",
+  "siwa": "MUH",
+  "uthai-thani": "PHS"
  }
 }

@@ -16,6 +16,7 @@ import { countLabel, monthRanges, placeCountLabel } from "@/lib/format";
 import { flightHoursBetween } from "@/lib/originInfo";
 import { userOrigin } from "@/lib/origin";
 import { CITY_AIRPORTS } from "@/data/cityAirports";
+import { CITY_NEAR_AIRPORTS } from "@/data/cityNearAirports";
 import { monthName } from "@/lib/seasons";
 import { bestMonths } from "@/lib/travelSeason/site";
 import { CITY_COORDS } from "@/data/cityCoords";
@@ -290,6 +291,18 @@ export default async function CityPlacesPageBody({
       }),
     });
   }
+  // «How to get there»: the two nearest airports with scheduled flights,
+  // straight-line distance from the centre; each opens the trip planner
+  // with that airport as the destination (as GuideTripStrip does).
+  (CITY_NEAR_AIRPORTS[cityEntry.slug] ?? []).forEach(([iata, kmAway, nameAr, nameEn], i) => {
+    const name = loc === "ar" ? (nameAr ? `${nameAr} (${iata})` : `مطار ${iata}`) : `${nameEn} (${iata})`;
+    facts.push({
+      icon: i === 0 ? "🛬" : "🛫",
+      label: i === 0 ? dict.attractions.factNearAirport : dict.attractions.factNearAirport2,
+      value: dict.attractions.factAirportKm.replace("{name}", name).replace("{km}", String(kmAway)),
+      href: `/${loc}?${new URLSearchParams({ destination: iata })}#plan`,
+    });
+  });
   if (items.length) {
     facts.push({ icon: "📍", label: dict.attractions.factPlaces, value: placeCountLabel(items.length, dict.attractions) });
   }
