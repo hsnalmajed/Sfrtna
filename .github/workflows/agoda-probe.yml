@@ -4,6 +4,11 @@
 name: Agoda probe
 on:
   workflow_dispatch:
+    inputs:
+      path:
+        description: "Only fetch this site path (e.g. /api/agoda-hotels?...) and print a summary"
+        type: string
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -19,4 +24,10 @@ jobs:
         env:
           SMOKE_TOKEN: ${{ secrets.SMOKE_TOKEN }}
           BASE: https://sfrtna.almajedhsn.workers.dev
-        run: node scripts/agoda-probe.mjs
+          ONLY_PATH: ${{ inputs.path }}
+        run: |
+          if [ -n "$ONLY_PATH" ]; then
+            node -e 'fetch(process.env.BASE+process.env.ONLY_PATH,{headers:{"x-sfrtna-smoke":process.env.SMOKE_TOKEN}}).then(r=>r.json()).then(b=>{const x=b.result||b;console.log("PATH total",x.total,"matching",x.matching,"ratesOk",x.ratesOk);for(const h of (x.hotels||[]).slice(0,5))console.log("PATH",h.id,h.name,"|",h.nameAr,"| perNight",h.perNight)})'
+          else
+            node scripts/agoda-probe.mjs
+          fi
