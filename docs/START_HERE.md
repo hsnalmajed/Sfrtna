@@ -213,6 +213,12 @@ API (partners' prices in the same card).
 (2) guide.yml deep, restaurants, photos, partner-pages for the new cities.
 (3) wave 2: GB 122 + IT 221 (≥30), then the rest of gap.tsv; plan steps 3
 (open-jaw by land) and 5 (car/train/bus partners DIRECT).
+**30 Nov 01:00 — partners asked for DATA (replies → mail chat):** Skyscanner
+partner support #163583 (impact.com marketplace refused us; asked a direct
+affiliate invitation + Flights Live Pricing + Car Hire API + hotels feed);
+Trip.com affiliation@trip.com (hotel/flight API, cars/transfers/tours).
+Trip.com dashboard 0 clicks 22–29 Nov — link code checked OK
+(Allianceid/SID/trip_sub1 on /api/go/trip); check our own click counts.
 Small fixes: «Shangri-La Chongqing» name search; Agoda rate in Google cards.
 Then: Skyscanner (impact.com + API), Klook direct, airlines.
 
@@ -264,4 +270,4 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
   Booking-style, home hero, plan map).
 - Release gate: green again (26 Nov 01:30).
 
-**Recommended model for the next chat: Opus 5.5** (Agoda cities wave 1: collect → publish).
+**Recommended model for the next chat: Opus 5.5** (3 cities left + new-city guides; then Agoda activities link).
