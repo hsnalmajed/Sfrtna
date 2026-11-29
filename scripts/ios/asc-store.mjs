@@ -148,6 +148,8 @@ await step("description, keywords, promo text, URLs (ar + en)", async () => {
       description: listing.description[loc],
       keywords: listing.keywords[loc],
       promotionalText: listing.promotionalText[loc],
+      // «What's New»: Apple refuses it on an app's first version only.
+      ...(listing.whatsNew?.[loc] && listing.version !== "1.0" ? { whatsNew: listing.whatsNew[loc] } : {}),
       supportUrl: listing.supportUrl[loc],
       marketingUrl: listing.marketingUrl[loc],
     };
