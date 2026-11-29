@@ -208,7 +208,7 @@ hallstatt, pohnpei).
 list leads; Google only when Agoda has no price); Agoda cards «قارن السعر
 في كل المواقع» → hotel's every-site page. **Next asked:** Agoda activities
 as an extra link (no commission per TP page — confirm in Agoda dashboard);
-eSIM from Travelpayouts → Airalo DIRECT; then Trip.com data/API, RateHawk
+eSIM: stay on Travelpayouts — move to Airalo direct ONLY if its rate beats TP's (owner 29 Nov 22:34; compare rates first); then Trip.com data/API, RateHawk
 API (partners' prices in the same card).
 (2) guide.yml deep, restaurants, photos, partner-pages for the new cities.
 (3) wave 2: GB 122 + IT 221 (≥30), then the rest of gap.tsv; plan steps 3
