@@ -68,7 +68,7 @@ account made through someone else's hub.
 | Network | Brands confirmed on it (source) | Order |
 |---|---|---|
 | Partnerize (own account) | Qatar (qatarairways.com affiliates), Emirates (TP blog), **Etihad** (etihad.com affiliate page: «in collaboration with the Partnerize network», managed by DigitasLBi, affiliate@etihad.ae) | 1 — most airlines |
-| impact.com | Qatar (official page), Skyscanner (Skyscanner partner support: programme on impact.com) | 2 |
+| impact.com | Qatar (official page), Skyscanner (Skyscanner partner support: programme on impact.com) — **30 Nov: impact.com marketplace access REFUSED** («غير مؤهل حاليًا»); Skyscanner's brand signup link lands on the same refusal → asking Skyscanner partner support for a direct invitation + Travel API | 2 |
 | Admitad | flynas (Admitad's own flynas case study), Jazeera Airways | 3 — MENA brands |
 | CJ | Qatar (official page) | 4 |
 | TradeTracker | Emirates AE | form sent 8 Nov |
