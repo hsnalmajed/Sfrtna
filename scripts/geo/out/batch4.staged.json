@@ -886,40 +886,39 @@
    "nameAr": "لوكارنو",
    "nameEn": "Locarno",
    "wikiTitle": "Locarno",
-   "flags": [
-    "geocode 184 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": 45.1894,
-   "lon": 10.7034,
-   "geocode": "Agoda city 3160 (centre of 56 hotels); Nominatim said: Locarno, Circolo di Locarno, Distretto di Locarno, Ticino, Switzerland",
+   "flags": [],
+   "lat": 46.16957,
+   "lon": 8.79549,
+   "geocode": "Locarno, Circolo di Locarno, Distretto di Locarno, Ticino, Switzerland",
    "agoda": {
     "cityId": 3160,
     "lat": 45.1894,
     "lon": 10.7034,
     "hotels": 56,
-    "geocodeKm": 184.0
+    "geocodeKm": 184.0,
+    "keptGeocode": true
    },
    "airport": {
-    "iata": "VRN",
-    "name": "Verona Villafranca Valerio Catullo Airport",
-    "km": 27,
+    "iata": "LUG",
+    "name": "Lugano Airport",
+    "km": 20,
     "source": "nearest-airport rule",
-    "lat": 45.394955,
-    "lon": 10.887303,
-    "type": "large_airport"
+    "lat": 46.004299,
+    "lon": 8.91058,
+    "type": "medium_airport"
    },
    "nearAirports": [
     {
-     "iata": "VRN",
-     "name": "Verona Villafranca Valerio Catullo Airport",
-     "km": 27,
-     "type": "large_airport"
+     "iata": "LUG",
+     "name": "Lugano Airport",
+     "km": 20,
+     "type": "medium_airport"
     },
     {
-     "iata": "VBS",
-     "name": "Brescia Gabriele d'Annunzio Airport",
-     "km": 39,
-     "type": "medium_airport"
+     "iata": "MXP",
+     "name": "Milan Malpensa International Airport",
+     "km": 60,
+     "type": "large_airport"
     }
    ]
   },
@@ -3812,40 +3811,39 @@
    "nameAr": "بروبولينغو",
    "nameEn": "Probolinggo",
    "wikiTitle": "Probolinggo",
-   "flags": [
-    "geocode 37 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": -7.4869,
-   "lon": 112.9977,
-   "geocode": "Agoda city 21721 (centre of 63 hotels); Nominatim said: Probolinggo, East Java, Indonesia",
+   "flags": [],
+   "lat": -7.74415,
+   "lon": 113.21584,
+   "geocode": "Probolinggo, East Java, Indonesia",
    "agoda": {
     "cityId": 21721,
     "lat": -7.4869,
     "lon": 112.9977,
     "hotels": 63,
-    "geocodeKm": 37.4
+    "geocodeKm": 37.4,
+    "keptGeocode": true
    },
    "airport": {
-    "iata": "SUB",
-    "name": "Juanda International Airport",
-    "km": 26,
+    "iata": "MLG",
+    "name": "Abdul Rachman Saleh Airport",
+    "km": 59,
     "source": "nearest-airport rule",
-    "lat": -7.37983,
-    "lon": 112.787003,
-    "type": "large_airport"
+    "lat": -7.929099,
+    "lon": 112.714233,
+    "type": "medium_airport"
    },
    "nearAirports": [
     {
-     "iata": "SUB",
-     "name": "Juanda International Airport",
-     "km": 26,
-     "type": "large_airport"
-    },
-    {
      "iata": "MLG",
      "name": "Abdul Rachman Saleh Airport",
-     "km": 58,
+     "km": 59,
      "type": "medium_airport"
+    },
+    {
+     "iata": "SUB",
+     "name": "Juanda International Airport",
+     "km": 62,
+     "type": "large_airport"
     }
    ]
   },
@@ -5178,23 +5176,22 @@
    "nameAr": "منتزه كينابالو الوطني",
    "nameEn": "Kinabalu Park",
    "wikiTitle": "Kinabalu Park",
-   "flags": [
-    "geocode 30 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": 5.9912,
-   "lon": 116.5978,
-   "geocode": "Agoda city 513416 (centre of 191 hotels); Nominatim said: Kinabalu Park, Ranau, West Coast Division, Sabah, Malaysia",
+   "flags": [],
+   "lat": 6.24707,
+   "lon": 116.67684,
+   "geocode": "Kinabalu Park, Kota Marudu, Kudat Division, Sabah, Malaysia",
    "agoda": {
     "cityId": 513416,
     "lat": 5.9912,
     "lon": 116.5978,
     "hotels": 191,
-    "geocodeKm": 29.8
+    "geocodeKm": 29.8,
+    "keptGeocode": true
    },
    "airport": {
     "iata": "BKI",
     "name": "Kota Kinabalu International Airport",
-    "km": 61,
+    "km": 78,
     "source": "nearest-airport rule",
     "lat": 5.932743,
     "lon": 116.049324,
@@ -5204,13 +5201,13 @@
     {
      "iata": "BKI",
      "name": "Kota Kinabalu International Airport",
-     "km": 61,
+     "km": 78,
      "type": "large_airport"
     },
     {
      "iata": "SDK",
      "name": "Sandakan Airport",
-     "km": 162,
+     "km": 158,
      "type": "medium_airport"
     }
    ]
@@ -6180,40 +6177,39 @@
    "nameAr": "سيغامات",
    "nameEn": "Segamat",
    "wikiTitle": "Segamat",
-   "flags": [
-    "geocode 85 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": 3.1397,
-   "lon": 103.2489,
-   "geocode": "Agoda city 162117 (centre of 65 hotels); Nominatim said: Segamat, Johor, 85000, Malaysia",
+   "flags": [],
+   "lat": 2.5124,
+   "lon": 102.81374,
+   "geocode": "Segamat, Johor, 85000, Malaysia",
    "agoda": {
     "cityId": 162117,
     "lat": 3.1397,
     "lon": 103.2489,
     "hotels": 65,
-    "geocodeKm": 84.9
+    "geocodeKm": 84.9,
+    "keptGeocode": true
    },
    "airport": {
-    "iata": "KUA",
-    "name": "Kuantan Airport",
-    "km": 71,
+    "iata": "KUL",
+    "name": "Kuala Lumpur International Airport",
+    "km": 125,
     "source": "nearest-airport rule",
-    "lat": 3.7753899097442627,
-    "lon": 103.20899963378906,
-    "type": "medium_airport"
+    "lat": 2.74558,
+    "lon": 101.709999,
+    "type": "large_airport"
    },
    "nearAirports": [
     {
-     "iata": "KUA",
-     "name": "Kuantan Airport",
-     "km": 71,
+     "iata": "MKZ",
+     "name": "Malacca International Airport",
+     "km": 68,
      "type": "medium_airport"
     },
     {
-     "iata": "TOD",
-     "name": "Tioman Airport",
-     "km": 107,
-     "type": "medium_airport"
+     "iata": "KUL",
+     "name": "Kuala Lumpur International Airport",
+     "km": 125,
+     "type": "large_airport"
     }
    ]
   },
@@ -6704,39 +6700,38 @@
    "nameAr": "كانشانابوري",
    "nameEn": "Kanchanaburi",
    "wikiTitle": "Kanchanaburi",
-   "flags": [
-    "geocode 44 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": 14.2753,
-   "lon": 99.2132,
-   "geocode": "Agoda city 16223 (centre of 550 hotels); Nominatim said: Kanchanaburi, Pak Phraek, Mueang Kanchanaburi District, Kanchanaburi Province, 71000, Thailand",
+   "flags": [],
+   "lat": 14.02271,
+   "lon": 99.53232,
+   "geocode": "Kanchanaburi, Pak Phraek, Mueang Kanchanaburi District, Kanchanaburi Province, 71000, Thailand",
    "agoda": {
     "cityId": 16223,
     "lat": 14.2753,
     "lon": 99.2132,
     "hotels": 550,
-    "geocodeKm": 44.4
+    "geocodeKm": 44.4,
+    "keptGeocode": true
    },
    "airport": {
-    "iata": "TVY",
-    "name": "Dawei Airport",
-    "km": 110,
+    "iata": "DMK",
+    "name": "Don Mueang International Airport",
+    "km": 117,
     "source": "nearest-airport rule",
-    "lat": 14.1039,
-    "lon": 98.203598,
-    "type": "medium_airport"
+    "lat": 13.9126,
+    "lon": 100.607002,
+    "type": "large_airport"
    },
    "nearAirports": [
     {
-     "iata": "TVY",
-     "name": "Dawei Airport",
-     "km": 110,
-     "type": "medium_airport"
-    },
-    {
      "iata": "DMK",
      "name": "Don Mueang International Airport",
-     "km": 156,
+     "km": 117,
+     "type": "large_airport"
+    },
+    {
+     "iata": "BKK",
+     "name": "Suvarnabhumi Airport",
+     "km": 137,
      "type": "large_airport"
     }
    ]
@@ -6786,23 +6781,22 @@
    "nameAr": "ناخون سي ثامارات",
    "nameEn": "Nakhon Si Thammarat",
    "wikiTitle": "Nakhon Si Thammarat",
-   "flags": [
-    "geocode 37 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": 8.7525,
-   "lon": 99.8818,
-   "geocode": "Agoda city 17790 (centre of 421 hotels); Nominatim said: Nakhon Si Thammarat City Municipality, Pho Sadet, Mueang Nakhon Si Thammarat District, Nakhon Si Thammarat Province, Thailand",
+   "flags": [],
+   "lat": 8.4328,
+   "lon": 99.9628,
+   "geocode": "Nakhon Si Thammarat City Municipality, Pho Sadet, Mueang Nakhon Si Thammarat District, Nakhon Si Thammarat Province, Thailand",
    "agoda": {
     "cityId": 17790,
     "lat": 8.7525,
     "lon": 99.8818,
     "hotels": 421,
-    "geocodeKm": 36.6
+    "geocodeKm": 36.6,
+    "keptGeocode": true
    },
    "airport": {
     "iata": "NST",
     "name": "Nakhon Si Thammarat Airport",
-    "km": 25,
+    "km": 12,
     "source": "nearest-airport rule",
     "lat": 8.539620399475098,
     "lon": 99.9447021484375,
@@ -6812,14 +6806,14 @@
     {
      "iata": "NST",
      "name": "Nakhon Si Thammarat Airport",
-     "km": 25,
+     "km": 12,
      "type": "medium_airport"
     },
     {
-     "iata": "USM",
-     "name": "Samui International Airport",
-     "km": 91,
-     "type": "large_airport"
+     "iata": "TST",
+     "name": "Trang Airport",
+     "km": 110,
+     "type": "medium_airport"
     }
    ]
   },
@@ -6948,23 +6942,22 @@
    "nameAr": "خون كاين",
    "nameEn": "Khon Kaen",
    "wikiTitle": "Khon Kaen",
-   "flags": [
-    "geocode 77 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": 16.122,
-   "lon": 102.1868,
-   "geocode": "Agoda city 7233 (centre of 346 hotels); Nominatim said: Khon Kaen City Municipality, Mueang Kao, Mueang Khon Kaen District, Khon Kaen Province, 40002, Thailand",
+   "flags": [],
+   "lat": 16.43039,
+   "lon": 102.83559,
+   "geocode": "Khon Kaen City Municipality, Mueang Kao, Mueang Khon Kaen District, Khon Kaen Province, 40002, Thailand",
    "agoda": {
     "cityId": 7233,
     "lat": 16.122,
     "lon": 102.1868,
     "hotels": 346,
-    "geocodeKm": 77.3
+    "geocodeKm": 77.3,
+    "keptGeocode": true
    },
    "airport": {
     "iata": "KKC",
     "name": "Khon Kaen Airport",
-    "km": 74,
+    "km": 7,
     "source": "nearest-airport rule",
     "lat": 16.466600418099997,
     "lon": 102.783996582,
@@ -6974,13 +6967,13 @@
     {
      "iata": "KKC",
      "name": "Khon Kaen Airport",
-     "km": 74,
+     "km": 7,
      "type": "medium_airport"
     },
     {
-     "iata": "PHY",
-     "name": "Phetchabun Airport",
-     "km": 122,
+     "iata": "ROI",
+     "name": "Roi Et Airport",
+     "km": 106,
      "type": "medium_airport"
     }
    ]
@@ -7190,39 +7183,38 @@
    "nameAr": "راتشابوري",
    "nameEn": "Ratchaburi",
    "wikiTitle": "Ratchaburi",
-   "flags": [
-    "geocode 63 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": 13.5237,
-   "lon": 99.2397,
-   "geocode": "Agoda city 102464 (centre of 275 hotels); Nominatim said: Ratchaburi, Lum Din, Mueang Ratchaburi District, Ratchaburi Province, 70000, Thailand",
+   "flags": [],
+   "lat": 13.53907,
+   "lon": 99.8197,
+   "geocode": "Ratchaburi, Lum Din, Mueang Ratchaburi District, Ratchaburi Province, 70000, Thailand",
    "agoda": {
     "cityId": 102464,
     "lat": 13.5237,
     "lon": 99.2397,
     "hotels": 275,
-    "geocodeKm": 62.7
+    "geocodeKm": 62.7,
+    "keptGeocode": true
    },
    "airport": {
-    "iata": "HHQ",
-    "name": "Hua Hin Airport",
-    "km": 125,
+    "iata": "DMK",
+    "name": "Don Mueang International Airport",
+    "km": 95,
     "source": "nearest-airport rule",
-    "lat": 12.6361999512,
-    "lon": 99.951499939,
-    "type": "medium_airport"
+    "lat": 13.9126,
+    "lon": 100.607002,
+    "type": "large_airport"
    },
    "nearAirports": [
     {
-     "iata": "HHQ",
-     "name": "Hua Hin Airport",
-     "km": 125,
-     "type": "medium_airport"
+     "iata": "DMK",
+     "name": "Don Mueang International Airport",
+     "km": 95,
+     "type": "large_airport"
     },
     {
-     "iata": "TVY",
-     "name": "Dawei Airport",
-     "km": 129,
+     "iata": "HHQ",
+     "name": "Hua Hin Airport",
+     "km": 101,
      "type": "medium_airport"
     }
    ]
@@ -8316,23 +8308,22 @@
    "nameAr": "ساتون",
    "nameEn": "Satun",
    "wikiTitle": "Satun",
-   "flags": [
-    "geocode 26 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": 6.764,
-   "lon": 99.8893,
-   "geocode": "Agoda city 17797 (centre of 108 hotels); Nominatim said: Satun, Ban Khuan, Mueang Satun District, Satun Province, Thailand",
+   "flags": [],
+   "lat": 6.61516,
+   "lon": 100.06644,
+   "geocode": "Satun, Ban Khuan, Mueang Satun District, Satun Province, Thailand",
    "agoda": {
     "cityId": 17797,
     "lat": 6.764,
     "lon": 99.8893,
     "hotels": 108,
-    "geocodeKm": 25.6
+    "geocodeKm": 25.6,
+    "keptGeocode": true
    },
    "airport": {
     "iata": "LGK",
     "name": "Langkawi International Airport",
-    "km": 51,
+    "km": 49,
     "source": "nearest-airport rule",
     "lat": 6.32973,
     "lon": 99.728699,
@@ -8342,13 +8333,13 @@
     {
      "iata": "LGK",
      "name": "Langkawi International Airport",
-     "km": 51,
+     "km": 49,
      "type": "large_airport"
     },
     {
      "iata": "HDY",
      "name": "Hat Yai International Airport",
-     "km": 59,
+     "km": 51,
      "type": "large_airport"
     }
    ]
@@ -8678,23 +8669,22 @@
    "nameAr": "تاك",
    "nameEn": "Tak",
    "wikiTitle": "Tak, Thailand",
-   "flags": [
-    "geocode 39 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": 16.7816,
-   "lon": 98.768,
-   "geocode": "Agoda city 19704 (centre of 84 hotels); Nominatim said: Tak, Tak Towm Municipality, Mueang Tak District, Tak Province, 63000, Thailand",
+   "flags": [],
+   "lat": 16.87226,
+   "lon": 99.12484,
+   "geocode": "Tak, Tak Towm Municipality, Mueang Tak District, Tak Province, 63000, Thailand",
    "agoda": {
     "cityId": 19704,
     "lat": 16.7816,
     "lon": 98.768,
     "hotels": 84,
-    "geocodeKm": 39.3
+    "geocodeKm": 39.3,
+    "keptGeocode": true
    },
    "airport": {
     "iata": "MAQ",
     "name": "Mae Sot Airport",
-    "km": 25,
+    "km": 65,
     "source": "nearest-airport rule",
     "lat": 16.699899673461914,
     "lon": 98.54509735107422,
@@ -8704,13 +8694,13 @@
     {
      "iata": "MAQ",
      "name": "Mae Sot Airport",
-     "km": 25,
+     "km": 65,
      "type": "medium_airport"
     },
     {
      "iata": "THS",
      "name": "Sukhothai Airport",
-     "km": 123,
+     "km": 84,
      "type": "medium_airport"
     }
    ]
@@ -9004,23 +8994,22 @@
    "nameAr": "بوينغ كان",
    "nameEn": "Bueng Kan",
    "wikiTitle": "Bueng Kan",
-   "flags": [
-    "geocode 36 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": 18.0933,
-   "lon": 103.8391,
-   "geocode": "Agoda city 513148 (centre of 75 hotels); Nominatim said: Bueng Kan, Mueang Bueng Kan District, Bueng Kan Province, Thailand",
+   "flags": [],
+   "lat": 18.36737,
+   "lon": 103.65159,
+   "geocode": "Bueng Kan, Mueang Bueng Kan District, Bueng Kan Province, Thailand",
    "agoda": {
     "cityId": 513148,
     "lat": 18.0933,
     "lon": 103.8391,
     "hotels": 75,
-    "geocodeKm": 36.3
+    "geocodeKm": 36.3,
+    "keptGeocode": true
    },
    "airport": {
     "iata": "VTE",
     "name": "Wattay International Airport",
-    "km": 135,
+    "km": 122,
     "source": "nearest-airport rule",
     "lat": 17.985052,
     "lon": 102.566692,
@@ -9028,15 +9017,15 @@
    },
    "nearAirports": [
     {
-     "iata": "SNO",
-     "name": "Sakon Nakhon Airport",
-     "km": 104,
-     "type": "medium_airport"
+     "iata": "VTE",
+     "name": "Wattay International Airport",
+     "km": 122,
+     "type": "large_airport"
     },
     {
-     "iata": "KOP",
-     "name": "Nakhon Phanom Airport",
-     "km": 116,
+     "iata": "SNO",
+     "name": "Sakon Nakhon Airport",
+     "km": 139,
      "type": "medium_airport"
     }
    ]
@@ -9652,23 +9641,22 @@
    "nameAr": "ريزه",
    "nameEn": "Rize",
    "wikiTitle": "Rize",
-   "flags": [
-    "geocode 35 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": 41.0806,
-   "lon": 40.9305,
-   "geocode": "Agoda city 19793 (centre of 133 hotels); Nominatim said: Rize, Black Sea Region, Turkey",
+   "flags": [],
+   "lat": 41.02482,
+   "lon": 40.51991,
+   "geocode": "Rize, Black Sea Region, Turkey",
    "agoda": {
     "cityId": 19793,
     "lat": 41.0806,
     "lon": 40.9305,
     "hotels": 133,
-    "geocodeKm": 35.0
+    "geocodeKm": 35.0,
+    "keptGeocode": true
    },
    "airport": {
     "iata": "RZV",
     "name": "Rize–Artvin Airport",
-    "km": 13,
+    "km": 33,
     "source": "nearest-airport rule",
     "lat": 41.179766,
     "lon": 40.848802,
@@ -9678,14 +9666,14 @@
     {
      "iata": "RZV",
      "name": "Rize–Artvin Airport",
-     "km": 13,
+     "km": 33,
      "type": "medium_airport"
     },
     {
-     "iata": "BUS",
-     "name": "Alexander Kartveli Batumi International Airport",
-     "km": 81,
-     "type": "large_airport"
+     "iata": "TZX",
+     "name": "Trabzon International Airport",
+     "km": 61,
+     "type": "medium_airport"
     }
    ]
   },
@@ -10494,23 +10482,22 @@
    "nameAr": "أدرميت",
    "nameEn": "Edremit",
    "wikiTitle": "Edremit, Balıkesir",
-   "flags": [
-    "geocode 49 km from Agoda's hotels — Agoda centre used"
-   ],
-   "lat": 39.2095,
-   "lon": 27.2973,
-   "geocode": "Agoda city 85989 (centre of 33 hotels); Nominatim said: Edremit, Balıkesir, Marmara Region, Turkey",
+   "flags": [],
+   "lat": 39.59384,
+   "lon": 27.01568,
+   "geocode": "Edremit, Balıkesir, Marmara Region, Turkey",
    "agoda": {
     "cityId": 85989,
     "lat": 39.2095,
     "lon": 27.2973,
     "hotels": 33,
-    "geocodeKm": 49.1
+    "geocodeKm": 49.1,
+    "keptGeocode": true
    },
    "airport": {
     "iata": "EDO",
     "name": "Balıkesir Koca Seyit Airport",
-    "km": 45,
+    "km": 5,
     "source": "nearest-airport rule",
     "lat": 39.552533,
     "lon": 27.010192,
@@ -10520,13 +10507,13 @@
     {
      "iata": "EDO",
      "name": "Balıkesir Koca Seyit Airport",
-     "km": 45,
+     "km": 5,
      "type": "large_airport"
     },
     {
      "iata": "MJT",
      "name": "Mytilene International Airport",
-     "km": 63,
+     "km": 70,
      "type": "medium_airport"
     }
    ]
@@ -10613,30 +10600,17 @@
   }
  },
  "review": [
-  "locarno",
   "siwa",
   "raja-ampat",
-  "probolinggo",
   "tulungagung",
   "imlil",
-  "kinabalu-park",
-  "segamat",
   "khao-yai",
-  "kanchanaburi",
-  "nakhon-si-thammarat",
-  "khon-kaen",
-  "ratchaburi",
   "sukhothai",
   "koh-kood",
-  "satun",
-  "tak",
   "uthai-thani",
   "surin",
-  "bueng-kan",
   "kamphaeng-phet",
   "alanya",
-  "dalyan",
-  "rize",
-  "edremit"
+  "dalyan"
  ]
 }

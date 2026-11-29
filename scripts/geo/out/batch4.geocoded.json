@@ -1,6 +1,6 @@
 {
  "source": "OpenStreetMap Nominatim",
- "retrievedAt": "2026-11-29T08:53:57+00:00",
+ "retrievedAt": "2026-11-29T09:10:09+00:00",
  "cities": {
   "graz": {
    "country": "AT",
@@ -2887,7 +2887,7 @@
    "plain": {
     "lat": 6.24707,
     "lon": 116.67684,
-    "display_name": "Kinabalu Park, Ranau, West Coast Division, Sabah, Malaysia",
+    "display_name": "Kinabalu Park, Kota Marudu, Kudat Division, Sabah, Malaysia",
     "osm_type": "way",
     "osm_id": 499086161,
     "type": "nature_reserve",
@@ -2925,7 +2925,7 @@
    "plain": {
     "lat": 4.22736,
     "lon": 100.55908,
-    "display_name": "Pangkor Island, Dalam Bay, Manjung, Perak, 32300, Malaysia",
+    "display_name": "Pangkor Island, Teluk Kecil Village, Manjung, Perak, 32300, Malaysia",
     "osm_type": "way",
     "osm_id": 324740425,
     "type": "island",
@@ -4563,7 +4563,7 @@
    "plain": {
     "lat": 11.66216,
     "lon": 102.56811,
-    "display_name": "Ko Kut, Ban Ngam Kho, Ko Kut District, Trat Province, Thailand",
+    "display_name": "Ko Kut, Ban Bang Bao, Ko Kut District, Trat Province, Thailand",
     "osm_type": "relation",
     "osm_id": 5734231,
     "type": "island",
