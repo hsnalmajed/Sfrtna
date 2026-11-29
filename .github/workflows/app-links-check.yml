@@ -1,0 +1,34 @@
+# By hand: the site's links to the iPhone app, as iPhone Safari gets them —
+# Apple's Smart App Banner meta (apple-itunes-app) on pages, the footer's
+# official App Store badge and its link. Output = annotations.
+name: App links check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check
+        env:
+          SMOKE_TOKEN: ${{ secrets.SMOKE_TOKEN }}
+        run: |
+          UA="Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1"
+          bad=0
+          for base in https://sfrtna.com https://sfrtna.almajedhsn.workers.dev; do
+            for p in /ar /en /ar/visa /en/attractions/TR/istanbul; do
+              h=$(curl -sL -m 30 -A "$UA" -H "x-sfrtna-smoke: $SMOKE_TOKEN" "$base$p")
+              meta=$(printf '%s' "$h" | grep -o '<meta name="apple-itunes-app"[^>]*>' | head -1)
+              badge=$(printf '%s' "$h" | grep -o 'href="https://apps.apple.com/app/id6828197852"' | head -1)
+              img=$(printf '%s' "$h" | grep -o '/badges/app-store-[a-z]*\.svg' | head -1)
+              echo "::notice::$base$p | ${meta:-NO META} | ${badge:-NO LINK} | ${img:-NO BADGE}"
+              [ -n "$meta" ] && [ -n "$badge" ] && [ -n "$img" ] || bad=1
+            done
+            for l in ar en; do
+              c=$(curl -s -o /dev/null -w "%{http_code} %{content_type}" -m 30 -H "x-sfrtna-smoke: $SMOKE_TOKEN" "$base/badges/app-store-$l.svg")
+              echo "::notice::$base/badges/app-store-$l.svg $c"
+            done
+          done
+          exit $bad
