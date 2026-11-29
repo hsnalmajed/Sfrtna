@@ -12,7 +12,7 @@ import Icon from "@/components/ui/Icon";
 import HotelPrices from "@/components/HotelPrices";
 import Stay22HotelMap from "@/components/Stay22HotelMap";
 import HotelList from "@/components/HotelList";
-import AgodaCatalog from "@/components/AgodaCatalog";
+import AgodaCatalog, { AgodaPinned } from "@/components/AgodaCatalog";
 import { findHotelCity, hotelCityPlace } from "@/components/HotelCityInput";
 import NextStepTabs, { markStep, tripCityFrom } from "@/components/NextStepTabs";
 import { RATING_LABEL, readHotelPrefs } from "@/lib/hotelPrefs";
@@ -85,6 +85,9 @@ function HotelResultsContent() {
   const complete = Boolean(query && checkIn && checkOut);
   // No list from Google (allowance paced out, or down): our partners' list.
   const [listDown, setListDown] = useState(false);
+  // The searched hotel found on Agoda with a price: Google's «no price yet»
+  // card for it is then left out.
+  const [agodaPinned, setAgodaPinned] = useState(false);
   // A named hotel (Booking): the list of its city first, that hotel on top and
   // framed apart; a card opens the hotel's own page (open=1).
   const openHotel = sp.get("open") === "1";
@@ -265,8 +268,24 @@ function HotelResultsContent() {
           </div>
         ) : (
           <>
+            {/* A hotel searched for by name: Agoda's card for it (live rate)
+                first, whatever Google's list has. */}
+            {hotelListFirst && findHotelCity(hotelArea) && (
+              <AgodaPinned
+                name={query}
+                citySlug={hcity ?? findHotelCity(hotelArea)!.slug}
+                checkIn={checkIn}
+                checkOut={checkOut}
+                adults={share.adults}
+                childrenAges={share.childrenAges}
+                rooms={rooms}
+                locale={locale}
+                onFound={setAgodaPinned}
+              />
+            )}
             {hotelListFirst && !listDown ? (
-              <HotelList
+              <>
+                <HotelList
                 cityQuery={hotelCityPlace(hotelArea) ?? hotelArea}
                 citySlug={hcity ?? findHotelCity(hotelArea)?.slug}
                 cityName={areaLabel || hotelArea}
@@ -276,7 +295,22 @@ function HotelResultsContent() {
                 c={listCommon}
                 onUnavailable={onListDown}
                 pinned={{ name: query, label: label || query, token, href: pinnedHref }}
+                pinnedFallback={!agodaPinned}
               />
+                {/* Then every Agoda hotel of the city, as on a city search. */}
+                {findHotelCity(hotelArea) && (
+                  <AgodaCatalog
+                    citySlug={hcity ?? findHotelCity(hotelArea)!.slug}
+                    cityName={areaLabel || hotelArea}
+                    checkIn={checkIn}
+                    checkOut={checkOut}
+                    adults={share.adults}
+                    childrenAges={share.childrenAges}
+                    rooms={rooms}
+                    locale={locale}
+                  />
+                )}
+              </>
             ) : mode === "known" ? (
               <HotelPrices
                 query={query}

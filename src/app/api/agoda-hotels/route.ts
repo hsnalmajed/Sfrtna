@@ -52,6 +52,8 @@ type Row = {
 /** Good AND well known first: rating × log(reviews), so 4.9 with 2,500 reviews is not on top. */
 const score = (r: Row) => (r.reviews > 0 ? (r.rating || 6) * Math.log10(r.reviews + 1) : 0);
 
+const GENERIC = new Set(["فندق", "hotel", "هوتيل", "the"].map((w) => normalizeSearch(w)));
+
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const slug = sp.get("city") || "";
@@ -109,7 +111,11 @@ export async function GET(req: NextRequest) {
   const total = rows.length;
   if (minStars) rows = rows.filter((r) => r.stars >= minStars);
   if (q) {
-    const words = q.split(" ").filter(Boolean);
+    // «فندق» / «hotel» say nothing about which hotel and are missing from
+    // many names («فندق X» typed, Agoda has «X»): not required.
+    const all = q.split(" ").filter(Boolean);
+    const named = all.filter((w) => !GENERIC.has(w));
+    const words = named.length ? named : all;
     rows = rows.filter((r) => {
       const hay = `${normalizeSearch(r.name)} ${normalizeSearch(r.nameAr)}`;
       return words.every((w) => hay.includes(w));

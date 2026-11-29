@@ -72,12 +72,15 @@ export default function HotelList({
   c,
   onUnavailable,
   pinned,
+  pinnedFallback = true,
 }: {
   /**
    * The hotel the traveller searched for by name (Booking): shown first and
    * framed apart, the others measured from it.
    */
   pinned?: { name: string; label: string; token?: string | null; href: string };
+  /** The «no price yet» card when Google's list lacks the searched hotel (off when Agoda has it). */
+  pinnedFallback?: boolean;
   /** What Google is asked: "Istanbul, Türkiye". */
   cityQuery: string;
   citySlug?: string;
@@ -585,7 +588,7 @@ export default function HotelList({
       {quickRow}
       {chips}
       {note && <p className="text-sm font-semibold text-navy-700">{note}</p>}
-      {pinned && !pinHotel && (
+      {pinned && !pinHotel && pinnedFallback && (
         <article aria-label={t.bkSearched} className="rounded-2xl bg-navy-50 p-4 ring-2 ring-navy-500">
           <p className="text-[11px] font-extrabold text-navy-600">{t.bkSearched}</p>
           <h3 className="mt-0.5 font-display text-lg font-extrabold text-navy-950">

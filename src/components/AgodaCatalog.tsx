@@ -304,3 +304,96 @@ function AgodaRow({ h, citySlug, locale, t }: { h: AgodaCard; citySlug: string; 
     </li>
   );
 }
+
+/**
+ * A hotel searched for by name: its card from Agoda (live rate, Agoda
+ * button) at the top of the page. Google's list can miss the hotel or come
+ * without its price (Lafif Al-Khaldia, Madinah, 29 Nov) while Agoda has
+ * both. Up to two matches (Agoda lists some hotels twice under two
+ * spellings); nothing is shown when Agoda has none.
+ */
+export function AgodaPinned({
+  name,
+  citySlug,
+  checkIn,
+  checkOut,
+  adults,
+  childrenAges,
+  rooms,
+  locale,
+  onFound,
+}: {
+  name: string;
+  citySlug: string;
+  checkIn: string;
+  checkOut: string;
+  adults: number;
+  childrenAges: number[];
+  rooms: number;
+  locale: "ar" | "en";
+  onFound?: (found: boolean) => void;
+}) {
+  const t = useDictionary().hotelResults;
+  const url = useMemo(() => {
+    const p = new URLSearchParams({
+      city: citySlug,
+      checkIn,
+      checkOut,
+      adults: String(adults),
+      rooms: String(rooms),
+      sort: "popular",
+      q: name,
+      page: "0",
+    });
+    if (childrenAges.length) p.set("childrenAges", childrenAges.join(","));
+    return `/api/agoda-hotels?${p.toString()}`;
+  }, [name, citySlug, checkIn, checkOut, adults, childrenAges, rooms]);
+  const [got, setGot] = useState<{ url: string; hotels: AgodaCard[] } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    let live = true;
+    fetch(url)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b: { result?: AgodaPage | null } | null) => {
+        if (!live) return;
+        // Priced matches first; at most two.
+        const hs = [...(b?.result?.hotels ?? [])]
+          .sort(
+            (a, c) => Number(c.perNight != null) - Number(a.perNight != null),
+          )
+          .slice(0, 2);
+        setGot({ url, hotels: hs });
+        onFound?.(hs.some((h) => h.perNight != null));
+      })
+      .catch(() => live && setGot({ url, hotels: [] }));
+    return () => {
+      live = false;
+    };
+  }, [url, onFound]);
+
+  const hotels = got?.url === url ? got.hotels : [];
+  if (!hotels.length) return null;
+  return (
+    <section
+      aria-label={t.agodaPinned}
+      className="mb-6 rounded-2xl bg-navy-50 p-3 ring-2 ring-navy-500"
+    >
+      <p className="px-1 pb-2 text-[11px] font-extrabold text-navy-600">
+        {t.agodaPinned}
+      </p>
+      <ul className="grid gap-3">
+        {hotels.map((h) => (
+          <AgodaRow
+            key={h.id}
+            h={h}
+            citySlug={citySlug}
+            locale={locale}
+            t={t}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+}
