@@ -28,6 +28,19 @@ HERE = Path(__file__).resolve().parent
 
 # Complete on paper, but a figure we know to be off — kept back until fixed.
 HOLD = {
+    "locarno": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
+    "probolinggo": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
+    "kinabalu-park": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
+    "segamat": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
+    "kanchanaburi": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
+    "nakhon-si-thammarat": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
+    "khon-kaen": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
+    "ratchaburi": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
+    "satun": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
+    "tak": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
+    "bueng-kan": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
+    "rize": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
+    "edremit": "batch 4: places and hotels being re-collected around the corrected centre (29 Nov)",
     "cusco": "regional climate correction reads ~3 °C cold at 3,400 m; needs SENAMHI normals",
     "paro": "regional climate correction reads ~5 °C cold in summer at 2,270 m; needs NCHM Bhutan normals",
 }

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-29T08:49:39.071Z",
+ "generatedAt": "2026-11-29T15:20:24.296Z",
  "destinations": [
   {
    "id": "riyadh",
@@ -3737,6 +3737,1680 @@
    "qa": false
   },
   {
+   "id": "graz",
+   "countryCode": "AT",
+   "name": "Graz",
+   "latitude": 47.07087,
+   "longitude": 15.43828,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "fuegen",
+   "countryCode": "AT",
+   "name": "Fügen",
+   "latitude": 47.34304,
+   "longitude": 11.84702,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "linz",
+   "countryCode": "AT",
+   "name": "Linz",
+   "latitude": 48.30591,
+   "longitude": 14.2862,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "mayrhofen",
+   "countryCode": "AT",
+   "name": "Mayrhofen",
+   "latitude": 47.16711,
+   "longitude": 11.86419,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "mittersill",
+   "countryCode": "AT",
+   "name": "Mittersill",
+   "latitude": 47.28152,
+   "longitude": 12.4837,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bad-kleinkirchheim",
+   "countryCode": "AT",
+   "name": "Bad Kleinkirchheim",
+   "latitude": 46.81442,
+   "longitude": 13.79836,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bad-gastein",
+   "countryCode": "AT",
+   "name": "Bad Gastein",
+   "latitude": 47.08711,
+   "longitude": 13.16085,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "lech",
+   "countryCode": "AT",
+   "name": "Lech",
+   "latitude": 47.20912,
+   "longitude": 10.14013,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "neustift-stubaital",
+   "countryCode": "AT",
+   "name": "Neustift im Stubaital",
+   "latitude": 47.11064,
+   "longitude": 11.30758,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "lugano",
+   "countryCode": "CH",
+   "name": "Lugano",
+   "latitude": 46.0038,
+   "longitude": 8.95123,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "basel",
+   "countryCode": "CH",
+   "name": "Basel",
+   "latitude": 47.55811,
+   "longitude": 7.58783,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "gstaad",
+   "countryCode": "CH",
+   "name": "Gstaad",
+   "latitude": 46.47216,
+   "longitude": 7.28875,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "grindelwald",
+   "countryCode": "CH",
+   "name": "Grindelwald",
+   "latitude": 46.62427,
+   "longitude": 8.03675,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bern",
+   "countryCode": "CH",
+   "name": "Bern",
+   "latitude": 46.94847,
+   "longitude": 7.45217,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "davos",
+   "countryCode": "CH",
+   "name": "Davos",
+   "latitude": 46.7962,
+   "longitude": 9.82369,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "crans-montana",
+   "countryCode": "CH",
+   "name": "Crans-Montana",
+   "latitude": 46.30692,
+   "longitude": 7.46901,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "la-tzoumaz",
+   "countryCode": "CH",
+   "name": "La Tzoumaz",
+   "latitude": 46.14444,
+   "longitude": 7.23489,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "ascona",
+   "countryCode": "CH",
+   "name": "Ascona",
+   "latitude": 46.15542,
+   "longitude": 8.77079,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "engelberg",
+   "countryCode": "CH",
+   "name": "Engelberg",
+   "latitude": 46.82235,
+   "longitude": 8.4044,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "montreux",
+   "countryCode": "CH",
+   "name": "Montreux",
+   "latitude": 46.43108,
+   "longitude": 6.91299,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "port-said",
+   "countryCode": "EG",
+   "name": "Port Said",
+   "latitude": 31.26324,
+   "longitude": 32.3055,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "el-alamein",
+   "countryCode": "EG",
+   "name": "El Alamein",
+   "latitude": 30.83394,
+   "longitude": 28.94927,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "ain-sokhna",
+   "countryCode": "EG",
+   "name": "Ain Sokhna",
+   "latitude": 29.63961,
+   "longitude": 32.30574,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "el-quseir",
+   "countryCode": "EG",
+   "name": "El Quseir",
+   "latitude": 26.10484,
+   "longitude": 34.27976,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bakuriani",
+   "countryCode": "GE",
+   "name": "Bakuriani",
+   "latitude": 41.75109,
+   "longitude": 43.52801,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kobuleti",
+   "countryCode": "GE",
+   "name": "Kobuleti",
+   "latitude": 41.81136,
+   "longitude": 41.77932,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "malang",
+   "countryCode": "ID",
+   "name": "Malang",
+   "latitude": -7.97713,
+   "longitude": 112.63403,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "batam",
+   "countryCode": "ID",
+   "name": "Batam",
+   "latitude": 1.10308,
+   "longitude": 104.03837,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "medan",
+   "countryCode": "ID",
+   "name": "Medan",
+   "latitude": 3.58946,
+   "longitude": 98.67416,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "makassar",
+   "countryCode": "ID",
+   "name": "Makassar",
+   "latitude": -5.1343,
+   "longitude": 119.41243,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bandar-lampung",
+   "countryCode": "ID",
+   "name": "Bandar Lampung",
+   "latitude": -5.42939,
+   "longitude": 105.26262,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "banyuwangi",
+   "countryCode": "ID",
+   "name": "Banyuwangi",
+   "latitude": -8.2095,
+   "longitude": 114.37372,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "dieng",
+   "countryCode": "ID",
+   "name": "Dieng Plateau",
+   "latitude": -7.21579,
+   "longitude": 109.90656,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "pekanbaru",
+   "countryCode": "ID",
+   "name": "Pekanbaru",
+   "latitude": 0.52625,
+   "longitude": 101.45157,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "palembang",
+   "countryCode": "ID",
+   "name": "Palembang",
+   "latitude": -2.98882,
+   "longitude": 104.75685,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "balikpapan",
+   "countryCode": "ID",
+   "name": "Balikpapan",
+   "latitude": -1.23987,
+   "longitude": 116.85934,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "purwokerto",
+   "countryCode": "ID",
+   "name": "Purwokerto",
+   "latitude": -7.4279,
+   "longitude": 109.24085,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "magelang",
+   "countryCode": "ID",
+   "name": "Magelang",
+   "latitude": -7.47707,
+   "longitude": 110.21822,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "padang",
+   "countryCode": "ID",
+   "name": "Padang",
+   "latitude": -0.92476,
+   "longitude": 100.36326,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "pangandaran",
+   "countryCode": "ID",
+   "name": "Pangandaran",
+   "latitude": -7.68521,
+   "longitude": 108.64996,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "manado",
+   "countryCode": "ID",
+   "name": "Manado",
+   "latitude": 1.49004,
+   "longitude": 124.84077,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "cirebon",
+   "countryCode": "ID",
+   "name": "Cirebon",
+   "latitude": -6.7137,
+   "longitude": 108.56085,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bromo",
+   "countryCode": "ID",
+   "name": "Mount Bromo",
+   "latitude": -7.94207,
+   "longitude": 112.95298,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "karawang",
+   "countryCode": "ID",
+   "name": "Karawang",
+   "latitude": -6.30219,
+   "longitude": 107.30461,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "jambi",
+   "countryCode": "ID",
+   "name": "Jambi",
+   "latitude": -1.62969,
+   "longitude": 103.60778,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bukittinggi",
+   "countryCode": "ID",
+   "name": "Bukittinggi",
+   "latitude": -0.3052,
+   "longitude": 100.36949,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "garut",
+   "countryCode": "ID",
+   "name": "Garut",
+   "latitude": -7.21628,
+   "longitude": 107.90149,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "anyer",
+   "countryCode": "ID",
+   "name": "Anyer",
+   "latitude": -6.05327,
+   "longitude": 105.92274,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "banjarmasin",
+   "countryCode": "ID",
+   "name": "Banjarmasin",
+   "latitude": -3.31875,
+   "longitude": 114.59258,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "berastagi",
+   "countryCode": "ID",
+   "name": "Berastagi",
+   "latitude": 3.19287,
+   "longitude": 98.50918,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "jember",
+   "countryCode": "ID",
+   "name": "Jember",
+   "latitude": -8.16886,
+   "longitude": 113.70218,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bintan",
+   "countryCode": "ID",
+   "name": "Bintan Island",
+   "latitude": 1.01966,
+   "longitude": 104.56982,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kediri",
+   "countryCode": "ID",
+   "name": "Kediri",
+   "latitude": -7.81111,
+   "longitude": 112.00461,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "palangkaraya",
+   "countryCode": "ID",
+   "name": "Palangkaraya",
+   "latitude": -2.20729,
+   "longitude": 113.91644,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "pontianak",
+   "countryCode": "ID",
+   "name": "Pontianak",
+   "latitude": -0.02269,
+   "longitude": 109.34475,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "pelabuhan-ratu",
+   "countryCode": "ID",
+   "name": "Pelabuhan Ratu",
+   "latitude": -6.98824,
+   "longitude": 106.55037,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "jepara",
+   "countryCode": "ID",
+   "name": "Jepara",
+   "latitude": -6.58991,
+   "longitude": 110.6673,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "banjarbaru",
+   "countryCode": "ID",
+   "name": "Banjarbaru",
+   "latitude": -3.44305,
+   "longitude": 114.83085,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bengkulu",
+   "countryCode": "ID",
+   "name": "Bengkulu",
+   "latitude": -3.79229,
+   "longitude": 102.26238,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kupang",
+   "countryCode": "ID",
+   "name": "Kupang",
+   "latitude": -10.16322,
+   "longitude": 123.60178,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "klaten",
+   "countryCode": "ID",
+   "name": "Klaten",
+   "latitude": -7.70495,
+   "longitude": 110.6018,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "palu",
+   "countryCode": "ID",
+   "name": "Palu",
+   "latitude": -0.89578,
+   "longitude": 119.868,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "madiun",
+   "countryCode": "ID",
+   "name": "Madiun",
+   "latitude": -7.62908,
+   "longitude": 111.51688,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "pekalongan",
+   "countryCode": "ID",
+   "name": "Pekalongan",
+   "latitude": -6.89051,
+   "longitude": 109.67615,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "raja-ampat",
+   "countryCode": "ID",
+   "name": "Raja Ampat",
+   "latitude": -0.5214,
+   "longitude": 130.6968,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kuningan",
+   "countryCode": "ID",
+   "name": "Kuningan",
+   "latitude": -6.98215,
+   "longitude": 108.4768,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "belitung",
+   "countryCode": "ID",
+   "name": "Belitung",
+   "latitude": -2.88428,
+   "longitude": 107.66316,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kendari",
+   "countryCode": "ID",
+   "name": "Kendari",
+   "latitude": -3.99181,
+   "longitude": 122.51801,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "blitar",
+   "countryCode": "ID",
+   "name": "Blitar",
+   "latitude": -8.09824,
+   "longitude": 112.16508,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "karimunjawa",
+   "countryCode": "ID",
+   "name": "Karimunjawa",
+   "latitude": -5.87963,
+   "longitude": 110.43291,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "pasuruan",
+   "countryCode": "ID",
+   "name": "Pasuruan",
+   "latitude": -7.63996,
+   "longitude": 112.90706,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "ende",
+   "countryCode": "ID",
+   "name": "Ende",
+   "latitude": -8.8453,
+   "longitude": 121.64565,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "parepare",
+   "countryCode": "ID",
+   "name": "Parepare",
+   "latitude": -4.00571,
+   "longitude": 119.62361,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "cilacap",
+   "countryCode": "ID",
+   "name": "Cilacap",
+   "latitude": -7.7272,
+   "longitude": 109.00956,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "pematangsiantar",
+   "countryCode": "ID",
+   "name": "Pematangsiantar",
+   "latitude": 2.95886,
+   "longitude": 99.06536,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "merzouga",
+   "countryCode": "MA",
+   "name": "Merzouga",
+   "latitude": 31.09992,
+   "longitude": -4.01409,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "essaouira",
+   "countryCode": "MA",
+   "name": "Essaouira",
+   "latitude": 31.51183,
+   "longitude": -9.76209,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "ouarzazate",
+   "countryCode": "MA",
+   "name": "Ouarzazate",
+   "latitude": 30.92019,
+   "longitude": -6.91092,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "dakhla",
+   "countryCode": "MA",
+   "name": "Dakhla",
+   "latitude": 23.69407,
+   "longitude": -15.94313,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "meknes",
+   "countryCode": "MA",
+   "name": "Meknes",
+   "latitude": 33.89841,
+   "longitude": -5.53216,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "imlil",
+   "countryCode": "MA",
+   "name": "Imlil",
+   "latitude": 31.1332,
+   "longitude": -7.9167,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "mhamid",
+   "countryCode": "MA",
+   "name": "M'Hamid El Ghizlane",
+   "latitude": 29.82733,
+   "longitude": -5.72388,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "johor-bahru",
+   "countryCode": "MY",
+   "name": "Johor Bahru",
+   "latitude": 1.4582,
+   "longitude": 103.76491,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kuantan",
+   "countryCode": "MY",
+   "name": "Kuantan",
+   "latitude": 3.79745,
+   "longitude": 103.32192,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kota-bharu",
+   "countryCode": "MY",
+   "name": "Kota Bharu",
+   "latitude": 6.12479,
+   "longitude": 102.23781,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "port-dickson",
+   "countryCode": "MY",
+   "name": "Port Dickson",
+   "latitude": 2.52625,
+   "longitude": 101.81062,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kuala-terengganu",
+   "countryCode": "MY",
+   "name": "Kuala Terengganu",
+   "latitude": 5.32965,
+   "longitude": 103.13833,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "alor-setar",
+   "countryCode": "MY",
+   "name": "Alor Setar",
+   "latitude": 6.12319,
+   "longitude": 100.3684,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "desaru",
+   "countryCode": "MY",
+   "name": "Desaru",
+   "latitude": 1.541,
+   "longitude": 104.2643,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "miri",
+   "countryCode": "MY",
+   "name": "Miri",
+   "latitude": 4.39401,
+   "longitude": 113.98802,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "batu-pahat",
+   "countryCode": "MY",
+   "name": "Batu Pahat",
+   "latitude": 1.84726,
+   "longitude": 102.93467,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kuala-selangor",
+   "countryCode": "MY",
+   "name": "Kuala Selangor",
+   "latitude": 3.33146,
+   "longitude": 101.25131,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "pangkor",
+   "countryCode": "MY",
+   "name": "Pangkor Island",
+   "latitude": 4.22653,
+   "longitude": 100.56015,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "muar",
+   "countryCode": "MY",
+   "name": "Muar",
+   "latitude": 2.0425,
+   "longitude": 102.56589,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "gopeng",
+   "countryCode": "MY",
+   "name": "Gopeng",
+   "latitude": 4.47679,
+   "longitude": 101.16808,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "banting",
+   "countryCode": "MY",
+   "name": "Banting",
+   "latitude": 2.80276,
+   "longitude": 101.49568,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bintulu",
+   "countryCode": "MY",
+   "name": "Bintulu",
+   "latitude": 3.18743,
+   "longitude": 113.04728,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kluang",
+   "countryCode": "MY",
+   "name": "Kluang",
+   "latitude": 2.03224,
+   "longitude": 103.31909,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kangar",
+   "countryCode": "MY",
+   "name": "Kangar",
+   "latitude": 6.43893,
+   "longitude": 100.19448,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kampar",
+   "countryCode": "MY",
+   "name": "Kampar",
+   "latitude": 4.30066,
+   "longitude": 101.16145,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "chukai",
+   "countryCode": "MY",
+   "name": "Chukai",
+   "latitude": 4.21931,
+   "longitude": 103.42252,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "dungun",
+   "countryCode": "MY",
+   "name": "Dungun",
+   "latitude": 4.7644,
+   "longitude": 103.41845,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "mersing",
+   "countryCode": "MY",
+   "name": "Mersing",
+   "latitude": 2.42985,
+   "longitude": 103.83549,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "merang",
+   "countryCode": "MY",
+   "name": "Merang",
+   "latitude": 5.52309,
+   "longitude": 102.94693,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "marang",
+   "countryCode": "MY",
+   "name": "Marang",
+   "latitude": 5.20671,
+   "longitude": 103.20504,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "besut",
+   "countryCode": "MY",
+   "name": "Besut",
+   "latitude": 5.83155,
+   "longitude": 102.55848,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "labuan",
+   "countryCode": "MY",
+   "name": "Labuan",
+   "latitude": 5.31683,
+   "longitude": 115.21986,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "perhentian",
+   "countryCode": "MY",
+   "name": "Perhentian Islands",
+   "latitude": 5.90289,
+   "longitude": 102.75575,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kulim",
+   "countryCode": "MY",
+   "name": "Kulim",
+   "latitude": 5.36638,
+   "longitude": 100.55257,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "changlun",
+   "countryCode": "MY",
+   "name": "Changlun",
+   "latitude": 6.43307,
+   "longitude": 100.43007,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kuala-kangsar",
+   "countryCode": "MY",
+   "name": "Kuala Kangsar",
+   "latitude": 4.77207,
+   "longitude": 100.94088,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "fraser-hill",
+   "countryCode": "MY",
+   "name": "Fraser's Hill",
+   "latitude": 3.71188,
+   "longitude": 101.73622,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kota-belud",
+   "countryCode": "MY",
+   "name": "Kota Belud",
+   "latitude": 6.34976,
+   "longitude": 116.42929,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "lahad-datu",
+   "countryCode": "MY",
+   "name": "Lahad Datu",
+   "latitude": 5.02157,
+   "longitude": 118.32755,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "khao-yai",
+   "countryCode": "TH",
+   "name": "Khao Yai",
+   "latitude": 14.5778,
+   "longitude": 101.4702,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "chonburi",
+   "countryCode": "TH",
+   "name": "Chonburi",
+   "latitude": 13.36621,
+   "longitude": 100.98722,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "koh-phangan",
+   "countryCode": "TH",
+   "name": "Koh Phangan",
+   "latitude": 9.75715,
+   "longitude": 100.0247,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "hat-yai",
+   "countryCode": "TH",
+   "name": "Hat Yai",
+   "latitude": 7.00746,
+   "longitude": 100.46899,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "koh-lanta",
+   "countryCode": "TH",
+   "name": "Koh Lanta",
+   "latitude": 7.53102,
+   "longitude": 99.09438,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "nan",
+   "countryCode": "TH",
+   "name": "Nan",
+   "latitude": 18.77789,
+   "longitude": 100.77373,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "koh-chang",
+   "countryCode": "TH",
+   "name": "Koh Chang",
+   "latitude": 12.10664,
+   "longitude": 102.35078,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "khao-kho",
+   "countryCode": "TH",
+   "name": "Khao Kho",
+   "latitude": 16.64311,
+   "longitude": 101.00621,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "korat",
+   "countryCode": "TH",
+   "name": "Korat (Nakhon Ratchasima)",
+   "latitude": 14.97494,
+   "longitude": 102.09814,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "chanthaburi",
+   "countryCode": "TH",
+   "name": "Chanthaburi",
+   "latitude": 12.60645,
+   "longitude": 102.09967,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "prachuap-khiri-khan",
+   "countryCode": "TH",
+   "name": "Prachuap Khiri Khan",
+   "latitude": 11.81671,
+   "longitude": 99.78844,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "khao-lak",
+   "countryCode": "TH",
+   "name": "Khao Lak",
+   "latitude": 8.61253,
+   "longitude": 98.24192,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "pai",
+   "countryCode": "TH",
+   "name": "Pai",
+   "latitude": 19.35811,
+   "longitude": 98.44058,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "phetchaburi",
+   "countryCode": "TH",
+   "name": "Phetchaburi",
+   "latitude": 13.10529,
+   "longitude": 99.94753,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "koh-tao",
+   "countryCode": "TH",
+   "name": "Koh Tao",
+   "latitude": 10.09218,
+   "longitude": 99.83954,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "buriram",
+   "countryCode": "TH",
+   "name": "Buriram",
+   "latitude": 14.99557,
+   "longitude": 103.10792,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "nakhon-nayok",
+   "countryCode": "TH",
+   "name": "Nakhon Nayok",
+   "latitude": 14.20365,
+   "longitude": 101.21471,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "chumphon",
+   "countryCode": "TH",
+   "name": "Chumphon",
+   "latitude": 10.49614,
+   "longitude": 99.17787,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "phang-nga",
+   "countryCode": "TH",
+   "name": "Phang Nga",
+   "latitude": 8.4612,
+   "longitude": 98.5313,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "lampang",
+   "countryCode": "TH",
+   "name": "Lampang",
+   "latitude": 18.28995,
+   "longitude": 99.49585,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "chiang-khan",
+   "countryCode": "TH",
+   "name": "Chiang Khan",
+   "latitude": 17.89453,
+   "longitude": 101.65596,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "betong",
+   "countryCode": "TH",
+   "name": "Betong",
+   "latitude": 5.77182,
+   "longitude": 101.07152,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "nakhon-pathom",
+   "countryCode": "TH",
+   "name": "Nakhon Pathom",
+   "latitude": 13.81901,
+   "longitude": 100.06399,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "phetchabun",
+   "countryCode": "TH",
+   "name": "Phetchabun",
+   "latitude": 16.41803,
+   "longitude": 101.15568,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "phitsanulok",
+   "countryCode": "TH",
+   "name": "Phitsanulok",
+   "latitude": 16.81576,
+   "longitude": 100.26344,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "koh-phi-phi",
+   "countryCode": "TH",
+   "name": "Phi Phi Islands",
+   "latitude": 7.75224,
+   "longitude": 98.77668,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "mae-hong-son",
+   "countryCode": "TH",
+   "name": "Mae Hong Son",
+   "latitude": 19.30151,
+   "longitude": 97.96661,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "koh-samet",
+   "countryCode": "TH",
+   "name": "Koh Samet",
+   "latitude": 12.55231,
+   "longitude": 101.44828,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "chiang-dao",
+   "countryCode": "TH",
+   "name": "Chiang Dao",
+   "latitude": 19.36957,
+   "longitude": 98.96571,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "koh-lipe",
+   "countryCode": "TH",
+   "name": "Koh Lipe",
+   "latitude": 6.48759,
+   "longitude": 99.30247,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "nakhon-phanom",
+   "countryCode": "TH",
+   "name": "Nakhon Phanom",
+   "latitude": 17.40321,
+   "longitude": 104.78529,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "koh-kood",
+   "countryCode": "TH",
+   "name": "Koh Kood",
+   "latitude": 11.6393,
+   "longitude": 102.5491,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "lamphun",
+   "countryCode": "TH",
+   "name": "Lamphun",
+   "latitude": 18.57764,
+   "longitude": 99.0069,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "prachinburi",
+   "countryCode": "TH",
+   "name": "Prachinburi",
+   "latitude": 14.05415,
+   "longitude": 101.37243,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "ranong",
+   "countryCode": "TH",
+   "name": "Ranong",
+   "latitude": 9.96413,
+   "longitude": 98.634,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "loei",
+   "countryCode": "TH",
+   "name": "Loei",
+   "latitude": 17.49038,
+   "longitude": 101.72865,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "phatthalung",
+   "countryCode": "TH",
+   "name": "Phatthalung",
+   "latitude": 7.61769,
+   "longitude": 100.08094,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "amphawa",
+   "countryCode": "TH",
+   "name": "Amphawa",
+   "latitude": 13.42504,
+   "longitude": 99.95528,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "chachoengsao",
+   "countryCode": "TH",
+   "name": "Chachoengsao",
+   "latitude": 13.68822,
+   "longitude": 101.0693,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "mae-sai",
+   "countryCode": "TH",
+   "name": "Mae Sai",
+   "latitude": 20.43977,
+   "longitude": 99.88297,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "lopburi",
+   "countryCode": "TH",
+   "name": "Lopburi",
+   "latitude": 14.80233,
+   "longitude": 100.61469,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "phayao",
+   "countryCode": "TH",
+   "name": "Phayao",
+   "latitude": 19.34167,
+   "longitude": 100.18545,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "nakhon-sawan",
+   "countryCode": "TH",
+   "name": "Nakhon Sawan",
+   "latitude": 15.70578,
+   "longitude": 100.133,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "nong-khai",
+   "countryCode": "TH",
+   "name": "Nong Khai",
+   "latitude": 17.88251,
+   "longitude": 102.74823,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "phrae",
+   "countryCode": "TH",
+   "name": "Phrae",
+   "latitude": 18.14177,
+   "longitude": 100.14256,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "chaiyaphum",
+   "countryCode": "TH",
+   "name": "Chaiyaphum",
+   "latitude": 15.80681,
+   "longitude": 102.0315,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kamphaeng-phet",
+   "countryCode": "TH",
+   "name": "Kamphaeng Phet",
+   "latitude": 16.3808,
+   "longitude": 99.503,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "maha-sarakham",
+   "countryCode": "TH",
+   "name": "Maha Sarakham",
+   "latitude": 16.18809,
+   "longitude": 103.29873,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "khao-sok",
+   "countryCode": "TH",
+   "name": "Khao Sok",
+   "latitude": 9.06869,
+   "longitude": 98.5738,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "alanya",
+   "countryCode": "TR",
+   "name": "Alanya",
+   "latitude": 36.5219,
+   "longitude": 32.0005,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kas",
+   "countryCode": "TR",
+   "name": "Kaş",
+   "latitude": 36.19938,
+   "longitude": 29.64134,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kemer",
+   "countryCode": "TR",
+   "name": "Kemer",
+   "latitude": 36.60138,
+   "longitude": 30.56386,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "cesme",
+   "countryCode": "TR",
+   "name": "Çeşme",
+   "latitude": 38.3244,
+   "longitude": 26.30296,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "manavgat",
+   "countryCode": "TR",
+   "name": "Manavgat",
+   "latitude": 36.78701,
+   "longitude": 31.44067,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "marmaris",
+   "countryCode": "TR",
+   "name": "Marmaris",
+   "latitude": 36.85225,
+   "longitude": 28.27427,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "dalyan",
+   "countryCode": "TR",
+   "name": "Dalyan",
+   "latitude": 36.8423,
+   "longitude": 28.6493,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "ayvalik",
+   "countryCode": "TR",
+   "name": "Ayvalık",
+   "latitude": 39.3181,
+   "longitude": 26.69167,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "mardin",
+   "countryCode": "TR",
+   "name": "Mardin",
+   "latitude": 37.31326,
+   "longitude": 40.73544,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "canakkale",
+   "countryCode": "TR",
+   "name": "Çanakkale",
+   "latitude": 40.14627,
+   "longitude": 26.40289,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "eskisehir",
+   "countryCode": "TR",
+   "name": "Eskişehir",
+   "latitude": 39.77439,
+   "longitude": 30.51912,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "mersin",
+   "countryCode": "TR",
+   "name": "Mersin",
+   "latitude": 36.79784,
+   "longitude": 34.62984,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "edirne",
+   "countryCode": "TR",
+   "name": "Edirne",
+   "latitude": 41.67593,
+   "longitude": 26.55872,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "gaziantep",
+   "countryCode": "TR",
+   "name": "Gaziantep",
+   "latitude": 37.06283,
+   "longitude": 37.37926,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "datca",
+   "countryCode": "TR",
+   "name": "Datça",
+   "latitude": 36.72634,
+   "longitude": 27.68739,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "dalaman",
+   "countryCode": "TR",
+   "name": "Dalaman",
+   "latitude": 36.76721,
+   "longitude": 28.80027,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "gocek",
+   "countryCode": "TR",
+   "name": "Göcek",
+   "latitude": 36.75371,
+   "longitude": 28.94229,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "didim",
+   "countryCode": "TR",
+   "name": "Didim",
+   "latitude": 37.36969,
+   "longitude": 27.26848,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "pamukkale",
+   "countryCode": "TR",
+   "name": "Pamukkale",
+   "latitude": 37.91656,
+   "longitude": 29.12231,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "konya",
+   "countryCode": "TR",
+   "name": "Konya",
+   "latitude": 37.87273,
+   "longitude": 32.49244,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "adana",
+   "countryCode": "TR",
+   "name": "Adana",
+   "latitude": 36.98636,
+   "longitude": 35.32529,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "midyat",
+   "countryCode": "TR",
+   "name": "Midyat",
+   "latitude": 37.41527,
+   "longitude": 41.37331,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kayseri",
+   "countryCode": "TR",
+   "name": "Kayseri",
+   "latitude": 38.7219,
+   "longitude": 35.48732,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
    "id": "paro",
    "countryCode": "BT",
    "name": "Paro",
@@ -3836,15 +5510,6 @@
    "qa": false
   },
   {
-   "id": "graz",
-   "countryCode": "AT",
-   "name": "Graz",
-   "latitude": 47.07087,
-   "longitude": 15.43828,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "wald-im-pinzgau",
    "countryCode": "AT",
    "name": "Wald im Pinzgau",
@@ -3859,24 +5524,6 @@
    "name": "St. Lorenzen ob Murau",
    "latitude": 47.10082,
    "longitude": 14.09299,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "fuegen",
-   "countryCode": "AT",
-   "name": "Fügen",
-   "latitude": 47.34304,
-   "longitude": 11.84702,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "linz",
-   "countryCode": "AT",
-   "name": "Linz",
-   "latitude": 48.30591,
-   "longitude": 14.2862,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -3908,15 +5555,6 @@
    "qa": false
   },
   {
-   "id": "mayrhofen",
-   "countryCode": "AT",
-   "name": "Mayrhofen",
-   "latitude": 47.16711,
-   "longitude": 11.86419,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "wildschoenau",
    "countryCode": "AT",
    "name": "Wildschönau",
@@ -3944,92 +5582,11 @@
    "qa": false
   },
   {
-   "id": "mittersill",
-   "countryCode": "AT",
-   "name": "Mittersill",
-   "latitude": 47.28152,
-   "longitude": 12.4837,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bad-kleinkirchheim",
-   "countryCode": "AT",
-   "name": "Bad Kleinkirchheim",
-   "latitude": 46.81442,
-   "longitude": 13.79836,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bad-gastein",
-   "countryCode": "AT",
-   "name": "Bad Gastein",
-   "latitude": 47.08711,
-   "longitude": 13.16085,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "lech",
-   "countryCode": "AT",
-   "name": "Lech",
-   "latitude": 47.20912,
-   "longitude": 10.14013,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "neustift-stubaital",
-   "countryCode": "AT",
-   "name": "Neustift im Stubaital",
-   "latitude": 47.11064,
-   "longitude": 11.30758,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "turracher-hoehe",
    "countryCode": "AT",
    "name": "Turracher Höhe",
-   "latitude": 46.9155,
-   "longitude": 13.87466,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "lugano",
-   "countryCode": "CH",
-   "name": "Lugano",
-   "latitude": 46.0038,
-   "longitude": 8.95123,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "basel",
-   "countryCode": "CH",
-   "name": "Basel",
-   "latitude": 47.55811,
-   "longitude": 7.58783,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "gstaad",
-   "countryCode": "CH",
-   "name": "Gstaad",
-   "latitude": 46.47216,
-   "longitude": 7.28875,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "grindelwald",
-   "countryCode": "CH",
-   "name": "Grindelwald",
-   "latitude": 46.62427,
-   "longitude": 8.03675,
+   "latitude": 46.91317,
+   "longitude": 13.87645,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -4037,26 +5594,8 @@
    "id": "locarno",
    "countryCode": "CH",
    "name": "Locarno",
-   "latitude": 45.1894,
-   "longitude": 10.7034,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bern",
-   "countryCode": "CH",
-   "name": "Bern",
-   "latitude": 46.94847,
-   "longitude": 7.45217,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "davos",
-   "countryCode": "CH",
-   "name": "Davos",
-   "latitude": 46.7962,
-   "longitude": 9.82369,
+   "latitude": 46.16957,
+   "longitude": 8.79549,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -4070,29 +5609,11 @@
    "qa": false
   },
   {
-   "id": "crans-montana",
-   "countryCode": "CH",
-   "name": "Crans-Montana",
-   "latitude": 46.30692,
-   "longitude": 7.46901,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "st-gallen",
    "countryCode": "CH",
    "name": "St. Gallen",
    "latitude": 47.42562,
    "longitude": 9.37624,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "la-tzoumaz",
-   "countryCode": "CH",
-   "name": "La Tzoumaz",
-   "latitude": 46.14444,
-   "longitude": 7.23489,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -4115,60 +5636,6 @@
    "qa": false
   },
   {
-   "id": "ascona",
-   "countryCode": "CH",
-   "name": "Ascona",
-   "latitude": 46.15542,
-   "longitude": 8.77079,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "engelberg",
-   "countryCode": "CH",
-   "name": "Engelberg",
-   "latitude": 46.82235,
-   "longitude": 8.4044,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "montreux",
-   "countryCode": "CH",
-   "name": "Montreux",
-   "latitude": 46.43108,
-   "longitude": 6.91299,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "port-said",
-   "countryCode": "EG",
-   "name": "Port Said",
-   "latitude": 31.26324,
-   "longitude": 32.3055,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "el-alamein",
-   "countryCode": "EG",
-   "name": "El Alamein",
-   "latitude": 30.83394,
-   "longitude": 28.94927,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "ain-sokhna",
-   "countryCode": "EG",
-   "name": "Ain Sokhna",
-   "latitude": 29.63961,
-   "longitude": 32.30574,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "siwa",
    "countryCode": "EG",
    "name": "Siwa Oasis",
@@ -4187,47 +5654,11 @@
    "qa": false
   },
   {
-   "id": "el-quseir",
-   "countryCode": "EG",
-   "name": "El Quseir",
-   "latitude": 26.10484,
-   "longitude": 34.27976,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bakuriani",
-   "countryCode": "GE",
-   "name": "Bakuriani",
-   "latitude": 41.75109,
-   "longitude": 43.52801,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kobuleti",
-   "countryCode": "GE",
-   "name": "Kobuleti",
-   "latitude": 41.81136,
-   "longitude": 41.77932,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "telavi",
    "countryCode": "GE",
    "name": "Telavi",
    "latitude": 41.91972,
    "longitude": 45.47032,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "malang",
-   "countryCode": "ID",
-   "name": "Malang",
-   "latitude": -7.97713,
-   "longitude": 112.63403,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -4241,24 +5672,6 @@
    "qa": false
   },
   {
-   "id": "batam",
-   "countryCode": "ID",
-   "name": "Batam",
-   "latitude": 1.10308,
-   "longitude": 104.03837,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "medan",
-   "countryCode": "ID",
-   "name": "Medan",
-   "latitude": 3.58946,
-   "longitude": 98.67416,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "semarang",
    "countryCode": "ID",
    "name": "Semarang",
@@ -4268,200 +5681,11 @@
    "qa": false
   },
   {
-   "id": "makassar",
-   "countryCode": "ID",
-   "name": "Makassar",
-   "latitude": -5.1343,
-   "longitude": 119.41243,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "solo",
    "countryCode": "ID",
    "name": "Solo (Surakarta)",
    "latitude": -7.56925,
    "longitude": 110.82845,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bandar-lampung",
-   "countryCode": "ID",
-   "name": "Bandar Lampung",
-   "latitude": -5.42939,
-   "longitude": 105.26262,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "banyuwangi",
-   "countryCode": "ID",
-   "name": "Banyuwangi",
-   "latitude": -8.2095,
-   "longitude": 114.37372,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "dieng",
-   "countryCode": "ID",
-   "name": "Dieng Plateau",
-   "latitude": -7.21579,
-   "longitude": 109.90656,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "pekanbaru",
-   "countryCode": "ID",
-   "name": "Pekanbaru",
-   "latitude": 0.52625,
-   "longitude": 101.45157,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "palembang",
-   "countryCode": "ID",
-   "name": "Palembang",
-   "latitude": -2.98882,
-   "longitude": 104.75685,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "balikpapan",
-   "countryCode": "ID",
-   "name": "Balikpapan",
-   "latitude": -1.23987,
-   "longitude": 116.85934,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "purwokerto",
-   "countryCode": "ID",
-   "name": "Purwokerto",
-   "latitude": -7.4279,
-   "longitude": 109.24085,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "magelang",
-   "countryCode": "ID",
-   "name": "Magelang",
-   "latitude": -7.47707,
-   "longitude": 110.21822,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "padang",
-   "countryCode": "ID",
-   "name": "Padang",
-   "latitude": -0.92476,
-   "longitude": 100.36326,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "pangandaran",
-   "countryCode": "ID",
-   "name": "Pangandaran",
-   "latitude": -7.68521,
-   "longitude": 108.64996,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "manado",
-   "countryCode": "ID",
-   "name": "Manado",
-   "latitude": 1.49004,
-   "longitude": 124.84077,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "cirebon",
-   "countryCode": "ID",
-   "name": "Cirebon",
-   "latitude": -6.7137,
-   "longitude": 108.56085,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bromo",
-   "countryCode": "ID",
-   "name": "Mount Bromo",
-   "latitude": -7.94207,
-   "longitude": 112.95298,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "karawang",
-   "countryCode": "ID",
-   "name": "Karawang",
-   "latitude": -6.30219,
-   "longitude": 107.30461,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "jambi",
-   "countryCode": "ID",
-   "name": "Jambi",
-   "latitude": -1.62969,
-   "longitude": 103.60778,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bukittinggi",
-   "countryCode": "ID",
-   "name": "Bukittinggi",
-   "latitude": -0.3052,
-   "longitude": 100.36949,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "garut",
-   "countryCode": "ID",
-   "name": "Garut",
-   "latitude": -7.21628,
-   "longitude": 107.90149,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "anyer",
-   "countryCode": "ID",
-   "name": "Anyer",
-   "latitude": -6.05327,
-   "longitude": 105.92274,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "banjarmasin",
-   "countryCode": "ID",
-   "name": "Banjarmasin",
-   "latitude": -3.31875,
-   "longitude": 114.59258,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "berastagi",
-   "countryCode": "ID",
-   "name": "Berastagi",
-   "latitude": 3.19287,
-   "longitude": 98.50918,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -4489,15 +5713,6 @@
    "name": "Trawas",
    "latitude": -7.66514,
    "longitude": 112.59607,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "jember",
-   "countryCode": "ID",
-   "name": "Jember",
-   "latitude": -8.16886,
-   "longitude": 113.70218,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -4547,182 +5762,11 @@
    "qa": false
   },
   {
-   "id": "bintan",
-   "countryCode": "ID",
-   "name": "Bintan Island",
-   "latitude": 1.01966,
-   "longitude": 104.56982,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kediri",
-   "countryCode": "ID",
-   "name": "Kediri",
-   "latitude": -7.81111,
-   "longitude": 112.00461,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "palangkaraya",
-   "countryCode": "ID",
-   "name": "Palangkaraya",
-   "latitude": -2.20729,
-   "longitude": 113.91644,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "pontianak",
-   "countryCode": "ID",
-   "name": "Pontianak",
-   "latitude": -0.02269,
-   "longitude": 109.34475,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "pelabuhan-ratu",
-   "countryCode": "ID",
-   "name": "Pelabuhan Ratu",
-   "latitude": -6.98824,
-   "longitude": 106.55037,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "jepara",
-   "countryCode": "ID",
-   "name": "Jepara",
-   "latitude": -6.58991,
-   "longitude": 110.6673,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "banjarbaru",
-   "countryCode": "ID",
-   "name": "Banjarbaru",
-   "latitude": -3.44305,
-   "longitude": 114.83085,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bengkulu",
-   "countryCode": "ID",
-   "name": "Bengkulu",
-   "latitude": -3.79229,
-   "longitude": 102.26238,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kupang",
-   "countryCode": "ID",
-   "name": "Kupang",
-   "latitude": -10.16322,
-   "longitude": 123.60178,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "klaten",
-   "countryCode": "ID",
-   "name": "Klaten",
-   "latitude": -7.70495,
-   "longitude": 110.6018,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "palu",
-   "countryCode": "ID",
-   "name": "Palu",
-   "latitude": -0.89578,
-   "longitude": 119.868,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "madiun",
-   "countryCode": "ID",
-   "name": "Madiun",
-   "latitude": -7.62908,
-   "longitude": 111.51688,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "pekalongan",
-   "countryCode": "ID",
-   "name": "Pekalongan",
-   "latitude": -6.89051,
-   "longitude": 109.67615,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "raja-ampat",
-   "countryCode": "ID",
-   "name": "Raja Ampat",
-   "latitude": -0.5214,
-   "longitude": 130.6968,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kuningan",
-   "countryCode": "ID",
-   "name": "Kuningan",
-   "latitude": -6.98215,
-   "longitude": 108.4768,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "belitung",
-   "countryCode": "ID",
-   "name": "Belitung",
-   "latitude": -2.88428,
-   "longitude": 107.66316,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "probolinggo",
    "countryCode": "ID",
    "name": "Probolinggo",
-   "latitude": -7.4869,
-   "longitude": 112.9977,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kendari",
-   "countryCode": "ID",
-   "name": "Kendari",
-   "latitude": -3.99181,
-   "longitude": 122.51801,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "blitar",
-   "countryCode": "ID",
-   "name": "Blitar",
-   "latitude": -8.09824,
-   "longitude": 112.16508,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "karimunjawa",
-   "countryCode": "ID",
-   "name": "Karimunjawa",
-   "latitude": -5.87963,
-   "longitude": 110.43291,
+   "latitude": -7.74415,
+   "longitude": 113.21584,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -4732,96 +5776,6 @@
    "name": "Tulungagung",
    "latitude": -8.0572,
    "longitude": 111.8884,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "pasuruan",
-   "countryCode": "ID",
-   "name": "Pasuruan",
-   "latitude": -7.63996,
-   "longitude": 112.90706,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "ende",
-   "countryCode": "ID",
-   "name": "Ende",
-   "latitude": -8.8453,
-   "longitude": 121.64565,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "parepare",
-   "countryCode": "ID",
-   "name": "Parepare",
-   "latitude": -4.00571,
-   "longitude": 119.62361,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "cilacap",
-   "countryCode": "ID",
-   "name": "Cilacap",
-   "latitude": -7.7272,
-   "longitude": 109.00956,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "pematangsiantar",
-   "countryCode": "ID",
-   "name": "Pematangsiantar",
-   "latitude": 2.95886,
-   "longitude": 99.06536,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "merzouga",
-   "countryCode": "MA",
-   "name": "Merzouga",
-   "latitude": 31.09992,
-   "longitude": -4.01409,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "essaouira",
-   "countryCode": "MA",
-   "name": "Essaouira",
-   "latitude": 31.51183,
-   "longitude": -9.76209,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "ouarzazate",
-   "countryCode": "MA",
-   "name": "Ouarzazate",
-   "latitude": 30.92019,
-   "longitude": -6.91092,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "dakhla",
-   "countryCode": "MA",
-   "name": "Dakhla",
-   "latitude": 23.69407,
-   "longitude": -15.94313,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "meknes",
-   "countryCode": "MA",
-   "name": "Meknes",
-   "latitude": 33.89841,
-   "longitude": -5.53216,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -4840,87 +5794,6 @@
    "name": "Tetouan",
    "latitude": 35.56966,
    "longitude": -5.37581,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "imlil",
-   "countryCode": "MA",
-   "name": "Imlil",
-   "latitude": 31.1332,
-   "longitude": -7.9167,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "mhamid",
-   "countryCode": "MA",
-   "name": "M'Hamid El Ghizlane",
-   "latitude": 29.82733,
-   "longitude": -5.72388,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "johor-bahru",
-   "countryCode": "MY",
-   "name": "Johor Bahru",
-   "latitude": 1.4582,
-   "longitude": 103.76491,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kuantan",
-   "countryCode": "MY",
-   "name": "Kuantan",
-   "latitude": 3.79745,
-   "longitude": 103.32192,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kota-bharu",
-   "countryCode": "MY",
-   "name": "Kota Bharu",
-   "latitude": 6.12479,
-   "longitude": 102.23781,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "port-dickson",
-   "countryCode": "MY",
-   "name": "Port Dickson",
-   "latitude": 2.52625,
-   "longitude": 101.81062,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kuala-terengganu",
-   "countryCode": "MY",
-   "name": "Kuala Terengganu",
-   "latitude": 5.32965,
-   "longitude": 103.13833,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "alor-setar",
-   "countryCode": "MY",
-   "name": "Alor Setar",
-   "latitude": 6.12319,
-   "longitude": 100.3684,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "desaru",
-   "countryCode": "MY",
-   "name": "Desaru",
-   "latitude": 1.541,
-   "longitude": 104.2643,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -4961,15 +5834,6 @@
    "qa": false
   },
   {
-   "id": "miri",
-   "countryCode": "MY",
-   "name": "Miri",
-   "latitude": 4.39401,
-   "longitude": 113.98802,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "sibu",
    "countryCode": "MY",
    "name": "Sibu",
@@ -4988,83 +5852,11 @@
    "qa": false
   },
   {
-   "id": "batu-pahat",
-   "countryCode": "MY",
-   "name": "Batu Pahat",
-   "latitude": 1.84726,
-   "longitude": 102.93467,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "kinabalu-park",
    "countryCode": "MY",
    "name": "Kinabalu Park",
-   "latitude": 5.9912,
-   "longitude": 116.5978,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kuala-selangor",
-   "countryCode": "MY",
-   "name": "Kuala Selangor",
-   "latitude": 3.33146,
-   "longitude": 101.25131,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "pangkor",
-   "countryCode": "MY",
-   "name": "Pangkor Island",
-   "latitude": 4.22653,
-   "longitude": 100.56015,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "muar",
-   "countryCode": "MY",
-   "name": "Muar",
-   "latitude": 2.0425,
-   "longitude": 102.56589,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "gopeng",
-   "countryCode": "MY",
-   "name": "Gopeng",
-   "latitude": 4.47679,
-   "longitude": 101.16808,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "banting",
-   "countryCode": "MY",
-   "name": "Banting",
-   "latitude": 2.80276,
-   "longitude": 101.49568,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bintulu",
-   "countryCode": "MY",
-   "name": "Bintulu",
-   "latitude": 3.18743,
-   "longitude": 113.04728,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kluang",
-   "countryCode": "MY",
-   "name": "Kluang",
-   "latitude": 2.03224,
-   "longitude": 103.31909,
+   "latitude": 6.24707,
+   "longitude": 116.67684,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -5087,33 +5879,6 @@
    "qa": false
   },
   {
-   "id": "kangar",
-   "countryCode": "MY",
-   "name": "Kangar",
-   "latitude": 6.43893,
-   "longitude": 100.19448,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kampar",
-   "countryCode": "MY",
-   "name": "Kampar",
-   "latitude": 4.30066,
-   "longitude": 101.16145,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "chukai",
-   "countryCode": "MY",
-   "name": "Chukai",
-   "latitude": 4.21931,
-   "longitude": 103.42252,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "sitiawan",
    "countryCode": "MY",
    "name": "Sitiawan",
@@ -5132,29 +5897,11 @@
    "qa": false
   },
   {
-   "id": "dungun",
-   "countryCode": "MY",
-   "name": "Dungun",
-   "latitude": 4.7644,
-   "longitude": 103.41845,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "temerloh",
    "countryCode": "MY",
    "name": "Temerloh",
    "latitude": 3.45057,
    "longitude": 102.4191,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "mersing",
-   "countryCode": "MY",
-   "name": "Mersing",
-   "latitude": 2.42985,
-   "longitude": 103.83549,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -5168,15 +5915,6 @@
    "qa": false
   },
   {
-   "id": "merang",
-   "countryCode": "MY",
-   "name": "Merang",
-   "latitude": 5.52309,
-   "longitude": 102.94693,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "sematan",
    "countryCode": "MY",
    "name": "Sematan",
@@ -5186,92 +5924,11 @@
    "qa": false
   },
   {
-   "id": "marang",
-   "countryCode": "MY",
-   "name": "Marang",
-   "latitude": 5.20671,
-   "longitude": 103.20504,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "besut",
-   "countryCode": "MY",
-   "name": "Besut",
-   "latitude": 5.83155,
-   "longitude": 102.55848,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "labuan",
-   "countryCode": "MY",
-   "name": "Labuan",
-   "latitude": 5.31683,
-   "longitude": 115.21986,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "perhentian",
-   "countryCode": "MY",
-   "name": "Perhentian Islands",
-   "latitude": 5.90289,
-   "longitude": 102.75575,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "segamat",
    "countryCode": "MY",
    "name": "Segamat",
-   "latitude": 3.1397,
-   "longitude": 103.2489,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kulim",
-   "countryCode": "MY",
-   "name": "Kulim",
-   "latitude": 5.36638,
-   "longitude": 100.55257,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "changlun",
-   "countryCode": "MY",
-   "name": "Changlun",
-   "latitude": 6.43307,
-   "longitude": 100.43007,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kuala-kangsar",
-   "countryCode": "MY",
-   "name": "Kuala Kangsar",
-   "latitude": 4.77207,
-   "longitude": 100.94088,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "fraser-hill",
-   "countryCode": "MY",
-   "name": "Fraser's Hill",
-   "latitude": 3.71188,
-   "longitude": 101.73622,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kota-belud",
-   "countryCode": "MY",
-   "name": "Kota Belud",
-   "latitude": 6.34976,
-   "longitude": 116.42929,
+   "latitude": 2.5124,
+   "longitude": 102.81374,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -5281,51 +5938,6 @@
    "name": "Pekan",
    "latitude": 3.48955,
    "longitude": 103.3904,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "lahad-datu",
-   "countryCode": "MY",
-   "name": "Lahad Datu",
-   "latitude": 5.02157,
-   "longitude": 118.32755,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "khao-yai",
-   "countryCode": "TH",
-   "name": "Khao Yai",
-   "latitude": 14.5778,
-   "longitude": 101.4702,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "chonburi",
-   "countryCode": "TH",
-   "name": "Chonburi",
-   "latitude": 13.36621,
-   "longitude": 100.98722,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "koh-phangan",
-   "countryCode": "TH",
-   "name": "Koh Phangan",
-   "latitude": 9.75715,
-   "longitude": 100.0247,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "hat-yai",
-   "countryCode": "TH",
-   "name": "Hat Yai",
-   "latitude": 7.00746,
-   "longitude": 100.46899,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -5342,17 +5954,8 @@
    "id": "kanchanaburi",
    "countryCode": "TH",
    "name": "Kanchanaburi",
-   "latitude": 14.2753,
-   "longitude": 99.2132,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "koh-lanta",
-   "countryCode": "TH",
-   "name": "Koh Lanta",
-   "latitude": 7.53102,
-   "longitude": 99.09438,
+   "latitude": 14.02271,
+   "longitude": 99.53232,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -5360,26 +5963,8 @@
    "id": "nakhon-si-thammarat",
    "countryCode": "TH",
    "name": "Nakhon Si Thammarat",
-   "latitude": 8.7525,
-   "longitude": 99.8818,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "nan",
-   "countryCode": "TH",
-   "name": "Nan",
-   "latitude": 18.77789,
-   "longitude": 100.77373,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "koh-chang",
-   "countryCode": "TH",
-   "name": "Koh Chang",
-   "latitude": 12.10664,
-   "longitude": 102.35078,
+   "latitude": 8.4328,
+   "longitude": 99.9628,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -5396,17 +5981,8 @@
    "id": "khon-kaen",
    "countryCode": "TH",
    "name": "Khon Kaen",
-   "latitude": 16.122,
-   "longitude": 102.1868,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "khao-kho",
-   "countryCode": "TH",
-   "name": "Khao Kho",
-   "latitude": 16.64311,
-   "longitude": 101.00621,
+   "latitude": 16.43039,
+   "longitude": 102.83559,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -5420,83 +5996,11 @@
    "qa": false
   },
   {
-   "id": "korat",
-   "countryCode": "TH",
-   "name": "Korat (Nakhon Ratchasima)",
-   "latitude": 14.97494,
-   "longitude": 102.09814,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "chanthaburi",
-   "countryCode": "TH",
-   "name": "Chanthaburi",
-   "latitude": 12.60645,
-   "longitude": 102.09967,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "prachuap-khiri-khan",
-   "countryCode": "TH",
-   "name": "Prachuap Khiri Khan",
-   "latitude": 11.81671,
-   "longitude": 99.78844,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "ratchaburi",
    "countryCode": "TH",
    "name": "Ratchaburi",
-   "latitude": 13.5237,
-   "longitude": 99.2397,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "khao-lak",
-   "countryCode": "TH",
-   "name": "Khao Lak",
-   "latitude": 8.61253,
-   "longitude": 98.24192,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "pai",
-   "countryCode": "TH",
-   "name": "Pai",
-   "latitude": 19.35811,
-   "longitude": 98.44058,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "phetchaburi",
-   "countryCode": "TH",
-   "name": "Phetchaburi",
-   "latitude": 13.10529,
-   "longitude": 99.94753,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "koh-tao",
-   "countryCode": "TH",
-   "name": "Koh Tao",
-   "latitude": 10.09218,
-   "longitude": 99.83954,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "buriram",
-   "countryCode": "TH",
-   "name": "Buriram",
-   "latitude": 14.99557,
-   "longitude": 103.10792,
+   "latitude": 13.53907,
+   "longitude": 99.8197,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -5519,101 +6023,11 @@
    "qa": false
   },
   {
-   "id": "nakhon-nayok",
-   "countryCode": "TH",
-   "name": "Nakhon Nayok",
-   "latitude": 14.20365,
-   "longitude": 101.21471,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "chumphon",
-   "countryCode": "TH",
-   "name": "Chumphon",
-   "latitude": 10.49614,
-   "longitude": 99.17787,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "phang-nga",
-   "countryCode": "TH",
-   "name": "Phang Nga",
-   "latitude": 8.4612,
-   "longitude": 98.5313,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "saraburi",
    "countryCode": "TH",
    "name": "Saraburi",
    "latitude": 14.52495,
    "longitude": 100.91608,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "lampang",
-   "countryCode": "TH",
-   "name": "Lampang",
-   "latitude": 18.28995,
-   "longitude": 99.49585,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "chiang-khan",
-   "countryCode": "TH",
-   "name": "Chiang Khan",
-   "latitude": 17.89453,
-   "longitude": 101.65596,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "betong",
-   "countryCode": "TH",
-   "name": "Betong",
-   "latitude": 5.77182,
-   "longitude": 101.07152,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "nakhon-pathom",
-   "countryCode": "TH",
-   "name": "Nakhon Pathom",
-   "latitude": 13.81901,
-   "longitude": 100.06399,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "phetchabun",
-   "countryCode": "TH",
-   "name": "Phetchabun",
-   "latitude": 16.41803,
-   "longitude": 101.15568,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "phitsanulok",
-   "countryCode": "TH",
-   "name": "Phitsanulok",
-   "latitude": 16.81576,
-   "longitude": 100.26344,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "koh-phi-phi",
-   "countryCode": "TH",
-   "name": "Phi Phi Islands",
-   "latitude": 7.75224,
-   "longitude": 98.77668,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -5627,51 +6041,6 @@
    "qa": false
   },
   {
-   "id": "mae-hong-son",
-   "countryCode": "TH",
-   "name": "Mae Hong Son",
-   "latitude": 19.30151,
-   "longitude": 97.96661,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "koh-samet",
-   "countryCode": "TH",
-   "name": "Koh Samet",
-   "latitude": 12.55231,
-   "longitude": 101.44828,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "chiang-dao",
-   "countryCode": "TH",
-   "name": "Chiang Dao",
-   "latitude": 19.36957,
-   "longitude": 98.96571,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "koh-lipe",
-   "countryCode": "TH",
-   "name": "Koh Lipe",
-   "latitude": 6.48759,
-   "longitude": 99.30247,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "nakhon-phanom",
-   "countryCode": "TH",
-   "name": "Nakhon Phanom",
-   "latitude": 17.40321,
-   "longitude": 104.78529,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "sukhothai",
    "countryCode": "TH",
    "name": "Sukhothai",
@@ -5681,56 +6050,11 @@
    "qa": false
   },
   {
-   "id": "koh-kood",
-   "countryCode": "TH",
-   "name": "Koh Kood",
-   "latitude": 11.6393,
-   "longitude": 102.5491,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "lamphun",
-   "countryCode": "TH",
-   "name": "Lamphun",
-   "latitude": 18.57764,
-   "longitude": 99.0069,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "satun",
    "countryCode": "TH",
    "name": "Satun",
-   "latitude": 6.764,
-   "longitude": 99.8893,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "prachinburi",
-   "countryCode": "TH",
-   "name": "Prachinburi",
-   "latitude": 14.05415,
-   "longitude": 101.37243,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "ranong",
-   "countryCode": "TH",
-   "name": "Ranong",
-   "latitude": 9.96413,
-   "longitude": 98.634,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "loei",
-   "countryCode": "TH",
-   "name": "Loei",
-   "latitude": 17.49038,
-   "longitude": 101.72865,
+   "latitude": 6.61516,
+   "longitude": 100.06644,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -5744,56 +6068,11 @@
    "qa": false
   },
   {
-   "id": "phatthalung",
-   "countryCode": "TH",
-   "name": "Phatthalung",
-   "latitude": 7.61769,
-   "longitude": 100.08094,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "amphawa",
-   "countryCode": "TH",
-   "name": "Amphawa",
-   "latitude": 13.42504,
-   "longitude": 99.95528,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "chachoengsao",
-   "countryCode": "TH",
-   "name": "Chachoengsao",
-   "latitude": 13.68918,
-   "longitude": 101.07083,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "mae-sai",
-   "countryCode": "TH",
-   "name": "Mae Sai",
-   "latitude": 20.43977,
-   "longitude": 99.88297,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "tak",
    "countryCode": "TH",
    "name": "Tak",
-   "latitude": 16.7816,
-   "longitude": 98.768,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "lopburi",
-   "countryCode": "TH",
-   "name": "Lopburi",
-   "latitude": 14.80233,
-   "longitude": 100.61469,
+   "latitude": 16.87226,
+   "longitude": 99.12484,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -5807,33 +6086,6 @@
    "qa": false
   },
   {
-   "id": "phayao",
-   "countryCode": "TH",
-   "name": "Phayao",
-   "latitude": 19.34167,
-   "longitude": 100.18545,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "nakhon-sawan",
-   "countryCode": "TH",
-   "name": "Nakhon Sawan",
-   "latitude": 15.70578,
-   "longitude": 100.133,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "nong-khai",
-   "countryCode": "TH",
-   "name": "Nong Khai",
-   "latitude": 17.88251,
-   "longitude": 102.74823,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "surin",
    "countryCode": "TH",
    "name": "Surin",
@@ -5843,20 +6095,11 @@
    "qa": false
   },
   {
-   "id": "phrae",
-   "countryCode": "TH",
-   "name": "Phrae",
-   "latitude": 18.14177,
-   "longitude": 100.14256,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "bueng-kan",
    "countryCode": "TH",
    "name": "Bueng Kan",
-   "latitude": 18.0933,
-   "longitude": 103.8391,
+   "latitude": 18.36737,
+   "longitude": 103.65159,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -5879,24 +6122,6 @@
    "qa": false
   },
   {
-   "id": "chaiyaphum",
-   "countryCode": "TH",
-   "name": "Chaiyaphum",
-   "latitude": 15.80681,
-   "longitude": 102.0315,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kamphaeng-phet",
-   "countryCode": "TH",
-   "name": "Kamphaeng Phet",
-   "latitude": 16.3808,
-   "longitude": 99.503,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "roi-et",
    "countryCode": "TH",
    "name": "Roi Et",
@@ -5915,110 +6140,11 @@
    "qa": false
   },
   {
-   "id": "maha-sarakham",
-   "countryCode": "TH",
-   "name": "Maha Sarakham",
-   "latitude": 16.18809,
-   "longitude": 103.29873,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "khao-sok",
-   "countryCode": "TH",
-   "name": "Khao Sok",
-   "latitude": 9.06869,
-   "longitude": 98.5738,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "alanya",
-   "countryCode": "TR",
-   "name": "Alanya",
-   "latitude": 36.5219,
-   "longitude": 32.0005,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kas",
-   "countryCode": "TR",
-   "name": "Kaş",
-   "latitude": 36.19938,
-   "longitude": 29.64134,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kemer",
-   "countryCode": "TR",
-   "name": "Kemer",
-   "latitude": 36.60138,
-   "longitude": 30.56386,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "cesme",
-   "countryCode": "TR",
-   "name": "Çeşme",
-   "latitude": 38.3244,
-   "longitude": 26.30296,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "manavgat",
-   "countryCode": "TR",
-   "name": "Manavgat",
-   "latitude": 36.78701,
-   "longitude": 31.44067,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "marmaris",
-   "countryCode": "TR",
-   "name": "Marmaris",
-   "latitude": 36.85225,
-   "longitude": 28.27427,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "dalyan",
-   "countryCode": "TR",
-   "name": "Dalyan",
-   "latitude": 36.8423,
-   "longitude": 28.6493,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "rize",
    "countryCode": "TR",
    "name": "Rize",
-   "latitude": 41.0806,
-   "longitude": 40.9305,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "ayvalik",
-   "countryCode": "TR",
-   "name": "Ayvalık",
-   "latitude": 39.3181,
-   "longitude": 26.69167,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "mardin",
-   "countryCode": "TR",
-   "name": "Mardin",
-   "latitude": 37.31326,
-   "longitude": 40.73544,
+   "latitude": 41.02482,
+   "longitude": 40.51991,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -6028,87 +6154,6 @@
    "name": "Şanlıurfa",
    "latitude": 37.15962,
    "longitude": 38.79193,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "canakkale",
-   "countryCode": "TR",
-   "name": "Çanakkale",
-   "latitude": 40.14627,
-   "longitude": 26.40289,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "eskisehir",
-   "countryCode": "TR",
-   "name": "Eskişehir",
-   "latitude": 39.77439,
-   "longitude": 30.51912,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "mersin",
-   "countryCode": "TR",
-   "name": "Mersin",
-   "latitude": 36.79784,
-   "longitude": 34.62984,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "edirne",
-   "countryCode": "TR",
-   "name": "Edirne",
-   "latitude": 41.67593,
-   "longitude": 26.55872,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "gaziantep",
-   "countryCode": "TR",
-   "name": "Gaziantep",
-   "latitude": 37.06283,
-   "longitude": 37.37926,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "datca",
-   "countryCode": "TR",
-   "name": "Datça",
-   "latitude": 36.72634,
-   "longitude": 27.68739,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "dalaman",
-   "countryCode": "TR",
-   "name": "Dalaman",
-   "latitude": 36.76721,
-   "longitude": 28.80027,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "gocek",
-   "countryCode": "TR",
-   "name": "Göcek",
-   "latitude": 36.75371,
-   "longitude": 28.94229,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "didim",
-   "countryCode": "TR",
-   "name": "Didim",
-   "latitude": 37.36969,
-   "longitude": 27.26848,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -6140,15 +6185,6 @@
    "qa": false
   },
   {
-   "id": "pamukkale",
-   "countryCode": "TR",
-   "name": "Pamukkale",
-   "latitude": 37.91656,
-   "longitude": 29.12231,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "urla",
    "countryCode": "TR",
    "name": "Urla",
@@ -6158,38 +6194,11 @@
    "qa": false
   },
   {
-   "id": "konya",
-   "countryCode": "TR",
-   "name": "Konya",
-   "latitude": 37.87273,
-   "longitude": 32.49244,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "adana",
-   "countryCode": "TR",
-   "name": "Adana",
-   "latitude": 36.98636,
-   "longitude": 35.32529,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "midyat",
-   "countryCode": "TR",
-   "name": "Midyat",
-   "latitude": 37.41527,
-   "longitude": 41.37331,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
    "id": "edremit",
    "countryCode": "TR",
    "name": "Edremit",
-   "latitude": 39.2095,
-   "longitude": 27.2973,
+   "latitude": 39.59384,
+   "longitude": 27.01568,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -6199,15 +6208,6 @@
    "name": "Safranbolu",
    "latitude": 41.24567,
    "longitude": 32.69296,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kayseri",
-   "countryCode": "TR",
-   "name": "Kayseri",
-   "latitude": 38.7219,
-   "longitude": 35.48732,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
@@ -7372,12 +7372,52 @@
    "station": true
   },
   {
+   "id": "st-ghcn-GRE00155867",
+   "countryCode": "",
+   "name": "SKYROS",
+   "latitude": 38.9,
+   "longitude": 24.55,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-GRE00155874",
+   "countryCode": "",
+   "name": "TRIPOLI",
+   "latitude": 37.53,
+   "longitude": 22.4,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
    "id": "st-00017221",
    "countryCode": "",
    "name": "Cesme",
    "latitude": 38.304,
    "longitude": 26.372,
    "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-GRE00155825",
+   "countryCode": "",
+   "name": "THESSALONIKI",
+   "latitude": 40.62,
+   "longitude": 22.95,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-GRE00155839",
+   "countryCode": "",
+   "name": "KOZANI",
+   "latitude": 40.28,
+   "longitude": 21.83,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
    "qa": false,
    "station": true
   },
@@ -9308,6 +9348,26 @@
    "latitude": 42.438,
    "longitude": 19.278,
    "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-GR000016641",
+   "countryCode": "",
+   "name": "CORFU",
+   "latitude": 39.6167,
+   "longitude": 19.9167,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-GRE00155846",
+   "countryCode": "",
+   "name": "IOANNINA",
+   "latitude": 39.7,
+   "longitude": 20.82,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
    "qa": false,
    "station": true
   },
@@ -11512,21 +11572,21 @@
    "station": true
   },
   {
+   "id": "st-ghcn-GRE00155909",
+   "countryCode": "",
+   "name": "RHODOS",
+   "latitude": 36.4,
+   "longitude": 28.12,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
    "id": "st-00017298",
    "countryCode": "",
    "name": "Marmaris",
    "latitude": 36.839,
    "longitude": 28.245,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00017294",
-   "countryCode": "",
-   "name": "Dalaman",
-   "latitude": 36.772,
-   "longitude": 28.799,
    "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
    "qa": false,
    "station": true
@@ -11912,21 +11972,21 @@
    "station": true
   },
   {
+   "id": "st-ghcn-RQC00662801",
+   "countryCode": "",
+   "name": "COLOSO",
+   "latitude": 18.3808,
+   "longitude": -67.1569,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
    "id": "st-00078466",
    "countryCode": "",
    "name": "ArroyoBarril",
    "latitude": 19.201,
    "longitude": -69.433,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00078473",
-   "countryCode": "",
-   "name": "Bayaguana",
-   "latitude": 18.742,
-   "longitude": -69.631,
    "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
    "qa": false,
    "station": true
@@ -12932,6 +12992,16 @@
    "station": true
   },
   {
+   "id": "st-00078473",
+   "countryCode": "",
+   "name": "Bayaguana",
+   "latitude": 18.742,
+   "longitude": -69.631,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
    "id": "st-00085934",
    "countryCode": "",
    "name": "Carlosibanezaeropuertopuntaare",
@@ -13352,76 +13422,6 @@
    "station": true
   },
   {
-   "id": "st-00055773",
-   "countryCode": "",
-   "name": "PAGRI",
-   "latitude": 27.73,
-   "longitude": 89.08,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00067085",
-   "countryCode": "",
-   "name": "ANTANANARIVO",
-   "latitude": -18.867,
-   "longitude": 47.5,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00067083",
-   "countryCode": "",
-   "name": "IVATO",
-   "latitude": -18.8,
-   "longitude": 47.483,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00067107",
-   "countryCode": "",
-   "name": "ANTSIRABE",
-   "latitude": -19.817,
-   "longitude": 47.067,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00067012",
-   "countryCode": "",
-   "name": "NOSYBE",
-   "latitude": -13.317,
-   "longitude": 48.317,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00022301",
-   "countryCode": "",
-   "name": "Sicuani",
-   "latitude": -14.237,
-   "longitude": -71.237,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00091348",
-   "countryCode": "",
-   "name": "POHNPEI_WSO",
-   "latitude": 6.967,
-   "longitude": 158.217,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
    "id": "st-00043422",
    "countryCode": "",
    "name": "MahaIllupallama",
@@ -13552,31 +13552,21 @@
    "station": true
   },
   {
+   "id": "st-00017294",
+   "countryCode": "",
+   "name": "Dalaman",
+   "latitude": 36.772,
+   "longitude": 28.799,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
    "id": "st-00017924",
    "countryCode": "",
    "name": "Koycegiz",
    "latitude": 36.97,
    "longitude": 28.687,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00017089",
-   "countryCode": "",
-   "name": "Bayburt",
-   "latitude": 40.255,
-   "longitude": 40.221,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00017666",
-   "countryCode": "",
-   "name": "Ispir",
-   "latitude": 40.487,
-   "longitude": 41,
    "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
    "qa": false,
    "station": true
@@ -13762,51 +13752,11 @@
    "station": true
   },
   {
-   "id": "st-00037279",
-   "countryCode": "",
-   "name": "Zugdidi",
-   "latitude": 42.517,
-   "longitude": 41.883,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
    "id": "st-00040700",
    "countryCode": "",
    "name": "ParsabadAirport",
    "latitude": 39.607,
    "longitude": 47.876,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00014544",
-   "countryCode": "",
-   "name": "BUGOJNO",
-   "latitude": 44.062,
-   "longitude": 17.451,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00014542",
-   "countryCode": "",
-   "name": "Banjaluka",
-   "latitude": 44.794,
-   "longitude": 17.206,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00014537",
-   "countryCode": "",
-   "name": "SANSKI_MOST",
-   "latitude": 44.766,
-   "longitude": 16.668,
    "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
    "qa": false,
    "station": true
@@ -13922,36 +13872,6 @@
    "station": true
   },
   {
-   "id": "st-00011343",
-   "countryCode": "",
-   "name": "Sonnblick",
-   "latitude": 47.054,
-   "longitude": 12.957,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00011155",
-   "countryCode": "",
-   "name": "Feuerkogel",
-   "latitude": 47.817,
-   "longitude": 13.718,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
-   "id": "st-00011012",
-   "countryCode": "",
-   "name": "Kremsmuenster",
-   "latitude": 48.055,
-   "longitude": 14.131,
-   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
-   "qa": false,
-   "station": true
-  },
-  {
    "id": "st-00012920",
    "countryCode": "",
    "name": "Keszthely",
@@ -14037,6 +13957,1936 @@
    "name": "Lugano",
    "latitude": 46.004,
    "longitude": 8.96,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00014544",
+   "countryCode": "",
+   "name": "BUGOJNO",
+   "latitude": 44.062,
+   "longitude": 17.451,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00014542",
+   "countryCode": "",
+   "name": "Banjaluka",
+   "latitude": 44.794,
+   "longitude": 17.206,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00014537",
+   "countryCode": "",
+   "name": "SANSKI_MOST",
+   "latitude": 44.766,
+   "longitude": 16.668,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00055773",
+   "countryCode": "",
+   "name": "PAGRI",
+   "latitude": 27.73,
+   "longitude": 89.08,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00067085",
+   "countryCode": "",
+   "name": "ANTANANARIVO",
+   "latitude": -18.867,
+   "longitude": 47.5,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00067083",
+   "countryCode": "",
+   "name": "IVATO",
+   "latitude": -18.8,
+   "longitude": 47.483,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00067107",
+   "countryCode": "",
+   "name": "ANTSIRABE",
+   "latitude": -19.817,
+   "longitude": 47.067,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00067012",
+   "countryCode": "",
+   "name": "NOSYBE",
+   "latitude": -13.317,
+   "longitude": 48.317,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00022301",
+   "countryCode": "",
+   "name": "Sicuani",
+   "latitude": -14.237,
+   "longitude": -71.237,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00091348",
+   "countryCode": "",
+   "name": "POHNPEI_WSO",
+   "latitude": 6.967,
+   "longitude": 158.217,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017089",
+   "countryCode": "",
+   "name": "Bayburt",
+   "latitude": 40.255,
+   "longitude": 40.221,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017666",
+   "countryCode": "",
+   "name": "Ispir",
+   "latitude": 40.487,
+   "longitude": 41,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-GGM00037196",
+   "countryCode": "",
+   "name": "KLUHORSKIJ PEREVAL",
+   "latitude": 43.25,
+   "longitude": 41.83,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-RSM00037126",
+   "countryCode": "",
+   "name": "SHADZHATMAZ",
+   "latitude": 43.73,
+   "longitude": 42.67,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00011343",
+   "countryCode": "",
+   "name": "Sonnblick",
+   "latitude": 47.054,
+   "longitude": 12.957,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-AU000015410",
+   "countryCode": "",
+   "name": "SONNBLICK",
+   "latitude": 47.05,
+   "longitude": 12.95,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00011155",
+   "countryCode": "",
+   "name": "Feuerkogel",
+   "latitude": 47.817,
+   "longitude": 13.718,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00011012",
+   "countryCode": "",
+   "name": "Kremsmuenster",
+   "latitude": 48.055,
+   "longitude": 14.131,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00011240",
+   "countryCode": "",
+   "name": "Graz_Flughafen",
+   "latitude": 46.981,
+   "longitude": 15.44,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-SIE00115156",
+   "countryCode": "",
+   "name": "LETALISCE EDVARDA RUSJANA MARI",
+   "latitude": 46.5,
+   "longitude": 15.7,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00014026",
+   "countryCode": "",
+   "name": "MariborSlivnica",
+   "latitude": 46.48,
+   "longitude": 15.687,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-GME00126874",
+   "countryCode": "",
+   "name": "KIEFERSFELDEN-GACH",
+   "latitude": 47.6192,
+   "longitude": 12.1681,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00016033",
+   "countryCode": "",
+   "name": "Dobbiaco",
+   "latitude": 46.73,
+   "longitude": 12.22,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00011231",
+   "countryCode": "",
+   "name": "Klagenfurt",
+   "latitude": 46.648,
+   "longitude": 14.318,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00011265",
+   "countryCode": "",
+   "name": "Villacher_Alpe",
+   "latitude": 46.604,
+   "longitude": 13.673,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-GME00122962",
+   "countryCode": "",
+   "name": "GRAINET-REHBERG",
+   "latitude": 48.7903,
+   "longitude": 13.6306,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00010961",
+   "countryCode": "",
+   "name": "Zugspitze",
+   "latitude": 47.421,
+   "longitude": 10.985,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00010948",
+   "countryCode": "",
+   "name": "Oberstdorf",
+   "latitude": 47.398,
+   "longitude": 10.276,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006798",
+   "countryCode": "",
+   "name": "Scuol",
+   "latitude": 46.793,
+   "longitude": 10.283,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00016008",
+   "countryCode": "",
+   "name": "San_Valentino_alla_Muta",
+   "latitude": 46.8,
+   "longitude": 10.5,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-SIE00115206",
+   "countryCode": "",
+   "name": "RATECE-PLANICA",
+   "latitude": 46.5,
+   "longitude": 13.7,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006990",
+   "countryCode": "",
+   "name": "Vaduz",
+   "latitude": 47.127,
+   "longitude": 9.517,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006762",
+   "countryCode": "",
+   "name": "MagadinoCadenazzo",
+   "latitude": 46.16,
+   "longitude": 8.934,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006601",
+   "countryCode": "",
+   "name": "BaselBinningen",
+   "latitude": 47.541,
+   "longitude": 7.584,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00007299",
+   "countryCode": "",
+   "name": "BALE_MULHOUSE",
+   "latitude": 47.614,
+   "longitude": 7.51,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-FRE00106192",
+   "countryCode": "",
+   "name": "BASEL-MULHOUSE",
+   "latitude": 47.6142,
+   "longitude": 7.51,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006627",
+   "countryCode": "",
+   "name": "ChateaudOex",
+   "latitude": 46.48,
+   "longitude": 7.14,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006735",
+   "countryCode": "",
+   "name": "Adelboden",
+   "latitude": 46.492,
+   "longitude": 7.561,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00016090",
+   "countryCode": "",
+   "name": "Verona_Villafranca",
+   "latitude": 45.38,
+   "longitude": 10.88,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00016088",
+   "countryCode": "",
+   "name": "Brescia_Ghedi",
+   "latitude": 45.421,
+   "longitude": 10.281,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00016084",
+   "countryCode": "",
+   "name": "Piacenza",
+   "latitude": 44.909,
+   "longitude": 9.728,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006631",
+   "countryCode": "",
+   "name": "BernZollikofen",
+   "latitude": 46.991,
+   "longitude": 7.464,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006635",
+   "countryCode": "",
+   "name": "Koppigen",
+   "latitude": 47.119,
+   "longitude": 7.606,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006628",
+   "countryCode": "",
+   "name": "Plaffeien",
+   "latitude": 46.748,
+   "longitude": 7.266,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006784",
+   "countryCode": "",
+   "name": "Davos",
+   "latitude": 46.813,
+   "longitude": 9.844,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006780",
+   "countryCode": "",
+   "name": "Weissfluhjoch",
+   "latitude": 46.833,
+   "longitude": 9.806,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006785",
+   "countryCode": "",
+   "name": "Arosa",
+   "latitude": 46.793,
+   "longitude": 9.679,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006792",
+   "countryCode": "",
+   "name": "Samedan",
+   "latitude": 46.526,
+   "longitude": 9.879,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006791",
+   "countryCode": "",
+   "name": "PizCorvatsch",
+   "latitude": 46.418,
+   "longitude": 9.821,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006779",
+   "countryCode": "",
+   "name": "SeglMaria",
+   "latitude": 46.432,
+   "longitude": 9.762,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006724",
+   "countryCode": "",
+   "name": "Montana",
+   "latitude": 46.299,
+   "longitude": 7.461,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006720",
+   "countryCode": "",
+   "name": "Sion",
+   "latitude": 46.219,
+   "longitude": 7.33,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006681",
+   "countryCode": "",
+   "name": "StGallen",
+   "latitude": 47.426,
+   "longitude": 9.399,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006680",
+   "countryCode": "",
+   "name": "Saentis",
+   "latitude": 47.249,
+   "longitude": 9.343,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006621",
+   "countryCode": "",
+   "name": "Guettingen",
+   "latitude": 47.602,
+   "longitude": 9.279,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006727",
+   "countryCode": "",
+   "name": "Visp",
+   "latitude": 46.303,
+   "longitude": 7.843,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006760",
+   "countryCode": "",
+   "name": "LocarnoMonti",
+   "latitude": 46.172,
+   "longitude": 8.788,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006759",
+   "countryCode": "",
+   "name": "Cimetta",
+   "latitude": 46.201,
+   "longitude": 8.792,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00006672",
+   "countryCode": "",
+   "name": "Altdorf",
+   "latitude": 46.887,
+   "longitude": 8.622,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00062332",
+   "countryCode": "",
+   "name": "PortSaidElgamil",
+   "latitude": 31.283,
+   "longitude": 32.233,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-EG000062417",
+   "countryCode": "",
+   "name": "SIWA",
+   "latitude": 29.2,
+   "longitude": 25.3167,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00037602",
+   "countryCode": "",
+   "name": "Akhalkhalakhi",
+   "latitude": 41.4,
+   "longitude": 43.483,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096943",
+   "countryCode": "",
+   "name": "StasiunKlimatologiMalang",
+   "latitude": -7.901,
+   "longitude": 112.598,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096949",
+   "countryCode": "",
+   "name": "StasiunGeofisikaMalang",
+   "latitude": -8.15,
+   "longitude": 112.45,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096945",
+   "countryCode": "",
+   "name": "StasiunGeofisikaPasuruan",
+   "latitude": -7.704,
+   "longitude": 112.635,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096937",
+   "countryCode": "",
+   "name": "StasiunMeteorologiMaritimTanju",
+   "latitude": -7.205,
+   "longitude": 112.735,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00097182",
+   "countryCode": "",
+   "name": "StasiunMeteorologiMaritimPaote",
+   "latitude": -5.114,
+   "longitude": 119.42,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00097184",
+   "countryCode": "",
+   "name": "StasiunKlimatologiMaros",
+   "latitude": -4.931,
+   "longitude": 119.572,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096109",
+   "countryCode": "",
+   "name": "StasiunMeteorologiSultanSyarif",
+   "latitude": 0.459,
+   "longitude": 101.448,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096171",
+   "countryCode": "",
+   "name": "StasiunMeteorologiJapura",
+   "latitude": -0.33,
+   "longitude": 102.32,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096223",
+   "countryCode": "",
+   "name": "StasiunKlimatologiPalembang",
+   "latitude": -2.927,
+   "longitude": 104.772,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096221",
+   "countryCode": "",
+   "name": "StasiunMeteorologiSultanMahmud",
+   "latitude": -2.895,
+   "longitude": 104.701,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096163",
+   "countryCode": "",
+   "name": "StasiunMeteorologiMinangkabau",
+   "latitude": -0.794,
+   "longitude": 100.289,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096195",
+   "countryCode": "",
+   "name": "StasiunMeteorologiSultanThaha",
+   "latitude": -1.634,
+   "longitude": 103.64,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096685",
+   "countryCode": "",
+   "name": "StasiunMeteorologiSyamsudinNoo",
+   "latitude": -3.442,
+   "longitude": 114.754,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096687",
+   "countryCode": "",
+   "name": "StasiunKlimatologiBanjarbaru",
+   "latitude": -3.462,
+   "longitude": 114.84,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096655",
+   "countryCode": "",
+   "name": "StasiunMeteorologiTjilikRiwut",
+   "latitude": -2.22,
+   "longitude": 113.95,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096581",
+   "countryCode": "",
+   "name": "StasiunMeteorologiSupadio",
+   "latitude": -0.142,
+   "longitude": 109.45,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096583",
+   "countryCode": "",
+   "name": "StasiunKlimatologiMempawah",
+   "latitude": 0.075,
+   "longitude": 109.19,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096695",
+   "countryCode": "",
+   "name": "StasiunMeteorologiGustiSyamsir",
+   "latitude": -3.3,
+   "longitude": 116.17,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096255",
+   "countryCode": "",
+   "name": "StasiunKlimatologiBengkulu",
+   "latitude": -3.865,
+   "longitude": 102.312,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096253",
+   "countryCode": "",
+   "name": "StasiunMeteorologiFatmawatiSoe",
+   "latitude": -3.858,
+   "longitude": 102.337,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096257",
+   "countryCode": "",
+   "name": "StasiunGeofisikaKepahiang",
+   "latitude": -3.55,
+   "longitude": 102.589,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096249",
+   "countryCode": "",
+   "name": "StasiunMeteorologiHASHananjoed",
+   "latitude": -2.75,
+   "longitude": 107.75,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00060210",
+   "countryCode": "",
+   "name": "ERRACHIDIA",
+   "latitude": 31.947,
+   "longitude": -4.406,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00060096",
+   "countryCode": "",
+   "name": "DAKHLA",
+   "latitude": 23.717,
+   "longitude": -15.933,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048657",
+   "countryCode": "",
+   "name": "Kuantan",
+   "latitude": 3.772,
+   "longitude": 103.212,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048615",
+   "countryCode": "",
+   "name": "KotaBharu",
+   "latitude": 6.164,
+   "longitude": 102.301,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048583",
+   "countryCode": "",
+   "name": "Narathiwat",
+   "latitude": 6.417,
+   "longitude": 101.817,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048580",
+   "countryCode": "",
+   "name": "PattaniAirport",
+   "latitude": 6.783,
+   "longitude": 101.15,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096491",
+   "countryCode": "",
+   "name": "Sandakan",
+   "latitude": 5.899,
+   "longitude": 118.066,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096481",
+   "countryCode": "",
+   "name": "Tawau",
+   "latitude": 4.316,
+   "longitude": 118.119,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096421",
+   "countryCode": "",
+   "name": "Sibu",
+   "latitude": 2.25,
+   "longitude": 111.967,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096441",
+   "countryCode": "",
+   "name": "Bintulu",
+   "latitude": 3.12,
+   "longitude": 113.025,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00096509",
+   "countryCode": "",
+   "name": "StasiunMeteorologiJuwata",
+   "latitude": 3.33,
+   "longitude": 117.57,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048430",
+   "countryCode": "",
+   "name": "PrachinBuri",
+   "latitude": 14.058,
+   "longitude": 101.369,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048439",
+   "countryCode": "",
+   "name": "KabinBuri",
+   "latitude": 13.983,
+   "longitude": 101.707,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048434",
+   "countryCode": "",
+   "name": "ChokChai",
+   "latitude": 14.719,
+   "longitude": 102.169,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048459",
+   "countryCode": "",
+   "name": "ChonBuri",
+   "latitude": 13.367,
+   "longitude": 100.983,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048457",
+   "countryCode": "",
+   "name": "PilotStation",
+   "latitude": 13.377,
+   "longitude": 100.599,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048478",
+   "countryCode": "",
+   "name": "Rayong",
+   "latitude": 12.632,
+   "longitude": 101.344,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048450",
+   "countryCode": "",
+   "name": "KanchanaBuri",
+   "latitude": 14.023,
+   "longitude": 99.536,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048421",
+   "countryCode": "",
+   "name": "ThongPhaphum",
+   "latitude": 14.742,
+   "longitude": 98.636,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048567",
+   "countryCode": "",
+   "name": "TrangAirport",
+   "latitude": 7.517,
+   "longitude": 99.617,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048331",
+   "countryCode": "",
+   "name": "Nan",
+   "latitude": 18.78,
+   "longitude": 100.778,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048330",
+   "countryCode": "",
+   "name": "Phrae",
+   "latitude": 18.167,
+   "longitude": 100.167,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048480",
+   "countryCode": "",
+   "name": "ChanthaBuri",
+   "latitude": 12.617,
+   "longitude": 102.113,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048501",
+   "countryCode": "",
+   "name": "Trad",
+   "latitude": 11.767,
+   "longitude": 102.883,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048532",
+   "countryCode": "",
+   "name": "Ranong",
+   "latitude": 9.983,
+   "longitude": 98.617,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048403",
+   "countryCode": "",
+   "name": "Chaiyaphum",
+   "latitude": 15.8,
+   "longitude": 102.033,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048381",
+   "countryCode": "",
+   "name": "KhonKaen",
+   "latitude": 16.461,
+   "longitude": 102.79,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048382",
+   "countryCode": "",
+   "name": "Mahasarakham",
+   "latitude": 16.247,
+   "longitude": 103.068,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048379",
+   "countryCode": "",
+   "name": "Phetchabun",
+   "latitude": 16.433,
+   "longitude": 101.15,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048374",
+   "countryCode": "",
+   "name": "LomSak",
+   "latitude": 16.774,
+   "longitude": 101.249,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048378",
+   "countryCode": "",
+   "name": "Phitsanulok",
+   "latitude": 16.795,
+   "longitude": 100.279,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048431",
+   "countryCode": "",
+   "name": "NakhonRatchasima",
+   "latitude": 14.968,
+   "longitude": 102.086,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048436",
+   "countryCode": "",
+   "name": "NangRong",
+   "latitude": 14.583,
+   "longitude": 102.8,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048108",
+   "countryCode": "",
+   "name": "Dawei",
+   "latitude": 14.1,
+   "longitude": 98.217,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048561",
+   "countryCode": "",
+   "name": "TakuaPa",
+   "latitude": 8.684,
+   "longitude": 98.252,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048300",
+   "countryCode": "",
+   "name": "MaeHongSon",
+   "latitude": 19.299,
+   "longitude": 97.976,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048432",
+   "countryCode": "",
+   "name": "Surin",
+   "latitude": 14.883,
+   "longitude": 103.5,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048416",
+   "countryCode": "",
+   "name": "ThaTum",
+   "latitude": 15.317,
+   "longitude": 103.683,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048407",
+   "countryCode": "",
+   "name": "UbonRatchathani",
+   "latitude": 15.25,
+   "longitude": 104.867,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048955",
+   "countryCode": "",
+   "name": "Pakse",
+   "latitude": 15.12,
+   "longitude": 105.856,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048112",
+   "countryCode": "",
+   "name": "Kawthong",
+   "latitude": 9.967,
+   "longitude": 98.583,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048353",
+   "countryCode": "",
+   "name": "Loei",
+   "latitude": 17.45,
+   "longitude": 101.733,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048413",
+   "countryCode": "",
+   "name": "WichianBuri",
+   "latitude": 15.657,
+   "longitude": 101.108,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048380",
+   "countryCode": "",
+   "name": "KamphaengPhet",
+   "latitude": 16.487,
+   "longitude": 99.527,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048351",
+   "countryCode": "",
+   "name": "Uttaradit",
+   "latitude": 17.617,
+   "longitude": 100.1,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048075",
+   "countryCode": "",
+   "name": "Loikaw",
+   "latitude": 19.683,
+   "longitude": 97.217,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048357",
+   "countryCode": "",
+   "name": "NakhonPhanom",
+   "latitude": 17.411,
+   "longitude": 104.783,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048946",
+   "countryCode": "",
+   "name": "Thakhek",
+   "latitude": 17.243,
+   "longitude": 104.485,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048356",
+   "countryCode": "",
+   "name": "SakonNakhon",
+   "latitude": 17.15,
+   "longitude": 104.133,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048376",
+   "countryCode": "",
+   "name": "Tak",
+   "latitude": 16.878,
+   "longitude": 99.143,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048060",
+   "countryCode": "",
+   "name": "Kengtung",
+   "latitude": 21.3,
+   "longitude": 99.617,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048375",
+   "countryCode": "",
+   "name": "MaeSot",
+   "latitude": 16.659,
+   "longitude": 98.551,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048377",
+   "countryCode": "",
+   "name": "BhumibolDam",
+   "latitude": 17.244,
+   "longitude": 99.003,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048418",
+   "countryCode": "",
+   "name": "BuaChum",
+   "latitude": 15.267,
+   "longitude": 101.187,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048400",
+   "countryCode": "",
+   "name": "NakhonSawan",
+   "latitude": 15.672,
+   "longitude": 100.132,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048385",
+   "countryCode": "",
+   "name": "Umphang",
+   "latitude": 16.025,
+   "longitude": 98.864,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048405",
+   "countryCode": "",
+   "name": "RoiEt",
+   "latitude": 16.02,
+   "longitude": 103.744,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00048390",
+   "countryCode": "",
+   "name": "Kalasin",
+   "latitude": 16.332,
+   "longitude": 103.588,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017310",
+   "countryCode": "",
+   "name": "Alanya",
+   "latitude": 36.551,
+   "longitude": 31.98,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017974",
+   "countryCode": "",
+   "name": "Gazipasa",
+   "latitude": 36.271,
+   "longitude": 32.304,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017380",
+   "countryCode": "",
+   "name": "Kas",
+   "latitude": 36.2,
+   "longitude": 29.65,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017970",
+   "countryCode": "",
+   "name": "KaleDemre",
+   "latitude": 36.242,
+   "longitude": 29.979,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017375",
+   "countryCode": "",
+   "name": "Finike",
+   "latitude": 36.303,
+   "longitude": 30.146,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017952",
+   "countryCode": "",
+   "name": "Elmali",
+   "latitude": 36.737,
+   "longitude": 29.912,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017292",
+   "countryCode": "",
+   "name": "Mugla",
+   "latitude": 37.209,
+   "longitude": 28.367,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017628",
+   "countryCode": "",
+   "name": "RizePazar",
+   "latitude": 41.178,
+   "longitude": 40.899,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017175",
+   "countryCode": "",
+   "name": "Ayvalik",
+   "latitude": 39.311,
+   "longitude": 26.686,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-ghcn-GRE00155853",
+   "countryCode": "",
+   "name": "MITILINI",
+   "latitude": 39.06,
+   "longitude": 26.6,
+   "coordinateSource": "NOAA GHCN-Daily station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017722",
+   "countryCode": "",
+   "name": "Burhaniye",
+   "latitude": 39.498,
+   "longitude": 26.976,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017275",
+   "countryCode": "",
+   "name": "Mardin",
+   "latitude": 37.31,
+   "longitude": 40.728,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00040001",
+   "countryCode": "",
+   "name": "KAMISHLI",
+   "latitude": 37.056,
+   "longitude": 41.228,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017282",
+   "countryCode": "",
+   "name": "Batman",
+   "latitude": 37.864,
+   "longitude": 41.156,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017270",
+   "countryCode": "",
+   "name": "Sanliurfa",
+   "latitude": 37.161,
+   "longitude": 38.786,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017980",
+   "countryCode": "",
+   "name": "Akcakale",
+   "latitude": 36.728,
+   "longitude": 38.947,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017910",
+   "countryCode": "",
+   "name": "Kahta",
+   "latitude": 37.792,
+   "longitude": 38.616,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017112",
+   "countryCode": "",
+   "name": "Canakkale",
+   "latitude": 40.141,
+   "longitude": 26.399,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017110",
+   "countryCode": "",
+   "name": "Gokceada",
+   "latitude": 40.191,
+   "longitude": 25.907,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017111",
+   "countryCode": "",
+   "name": "Bozcaada",
+   "latitude": 39.833,
+   "longitude": 26.073,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017126",
+   "countryCode": "",
+   "name": "Eskisehir_Bolge",
+   "latitude": 39.766,
+   "longitude": 30.55,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017155",
+   "countryCode": "",
+   "name": "Kutahya",
+   "latitude": 39.417,
+   "longitude": 29.989,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017120",
+   "countryCode": "",
+   "name": "Bilecik",
+   "latitude": 40.141,
+   "longitude": 29.977,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017340",
+   "countryCode": "",
+   "name": "Mersin",
+   "latitude": 36.781,
+   "longitude": 34.603,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017958",
+   "countryCode": "",
+   "name": "Erdemli",
+   "latitude": 36.627,
+   "longitude": 34.338,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017936",
+   "countryCode": "",
+   "name": "Karaisali",
+   "latitude": 37.251,
+   "longitude": 35.063,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017050",
+   "countryCode": "",
+   "name": "Edirne",
+   "latitude": 41.677,
+   "longitude": 26.551,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017608",
+   "countryCode": "",
+   "name": "Uzunkopru",
+   "latitude": 41.272,
+   "longitude": 26.706,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017052",
+   "countryCode": "",
+   "name": "Kirklareli",
+   "latitude": 41.738,
+   "longitude": 27.218,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017261",
+   "countryCode": "",
+   "name": "Gaziantep",
+   "latitude": 37.059,
+   "longitude": 37.351,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017262",
+   "countryCode": "",
+   "name": "Kilis",
+   "latitude": 36.709,
+   "longitude": 37.112,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017966",
+   "countryCode": "",
+   "name": "Birecik",
+   "latitude": 37.014,
+   "longitude": 37.971,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017030",
+   "countryCode": "",
+   "name": "Samsun_Bolge",
+   "latitude": 41.344,
+   "longitude": 36.256,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017622",
+   "countryCode": "",
+   "name": "Bafra",
+   "latitude": 41.551,
+   "longitude": 35.925,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017085",
+   "countryCode": "",
+   "name": "Amasya",
+   "latitude": 40.667,
+   "longitude": 35.835,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017172",
+   "countryCode": "",
+   "name": "Van_Bolge",
+   "latitude": 38.469,
+   "longitude": 43.346,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017812",
+   "countryCode": "",
+   "name": "Ozalp",
+   "latitude": 38.657,
+   "longitude": 43.977,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017784",
+   "countryCode": "",
+   "name": "Ercis",
+   "latitude": 39.02,
+   "longitude": 43.338,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017237",
+   "countryCode": "",
+   "name": "Denizli",
+   "latitude": 37.762,
+   "longitude": 29.092,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017824",
+   "countryCode": "",
+   "name": "Guney",
+   "latitude": 38.151,
+   "longitude": 29.059,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017890",
+   "countryCode": "",
+   "name": "Acipayam",
+   "latitude": 37.434,
+   "longitude": 29.35,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017244",
+   "countryCode": "",
+   "name": "KonyaHavalimani",
+   "latitude": 37.984,
+   "longitude": 32.574,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017900",
+   "countryCode": "",
+   "name": "Cumra",
+   "latitude": 37.566,
+   "longitude": 32.79,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017832",
+   "countryCode": "",
+   "name": "Ilgin",
+   "latitude": 38.276,
+   "longitude": 31.894,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017351",
+   "countryCode": "",
+   "name": "Adana_Bolge",
+   "latitude": 37.004,
+   "longitude": 35.344,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017960",
+   "countryCode": "",
+   "name": "Ceyhan",
+   "latitude": 37.015,
+   "longitude": 35.796,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017742",
+   "countryCode": "",
+   "name": "Bergama",
+   "latitude": 39.11,
+   "longitude": 27.171,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017180",
+   "countryCode": "",
+   "name": "Dikili",
+   "latitude": 39.074,
+   "longitude": 26.888,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017077",
+   "countryCode": "",
+   "name": "Karabuk",
+   "latitude": 41.233,
+   "longitude": 32.629,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017020",
+   "countryCode": "",
+   "name": "Bartin",
+   "latitude": 41.625,
+   "longitude": 32.357,
+   "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
+   "qa": false,
+   "station": true
+  },
+  {
+   "id": "st-00017604",
+   "countryCode": "",
+   "name": "Cide",
+   "latitude": 41.882,
+   "longitude": 32.948,
    "coordinateSource": "WMO 1991–2020 normals station position (calibration point)",
    "qa": false,
    "station": true
