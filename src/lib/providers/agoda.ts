@@ -267,7 +267,22 @@ const cacheKey = (kind: string, ids: string, q: AgodaQuery) =>
 export async function agodaHotelRates(ids: number[], q: AgodaQuery): Promise<AgodaRate[] | null> {
   const list = [...new Set(ids)].slice(0, 30);
   if (!list.length || !agodaConfigured()) return null;
-  return cachedJson(cacheKey("h", list.join(","), q), 1800, () => search({ hotelId: list }, q));
+  return cachedJson(cacheKey("h", list.join(","), q), 1800, () => ratesSplit(list, q));
+}
+
+/**
+ * One listing Agoda no longer sells (a twin, a closed hotel) can make the
+ * whole batch answer «no result» (911): Lafif Al-Khaldia had its rate alone
+ * and none beside two such ids (29 Nov). An empty batch is asked again in
+ * halves, three levels at most (≤ 15 calls for a page of 30; single
+ * hotels for a few ids) — only when the whole batch came back empty.
+ */
+async function ratesSplit(ids: number[], q: AgodaQuery, depth = 0): Promise<AgodaRate[] | null> {
+  const got = await search({ hotelId: ids }, q);
+  if (got === null || got.length || ids.length < 2 || depth >= 3) return got;
+  const mid = Math.ceil(ids.length / 2);
+  const [a, b] = await Promise.all([ratesSplit(ids.slice(0, mid), q, depth + 1), ratesSplit(ids.slice(mid), q, depth + 1)]);
+  return a === null && b === null ? null : [...(a ?? []), ...(b ?? [])];
 }
 
 /** A city's hotels at Agoda (at most 30, Agoda's limit), 30 min cache. */
