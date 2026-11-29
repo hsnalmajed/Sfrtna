@@ -1167,6 +1167,7 @@ const en = {
     moreHotelsLater: "No more pages right now. Every hotel in the city is in the list below.",
     allHotelsTitle: "Every hotel and apartment in {city}",
     agodaPinned: "The hotel you searched for — on Agoda",
+    agodaCompare: "Compare prices on every site",
     agodaTitle: "Every Agoda hotel in {city}",
     agodaSub: "{n} places to stay · live Agoda price per night before taxes and fees",
     agodaSearch: "Search by hotel name, Arabic or English",

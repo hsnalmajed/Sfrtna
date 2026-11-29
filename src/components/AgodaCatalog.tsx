@@ -65,6 +65,7 @@ export default function AgodaCatalog({
   locale,
   lead = false,
   onFirstPage,
+  compare,
 }: {
   /** One of our cities… */
   citySlug?: string;
@@ -84,6 +85,8 @@ export default function AgodaCatalog({
   lead?: boolean;
   /** First page answered: whether any hotel has a live price (else the page asks Google). */
   onFirstPage?: (priced: boolean) => void;
+  /** Link to a hotel's «price on every site» page (English name, shown name). */
+  compare?: (name: string, label: string) => string;
 }) {
   const t = useDictionary().hotelResults;
   const [query, setQuery] = useState("");
@@ -199,7 +202,7 @@ export default function AgodaCatalog({
       {first && first.matching === 0 && <p className="mt-4 text-sm text-navy-600">{t.agodaNone}</p>}
       <ul className="mt-4 grid gap-3">
         {shown.map((h) => (
-          <AgodaRow key={h.id} h={h} citySlug={citySlug ?? ""} locale={locale} t={t} />
+          <AgodaRow key={h.id} h={h} citySlug={citySlug ?? ""} locale={locale} t={t} compare={compare} />
         ))}
       </ul>
       {loading && <p className="mt-3 text-center text-sm text-navy-600">{t.agodaLoading}</p>}
@@ -218,7 +221,7 @@ export default function AgodaCatalog({
 
 type T = ReturnType<typeof useDictionary>["hotelResults"];
 
-function AgodaRow({ h, citySlug, locale, t }: { h: AgodaCard; citySlug: string; locale: "ar" | "en"; t: T }) {
+function AgodaRow({ h, citySlug, locale, t, compare }: { h: AgodaCard; citySlug: string; locale: "ar" | "en"; t: T; compare?: (name: string, label: string) => string }) {
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState<AgodaInfo | null>(null);
   const name = locale === "ar" && h.nameAr ? h.nameAr : h.name;
@@ -288,6 +291,13 @@ function AgodaRow({ h, citySlug, locale, t }: { h: AgodaCard; citySlug: string; 
         >
           {h.perNight !== null ? t.agodaView : t.agodaCheck}
         </a>
+        {/* The same hotel's price on every site that sells it (one more
+            search, only when asked): the traveller compares, not one site. */}
+        {compare && (
+          <a href={compare(h.name, name)} className="inline-flex min-h-11 items-center rounded-xl bg-navy-900 px-4 text-sm font-extrabold text-white hover:bg-navy-800">
+            {t.agodaCompare}
+          </a>
+        )}
         <button type="button" onClick={() => void toggle()} aria-expanded={open} className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-bold text-navy-800 hover:bg-navy-50">
           {open ? t.agodaHide : t.agodaDetails}
         </button>
@@ -347,6 +357,7 @@ export function AgodaPinned({
   rooms,
   locale,
   onFound,
+  compare,
 }: {
   name: string;
   citySlug: string;
@@ -357,6 +368,7 @@ export function AgodaPinned({
   rooms: number;
   locale: "ar" | "en";
   onFound?: (found: boolean) => void;
+  compare?: (name: string, label: string) => string;
 }) {
   const t = useDictionary().hotelResults;
   const url = useMemo(() => {
@@ -434,6 +446,7 @@ export function AgodaPinned({
             citySlug={citySlug}
             locale={locale}
             t={t}
+            compare={compare}
           />
         ))}
       </ul>

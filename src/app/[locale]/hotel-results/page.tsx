@@ -101,6 +101,22 @@ function HotelResultsContent() {
     return `/${locale}/hotel-results?${p.toString()}`;
   }, [sp, locale]);
   const onListDown = useCallback(() => setListDown(true), []);
+  // An Agoda card's «compare on every site»: that hotel's own page (every
+  // site's price for these dates and party), same as a hotel searched by name.
+  const compareHref = useCallback(
+    (name: string, shown: string) => {
+      const city = mode === "known" ? hotelArea : query;
+      const slug = mode === "known" ? (hcity ?? findHotelCity(hotelArea)?.slug) : findHotelCity(query)?.slug;
+      const p = new URLSearchParams({ hmode: "known", hotel: name, label: shown, hotelArea: city, areaLabel: (mode === "known" ? areaLabel : label) || city, open: "1" });
+      if (slug) p.set("hcity", slug);
+      for (const k of ["checkIn", "checkOut", "adults", "childrenAges", "infants", "rooms", "currency"]) {
+        const v = sp.get(k);
+        if (v) p.set(k, v);
+      }
+      return `/${locale}/hotel-results?${p.toString()}`;
+    },
+    [mode, hotelArea, query, hcity, areaLabel, label, sp, locale],
+  );
   const nights = complete ? nightsBetween(checkIn, checkOut) : 0;
   const listCommon = useMemo(
     () => ({
@@ -284,6 +300,7 @@ function HotelResultsContent() {
                 rooms={rooms}
                 locale={locale}
                 onFound={onPinned}
+                compare={compareHref}
               />
             )}
             {hotelListFirst && !listDown ? (
@@ -312,6 +329,7 @@ function HotelResultsContent() {
                     childrenAges={share.childrenAges}
                     rooms={rooms}
                     locale={locale}
+                    compare={compareHref}
                   />
                 )}
               </>
@@ -369,6 +387,7 @@ function HotelResultsContent() {
                     locale={locale}
                     lead
                     onFirstPage={onAgodaCity}
+                    compare={compareHref}
                   />
                 )}
                 {/* Google's list only when our partners have nothing priced
