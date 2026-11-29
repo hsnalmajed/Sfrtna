@@ -131,11 +131,11 @@ files). listing.json 1.0.1: subtitles, keywords (≤100), What's New, no
 booking wording. Site LIVE (checked by `app-links-check.yml`): Smart App
 Banner meta on every page, footer = Apple's official badge
 (`apple-badges.yml` → public/badges) → id6828197852, no store buttons in
-the apps, no 2nd install bar in iPhone Safari. **Left:** (1) owner's choice:
-run `ios-store.yml` (creates 1.0.1, fills texts + images + build 64) or
-do it by hand in the mail chat; then Age Rating questions + submit (owner).
-(2) owner checks the Safari banner on his iPhone. (3) owner decision: the
-site still says «من الميزانية إلى الحجز» / tab «احجز» (in the shots too).
+the apps, no 2nd install bar in iPhone Safari. **29 Nov 16:50: `ios-store.yml` DONE** — version 1.0.1 created in App Store
+Connect: texts, subtitles, keywords, age rating, category, 9 images per
+language (+ «خريطتي», art order = SHOTS list in store-art.py), build 64
+attached. **Left (owner):** Add for Review → Submit; check the Safari
+banner on his iPhone; decide on «من الميزانية إلى الحجز» / tab «احجز».
 
 **NOW (owner 28 Nov) — finish AGODA 100%, then the next company the same way
 (direct first; order in INBOX «28 Nov 04:40»).** Done 28 Nov: Agoda Partners
