@@ -16,17 +16,24 @@ jobs:
       - name: Download
         run: |
           mkdir -p public/badges
-          for l in ar-sa:ar en-us:en; do
-            src=${l%%:*}; dst=${l#*:}
-            ok=
-            for u in "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/$src" \
-                     "https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/$src" \
-                     "https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/$src"; do
-              curl -fsSL -m 30 "$u" -o "public/badges/app-store-$dst.svg" && head -c 300 "public/badges/app-store-$dst.svg" | grep -q "<svg" && { ok=1; echo "::notice::$dst from $u"; break; }
+          # Arabic: Apple's code for it is not certain, so each is tried and
+          # an English (US-UK) answer is refused.
+          get() {  # get <file> <english ok: 1|0> <codes…>
+            f=$1; en=$2; shift 2
+            for c in "$@"; do
+              for u in "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/$c" \
+                       "https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/$c"; do
+                curl -fsSL -m 30 "$u" -o "$f" 2>/dev/null || continue
+                head -c 400 "$f" | grep -q "<svg" || continue
+                t=$(grep -o "<title>[^<]*" "$f" | head -1)
+                if [ "$en" = 0 ] && echo "$t" | grep -q "US-UK"; then continue; fi
+                echo "::notice::$f from $u ($t)"; return 0
+              done
             done
-            [ -n "$ok" ] || { echo "::error::no badge for $src"; exit 1; }
-            echo "::notice::$dst $(wc -c < public/badges/app-store-$dst.svg) bytes"
-          done
+            rm -f "$f"; echo "::error::no badge for $f"; return 1
+          }
+          get public/badges/app-store-en.svg 1 en-us
+          get public/badges/app-store-ar.svg 0 ar ar-ar ar-sa ar-ae ar-eg ar-xa
       - name: Commit
         run: |
           git add public/badges
