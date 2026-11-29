@@ -657,7 +657,7 @@ export const CITY_NEAR_AIRPORTS: Record<string, NearAirport[]> = {
   "tromso": [["TOS", 4, "مطار ترومسو", "Tromsø Airport"], ["EVE", 158, "مطار هارستاد/نارفيك", "Harstad/Narvik Airport"]],
   "tulungagung": [["DHX", 35, "مطار كيديري", "Dhoho International Airport"], ["MLG", 92, "مطار مالانغ", "Abdul Rachman Saleh Airport"]],
   "tunis": [["TUN", 7, "مطار تونس قرطاج الدولي", "Tunis Carthage International Airport"], ["NBE", 84, "مطار الحمامات الدولي", "Enfidha - Hammamet International Airport"]],
-  "turracher-hoehe": [["KLU", 47, "مطار كلاغنفورت", "Klagenfurt Airport"], ["LJU", 89, "مطار ليوبليانا", "Ljubljana Jože Pučnik Airport"]],
+  "turracher-hoehe": [["KLU", 46, "مطار كلاغنفورت", "Klagenfurt Airport"], ["LJU", 89, "مطار ليوبليانا", "Ljubljana Jože Pučnik Airport"]],
   "ubon-ratchathani": [["UBP", 3, "مطار أوبون راتشاثاني", "Ubon Ratchathani Airport"], ["PKZ", 99, "مطار باكسي", "Pakse International Airport"]],
   "ubud": [["DPS", 27, "مطار نغوراه راي الدولي", "Denpasar I Gusti Ngurah Rai International Airport"], ["LOP", 116, "مطار لومبوك الدولي", "Lombok International Airport"]],
   "udon-thani": [["UTH", 2, "مطار أودون ثاني", "Udon Thani International Airport"], ["VTE", 68, "مطار فينتيان الدولي", "Wattay International Airport"]],

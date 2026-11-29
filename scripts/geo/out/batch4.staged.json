@@ -687,20 +687,20 @@
    "nameEn": "Turracher Höhe",
    "wikiTitle": "Turracher Höhe",
    "flags": [],
-   "lat": 46.9155,
-   "lon": 13.87466,
+   "lat": 46.91317,
+   "lon": 13.87645,
    "geocode": "Turracher Höhe, Reichenau, Bezirk Feldkirchen, Carinthia, 9565, Austria",
    "agoda": {
     "cityId": 71794,
     "lat": 46.9251,
     "lon": 13.8708,
     "hotels": 32,
-    "geocodeKm": 1.1
+    "geocodeKm": 1.4
    },
    "airport": {
     "iata": "KLU",
     "name": "Klagenfurt Airport",
-    "km": 47,
+    "km": 46,
     "source": "nearest-airport rule",
     "lat": 46.642502,
     "lon": 14.3377,
@@ -710,7 +710,7 @@
     {
      "iata": "KLU",
      "name": "Klagenfurt Airport",
-     "km": 47,
+     "km": 46,
      "type": "large_airport"
     },
     {
@@ -1487,9 +1487,7 @@
    "nameAr": "واحة سيوة",
    "nameEn": "Siwa Oasis",
    "wikiTitle": "Siwa Oasis",
-   "flags": [
-    "gateway 287 km away"
-   ],
+   "flags": [],
    "lat": 29.20347,
    "lon": 25.51923,
    "geocode": "Siwa Oasis, Matruh, Egypt",
@@ -1522,6 +1520,10 @@
      "km": 342,
      "type": "large_airport"
     }
+   ],
+   "reviewedFlags": [
+    "gateway 287 km away",
+    "Siwa's own airport has no scheduled flights; Marsa Matruh is the nearest with flights (checked 29 Nov)"
    ]
   },
   "sidi-abdel-rahman": {
@@ -8762,9 +8764,7 @@
    "nameAr": "أوثاي ثاني",
    "nameEn": "Uthai Thani",
    "wikiTitle": "Uthai Thani",
-   "flags": [
-    "gateway 158 km away"
-   ],
+   "flags": [],
    "lat": 15.38234,
    "lon": 100.02805,
    "geocode": "Uthai Thani, Mueang Uthai Thani District, Uthai Thani Province, 61000, Thailand",
@@ -8797,6 +8797,10 @@
      "km": 175,
      "type": "large_airport"
     }
+   ],
+   "reviewedFlags": [
+    "gateway 158 km away",
+    "no airport nearer with scheduled flights (checked 29 Nov)"
    ]
   },
   "phayao": {
@@ -9942,9 +9946,7 @@
    "nameAr": "أدرنة",
    "nameEn": "Edirne",
    "wikiTitle": "Edirne",
-   "flags": [
-    "gateway 186 km away"
-   ],
+   "flags": [],
    "lat": 41.67593,
    "lon": 26.55872,
    "geocode": "Edirne Merkez, Edirne, Marmara Region, Turkey",
@@ -9977,6 +9979,10 @@
      "km": 127,
      "type": "large_airport"
     }
+   ],
+   "reviewedFlags": [
+    "gateway 186 km away",
+    "Istanbul is Edirne's usual airport; Tekirdağ has almost no flights (checked 29 Nov)"
    ]
   },
   "gaziantep": {
@@ -10621,9 +10627,5 @@
    ]
   }
  },
- "review": [
-  "siwa",
-  "uthai-thani",
-  "edirne"
- ]
+ "review": []
 }
