@@ -150,8 +150,7 @@ jobs:
           shot store-6-map 40 -sfrPath "/ar/maps/TR/istanbul" -sfrDo "scroll:.leaflet-container"
           shot store-7-discover 35 -sfrPath "$DISCOVER"
           shot store-8-seasons 25 -sfrPath "/ar/seasons"
-          shot store-9-visa 25 -sfrPath "/ar/visa/TR"
-          shot store-10-currency 25 -sfrPath "/ar/currency"
+          shot store-9-mymap 30 -sfrPath "/ar/my-map"
           shot store-en-1-home 14 -sfrPath "/en"
           shot store-en-2-flights 90 -sfrPath "$(en "$FLIGHTS")"
           shot store-en-3-hotels 40 -sfrPath "$(en "$HOTELS" | sed 's/label=[^&]*/label=Istanbul/')"
@@ -160,6 +159,7 @@ jobs:
           shot store-en-6-map 40 -sfrPath "/en/maps/TR/istanbul" -sfrDo "scroll:.leaflet-container"
           shot store-en-7-discover 35 -sfrPath "$(en "$DISCOVER")"
           shot store-en-8-seasons 25 -sfrPath "/en/seasons"
+          shot store-en-9-mymap 30 -sfrPath "/en/my-map"
           shot check-partner 40 -sfrPath "$HOTELS" -sfrDo partner
           shot check-print 20 -sfrPath "/ar" -sfrDo print
           shot check-share 20 -sfrPath "/ar" -sfrDo share
