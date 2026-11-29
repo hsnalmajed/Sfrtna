@@ -687,20 +687,20 @@
    "nameEn": "Turracher Höhe",
    "wikiTitle": "Turracher Höhe",
    "flags": [],
-   "lat": 46.9155,
-   "lon": 13.87466,
+   "lat": 46.91317,
+   "lon": 13.87645,
    "geocode": "Turracher Höhe, Reichenau, Bezirk Feldkirchen, Carinthia, 9565, Austria",
    "agoda": {
     "cityId": 71794,
     "lat": 46.9251,
     "lon": 13.8708,
     "hotels": 32,
-    "geocodeKm": 1.1
+    "geocodeKm": 1.4
    },
    "airport": {
     "iata": "KLU",
     "name": "Klagenfurt Airport",
-    "km": 47,
+    "km": 46,
     "source": "nearest-airport rule",
     "lat": 46.642502,
     "lon": 14.3377,
@@ -710,7 +710,7 @@
     {
      "iata": "KLU",
      "name": "Klagenfurt Airport",
-     "km": 47,
+     "km": 46,
      "type": "large_airport"
     },
     {
@@ -1488,7 +1488,9 @@
    "nameAr": "واحة سيوة",
    "nameEn": "Siwa Oasis",
    "wikiTitle": "Siwa Oasis",
-   "flags": [],
+   "flags": [
+    "gateway 287 km away"
+   ],
    "lat": 29.20347,
    "lon": 25.51923,
    "geocode": "Siwa Oasis, Matruh, Egypt",
@@ -1498,6 +1500,15 @@
     "lon": 25.527,
     "hotels": 38,
     "geocodeKm": 1.1
+   },
+   "airport": {
+    "iata": "MUH",
+    "name": "Mersa Matruh International Airport",
+    "km": 287,
+    "source": "owner list, confirmed in OurAirports",
+    "lat": 31.324313,
+    "lon": 27.22227,
+    "type": "large_airport"
    },
    "nearAirports": [
     {
@@ -2569,6 +2580,15 @@
     "lon": 103.4561,
     "hotels": 183,
     "geocodeKm": 16.9
+   },
+   "airport": {
+    "iata": "DJB",
+    "name": "Sultan Thaha Airport",
+    "km": 4,
+    "source": "owner list, confirmed in OurAirports",
+    "lat": -1.638685,
+    "lon": 103.645063,
+    "type": "small_airport"
    },
    "nearAirports": [
     {
@@ -3763,6 +3783,15 @@
     "hotels": 68,
     "geocodeKm": 21.0
    },
+   "airport": {
+    "iata": "TJQ",
+    "name": "H A S Hanandjoeddin International Airport",
+    "km": 19,
+    "source": "owner list, confirmed in OurAirports",
+    "lat": -2.744109,
+    "lon": 107.754535,
+    "type": "small_airport"
+   },
    "nearAirports": [
     {
      "iata": "PGK",
@@ -4037,6 +4066,15 @@
     "lon": 121.6556,
     "hotels": 52,
     "geocodeKm": 7.1
+   },
+   "airport": {
+    "iata": "ENE",
+    "name": "H. Hasan Aroeboesman (Ende) Airport",
+    "km": 2,
+    "source": "owner list, confirmed in OurAirports",
+    "lat": -8.849114,
+    "lon": 121.66101,
+    "type": "small_airport"
    },
    "nearAirports": [
     {
@@ -8561,15 +8599,15 @@
    "nameEn": "Chachoengsao",
    "wikiTitle": "Chachoengsao",
    "flags": [],
-   "lat": 13.68918,
-   "lon": 101.07083,
+   "lat": 13.68822,
+   "lon": 101.0693,
    "geocode": "Chachoengsao, Mueang Chachoengsao District, Chachoengsao Province, 24000, Thailand",
    "agoda": {
     "cityId": 127844,
     "lat": 13.6669,
     "lon": 101.1234,
     "hotels": 90,
-    "geocodeKm": 6.2
+    "geocodeKm": 6.3
    },
    "airport": {
     "iata": "BKK",
@@ -8722,7 +8760,9 @@
    "nameAr": "أوثاي ثاني",
    "nameEn": "Uthai Thani",
    "wikiTitle": "Uthai Thani",
-   "flags": [],
+   "flags": [
+    "gateway 158 km away"
+   ],
    "lat": 15.38234,
    "lon": 100.02805,
    "geocode": "Uthai Thani, Hat Thanong, Mueang Uthai Thani District, Uthai Thani Province, 61000, Thailand",
@@ -8732,6 +8772,15 @@
     "lon": 99.8349,
     "hotels": 82,
     "geocodeKm": 20.9
+   },
+   "airport": {
+    "iata": "PHS",
+    "name": "Phitsanulok Airport",
+    "km": 158,
+    "source": "owner list, confirmed in OurAirports",
+    "lat": 16.7829,
+    "lon": 100.278999,
+    "type": "medium_airport"
    },
    "nearAirports": [
     {
@@ -10565,6 +10614,7 @@
  },
  "review": [
   "locarno",
+  "siwa",
   "raja-ampat",
   "probolinggo",
   "tulungagung",
@@ -10580,6 +10630,7 @@
   "koh-kood",
   "satun",
   "tak",
+  "uthai-thani",
   "surin",
   "bueng-kan",
   "kamphaeng-phet",

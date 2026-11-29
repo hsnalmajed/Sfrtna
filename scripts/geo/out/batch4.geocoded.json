@@ -1,6 +1,6 @@
 {
  "source": "OpenStreetMap Nominatim",
- "retrievedAt": "2026-11-29T00:14:34+00:00",
+ "retrievedAt": "2026-11-29T08:53:57+00:00",
  "cities": {
   "graz": {
    "country": "AT",
@@ -389,12 +389,12 @@
    "country": "AT",
    "query": "Turracher Höhe",
    "plain": {
-    "lat": 46.9155,
-    "lon": 13.87466,
+    "lat": 46.91317,
+    "lon": 13.87645,
     "display_name": "Turracher Höhe, Reichenau, Bezirk Feldkirchen, Carinthia, 9565, Austria",
     "osm_type": "node",
-    "osm_id": 11539955014,
-    "type": "village",
+    "osm_id": 8944755509,
+    "type": "yes",
     "url": "https://nominatim.openstreetmap.org/search?q=Turracher+H%C3%B6he&countrycodes=at&format=jsonv2&limit=1&accept-language=en"
    },
    "city": null,
@@ -2326,11 +2326,11 @@
    "country": "ID",
    "query": "Pematangsiantar",
    "plain": {
-    "lat": 2.98172,
-    "lon": 99.08037,
+    "lat": 3.00156,
+    "lon": 99.08326,
     "display_name": "Jalan Medan-Pematangsiantar, Pondok Sayur, Siantar Martoba, City of Pematang Siantar, North Sumatra, 21146, Indonesia",
     "osm_type": "way",
-    "osm_id": 598510215,
+    "osm_id": 672206406,
     "type": "trunk",
     "url": "https://nominatim.openstreetmap.org/search?q=Pematangsiantar&countrycodes=id&format=jsonv2&limit=1&accept-language=en"
    },
@@ -2925,7 +2925,7 @@
    "plain": {
     "lat": 4.22736,
     "lon": 100.55908,
-    "display_name": "Pangkor Island, Gedung Bay, Manjung, Perak, 32300, Malaysia",
+    "display_name": "Pangkor Island, Dalam Bay, Manjung, Perak, 32300, Malaysia",
     "osm_type": "way",
     "osm_id": 324740425,
     "type": "island",
@@ -4563,7 +4563,7 @@
    "plain": {
     "lat": 11.66216,
     "lon": 102.56811,
-    "display_name": "Ko Kut, Ao Ta Nin, Ko Kut District, Trat Province, Thailand",
+    "display_name": "Ko Kut, Ban Ngam Kho, Ko Kut District, Trat Province, Thailand",
     "osm_type": "relation",
     "osm_id": 5734231,
     "type": "island",
@@ -4777,8 +4777,8 @@
     "url": "https://nominatim.openstreetmap.org/search?q=Chachoengsao&countrycodes=th&format=jsonv2&limit=1&accept-language=en"
    },
    "city": {
-    "lat": 13.68918,
-    "lon": 101.07083,
+    "lat": 13.68822,
+    "lon": 101.0693,
     "display_name": "Chachoengsao, Mueang Chachoengsao District, Chachoengsao Province, 24000, Thailand",
     "osm_type": "node",
     "osm_id": 1685715520,
