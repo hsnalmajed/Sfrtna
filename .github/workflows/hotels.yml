@@ -31,6 +31,10 @@ on:
         description: "The staged cities (not live yet) instead of the live ones"
         type: boolean
         default: false
+      only:
+        description: "Only these cities (slugs, comma-separated) — re-collect them even if they have a file"
+        type: string
+        default: ""
       from_run:
         description: "Run ID of an earlier Hotels run whose push failed: commit its saved result, no 5-hour collection"
         type: string
@@ -64,6 +68,8 @@ jobs:
           FLAGS=""
           if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.missing_only }}" = "true" ]; then FLAGS="--missing"; fi
           if [ "${{ inputs.staged }}" = "true" ]; then FLAGS="$FLAGS --staged"; fi
+          ONLY="${{ inputs.only }}"
+          if [ -n "$ONLY" ]; then FLAGS="$FLAGS --only $ONLY"; fi
           npx --yes tsx@4 scripts/hotels/fetch-hotels.ts $FLAGS
 
       - name: Build search files
