@@ -121,6 +121,8 @@ iPhone app.
 Old hand-offs (15–26 Nov, every detail) = PROJECT_NOTES «Archived hand-offs»;
 grep a keyword there, never read it whole.
 
+**FIRST (owner 29 Nov):** **iOS store screenshots (owner 29 Nov 14:50, mail chat):** App Store shows the OLD interface. Build chat (Opus): make new App Store screenshots of the CURRENT site (iPhone 6.9" 1320x2868, 5–8 shots: home, flights results, hotels Agoda, city guide, plan/map; Arabic; real data only, no fake prices — Apple 2.3.3) via ios.yml/ios-shots, + build 64 as version **1.0.1** (screenshots change only with a new version). Then mail chat guides the owner: new version 1.0.1 in App Store Connect, upload shots, answer new Age Rating questions, submit. Apple check: compliant.
+
 **NOW (owner 28 Nov) — finish AGODA 100%, then the next company the same way
 (direct first; order in INBOX «28 Nov 04:40»).** Done 28 Nov: Agoda Partners
 ACTIVE, CID 1976542, Runtime secret `AGODA_API_KEY` set by owner, city hotel
