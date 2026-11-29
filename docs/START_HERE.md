@@ -74,6 +74,7 @@ Rules from now on:
   met yet → note what is missing, apply once met. Update it with every
   partner change.
 - **DIRECT FIRST (owner 28 Nov, firm):** for flights, hotels, prices and every service, study the market site by site and connect to each company DIRECTLY (own affiliate programme + its data/API for results and prices in our site). A middleman network only when a direct link is impossible. Direct = more value, safety, trust, and no gaps like Aviasales missing Riyadh. Relying on middlemen first was a failure, not a detail.
+- **APPLE CHECK BEFORE EVERY CHANGE (owner 29 Nov; iOS 1.0 APPROVED 28 Nov):** the iOS app loads sfrtna.com, so every site change ships into the approved app. Before building ANY feature, check it against the App Store Review Guidelines (esp. 5.1.1(ix) regulated air travel: we are a guide/price comparison, never sell or book tickets in-app; 5.1.2 ATT: partner prices only after Allow; 3.1.1 no in-app digital payments; 4.2 real value, not a bare web wrapper; 2.3 accurate metadata). Tell the owner «يوافق» or «يخالف + why + safe alternative» BEFORE coding; a violating feature is not built. Native changes (icon, name, permissions, plugins) need a new build + review.
 - **Airlines and ticket sites (owner 9 Nov):** direct link to the company
   first; then any commission route, only if trusted. A site that won't open
   or shows a bot check in Chrome → try another browser, then the owner's
