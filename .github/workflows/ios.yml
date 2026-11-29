@@ -147,7 +147,7 @@ jobs:
           shot store-3-hotels 40 -sfrPath "$HOTELS"
           shot store-4-city 45 -sfrPath "/ar/attractions/TR/istanbul"
           shot store-5-plan 30 -sfrPath "$PLAN"
-          shot store-6-map 40 -sfrPath "/ar/maps/TR/istanbul"
+          shot store-6-map 40 -sfrPath "/ar/maps/TR/istanbul" -sfrDo "scroll:.leaflet-container"
           shot store-7-discover 35 -sfrPath "$DISCOVER"
           shot store-8-seasons 25 -sfrPath "/ar/seasons"
           shot store-9-visa 25 -sfrPath "/ar/visa/TR"
@@ -157,7 +157,7 @@ jobs:
           shot store-en-3-hotels 40 -sfrPath "$(en "$HOTELS" | sed 's/label=[^&]*/label=Istanbul/')"
           shot store-en-4-city 45 -sfrPath "/en/attractions/TR/istanbul"
           shot store-en-5-plan 30 -sfrPath "$(en "$PLAN")"
-          shot store-en-6-map 40 -sfrPath "/en/maps/TR/istanbul"
+          shot store-en-6-map 40 -sfrPath "/en/maps/TR/istanbul" -sfrDo "scroll:.leaflet-container"
           shot store-en-7-discover 35 -sfrPath "$(en "$DISCOVER")"
           shot store-en-8-seasons 25 -sfrPath "/en/seasons"
           shot check-partner 40 -sfrPath "$HOTELS" -sfrDo partner

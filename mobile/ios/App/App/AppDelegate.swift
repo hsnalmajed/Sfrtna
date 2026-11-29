@@ -302,6 +302,13 @@ class MainViewController: CAPBridgeViewController {
           // A script cannot open a new window without a tap, so the link is
           // followed in the page itself: the same in-app Safari sheet opens.
           if (a) { clearInterval(timer); s.setItem("sfrCheckDone", "1"); location.href = a.href; }
+        } else if (todo.indexOf("scroll:") === 0) {
+          // Store shots: bring a part of the page (e.g. the city map) up.
+          var el = document.querySelector(todo.slice(7));
+          if (el && n >= 3) {
+            clearInterval(timer); s.setItem("sfrCheckDone", "1");
+            window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 190);
+          }
         } else if (app && n >= 4) {
           clearInterval(timer); s.setItem("sfrCheckDone", "1");
           if (todo === "print") app.print({ title: "Sfrtna" });
