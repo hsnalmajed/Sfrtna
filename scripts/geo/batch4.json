@@ -1,0 +1,3193 @@
+{
+ "about": "Batch 4 «مدن أجودا» wave 1 (owner 29 Nov 2026: add Agoda's missing cities under their countries, not only cities with airports). Agoda cities we lack in TR, MY, ID, TH, GE, EG, MA, CH, AT — >=30 Agoda hotels (>=50 in ID/MY/TH), not within 12 km of a city we have, suburbs/regions dropped; Arabic names reviewed by hand. `agoda` = [Agoda city id, centre of its hotels lat, lon, hotels]. Staged only: a city goes live when scripts/coverage/check.py finds every item.",
+ "countries": {
+  "AT": [
+   [
+    "graz",
+    "غراتس",
+    "Graz",
+    "Graz"
+   ],
+   [
+    "wald-im-pinzgau",
+    "فالد إم بينتسغاو",
+    "Wald im Pinzgau",
+    "Wald im Pinzgau"
+   ],
+   [
+    "st-lorenzen-ob-murau",
+    "سانت لورنتسن أوب موراو",
+    "St. Lorenzen ob Murau",
+    "Sankt Lorenzen ob Murau"
+   ],
+   [
+    "fuegen",
+    "فوغن",
+    "Fügen",
+    "Fügen"
+   ],
+   [
+    "linz",
+    "لينتس",
+    "Linz",
+    "Linz"
+   ],
+   [
+    "saalbach",
+    "زالباخ",
+    "Saalbach",
+    "Saalbach-Hinterglemm"
+   ],
+   [
+    "seefeld",
+    "زيفيلد",
+    "Seefeld in Tirol",
+    "Seefeld in Tirol"
+   ],
+   [
+    "st-anton",
+    "سانت أنتون",
+    "St. Anton am Arlberg",
+    "St. Anton am Arlberg"
+   ],
+   [
+    "mayrhofen",
+    "مايرهوفن",
+    "Mayrhofen",
+    "Mayrhofen"
+   ],
+   [
+    "wildschoenau",
+    "فيلدشوناو",
+    "Wildschönau",
+    "Wildschönau"
+   ],
+   [
+    "schladming",
+    "شلادمينغ",
+    "Schladming",
+    "Schladming"
+   ],
+   [
+    "soelden",
+    "زولدن",
+    "Sölden",
+    "Sölden"
+   ],
+   [
+    "mittersill",
+    "ميترزيل",
+    "Mittersill",
+    "Mittersill"
+   ],
+   [
+    "bad-kleinkirchheim",
+    "باد كلاينكيرشهايم",
+    "Bad Kleinkirchheim",
+    "Bad Kleinkirchheim"
+   ],
+   [
+    "bad-gastein",
+    "باد غاستاين",
+    "Bad Gastein",
+    "Bad Gastein"
+   ],
+   [
+    "lech",
+    "ليخ",
+    "Lech",
+    "Lech, Austria"
+   ],
+   [
+    "neustift-stubaital",
+    "نويشتيفت (وادي شتوباي)",
+    "Neustift im Stubaital",
+    "Neustift im Stubaital"
+   ],
+   [
+    "turracher-hoehe",
+    "تورّاخر هوهه",
+    "Turracher Höhe",
+    "Turracher Höhe"
+   ]
+  ],
+  "CH": [
+   [
+    "lugano",
+    "لوغانو",
+    "Lugano",
+    "Lugano"
+   ],
+   [
+    "basel",
+    "بازل",
+    "Basel",
+    "Basel"
+   ],
+   [
+    "gstaad",
+    "غشتاد",
+    "Gstaad",
+    "Gstaad"
+   ],
+   [
+    "grindelwald",
+    "غريندلفالد",
+    "Grindelwald",
+    "Grindelwald"
+   ],
+   [
+    "locarno",
+    "لوكارنو",
+    "Locarno",
+    "Locarno"
+   ],
+   [
+    "bern",
+    "برن",
+    "Bern",
+    "Bern"
+   ],
+   [
+    "davos",
+    "دافوس",
+    "Davos",
+    "Davos"
+   ],
+   [
+    "st-moritz",
+    "سانت موريتز",
+    "St. Moritz",
+    "St. Moritz"
+   ],
+   [
+    "crans-montana",
+    "كران مونتانا",
+    "Crans-Montana",
+    "Crans-Montana"
+   ],
+   [
+    "st-gallen",
+    "سانت غالن",
+    "St. Gallen",
+    "St. Gallen"
+   ],
+   [
+    "la-tzoumaz",
+    "لا تزوماز",
+    "La Tzoumaz",
+    "La Tzoumaz"
+   ],
+   [
+    "saas-fee",
+    "ساس في",
+    "Saas-Fee",
+    "Saas-Fee"
+   ],
+   [
+    "spiez",
+    "شبيتس",
+    "Spiez",
+    "Spiez"
+   ],
+   [
+    "ascona",
+    "أسكونا",
+    "Ascona",
+    "Ascona"
+   ],
+   [
+    "engelberg",
+    "إنغلبرغ",
+    "Engelberg",
+    "Engelberg"
+   ],
+   [
+    "montreux",
+    "مونترو",
+    "Montreux",
+    "Montreux"
+   ]
+  ],
+  "EG": [
+   [
+    "port-said",
+    "بورسعيد",
+    "Port Said",
+    "Port Said"
+   ],
+   [
+    "el-alamein",
+    "العلمين",
+    "El Alamein",
+    "El Alamein"
+   ],
+   [
+    "ain-sokhna",
+    "العين السخنة",
+    "Ain Sokhna",
+    "Ain Sokhna"
+   ],
+   [
+    "siwa",
+    "واحة سيوة",
+    "Siwa Oasis",
+    "Siwa Oasis"
+   ],
+   [
+    "sidi-abdel-rahman",
+    "سيدي عبد الرحمن",
+    "Sidi Abdel Rahman",
+    "Sidi Abdel Rahman"
+   ],
+   [
+    "el-quseir",
+    "القصير",
+    "El Quseir",
+    "El Quseir"
+   ]
+  ],
+  "GE": [
+   [
+    "bakuriani",
+    "باكورياني",
+    "Bakuriani",
+    "Bakuriani"
+   ],
+   [
+    "kobuleti",
+    "كوبوليتي",
+    "Kobuleti",
+    "Kobuleti"
+   ],
+   [
+    "telavi",
+    "تيلافي",
+    "Telavi",
+    "Telavi"
+   ]
+  ],
+  "ID": [
+   [
+    "malang",
+    "مالانغ",
+    "Malang",
+    "Malang"
+   ],
+   [
+    "surabaya",
+    "سورابايا",
+    "Surabaya",
+    "Surabaya"
+   ],
+   [
+    "batam",
+    "جزيرة باتام",
+    "Batam",
+    "Batam"
+   ],
+   [
+    "medan",
+    "ميدان",
+    "Medan",
+    "Medan"
+   ],
+   [
+    "semarang",
+    "سمارانغ",
+    "Semarang",
+    "Semarang"
+   ],
+   [
+    "makassar",
+    "مكاسار",
+    "Makassar",
+    "Makassar"
+   ],
+   [
+    "solo",
+    "سولو (سوراكارتا)",
+    "Solo (Surakarta)",
+    "Surakarta"
+   ],
+   [
+    "bandar-lampung",
+    "بندر لامبونغ",
+    "Bandar Lampung",
+    "Bandar Lampung"
+   ],
+   [
+    "banyuwangi",
+    "بانيووانغي",
+    "Banyuwangi",
+    "Banyuwangi"
+   ],
+   [
+    "dieng",
+    "هضبة ديينغ",
+    "Dieng Plateau",
+    "Dieng Plateau"
+   ],
+   [
+    "pekanbaru",
+    "بكنبارو",
+    "Pekanbaru",
+    "Pekanbaru"
+   ],
+   [
+    "palembang",
+    "باليمبانغ",
+    "Palembang",
+    "Palembang"
+   ],
+   [
+    "balikpapan",
+    "باليكبابان",
+    "Balikpapan",
+    "Balikpapan"
+   ],
+   [
+    "purwokerto",
+    "بورووكرتو",
+    "Purwokerto",
+    "Purwokerto"
+   ],
+   [
+    "magelang",
+    "ماغيلانغ",
+    "Magelang",
+    "Magelang"
+   ],
+   [
+    "padang",
+    "بادانغ",
+    "Padang",
+    "Padang"
+   ],
+   [
+    "pangandaran",
+    "بانغاندران",
+    "Pangandaran",
+    "Pangandaran"
+   ],
+   [
+    "manado",
+    "مانادو",
+    "Manado",
+    "Manado"
+   ],
+   [
+    "cirebon",
+    "شيريبون",
+    "Cirebon",
+    "Cirebon"
+   ],
+   [
+    "bromo",
+    "جبل برومو",
+    "Mount Bromo",
+    "Mount Bromo"
+   ],
+   [
+    "karawang",
+    "كاراوانغ",
+    "Karawang",
+    "Karawang"
+   ],
+   [
+    "jambi",
+    "جامبي",
+    "Jambi",
+    "Jambi (city)"
+   ],
+   [
+    "bukittinggi",
+    "بوكيتينغي",
+    "Bukittinggi",
+    "Bukittinggi"
+   ],
+   [
+    "garut",
+    "غاروت",
+    "Garut",
+    "Garut"
+   ],
+   [
+    "anyer",
+    "أنيير",
+    "Anyer",
+    "Anyer"
+   ],
+   [
+    "banjarmasin",
+    "بنجرماسين",
+    "Banjarmasin",
+    "Banjarmasin"
+   ],
+   [
+    "berastagi",
+    "بيراستاغي",
+    "Berastagi",
+    "Berastagi"
+   ],
+   [
+    "samarinda",
+    "ساماريندا",
+    "Samarinda",
+    "Samarinda"
+   ],
+   [
+    "sukabumi",
+    "سوكابومي",
+    "Sukabumi",
+    "Sukabumi"
+   ],
+   [
+    "trawas",
+    "تراواس",
+    "Trawas",
+    "Trawas"
+   ],
+   [
+    "jember",
+    "جمبر",
+    "Jember",
+    "Jember"
+   ],
+   [
+    "tasikmalaya",
+    "تاسيكمالايا",
+    "Tasikmalaya",
+    "Tasikmalaya"
+   ],
+   [
+    "tawangmangu",
+    "تاوانغمانغو",
+    "Tawangmangu",
+    "Tawangmangu"
+   ],
+   [
+    "wonosobo",
+    "ونوسوبو",
+    "Wonosobo",
+    "Wonosobo"
+   ],
+   [
+    "tegal",
+    "تيغال",
+    "Tegal",
+    "Tegal"
+   ],
+   [
+    "salatiga",
+    "سالاتيغا",
+    "Salatiga",
+    "Salatiga"
+   ],
+   [
+    "bintan",
+    "جزيرة بينتان",
+    "Bintan Island",
+    "Bintan Island"
+   ],
+   [
+    "kediri",
+    "كيديري",
+    "Kediri",
+    "Kediri (city)"
+   ],
+   [
+    "palangkaraya",
+    "بالانغكارايا",
+    "Palangkaraya",
+    "Palangka Raya"
+   ],
+   [
+    "pontianak",
+    "بونتياناك",
+    "Pontianak",
+    "Pontianak"
+   ],
+   [
+    "pelabuhan-ratu",
+    "بيلابوهان راتو",
+    "Pelabuhan Ratu",
+    "Pelabuhan Ratu"
+   ],
+   [
+    "jepara",
+    "جيبارا",
+    "Jepara",
+    "Jepara"
+   ],
+   [
+    "banjarbaru",
+    "بنجربارو",
+    "Banjarbaru",
+    "Banjarbaru"
+   ],
+   [
+    "bengkulu",
+    "بنغكولو",
+    "Bengkulu",
+    "Bengkulu (city)"
+   ],
+   [
+    "kupang",
+    "كوبانغ",
+    "Kupang",
+    "Kupang"
+   ],
+   [
+    "klaten",
+    "كلاتن",
+    "Klaten",
+    "Klaten"
+   ],
+   [
+    "palu",
+    "بالو",
+    "Palu",
+    "Palu"
+   ],
+   [
+    "madiun",
+    "ماديون",
+    "Madiun",
+    "Madiun"
+   ],
+   [
+    "pekalongan",
+    "بيكالونغان",
+    "Pekalongan",
+    "Pekalongan"
+   ],
+   [
+    "raja-ampat",
+    "جزر راجا أمبات",
+    "Raja Ampat",
+    "Raja Ampat Islands"
+   ],
+   [
+    "kuningan",
+    "كونينغان",
+    "Kuningan",
+    "Kuningan Regency"
+   ],
+   [
+    "belitung",
+    "جزيرة بيليتونغ",
+    "Belitung",
+    "Belitung"
+   ],
+   [
+    "probolinggo",
+    "بروبولينغو",
+    "Probolinggo",
+    "Probolinggo"
+   ],
+   [
+    "kendari",
+    "كينداري",
+    "Kendari",
+    "Kendari"
+   ],
+   [
+    "blitar",
+    "بليتار",
+    "Blitar",
+    "Blitar"
+   ],
+   [
+    "karimunjawa",
+    "جزر كاريمونجاوا",
+    "Karimunjawa",
+    "Karimunjawa"
+   ],
+   [
+    "tulungagung",
+    "تولونغاغونغ",
+    "Tulungagung",
+    "Tulungagung Regency"
+   ],
+   [
+    "pasuruan",
+    "باسوروان",
+    "Pasuruan",
+    "Pasuruan"
+   ],
+   [
+    "ende",
+    "إندي",
+    "Ende",
+    "Ende, Indonesia"
+   ],
+   [
+    "parepare",
+    "باري باري",
+    "Parepare",
+    "Parepare"
+   ],
+   [
+    "cilacap",
+    "شيلاتشاب",
+    "Cilacap",
+    "Cilacap"
+   ],
+   [
+    "pematangsiantar",
+    "بيماتانغسيانتار",
+    "Pematangsiantar",
+    "Pematangsiantar"
+   ]
+  ],
+  "MA": [
+   [
+    "merzouga",
+    "مرزوكة",
+    "Merzouga",
+    "Merzouga"
+   ],
+   [
+    "essaouira",
+    "الصويرة",
+    "Essaouira",
+    "Essaouira"
+   ],
+   [
+    "ouarzazate",
+    "ورزازات",
+    "Ouarzazate",
+    "Ouarzazate"
+   ],
+   [
+    "dakhla",
+    "الداخلة",
+    "Dakhla",
+    "Dakhla, Western Sahara"
+   ],
+   [
+    "meknes",
+    "مكناس",
+    "Meknes",
+    "Meknes"
+   ],
+   [
+    "taghazout",
+    "تغازوت",
+    "Taghazout",
+    "Taghazout"
+   ],
+   [
+    "tetouan",
+    "تطوان",
+    "Tetouan",
+    "Tétouan"
+   ],
+   [
+    "imlil",
+    "إمليل",
+    "Imlil",
+    "Imlil, Al Haouz"
+   ],
+   [
+    "mhamid",
+    "امحاميد الغزلان",
+    "M'Hamid El Ghizlane",
+    "M'Hamid El Ghizlane"
+   ]
+  ],
+  "MY": [
+   [
+    "johor-bahru",
+    "جوهور باهرو",
+    "Johor Bahru",
+    "Johor Bahru"
+   ],
+   [
+    "kuantan",
+    "كوانتان",
+    "Kuantan",
+    "Kuantan"
+   ],
+   [
+    "kota-bharu",
+    "كوتا بهارو",
+    "Kota Bharu",
+    "Kota Bharu"
+   ],
+   [
+    "port-dickson",
+    "بورت ديكسون",
+    "Port Dickson",
+    "Port Dickson"
+   ],
+   [
+    "kuala-terengganu",
+    "كوالا ترنغانو",
+    "Kuala Terengganu",
+    "Kuala Terengganu"
+   ],
+   [
+    "alor-setar",
+    "ألور سيتار",
+    "Alor Setar",
+    "Alor Setar"
+   ],
+   [
+    "desaru",
+    "ديسارو",
+    "Desaru",
+    "Desaru"
+   ],
+   [
+    "sungai-petani",
+    "سونغاي بيتاني",
+    "Sungai Petani",
+    "Sungai Petani"
+   ],
+   [
+    "seremban",
+    "سيريمبان",
+    "Seremban",
+    "Seremban"
+   ],
+   [
+    "sandakan",
+    "سانداكان",
+    "Sandakan",
+    "Sandakan"
+   ],
+   [
+    "semporna",
+    "سيمبورنا",
+    "Semporna",
+    "Semporna"
+   ],
+   [
+    "miri",
+    "ميري",
+    "Miri",
+    "Miri, Malaysia"
+   ],
+   [
+    "sibu",
+    "سيبو",
+    "Sibu",
+    "Sibu"
+   ],
+   [
+    "taiping",
+    "تايبينغ",
+    "Taiping",
+    "Taiping, Perak"
+   ],
+   [
+    "batu-pahat",
+    "باتو باهات",
+    "Batu Pahat",
+    "Batu Pahat"
+   ],
+   [
+    "kinabalu-park",
+    "منتزه كينابالو الوطني",
+    "Kinabalu Park",
+    "Kinabalu Park"
+   ],
+   [
+    "kuala-selangor",
+    "كوالا سلانغور",
+    "Kuala Selangor",
+    "Kuala Selangor"
+   ],
+   [
+    "pangkor",
+    "جزيرة بانكور",
+    "Pangkor Island",
+    "Pangkor Island"
+   ],
+   [
+    "muar",
+    "موار",
+    "Muar",
+    "Muar (town)"
+   ],
+   [
+    "gopeng",
+    "غوبينغ",
+    "Gopeng",
+    "Gopeng"
+   ],
+   [
+    "banting",
+    "بانتينغ",
+    "Banting",
+    "Banting, Selangor"
+   ],
+   [
+    "bintulu",
+    "بينتولو",
+    "Bintulu",
+    "Bintulu"
+   ],
+   [
+    "kluang",
+    "كلوانغ",
+    "Kluang",
+    "Kluang"
+   ],
+   [
+    "tawau",
+    "تاواو",
+    "Tawau",
+    "Tawau"
+   ],
+   [
+    "sabak-bernam",
+    "سابك برنام",
+    "Sabak Bernam",
+    "Sabak Bernam"
+   ],
+   [
+    "kangar",
+    "كانغار",
+    "Kangar",
+    "Kangar"
+   ],
+   [
+    "kampar",
+    "كامبار",
+    "Kampar",
+    "Kampar, Perak"
+   ],
+   [
+    "chukai",
+    "تشوكاي",
+    "Chukai",
+    "Chukai"
+   ],
+   [
+    "sitiawan",
+    "سيتياوان",
+    "Sitiawan",
+    "Sitiawan"
+   ],
+   [
+    "tanah-merah",
+    "تانه ميره",
+    "Tanah Merah",
+    "Tanah Merah"
+   ],
+   [
+    "dungun",
+    "دونغون",
+    "Dungun",
+    "Kuala Dungun"
+   ],
+   [
+    "temerloh",
+    "تيميرلوه",
+    "Temerloh",
+    "Temerloh"
+   ],
+   [
+    "mersing",
+    "ميرسينغ",
+    "Mersing",
+    "Mersing"
+   ],
+   [
+    "teluk-intan",
+    "تيلوك إنتان",
+    "Teluk Intan",
+    "Teluk Intan"
+   ],
+   [
+    "merang",
+    "ميرانغ",
+    "Merang",
+    "Merang"
+   ],
+   [
+    "sematan",
+    "سيماتان",
+    "Sematan",
+    "Sematan"
+   ],
+   [
+    "marang",
+    "مارانغ",
+    "Marang",
+    "Marang"
+   ],
+   [
+    "besut",
+    "بيسوت",
+    "Besut",
+    "Besut District"
+   ],
+   [
+    "labuan",
+    "جزيرة لابوان",
+    "Labuan",
+    "Labuan"
+   ],
+   [
+    "perhentian",
+    "جزر برهنتيان",
+    "Perhentian Islands",
+    "Perhentian Islands"
+   ],
+   [
+    "segamat",
+    "سيغامات",
+    "Segamat",
+    "Segamat"
+   ],
+   [
+    "kulim",
+    "كوليم",
+    "Kulim",
+    "Kulim"
+   ],
+   [
+    "changlun",
+    "تشانغلون",
+    "Changlun",
+    "Changlun"
+   ],
+   [
+    "kuala-kangsar",
+    "كوالا كانغسار",
+    "Kuala Kangsar",
+    "Kuala Kangsar"
+   ],
+   [
+    "fraser-hill",
+    "فريزرز هيل",
+    "Fraser's Hill",
+    "Fraser's Hill"
+   ],
+   [
+    "kota-belud",
+    "كوتا بيلود",
+    "Kota Belud",
+    "Kota Belud"
+   ],
+   [
+    "pekan",
+    "بيكان",
+    "Pekan",
+    "Pekan"
+   ],
+   [
+    "lahad-datu",
+    "لاهد داتو",
+    "Lahad Datu",
+    "Lahad Datu"
+   ]
+  ],
+  "TH": [
+   [
+    "khao-yai",
+    "خاو ياي",
+    "Khao Yai",
+    "Khao Yai National Park"
+   ],
+   [
+    "chonburi",
+    "تشونبوري",
+    "Chonburi",
+    "Chonburi"
+   ],
+   [
+    "koh-phangan",
+    "جزيرة كوه فانغان",
+    "Koh Phangan",
+    "Ko Pha-ngan"
+   ],
+   [
+    "hat-yai",
+    "هات ياي",
+    "Hat Yai",
+    "Hat Yai"
+   ],
+   [
+    "rayong",
+    "رايونغ",
+    "Rayong",
+    "Rayong"
+   ],
+   [
+    "kanchanaburi",
+    "كانشانابوري",
+    "Kanchanaburi",
+    "Kanchanaburi"
+   ],
+   [
+    "koh-lanta",
+    "جزيرة كوه لانتا",
+    "Koh Lanta",
+    "Ko Lanta"
+   ],
+   [
+    "nakhon-si-thammarat",
+    "ناخون سي ثامارات",
+    "Nakhon Si Thammarat",
+    "Nakhon Si Thammarat"
+   ],
+   [
+    "nan",
+    "نان",
+    "Nan",
+    "Nan, Thailand"
+   ],
+   [
+    "koh-chang",
+    "جزيرة كوه تشانغ",
+    "Koh Chang",
+    "Ko Chang"
+   ],
+   [
+    "surat-thani",
+    "سورات ثاني",
+    "Surat Thani",
+    "Surat Thani"
+   ],
+   [
+    "khon-kaen",
+    "خون كاين",
+    "Khon Kaen",
+    "Khon Kaen"
+   ],
+   [
+    "khao-kho",
+    "خاو كو",
+    "Khao Kho",
+    "Khao Kho District"
+   ],
+   [
+    "udon-thani",
+    "أودون ثاني",
+    "Udon Thani",
+    "Udon Thani"
+   ],
+   [
+    "korat",
+    "كورات (ناخون راتشاسيما)",
+    "Korat (Nakhon Ratchasima)",
+    "Nakhon Ratchasima"
+   ],
+   [
+    "chanthaburi",
+    "تشانثابوري",
+    "Chanthaburi",
+    "Chanthaburi"
+   ],
+   [
+    "prachuap-khiri-khan",
+    "براتشواب خيري خان",
+    "Prachuap Khiri Khan",
+    "Prachuap Khiri Khan"
+   ],
+   [
+    "ratchaburi",
+    "راتشابوري",
+    "Ratchaburi",
+    "Ratchaburi"
+   ],
+   [
+    "khao-lak",
+    "خاو لاك",
+    "Khao Lak",
+    "Khao Lak"
+   ],
+   [
+    "pai",
+    "باي",
+    "Pai",
+    "Pai, Thailand"
+   ],
+   [
+    "phetchaburi",
+    "فيتشابوري",
+    "Phetchaburi",
+    "Phetchaburi"
+   ],
+   [
+    "koh-tao",
+    "جزيرة كوه تاو",
+    "Koh Tao",
+    "Ko Tao"
+   ],
+   [
+    "buriram",
+    "بوريرام",
+    "Buriram",
+    "Buriram"
+   ],
+   [
+    "trang",
+    "ترانغ",
+    "Trang",
+    "Trang, Thailand"
+   ],
+   [
+    "ubon-ratchathani",
+    "أوبون راتشاثاني",
+    "Ubon Ratchathani",
+    "Ubon Ratchathani"
+   ],
+   [
+    "nakhon-nayok",
+    "ناخون نايوك",
+    "Nakhon Nayok",
+    "Nakhon Nayok"
+   ],
+   [
+    "chumphon",
+    "تشومفون",
+    "Chumphon",
+    "Chumphon"
+   ],
+   [
+    "phang-nga",
+    "فانغ نغا",
+    "Phang Nga",
+    "Phang Nga"
+   ],
+   [
+    "saraburi",
+    "سارابوري",
+    "Saraburi",
+    "Saraburi"
+   ],
+   [
+    "lampang",
+    "لامبانغ",
+    "Lampang",
+    "Lampang"
+   ],
+   [
+    "chiang-khan",
+    "تشيانغ خان",
+    "Chiang Khan",
+    "Chiang Khan District"
+   ],
+   [
+    "betong",
+    "بيتونغ",
+    "Betong",
+    "Betong, Thailand"
+   ],
+   [
+    "nakhon-pathom",
+    "ناخون باثوم",
+    "Nakhon Pathom",
+    "Nakhon Pathom"
+   ],
+   [
+    "phetchabun",
+    "فيتشابون",
+    "Phetchabun",
+    "Phetchabun"
+   ],
+   [
+    "phitsanulok",
+    "فيتسانولوك",
+    "Phitsanulok",
+    "Phitsanulok"
+   ],
+   [
+    "koh-phi-phi",
+    "جزر في في",
+    "Phi Phi Islands",
+    "Phi Phi Islands"
+   ],
+   [
+    "songkhla",
+    "سونغكلا",
+    "Songkhla",
+    "Songkhla"
+   ],
+   [
+    "mae-hong-son",
+    "ماي هونغ سون",
+    "Mae Hong Son",
+    "Mae Hong Son"
+   ],
+   [
+    "koh-samet",
+    "جزيرة كوه ساميت",
+    "Koh Samet",
+    "Ko Samet"
+   ],
+   [
+    "chiang-dao",
+    "تشيانغ داو",
+    "Chiang Dao",
+    "Chiang Dao District"
+   ],
+   [
+    "koh-lipe",
+    "جزيرة كوه ليبي",
+    "Koh Lipe",
+    "Ko Lipe"
+   ],
+   [
+    "nakhon-phanom",
+    "ناخون فانوم",
+    "Nakhon Phanom",
+    "Nakhon Phanom"
+   ],
+   [
+    "sukhothai",
+    "سوكوثاي",
+    "Sukhothai",
+    "Sukhothai (city)"
+   ],
+   [
+    "koh-kood",
+    "جزيرة كوه كود",
+    "Koh Kood",
+    "Ko Kut"
+   ],
+   [
+    "lamphun",
+    "لامفون",
+    "Lamphun",
+    "Lamphun"
+   ],
+   [
+    "satun",
+    "ساتون",
+    "Satun",
+    "Satun"
+   ],
+   [
+    "prachinburi",
+    "براتشين بوري",
+    "Prachinburi",
+    "Prachinburi"
+   ],
+   [
+    "ranong",
+    "رانونغ",
+    "Ranong",
+    "Ranong"
+   ],
+   [
+    "loei",
+    "لوي",
+    "Loei",
+    "Loei"
+   ],
+   [
+    "suphan-buri",
+    "سوفان بوري",
+    "Suphan Buri",
+    "Suphan Buri"
+   ],
+   [
+    "phatthalung",
+    "فاتالونغ",
+    "Phatthalung",
+    "Phatthalung"
+   ],
+   [
+    "amphawa",
+    "أمفاوا",
+    "Amphawa",
+    "Amphawa District"
+   ],
+   [
+    "chachoengsao",
+    "تشاتشونغساو",
+    "Chachoengsao",
+    "Chachoengsao"
+   ],
+   [
+    "mae-sai",
+    "ماي ساي",
+    "Mae Sai",
+    "Mae Sai"
+   ],
+   [
+    "tak",
+    "تاك",
+    "Tak",
+    "Tak, Thailand"
+   ],
+   [
+    "lopburi",
+    "لوبوري",
+    "Lopburi",
+    "Lopburi"
+   ],
+   [
+    "uthai-thani",
+    "أوثاي ثاني",
+    "Uthai Thani",
+    "Uthai Thani"
+   ],
+   [
+    "phayao",
+    "فاياو",
+    "Phayao",
+    "Phayao"
+   ],
+   [
+    "nakhon-sawan",
+    "ناخون ساوان",
+    "Nakhon Sawan",
+    "Nakhon Sawan"
+   ],
+   [
+    "nong-khai",
+    "نونغ كاي",
+    "Nong Khai",
+    "Nong Khai"
+   ],
+   [
+    "surin",
+    "سورين",
+    "Surin",
+    "Surin, Thailand"
+   ],
+   [
+    "phrae",
+    "فراي",
+    "Phrae",
+    "Phrae"
+   ],
+   [
+    "bueng-kan",
+    "بوينغ كان",
+    "Bueng Kan",
+    "Bueng Kan"
+   ],
+   [
+    "trat",
+    "ترات",
+    "Trat",
+    "Trat"
+   ],
+   [
+    "sakon-nakhon",
+    "ساكون ناخون",
+    "Sakon Nakhon",
+    "Sakon Nakhon"
+   ],
+   [
+    "chaiyaphum",
+    "تشايافوم",
+    "Chaiyaphum",
+    "Chaiyaphum"
+   ],
+   [
+    "kamphaeng-phet",
+    "كامفاينغ فيت",
+    "Kamphaeng Phet",
+    "Kamphaeng Phet"
+   ],
+   [
+    "roi-et",
+    "روي إت",
+    "Roi Et",
+    "Roi Et"
+   ],
+   [
+    "sa-kaeo",
+    "سا كايو",
+    "Sa Kaeo",
+    "Sa Kaeo"
+   ],
+   [
+    "maha-sarakham",
+    "ماها ساراخام",
+    "Maha Sarakham",
+    "Maha Sarakham"
+   ],
+   [
+    "khao-sok",
+    "خاو سوك",
+    "Khao Sok",
+    "Khao Sok National Park"
+   ]
+  ],
+  "TR": [
+   [
+    "alanya",
+    "ألانيا",
+    "Alanya",
+    "Alanya"
+   ],
+   [
+    "kas",
+    "كاش",
+    "Kaş",
+    "Kaş"
+   ],
+   [
+    "kemer",
+    "كمر",
+    "Kemer",
+    "Kemer"
+   ],
+   [
+    "cesme",
+    "تشيشمه",
+    "Çeşme",
+    "Çeşme"
+   ],
+   [
+    "manavgat",
+    "مانافغات",
+    "Manavgat",
+    "Manavgat"
+   ],
+   [
+    "marmaris",
+    "مرمريس",
+    "Marmaris",
+    "Marmaris"
+   ],
+   [
+    "dalyan",
+    "داليان",
+    "Dalyan",
+    "Dalyan"
+   ],
+   [
+    "rize",
+    "ريزه",
+    "Rize",
+    "Rize"
+   ],
+   [
+    "ayvalik",
+    "أيفاليك",
+    "Ayvalık",
+    "Ayvalık"
+   ],
+   [
+    "mardin",
+    "ماردين",
+    "Mardin",
+    "Mardin"
+   ],
+   [
+    "sanliurfa",
+    "شانلي أورفا",
+    "Şanlıurfa",
+    "Şanlıurfa"
+   ],
+   [
+    "canakkale",
+    "جناق قلعة",
+    "Çanakkale",
+    "Çanakkale"
+   ],
+   [
+    "eskisehir",
+    "إسكي شهير",
+    "Eskişehir",
+    "Eskişehir"
+   ],
+   [
+    "mersin",
+    "مرسين",
+    "Mersin",
+    "Mersin"
+   ],
+   [
+    "edirne",
+    "أدرنة",
+    "Edirne",
+    "Edirne"
+   ],
+   [
+    "gaziantep",
+    "غازي عنتاب",
+    "Gaziantep",
+    "Gaziantep"
+   ],
+   [
+    "datca",
+    "داتشا",
+    "Datça",
+    "Datça"
+   ],
+   [
+    "dalaman",
+    "دالامان",
+    "Dalaman",
+    "Dalaman"
+   ],
+   [
+    "gocek",
+    "غوجيك",
+    "Göcek",
+    "Göcek"
+   ],
+   [
+    "didim",
+    "ديديم",
+    "Didim",
+    "Didim"
+   ],
+   [
+    "seferihisar",
+    "سفري حصار",
+    "Seferihisar",
+    "Seferihisar"
+   ],
+   [
+    "samsun",
+    "سامسون",
+    "Samsun",
+    "Samsun"
+   ],
+   [
+    "van",
+    "وان",
+    "Van",
+    "Van, Turkey"
+   ],
+   [
+    "pamukkale",
+    "باموكالي",
+    "Pamukkale",
+    "Pamukkale"
+   ],
+   [
+    "urla",
+    "أورلا",
+    "Urla",
+    "Urla"
+   ],
+   [
+    "konya",
+    "قونية",
+    "Konya",
+    "Konya"
+   ],
+   [
+    "adana",
+    "أضنة",
+    "Adana",
+    "Adana"
+   ],
+   [
+    "midyat",
+    "مديات",
+    "Midyat",
+    "Midyat"
+   ],
+   [
+    "edremit",
+    "أدرميت",
+    "Edremit",
+    "Edremit, Balıkesir"
+   ],
+   [
+    "safranbolu",
+    "سافرانبولو",
+    "Safranbolu",
+    "Safranbolu"
+   ],
+   [
+    "kayseri",
+    "قيصري",
+    "Kayseri",
+    "Kayseri"
+   ]
+  ]
+ },
+ "agoda": {
+  "graz": [
+   11013,
+   47.0615,
+   15.4333,
+   92
+  ],
+  "wald-im-pinzgau": [
+   71915,
+   47.247,
+   12.2017,
+   75
+  ],
+  "st-lorenzen-ob-murau": [
+   71242,
+   47.1021,
+   14.0881,
+   54
+  ],
+  "fuegen": [
+   69306,
+   47.3391,
+   11.8481,
+   53
+  ],
+  "linz": [
+   11386,
+   48.3021,
+   14.2931,
+   51
+  ],
+  "saalbach": [
+   23112,
+   47.3868,
+   12.6416,
+   49
+  ],
+  "seefeld": [
+   87090,
+   47.3284,
+   11.1844,
+   49
+  ],
+  "st-anton": [
+   71223,
+   47.1313,
+   10.2662,
+   48
+  ],
+  "mayrhofen": [
+   17397,
+   47.1659,
+   11.863,
+   45
+  ],
+  "wildschoenau": [
+   72090,
+   47.4453,
+   12.082,
+   44
+  ],
+  "schladming": [
+   71303,
+   47.3887,
+   13.6801,
+   43
+  ],
+  "soelden": [
+   71487,
+   46.9648,
+   11.0086,
+   42
+  ],
+  "mittersill": [
+   70465,
+   47.2898,
+   12.4538,
+   41
+  ],
+  "bad-kleinkirchheim": [
+   68366,
+   46.818,
+   13.7846,
+   38
+  ],
+  "bad-gastein": [
+   391,
+   47.1146,
+   13.1346,
+   37
+  ],
+  "lech": [
+   70132,
+   47.2094,
+   10.1371,
+   34
+  ],
+  "neustift-stubaital": [
+   70626,
+   47.1054,
+   11.3056,
+   34
+  ],
+  "turracher-hoehe": [
+   71794,
+   46.9251,
+   13.8708,
+   32
+  ],
+  "lugano": [
+   460,
+   45.9959,
+   8.9462,
+   131
+  ],
+  "basel": [
+   12552,
+   47.5571,
+   7.5928,
+   85
+  ],
+  "gstaad": [
+   968,
+   46.4828,
+   7.2836,
+   64
+  ],
+  "grindelwald": [
+   12816,
+   46.6264,
+   8.0378,
+   62
+  ],
+  "locarno": [
+   3160,
+   45.1894,
+   10.7034,
+   56
+  ],
+  "bern": [
+   4690,
+   46.9506,
+   7.4495,
+   52
+  ],
+  "davos": [
+   12190,
+   46.8035,
+   9.8281,
+   46
+  ],
+  "st-moritz": [
+   79579,
+   46.4908,
+   9.8361,
+   40
+  ],
+  "crans-montana": [
+   18998,
+   46.3089,
+   7.4774,
+   38
+  ],
+  "st-gallen": [
+   68039,
+   47.4252,
+   9.3737,
+   38
+  ],
+  "la-tzoumaz": [
+   664947,
+   46.1437,
+   7.237,
+   37
+  ],
+  "saas-fee": [
+   907,
+   46.1084,
+   7.9314,
+   37
+  ],
+  "spiez": [
+   21917,
+   46.6927,
+   7.6735,
+   35
+  ],
+  "ascona": [
+   6623,
+   46.1555,
+   8.7721,
+   32
+  ],
+  "engelberg": [
+   985,
+   46.8205,
+   8.4031,
+   31
+  ],
+  "montreux": [
+   11928,
+   46.433,
+   6.9131,
+   31
+  ],
+  "port-said": [
+   14463,
+   31.3201,
+   32.1605,
+   96
+  ],
+  "el-alamein": [
+   718879,
+   30.8677,
+   28.9195,
+   74
+  ],
+  "ain-sokhna": [
+   734056,
+   29.4868,
+   32.4725,
+   62
+  ],
+  "siwa": [
+   664285,
+   29.1968,
+   25.527,
+   38
+  ],
+  "sidi-abdel-rahman": [
+   707876,
+   30.9714,
+   28.729,
+   32
+  ],
+  "el-quseir": [
+   3739,
+   25.9567,
+   34.3703,
+   31
+  ],
+  "bakuriani": [
+   21568,
+   41.7416,
+   43.5349,
+   41
+  ],
+  "kobuleti": [
+   512695,
+   41.8301,
+   41.7775,
+   38
+  ],
+  "telavi": [
+   665344,
+   41.9161,
+   45.4872,
+   37
+  ],
+  "malang": [
+   5414,
+   -7.9135,
+   112.5645,
+   2251
+  ],
+  "surabaya": [
+   10779,
+   -7.2977,
+   112.7263,
+   1895
+  ],
+  "batam": [
+   19392,
+   1.1301,
+   104.026,
+   1578
+  ],
+  "medan": [
+   21284,
+   3.5835,
+   98.6695,
+   1035
+  ],
+  "semarang": [
+   19359,
+   -7.0196,
+   110.4147,
+   873
+  ],
+  "makassar": [
+   23732,
+   -5.1454,
+   119.4465,
+   657
+  ],
+  "solo": [
+   2961,
+   -7.5655,
+   110.8042,
+   525
+  ],
+  "bandar-lampung": [
+   19625,
+   -5.3738,
+   105.1697,
+   509
+  ],
+  "banyuwangi": [
+   106065,
+   -8.1812,
+   114.3267,
+   420
+  ],
+  "dieng": [
+   728076,
+   -7.2218,
+   109.9162,
+   380
+  ],
+  "pekanbaru": [
+   19391,
+   0.4956,
+   101.4239,
+   360
+  ],
+  "palembang": [
+   78901,
+   -2.9713,
+   104.7412,
+   343
+  ],
+  "balikpapan": [
+   88776,
+   -1.2559,
+   116.8532,
+   313
+  ],
+  "purwokerto": [
+   161737,
+   -7.4023,
+   109.2418,
+   277
+  ],
+  "magelang": [
+   18878,
+   -7.5673,
+   110.2101,
+   270
+  ],
+  "padang": [
+   18881,
+   -0.9241,
+   100.4054,
+   254
+  ],
+  "pangandaran": [
+   106056,
+   -7.7129,
+   108.5997,
+   218
+  ],
+  "manado": [
+   19438,
+   1.4747,
+   124.8434,
+   211
+  ],
+  "cirebon": [
+   19623,
+   -6.7285,
+   108.5527,
+   207
+  ],
+  "bromo": [
+   716194,
+   -7.9111,
+   112.9904,
+   202
+  ],
+  "karawang": [
+   161814,
+   -6.3269,
+   107.2919,
+   191
+  ],
+  "jambi": [
+   19925,
+   -1.6328,
+   103.4561,
+   183
+  ],
+  "bukittinggi": [
+   19622,
+   -0.3127,
+   100.3756,
+   165
+  ],
+  "garut": [
+   106057,
+   -7.2125,
+   107.8733,
+   160
+  ],
+  "anyer": [
+   21741,
+   -6.2393,
+   105.8348,
+   158
+  ],
+  "banjarmasin": [
+   102497,
+   -3.3243,
+   114.6078,
+   140
+  ],
+  "berastagi": [
+   21719,
+   3.1999,
+   98.5162,
+   139
+  ],
+  "samarinda": [
+   21506,
+   -0.5132,
+   117.1248,
+   139
+  ],
+  "sukabumi": [
+   12820,
+   -6.9212,
+   106.889,
+   127
+  ],
+  "trawas": [
+   102505,
+   -7.6818,
+   112.6175,
+   126
+  ],
+  "jember": [
+   161749,
+   -8.1738,
+   113.697,
+   124
+  ],
+  "tasikmalaya": [
+   256223,
+   -7.3297,
+   108.2079,
+   123
+  ],
+  "tawangmangu": [
+   214881,
+   -7.6593,
+   111.1368,
+   122
+  ],
+  "wonosobo": [
+   513512,
+   -7.3553,
+   109.916,
+   112
+  ],
+  "tegal": [
+   161741,
+   -6.8878,
+   109.1378,
+   107
+  ],
+  "salatiga": [
+   106070,
+   -7.3518,
+   110.48,
+   99
+  ],
+  "bintan": [
+   19436,
+   1.0183,
+   104.4657,
+   97
+  ],
+  "kediri": [
+   105614,
+   -7.81,
+   112.0536,
+   96
+  ],
+  "palangkaraya": [
+   106023,
+   -2.2356,
+   113.8905,
+   91
+  ],
+  "pontianak": [
+   19624,
+   -0.0496,
+   109.3417,
+   87
+  ],
+  "pelabuhan-ratu": [
+   214880,
+   -6.9732,
+   106.4572,
+   84
+  ],
+  "jepara": [
+   671622,
+   -6.5866,
+   110.666,
+   84
+  ],
+  "banjarbaru": [
+   161765,
+   -3.4414,
+   114.8161,
+   84
+  ],
+  "bengkulu": [
+   161623,
+   -3.8067,
+   102.3287,
+   83
+  ],
+  "kupang": [
+   105999,
+   -10.1454,
+   123.5893,
+   81
+  ],
+  "klaten": [
+   512875,
+   -7.7025,
+   110.6011,
+   79
+  ],
+  "palu": [
+   105977,
+   -0.9051,
+   119.8787,
+   78
+  ],
+  "madiun": [
+   161752,
+   -7.6259,
+   111.5398,
+   75
+  ],
+  "pekalongan": [
+   106079,
+   -6.9092,
+   109.6442,
+   71
+  ],
+  "raja-ampat": [
+   512755,
+   -0.5214,
+   130.6968,
+   69
+  ],
+  "kuningan": [
+   161831,
+   -6.9248,
+   108.4805,
+   69
+  ],
+  "belitung": [
+   106046,
+   -2.6999,
+   107.7023,
+   68
+  ],
+  "probolinggo": [
+   21721,
+   -7.4869,
+   112.9977,
+   63
+  ],
+  "kendari": [
+   106013,
+   -3.9897,
+   122.5195,
+   60
+  ],
+  "blitar": [
+   105624,
+   -8.0962,
+   112.1688,
+   60
+  ],
+  "karimunjawa": [
+   513226,
+   -5.8616,
+   110.4434,
+   58
+  ],
+  "tulungagung": [
+   256216,
+   -8.0572,
+   111.8884,
+   55
+  ],
+  "pasuruan": [
+   8026,
+   -7.6449,
+   112.8594,
+   53
+  ],
+  "ende": [
+   669527,
+   -8.7823,
+   121.6556,
+   52
+  ],
+  "parepare": [
+   292837,
+   -4.0426,
+   119.6565,
+   52
+  ],
+  "cilacap": [
+   161718,
+   -7.6895,
+   109.0177,
+   51
+  ],
+  "pematangsiantar": [
+   512966,
+   2.9606,
+   99.0674,
+   50
+  ],
+  "merzouga": [
+   85861,
+   31.117,
+   -3.9947,
+   142
+  ],
+  "essaouira": [
+   6139,
+   31.5115,
+   -9.7617,
+   129
+  ],
+  "ouarzazate": [
+   5284,
+   30.9403,
+   -6.9455,
+   68
+  ],
+  "dakhla": [
+   85859,
+   23.7741,
+   -15.8787,
+   56
+  ],
+  "meknes": [
+   5895,
+   33.8872,
+   -5.5545,
+   50
+  ],
+  "taghazout": [
+   513100,
+   30.5428,
+   -9.7054,
+   47
+  ],
+  "tetouan": [
+   10373,
+   35.4739,
+   -5.3521,
+   40
+  ],
+  "imlil": [
+   102142,
+   31.1332,
+   -7.9167,
+   40
+  ],
+  "mhamid": [
+   85862,
+   29.8386,
+   -5.7356,
+   36
+  ],
+  "johor-bahru": [
+   1808,
+   1.4818,
+   103.7238,
+   5590
+  ],
+  "kuantan": [
+   3241,
+   3.8401,
+   103.3252,
+   1133
+  ],
+  "kota-bharu": [
+   211364,
+   6.1042,
+   102.2604,
+   942
+  ],
+  "port-dickson": [
+   8422,
+   2.5016,
+   101.8311,
+   808
+  ],
+  "kuala-terengganu": [
+   15780,
+   5.3446,
+   103.1114,
+   739
+  ],
+  "alor-setar": [
+   106031,
+   6.1156,
+   100.3927,
+   392
+  ],
+  "desaru": [
+   513407,
+   1.5708,
+   104.2299,
+   389
+  ],
+  "sungai-petani": [
+   106032,
+   5.6608,
+   100.5368,
+   307
+  ],
+  "seremban": [
+   106017,
+   2.7131,
+   101.9246,
+   296
+  ],
+  "sandakan": [
+   106018,
+   5.8398,
+   118.0759,
+   293
+  ],
+  "semporna": [
+   106021,
+   4.4542,
+   118.6004,
+   284
+  ],
+  "miri": [
+   1102,
+   4.3836,
+   114.0145,
+   282
+  ],
+  "sibu": [
+   105987,
+   2.2921,
+   111.8546,
+   252
+  ],
+  "taiping": [
+   105645,
+   4.8688,
+   100.7292,
+   235
+  ],
+  "batu-pahat": [
+   162093,
+   1.8771,
+   102.9887,
+   228
+  ],
+  "kinabalu-park": [
+   513416,
+   5.9912,
+   116.5978,
+   191
+  ],
+  "kuala-selangor": [
+   17341,
+   3.3252,
+   101.3156,
+   176
+  ],
+  "pangkor": [
+   17187,
+   4.2159,
+   100.564,
+   172
+  ],
+  "muar": [
+   106028,
+   2.0505,
+   102.591,
+   170
+  ],
+  "gopeng": [
+   208250,
+   4.3986,
+   101.0371,
+   164
+  ],
+  "banting": [
+   162443,
+   2.749,
+   101.4741,
+   160
+  ],
+  "bintulu": [
+   105619,
+   3.19,
+   113.0578,
+   158
+  ],
+  "kluang": [
+   106063,
+   2.0196,
+   103.3206,
+   154
+  ],
+  "tawau": [
+   106025,
+   4.2677,
+   117.9299,
+   143
+  ],
+  "sabak-bernam": [
+   211836,
+   3.5788,
+   101.0618,
+   141
+  ],
+  "kangar": [
+   88779,
+   6.4326,
+   100.187,
+   137
+  ],
+  "kampar": [
+   162311,
+   4.3019,
+   101.1537,
+   123
+  ],
+  "chukai": [
+   208202,
+   4.2324,
+   103.4173,
+   113
+  ],
+  "sitiawan": [
+   211915,
+   4.2073,
+   100.7111,
+   107
+  ],
+  "tanah-merah": [
+   162160,
+   5.7781,
+   102.0761,
+   104
+  ],
+  "dungun": [
+   106033,
+   4.7614,
+   103.4112,
+   104
+  ],
+  "temerloh": [
+   212177,
+   3.4406,
+   102.4206,
+   98
+  ],
+  "mersing": [
+   106026,
+   2.4301,
+   103.838,
+   90
+  ],
+  "teluk-intan": [
+   162350,
+   4.0039,
+   101.0272,
+   89
+  ],
+  "merang": [
+   106034,
+   5.5627,
+   102.8514,
+   83
+  ],
+  "sematan": [
+   211865,
+   1.8255,
+   109.7515,
+   80
+  ],
+  "marang": [
+   211544,
+   5.1839,
+   103.2102,
+   74
+  ],
+  "besut": [
+   513165,
+   5.7444,
+   102.5349,
+   72
+  ],
+  "labuan": [
+   14242,
+   5.2913,
+   115.2404,
+   72
+  ],
+  "perhentian": [
+   106060,
+   5.9037,
+   102.7309,
+   71
+  ],
+  "segamat": [
+   162117,
+   3.1397,
+   103.2489,
+   65
+  ],
+  "kulim": [
+   162149,
+   5.3805,
+   100.5658,
+   65
+  ],
+  "changlun": [
+   208190,
+   6.4227,
+   100.4443,
+   64
+  ],
+  "kuala-kangsar": [
+   162339,
+   4.7774,
+   100.9274,
+   60
+  ],
+  "fraser-hill": [
+   105644,
+   3.7157,
+   101.7379,
+   59
+  ],
+  "kota-belud": [
+   211363,
+   6.4494,
+   116.5463,
+   55
+  ],
+  "pekan": [
+   211646,
+   3.4403,
+   103.3232,
+   54
+  ],
+  "lahad-datu": [
+   105650,
+   5.0309,
+   118.3288,
+   53
+  ],
+  "khao-yai": [
+   17005,
+   14.5778,
+   101.4702,
+   1119
+  ],
+  "chonburi": [
+   17787,
+   13.2645,
+   100.9501,
+   913
+  ],
+  "koh-phangan": [
+   17402,
+   9.7364,
+   100.0036,
+   882
+  ],
+  "hat-yai": [
+   9312,
+   6.9885,
+   100.4711,
+   737
+  ],
+  "rayong": [
+   217,
+   12.6868,
+   101.3622,
+   721
+  ],
+  "kanchanaburi": [
+   16223,
+   14.2753,
+   99.2132,
+   550
+  ],
+  "koh-lanta": [
+   17026,
+   7.5801,
+   99.0454,
+   455
+  ],
+  "nakhon-si-thammarat": [
+   17790,
+   8.7525,
+   99.8818,
+   421
+  ],
+  "nan": [
+   16115,
+   18.9691,
+   100.8901,
+   415
+  ],
+  "koh-chang": [
+   17023,
+   12.0629,
+   102.2946,
+   365
+  ],
+  "surat-thani": [
+   2570,
+   9.1222,
+   99.2406,
+   357
+  ],
+  "khon-kaen": [
+   7233,
+   16.122,
+   102.1868,
+   346
+  ],
+  "khao-kho": [
+   205026,
+   16.6868,
+   101.0077,
+   337
+  ],
+  "udon-thani": [
+   10787,
+   17.4261,
+   102.8607,
+   319
+  ],
+  "korat": [
+   702243,
+   14.9793,
+   102.0843,
+   317
+  ],
+  "chanthaburi": [
+   19433,
+   12.6218,
+   102.0729,
+   301
+  ],
+  "prachuap-khiri-khan": [
+   18732,
+   11.7818,
+   99.7687,
+   292
+  ],
+  "ratchaburi": [
+   102464,
+   13.5237,
+   99.2397,
+   275
+  ],
+  "khao-lak": [
+   17191,
+   8.7084,
+   98.2597,
+   270
+  ],
+  "pai": [
+   78905,
+   19.3561,
+   98.4403,
+   267
+  ],
+  "phetchaburi": [
+   17793,
+   12.9873,
+   99.8615,
+   246
+  ],
+  "koh-tao": [
+   17389,
+   10.086,
+   99.8292,
+   240
+  ],
+  "buriram": [
+   105938,
+   14.8939,
+   103.0422,
+   235
+  ],
+  "trang": [
+   4682,
+   7.4443,
+   99.4986,
+   213
+  ],
+  "ubon-ratchathani": [
+   6771,
+   15.2645,
+   104.9866,
+   212
+  ],
+  "nakhon-nayok": [
+   17789,
+   14.2581,
+   101.2255,
+   200
+  ],
+  "chumphon": [
+   17383,
+   10.4015,
+   99.2048,
+   185
+  ],
+  "phang-nga": [
+   102461,
+   8.2894,
+   98.5142,
+   184
+  ],
+  "saraburi": [
+   17796,
+   14.583,
+   101.0354,
+   173
+  ],
+  "lampang": [
+   12384,
+   18.3212,
+   99.4915,
+   167
+  ],
+  "chiang-khan": [
+   105965,
+   17.893,
+   101.6627,
+   149
+  ],
+  "betong": [
+   213453,
+   5.7829,
+   101.0788,
+   147
+  ],
+  "nakhon-pathom": [
+   17022,
+   13.8263,
+   100.1753,
+   144
+  ],
+  "phetchabun": [
+   16089,
+   16.6335,
+   101.1899,
+   142
+  ],
+  "phitsanulok": [
+   15936,
+   16.8088,
+   100.3258,
+   141
+  ],
+  "koh-phi-phi": [
+   15878,
+   7.7424,
+   98.7748,
+   137
+  ],
+  "songkhla": [
+   17392,
+   7.1587,
+   100.5847,
+   130
+  ],
+  "mae-hong-son": [
+   15395,
+   19.1623,
+   97.9729,
+   125
+  ],
+  "koh-samet": [
+   17222,
+   12.566,
+   101.459,
+   124
+  ],
+  "chiang-dao": [
+   204495,
+   19.3957,
+   98.9479,
+   121
+  ],
+  "koh-lipe": [
+   105662,
+   6.4888,
+   99.3052,
+   119
+  ],
+  "nakhon-phanom": [
+   17791,
+   17.3401,
+   104.7175,
+   116
+  ],
+  "sukhothai": [
+   12546,
+   17.086,
+   99.7696,
+   112
+  ],
+  "koh-kood": [
+   21676,
+   11.6393,
+   102.5491,
+   109
+  ],
+  "lamphun": [
+   21253,
+   18.5001,
+   98.9889,
+   109
+  ],
+  "satun": [
+   17797,
+   6.764,
+   99.8893,
+   108
+  ],
+  "prachinburi": [
+   17794,
+   14.0203,
+   101.5782,
+   107
+  ],
+  "ranong": [
+   1037,
+   9.9281,
+   98.6302,
+   104
+  ],
+  "loei": [
+   17036,
+   17.3876,
+   101.6296,
+   99
+  ],
+  "suphan-buri": [
+   127898,
+   14.4716,
+   99.9201,
+   98
+  ],
+  "phatthalung": [
+   214338,
+   7.6444,
+   100.088,
+   98
+  ],
+  "amphawa": [
+   105625,
+   13.422,
+   99.9553,
+   90
+  ],
+  "chachoengsao": [
+   127844,
+   13.6669,
+   101.1234,
+   90
+  ],
+  "mae-sai": [
+   513355,
+   20.3834,
+   99.8732,
+   86
+  ],
+  "tak": [
+   19704,
+   16.7816,
+   98.768,
+   84
+  ],
+  "lopburi": [
+   17762,
+   14.8512,
+   100.7205,
+   83
+  ],
+  "uthai-thani": [
+   17799,
+   15.3546,
+   99.8349,
+   82
+  ],
+  "phayao": [
+   127871,
+   19.238,
+   100.0105,
+   80
+  ],
+  "nakhon-sawan": [
+   15308,
+   15.6857,
+   100.1151,
+   80
+  ],
+  "nong-khai": [
+   105626,
+   17.8839,
+   102.7247,
+   80
+  ],
+  "surin": [
+   17765,
+   14.8552,
+   103.5346,
+   78
+  ],
+  "phrae": [
+   11743,
+   18.1282,
+   100.1022,
+   76
+  ],
+  "bueng-kan": [
+   513148,
+   18.0933,
+   103.8391,
+   75
+  ],
+  "trat": [
+   17798,
+   12.1336,
+   102.5643,
+   73
+  ],
+  "sakon-nakhon": [
+   214070,
+   17.234,
+   104.0106,
+   72
+  ],
+  "chaiyaphum": [
+   214879,
+   15.8776,
+   101.9801,
+   72
+  ],
+  "kamphaeng-phet": [
+   19341,
+   16.3808,
+   99.503,
+   62
+  ],
+  "roi-et": [
+   17795,
+   16.0767,
+   103.705,
+   56
+  ],
+  "sa-kaeo": [
+   512735,
+   13.745,
+   102.283,
+   55
+  ],
+  "maha-sarakham": [
+   214043,
+   16.121,
+   103.2412,
+   53
+  ],
+  "khao-sok": [
+   105996,
+   8.9097,
+   98.5346,
+   50
+  ],
+  "alanya": [
+   9348,
+   36.5219,
+   32.0005,
+   489
+  ],
+  "kas": [
+   19193,
+   36.2078,
+   29.5827,
+   433
+  ],
+  "kemer": [
+   23111,
+   36.5533,
+   30.5294,
+   322
+  ],
+  "cesme": [
+   18189,
+   38.3025,
+   26.3521,
+   281
+  ],
+  "manavgat": [
+   20663,
+   36.7321,
+   31.4494,
+   228
+  ],
+  "marmaris": [
+   5997,
+   36.7726,
+   28.2678,
+   209
+  ],
+  "dalyan": [
+   19788,
+   36.8423,
+   28.6493,
+   176
+  ],
+  "rize": [
+   19793,
+   41.0806,
+   40.9305,
+   133
+  ],
+  "ayvalik": [
+   19789,
+   39.314,
+   26.6797,
+   102
+  ],
+  "mardin": [
+   21279,
+   37.3156,
+   40.733,
+   67
+  ],
+  "sanliurfa": [
+   86005,
+   37.2038,
+   38.7428,
+   66
+  ],
+  "canakkale": [
+   16116,
+   40.1166,
+   26.429,
+   62
+  ],
+  "eskisehir": [
+   20406,
+   39.7771,
+   30.5133,
+   54
+  ],
+  "mersin": [
+   19792,
+   36.754,
+   34.5757,
+   53
+  ],
+  "edirne": [
+   170689,
+   41.6689,
+   26.5693,
+   53
+  ],
+  "gaziantep": [
+   19966,
+   37.0652,
+   37.3724,
+   52
+  ],
+  "datca": [
+   19787,
+   36.5431,
+   27.8452,
+   49
+  ],
+  "dalaman": [
+   67760,
+   36.5926,
+   28.925,
+   49
+  ],
+  "gocek": [
+   67767,
+   36.7581,
+   28.9551,
+   48
+  ],
+  "didim": [
+   67761,
+   37.3667,
+   27.2964,
+   48
+  ],
+  "seferihisar": [
+   664662,
+   38.1966,
+   26.7943,
+   46
+  ],
+  "samsun": [
+   180051,
+   41.2279,
+   36.3757,
+   45
+  ],
+  "van": [
+   292843,
+   38.4914,
+   43.3772,
+   44
+  ],
+  "pamukkale": [
+   9676,
+   37.9154,
+   29.1179,
+   43
+  ],
+  "urla": [
+   716245,
+   38.3375,
+   26.7621,
+   42
+  ],
+  "konya": [
+   3018,
+   37.8965,
+   32.493,
+   42
+  ],
+  "adana": [
+   11474,
+   36.9975,
+   35.3243,
+   39
+  ],
+  "midyat": [
+   513200,
+   37.4195,
+   41.3594,
+   36
+  ],
+  "edremit": [
+   85989,
+   39.2095,
+   27.2973,
+   33
+  ],
+  "safranbolu": [
+   67784,
+   41.2459,
+   32.6899,
+   32
+  ],
+  "kayseri": [
+   20718,
+   38.7201,
+   35.4954,
+   30
+  ]
+ }
+}

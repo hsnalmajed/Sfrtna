@@ -64,6 +64,22 @@ def main():
                 review.append(slug)
                 continue
             entry.update(lat=pt["lat"], lon=pt["lon"], geocode=pt.get("display_name"))
+            # Batch 4 on: the Agoda city the batch came from — its id and the
+            # centre of its hotels. Nominatim can answer a namesake (a
+            # district, a street, another island); a geocode more than 25 km
+            # from where the city's hotels are is replaced by the hotels'
+            # centre and flagged, so the map, places and hotel radius sit
+            # where travellers actually stay.
+            ag = batch.get("agoda", {}).get(slug)
+            if ag:
+                cid, ala, alo, hotels = ag
+                entry["agoda"] = {"cityId": cid, "lat": ala, "lon": alo, "hotels": hotels}
+                off = hav(float(pt["lat"]), float(pt["lon"]), ala, alo)
+                entry["agoda"]["geocodeKm"] = round(off, 1)
+                if off > 25:
+                    entry["flags"].append(f"geocode {round(off)} km from Agoda's hotels — Agoda centre used")
+                    entry.update(lat=ala, lon=alo, geocode=f"Agoda city {cid} (centre of {hotels} hotels); Nominatim said: {pt.get('display_name')}")
+                    pt = {"lat": ala, "lon": alo}
             named = batch.get("gateways", {}).get(slug)
             a = by_iata.get(named or "")
             # A named gateway needs scheduled flights; its size may be small
@@ -92,6 +108,18 @@ def main():
                         "iata": x["iata_code"], "name": x["name"], "km": round(km), "source": "nearest-airport rule",
                         "lat": float(x["latitude_deg"]), "lon": float(x["longitude_deg"]), "type": x["type"],
                     }
+            # «How to get there»: the two nearest airports with scheduled
+            # flights (large or medium), whatever the gateway rule picked —
+            # a town between two airports gets both choices.
+            near2 = sorted(
+                ((hav(float(pt["lat"]), float(pt["lon"]), float(x["latitude_deg"]), float(x["longitude_deg"])), x) for x in usable),
+                key=lambda c: c[0],
+            )[:2]
+            entry["nearAirports"] = [{"iata": x["iata_code"], "name": x["name"], "km": round(k), "type": x["type"]} for k, x in near2]
+            if not batch.get("gateways", {}).get(slug):
+                # No named gateway is the normal case from batch 4 on, not a
+                # finding: only real doubts stay as flags.
+                entry["flags"] = [f for f in entry["flags"] if not f.startswith("named gateway None")]
             if entry["flags"]:
                 review.append(slug)
             out[slug] = entry

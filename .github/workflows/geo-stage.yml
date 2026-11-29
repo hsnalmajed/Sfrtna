@@ -18,7 +18,7 @@ on:
     inputs:
       batch:
         description: "Batch file"
-        default: "scripts/geo/batch2.json"
+        default: "scripts/geo/batch4.json"
 
 permissions:
   contents: write
@@ -41,7 +41,8 @@ jobs:
       - name: Geocode and stage
         run: |
           BATCH="${{ inputs.batch }}"
-          if [ -z "$BATCH" ]; then BATCH=scripts/geo/batch2.json; fi
+          # A push stages the newest batch file.
+          if [ -z "$BATCH" ]; then BATCH=$(ls scripts/geo/batch*.json | sort -V | tail -1); fi
           python3 scripts/geo/geocode_cities.py "$BATCH"
           python3 scripts/geo/stage_batch.py "$BATCH"
 
