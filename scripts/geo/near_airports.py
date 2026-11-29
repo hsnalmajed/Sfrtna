@@ -39,6 +39,7 @@ def main():
     cities = {m[1]: (float(m[2]), float(m[3])) for m in re.finditer(r'^ {2}"([a-z0-9-]+)": \{ lat: (-?[\d.]+), lon: (-?[\d.]+)', coords_ts, re.M)}
     names_ts = (ROOT / "src/lib/cities.ts").read_text(encoding="utf-8")
     city_ar = {m[1]: m[2] for m in re.finditer(r'slug: "([a-z0-9-]+)", nameAr: "([^"]+)"', names_ts)}
+    city_en = {m[1]: m[2] for m in re.finditer(r'slug: "([a-z0-9-]+)", nameAr: "[^"]+", nameEn: "([^"]+)"', names_ts)}
     gate = {m[1]: m[2] for m in re.finditer(r'^ {2}"([a-z0-9-]+)": \{ iata: "([A-Z]{3})"', (ROOT / "src/data/cityAirports.ts").read_text(encoding="utf-8"), re.M)}
     for p in sorted((HERE / "out").glob("*.staged.json")):
         for slug, c in json.loads(p.read_text(encoding="utf-8"))["cities"].items():
@@ -46,6 +47,7 @@ def main():
                 continue
             cities[slug] = (float(c["lat"]), float(c["lon"]))
             city_ar[slug] = c["nameAr"]
+            city_en[slug] = c["nameEn"]
             if c.get("airport"):
                 gate[slug] = c["airport"]["iata"]
 
@@ -80,6 +82,16 @@ def main():
             d = hav(cities[slug][0], cities[slug][1], row[0], row[1])
             if d <= 35 and (iata not in best or d < best[iata][0]):
                 best[iata] = (d, city_ar[slug])
+    # An airport whose English name holds one of our nearby cities' names
+    # is that city's («Lugano Airport» → لوغانو, not Locarno next door).
+    for iata, row in by_iata.items():
+        if iata in ar:
+            continue
+        hits = [(-re.search(rf"\b{re.escape(city_en[sl])}\b", row[3]).start(), len(city_en[sl]), sl) for sl in city_en if sl in cities and sl in city_ar
+                and re.search(rf"\b{re.escape(city_en[sl])}\b", row[3])
+                and hav(cities[sl][0], cities[sl][1], row[0], row[1]) <= 60]
+        if hits:
+            ar[iata] = f"مطار {city_ar[max(hits)[2]]}"
     for iata, (_, name) in best.items():
         ar.setdefault(iata, f"مطار {name}")
 
