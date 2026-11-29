@@ -461,6 +461,25 @@ export const AIRPORTS: Airport[] = [
   { iata: "DNZ", nameAr: "مطار دنيزلي", nameEn: "Çardak Airport", cityAr: "باموكالي", cityEn: "Pamukkale", countryAr: "تركيا", countryEn: "Turkey" },
   { iata: "KYA", nameAr: "مطار قونية", nameEn: "Konya Airport", cityAr: "قونية", cityEn: "Konya", countryAr: "تركيا", countryEn: "Turkey" },
   { iata: "ASR", nameAr: "مطار قيصري الدولي", nameEn: "Kayseri Erkilet International Airport", cityAr: "قيصري", cityEn: "Kayseri", countryAr: "تركيا", countryEn: "Turkey" },
+  // Coverage batch 2 gateways (owner's list, confirmed in OurAirports)
+  { iata: "MUH", nameAr: "مطار مرسى مطروح", nameEn: "Mersa Matruh International Airport", cityAr: "واحة سيوة", cityEn: "Siwa Oasis", countryAr: "مصر", countryEn: "Egypt" },
+  { iata: "AAP", nameAr: "مطار ساماريندا الدولي", nameEn: "Aji Pangeran Tumenggung Pranoto International Airport", cityAr: "ساماريندا", cityEn: "Samarinda", countryAr: "إندونيسيا", countryEn: "Indonesia" },
+  { iata: "TTU", nameAr: "مطار تطوان", nameEn: "Sania Ramel Airport", cityAr: "تطوان", cityEn: "Tetouan", countryAr: "المغرب", countryEn: "Morocco" },
+  { iata: "SDK", nameAr: "مطار سانداكان", nameEn: "Sandakan Airport", cityAr: "سانداكان", cityEn: "Sandakan", countryAr: "ماليزيا", countryEn: "Malaysia" },
+  { iata: "TWU", nameAr: "مطار تاواو", nameEn: "Tawau Airport", cityAr: "سيمبورنا", cityEn: "Semporna", countryAr: "ماليزيا", countryEn: "Malaysia" },
+  { iata: "SBW", nameAr: "مطار سيبو", nameEn: "Sibu Airport", cityAr: "سيبو", cityEn: "Sibu", countryAr: "ماليزيا", countryEn: "Malaysia" },
+  { iata: "NST", nameAr: "مطار ناخون سي ثامارات", nameEn: "Nakhon Si Thammarat Airport", cityAr: "ناخون سي ثامارات", cityEn: "Nakhon Si Thammarat", countryAr: "تايلاند", countryEn: "Thailand" },
+  { iata: "URT", nameAr: "مطار سورات ثاني", nameEn: "Surat Thani Airport", cityAr: "سورات ثاني", cityEn: "Surat Thani", countryAr: "تايلاند", countryEn: "Thailand" },
+  { iata: "UBP", nameAr: "مطار أوبون راتشاثاني", nameEn: "Ubon Ratchathani Airport", cityAr: "أوبون راتشاثاني", cityEn: "Ubon Ratchathani", countryAr: "تايلاند", countryEn: "Thailand" },
+  { iata: "THS", nameAr: "مطار سوكوثاي", nameEn: "Sukhothai Airport", cityAr: "سوكوثاي", cityEn: "Sukhothai", countryAr: "تايلاند", countryEn: "Thailand" },
+  { iata: "MAQ", nameAr: "مطار ماي سوت", nameEn: "Mae Sot Airport", cityAr: "تاك", cityEn: "Tak", countryAr: "تايلاند", countryEn: "Thailand" },
+  { iata: "PXR", nameAr: "مطار سورين", nameEn: "Surin Airport", cityAr: "سورين", cityEn: "Surin", countryAr: "تايلاند", countryEn: "Thailand" },
+  { iata: "SNO", nameAr: "مطار ساكون ناخون", nameEn: "Sakon Nakhon Airport", cityAr: "ساكون ناخون", cityEn: "Sakon Nakhon", countryAr: "تايلاند", countryEn: "Thailand" },
+  { iata: "RZV", nameAr: "مطار ريزه", nameEn: "Rize–Artvin Airport", cityAr: "ريزه", cityEn: "Rize", countryAr: "تركيا", countryEn: "Turkey" },
+  { iata: "GNY", nameAr: "مطار شانلي أورفا", nameEn: "Şanlıurfa GAP Airport", cityAr: "شانلي أورفا", cityEn: "Şanlıurfa", countryAr: "تركيا", countryEn: "Turkey" },
+  { iata: "SZF", nameAr: "مطار سامسون", nameEn: "Samsun-Çarşamba Airport", cityAr: "سامسون", cityEn: "Samsun", countryAr: "تركيا", countryEn: "Turkey" },
+  { iata: "VAN", nameAr: "مطار وان", nameEn: "Van Ferit Melen Airport", cityAr: "وان", cityEn: "Van", countryAr: "تركيا", countryEn: "Turkey" },
+  { iata: "ONQ", nameAr: "مطار زونغولداك", nameEn: "Zonguldak Çaycuma Airport", cityAr: "سافرانبولو", cityEn: "Safranbolu", countryAr: "تركيا", countryEn: "Turkey" },
 ];
 
 /**
