@@ -305,12 +305,19 @@ function AgodaRow({ h, citySlug, locale, t }: { h: AgodaCard; citySlug: string; 
   );
 }
 
+const TWIN_SKIP = new Set(["hotel", "hotels", "the", "and", "inn", "suites", "apartments", "resort", "residence", "al"]);
+const kmApart = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+  const r = Math.PI / 180;
+  const x = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(x));
+};
+
 /**
  * A hotel searched for by name: its card from Agoda (live rate, Agoda
  * button) at the top of the page. Google's list can miss the hotel or come
  * without its price (Lafif Al-Khaldia, Madinah, 29 Nov) while Agoda has
- * both. Up to two matches (Agoda lists some hotels twice under two
- * spellings); nothing is shown when Agoda has none.
+ * both. Up to three matches (Agoda lists some hotels twice under two
+ * spellings, one often without an Arabic name); nothing is shown when Agoda has none.
  */
 export function AgodaPinned({
   name,
@@ -354,20 +361,38 @@ export function AgodaPinned({
 
   useEffect(() => {
     let live = true;
-    fetch(url)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((b: { result?: AgodaPage | null } | null) => {
-        if (!live) return;
-        // Priced matches first; at most two.
-        const hs = [...(b?.result?.hotels ?? [])]
-          .sort(
-            (a, c) => Number(c.perNight != null) - Number(a.perNight != null),
-          )
-          .slice(0, 2);
-        setGot({ url, hotels: hs });
-        onFound?.(hs.some((h) => h.perNight != null));
-      })
-      .catch(() => live && setGot({ url, hotels: [] }));
+    const page = (u: string) =>
+      fetch(u)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((b: { result?: AgodaPage | null } | null) => b?.result?.hotels ?? [])
+        .catch(() => [] as AgodaCard[]);
+    void (async () => {
+      const hits = await page(url);
+      // Agoda lists some hotels twice, the second often with an English name
+      // only («Lafif Hotel Al-Khaldia» + «Lafif Hotel Al-Khaldya», 230 m
+      // apart), so an Arabic search finds one. Twins = the same first
+      // distinctive English word within 1 km of the first match.
+      const top = hits[0];
+      const word = top?.name
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .find((w) => w.length > 2 && !TWIN_SKIP.has(w));
+      let twins: AgodaCard[] = [];
+      if (top && word) {
+        const u = new URL(url, "https://x");
+        u.searchParams.set("q", word);
+        twins = (await page(`${u.pathname}${u.search}`)).filter(
+          (h) => !hits.some((x) => x.id === h.id) && kmApart(h, top) <= 1,
+        );
+      }
+      if (!live) return;
+      // Priced first; at most three.
+      const hs = [...hits.slice(0, 2), ...twins]
+        .sort((a, c) => Number(c.perNight != null) - Number(a.perNight != null))
+        .slice(0, 3);
+      setGot({ url, hotels: hs });
+      onFound?.(hs.some((h) => h.perNight != null));
+    })();
     return () => {
       live = false;
     };
