@@ -22,6 +22,14 @@ for (const city of (process.env.CITIES || "Riyadh,Jeddah,Dubai,Istanbul").split(
 
 // The full Agoda list of a city (bundle + live rates) and the name search.
 const get = (path) => fetch(`${BASE}${path}`, { headers }).then((x) => x.json()).catch((e) => ({ error: String(e) }));
+// agoda-probe.yml «path»: fetch only that site path and print a summary.
+if (process.env.ONLY_PATH) {
+  const b = await get(process.env.ONLY_PATH);
+  const x = b.result || b;
+  console.log("PATH total", x.total, "matching", x.matching, "ratesOk", x.ratesOk, b.error || "");
+  for (const h of (x.hotels || []).slice(0, 5)) console.log("PATH", h.id, h.name, "|", h.nameAr, "| perNight", h.perNight);
+  process.exit(0);
+}
 const dates = `checkIn=${day(21)}&checkOut=${day(23)}&adults=2`;
 for (const [city, q] of [["riyadh", ""], ["riyadh", "ميرال"], ["dubai", "hilton"], ["makkah", ""], ["madinah", ""]]) {
   const r = await get(`/api/agoda-hotels?city=${city}&${dates}${q ? `&q=${encodeURIComponent(q)}` : ""}`);
