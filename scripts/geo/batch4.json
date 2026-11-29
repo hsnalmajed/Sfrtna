@@ -3196,5 +3196,20 @@
   "ende": "ENE",
   "siwa": "MUH",
   "uthai-thani": "PHS"
- }
+ },
+ "keepGeocode": [
+  "locarno",
+  "probolinggo",
+  "kinabalu-park",
+  "segamat",
+  "kanchanaburi",
+  "nakhon-si-thammarat",
+  "khon-kaen",
+  "ratchaburi",
+  "satun",
+  "tak",
+  "bueng-kan",
+  "rize",
+  "edremit"
+ ]
 }

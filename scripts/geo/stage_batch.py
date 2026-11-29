@@ -76,7 +76,12 @@ def main():
                 entry["agoda"] = {"cityId": cid, "lat": ala, "lon": alo, "hotels": hotels}
                 off = hav(float(pt["lat"]), float(pt["lon"]), ala, alo)
                 entry["agoda"]["geocodeKm"] = round(off, 1)
-                if off > 25:
+                # `keepGeocode`: checked by hand — Nominatim found the town
+                # itself and Agoda's «city» is a whole province (Khon Kaen,
+                # Kanchanaburi), so its hotels' centre is the one that is off.
+                if off > 25 and slug in batch.get("keepGeocode", []):
+                    entry["agoda"]["keptGeocode"] = True
+                elif off > 25:
                     entry["flags"].append(f"geocode {round(off)} km from Agoda's hotels — Agoda centre used")
                     entry.update(lat=ala, lon=alo, geocode=f"Agoda city {cid} (centre of {hotels} hotels); Nominatim said: {pt.get('display_name')}")
                     pt = {"lat": ala, "lon": alo}

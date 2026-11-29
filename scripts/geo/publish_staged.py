@@ -107,7 +107,8 @@ def main() -> None:
         return
 
     by_cc: dict[str, list[str]] = {}
-    new_coords, new_cair, new_air = [], [], []
+    new_coords, new_cair, new_air, need_names = [], [], [], []
+    AIRPORT_AR = json.loads((ROOT / "scripts/geo/airport_names_ar.json").read_text(encoding="utf-8"))
     for slug, c, _ in ready:
         cc = c["country"]
         ar, en, wiki = c["nameAr"], c["nameEn"], c.get("wikiTitle") or c["nameEn"]
@@ -118,10 +119,19 @@ def main() -> None:
         if a["iata"] not in listed_iata:
             listed_iata.add(a["iata"])
             c_ar, c_en = countries[cc]
-            name_ar = f"مطار {ar}{' الدولي' if 'International' in a['name'] else ''}"
+            # Named after the city only when it is the city's own airport
+            # (≤ 35 km); a farther gateway (Marsa Matruh for Siwa) takes its
+            # name from scripts/geo/airport_names_ar.json.
+            name_ar = AIRPORT_AR.get(a["iata"]) or (f"مطار {ar}{' الدولي' if 'International' in a['name'] else ''}" if a["km"] <= 35 else None)
+            if not name_ar:
+                need_names.append(f'{a["iata"]} ({a["name"]}, {a["km"]} km from {slug})')
+                continue
             new_air.append(
                 f'  {{ iata: "{a["iata"]}", nameAr: "{name_ar}", nameEn: "{a["name"]}", cityAr: "{ar}", cityEn: "{en}", countryAr: "{c_ar}", countryEn: "{c_en}" }},'
             )
+
+    if need_names:
+        sys.exit("Arabic name needed in scripts/geo/airport_names_ar.json before --apply:\n  " + "\n  ".join(need_names))
 
     for cc, lines in by_cc.items():
         # A one-line block ("  MV: [{ … }],") is opened up first.

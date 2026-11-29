@@ -6,8 +6,11 @@ every city — the site's (src/data/cityCoords.ts) and the staged ones
                                                written by geocode_cities.py)
     → src/data/cityNearAirports.ts
 
-Only large or medium airports that OurAirports marks as having scheduled
-service count, so each one is an airport a traveller can fly to. The
+The first is the city's own gateway (src/data/cityAirports.ts, the one the
+site's flight search uses). The other is the nearest airport with scheduled
+service (OurAirports) that is large, or named «International», or already
+in the site's airport list or someone's gateway — a medium airport alone
+lets in airfields with no airline (Hanscom, Boulder City, Rockcliffe). The
 distance is a straight line from the city centre (rounded km), never a
 drive time. Arabic names come from the site's airport list, else
 «مطار <city>» where the airport is one of our cities' gateway; with neither,
@@ -48,27 +51,45 @@ def main():
 
     air_ts = (ROOT / "src/lib/airports.ts").read_text(encoding="utf-8")
     ar = {m[1]: m[2] for m in re.finditer(r'iata: "([A-Z]{3})", nameAr: "([^"]+)"', air_ts)}
-    # A gateway shared by several cities is named after the first (the
-    # site's order), which is the city it belongs to in most cases.
-    for slug, iata in gate.items():
-        if iata not in ar and slug in city_ar:
-            ar[iata] = f"مطار {city_ar[slug]}"
-
-    usable = []
+    # Hand-written Arabic names for airports that are nobody's gateway.
+    for iata, name in json.loads((HERE / "airport_names_ar.json").read_text(encoding="utf-8")).items():
+        ar.setdefault(iata, name)
+    listed = set(re.findall(r'iata: "([A-Z]{3})"', air_ts)) | set(gate.values())
+    usable, by_iata = [], {}
     with open(HERE / "out" / "airports.csv", encoding="utf-8") as f:
         for r in csv.DictReader(f):
-            if (
-                r["scheduled_service"] == "yes"
-                and r["iata_code"]
-                and r["iata_code"] not in SKIP_IATA
-                and r["type"] in ("large_airport", "medium_airport")
+            i = r["iata_code"]
+            if not i or i in SKIP_IATA:
+                continue
+            row = (float(r["latitude_deg"]), float(r["longitude_deg"]), i, r["name"])
+            by_iata[i] = row
+            if r["scheduled_service"] == "yes" and (
+                i in listed
+                or r["type"] == "large_airport"
+                or (r["type"] == "medium_airport" and "International" in r["name"])
             ):
-                usable.append((float(r["latitude_deg"]), float(r["longitude_deg"]), r["iata_code"], r["name"]))
+                usable.append(row)
+
+    # Else «مطار <city>» after the nearest of our cities that uses it as
+    # gateway — only when that city is within 35 km of the airport
+    # (Bern's airport is Grindelwald's gateway; it is not «مطار غريندلفالد»).
+    best = {}
+    for slug, iata in gate.items():
+        row = by_iata.get(iata)
+        if row and slug in city_ar and slug in cities:
+            d = hav(cities[slug][0], cities[slug][1], row[0], row[1])
+            if d <= 35 and (iata not in best or d < best[iata][0]):
+                best[iata] = (d, city_ar[slug])
+    for iata, (_, name) in best.items():
+        ar.setdefault(iata, f"مطار {name}")
 
     lines, unnamed = [], set()
     for slug in sorted(cities):
         la, lo = cities[slug]
-        near = sorted(((hav(la, lo, a, b), i, n) for a, b, i, n in usable), key=lambda x: x[0])[:2]
+        g = by_iata.get(gate.get(slug, ""))
+        first = [(hav(la, lo, g[0], g[1]), g[2], g[3])] if g else []
+        rest = sorted(((hav(la, lo, a, b), i, n) for a, b, i, n in usable if not g or i != g[2]), key=lambda x: x[0])
+        near = (first + rest)[:2]
         cells = []
         for k, i, n in near:
             if i not in ar:
