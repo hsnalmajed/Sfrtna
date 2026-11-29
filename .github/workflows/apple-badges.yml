@@ -18,8 +18,13 @@ jobs:
           mkdir -p public/badges
           for l in ar-sa:ar en-us:en; do
             src=${l%%:*}; dst=${l#*:}
-            curl -fsSL "https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/$src" -o "public/badges/app-store-$dst.svg"
-            head -c 300 "public/badges/app-store-$dst.svg" | grep -q "<svg" || { echo "::error::$src is not an SVG"; exit 1; }
+            ok=
+            for u in "https://toolbox.marketingtools.apple.com/api/v2/badges/download-on-the-app-store/black/$src" \
+                     "https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/$src" \
+                     "https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/$src"; do
+              curl -fsSL -m 30 "$u" -o "public/badges/app-store-$dst.svg" && head -c 300 "public/badges/app-store-$dst.svg" | grep -q "<svg" && { ok=1; echo "::notice::$dst from $u"; break; }
+            done
+            [ -n "$ok" ] || { echo "::error::no badge for $src"; exit 1; }
             echo "::notice::$dst $(wc -c < public/badges/app-store-$dst.svg) bytes"
           done
       - name: Commit
