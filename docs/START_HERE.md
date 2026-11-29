@@ -180,7 +180,7 @@ words/ ≤20 MB each, ours.json). 1,272,786 hotels, 49,436 Agoda cities.
 المغطاة في سفرتنا» https://claude.ai/artifact/H236Td8v2MEvgAH1oFHSpB
 (1,208 Agoda cities ≥100 hotels we lack; full list = release gap.tsv).
 **AGODA CITIES WAVE 1 (29 Nov, owner «add Agoda's missing cities under their
-countries, more than I ask») — STAGED, collecting.** `scripts/geo/batch4.json`
+countries, more than I ask») — 186 LIVE, 78 collecting.** `scripts/geo/batch4.json`
 = 264 cities (TR 31, MY 48, ID 62, TH 71, AT 18, CH 16, MA 9, EG 6, GE 3):
 Agoda cities we lack, ≥30 hotels (≥50 ID/MY/TH), >12 km from ours, suburbs/
 regions dropped, AR names by hand; trip types in destinationTypes v1.5.
@@ -193,15 +193,20 @@ climate-stations ✔, climate-power ✔ (264 ids → branch climate-power).
 airport, AR names: `scripts/geo/airport_names_ar.json`); city page facts
 🛬/🛫 open the planner with that airport. publish_staged now refuses a far
 gateway without an AR name.
-**NEXT (Opus), in order:** (1) wait places + hotels (re-dispatch if they hit
-the limit); then re-collect the 13 keepGeocode cities (they were collected
-around Agoda's centre): places.yml `only=<13>`; hotels has no `only` —
-add one. (2) climate: merge stations + POWER (`merge_sources.py`, see
-PROJECT_NOTES «climate for the 56») → `node scripts/climate/generate_seasons.mts`.
-(3) `python3 scripts/coverage/check.py` → `publish_staged.py` (dry, then
-`--apply`) → `npx tsx scripts/hotels/build-index.ts` → push, live check.
-(4) guide.yml deep, restaurants, photos, partner-pages for the 264.
-(5) wave 2: GB 122 + IT 221 (≥30), then the rest of gap.tsv; plan steps 3
+**29 Nov 18:30 — 186 OF THE 264 LIVE (6a1ad05, release + Site check green):
+415 → 601 cities.** Climate merged (old normals kept as built, new added).
+21 cross-border gateways fixed by hand (batch4 `gateways`), `reviewed` =
+flags settled by hand. 89 airports added (names: airport_names_ar.json).
+Named-hotel search: Agoda card + live rate on top (AgodaPinned, twin
+listings ≤1 km), Agoda list under it; empty Agoda batch re-asked in halves.
+**NEXT (Opus):** (1) places.yml + hotels.yml `only` runs dispatched ~18:00
+(13 keepGeocode + all missing) → when done: remove the 13 from HOLD in
+publish_staged.py → `publish_staged.py --apply` → `npx tsx
+scripts/hotels/build-index.ts` → push → release + Site check. Stray staged
+cities from older batches still need climate (uzungol, mestia, konjic,
+genting-highlands, zell-am-see, hallstatt, pohnpei).
+(2) guide.yml deep, restaurants, photos, partner-pages for the new cities.
+(3) wave 2: GB 122 + IT 221 (≥30), then the rest of gap.tsv; plan steps 3
 (open-jaw by land) and 5 (car/train/bus partners DIRECT).
 Small fixes: «Shangri-La Chongqing» name search; Agoda rate in Google cards.
 Then: Skyscanner (impact.com + API), Klook direct, airlines.
