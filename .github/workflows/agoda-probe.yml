@@ -27,7 +27,7 @@ jobs:
           ONLY_PATH: ${{ inputs.path }}
         run: |
           if [ -n "$ONLY_PATH" ]; then
-            node -e 'fetch(process.env.BASE+process.env.ONLY_PATH,{headers:{"x-sfrtna-smoke":process.env.SMOKE_TOKEN}}).then(r=>r.json()).then(b=>{const x=b.result||b;console.log("PATH total",x.total,"matching",x.matching,"ratesOk",x.ratesOk);for(const h of (x.hotels||[]).slice(0,5))console.log("PATH",h.id,h.name,"|",h.nameAr,"| perNight",h.perNight)})'
+            node -e 'fetch(process.env.BASE+process.env.ONLY_PATH,{headers:{"x-sfrtna-smoke":process.env.SMOKE_TOKEN}}).then(r=>r.json()).then(b=>{const x=b.result||b;console.log("PATH raw",JSON.stringify(b).slice(0,300));console.log("PATH total",x.total,"matching",x.matching,"ratesOk",x.ratesOk);for(const h of (x.hotels||[]).slice(0,5))console.log("PATH",h.id,h.name,"|",h.nameAr,"| perNight",h.perNight)})'
           else
             node scripts/agoda-probe.mjs
           fi
