@@ -121,7 +121,21 @@ iPhone app.
 Old hand-offs (15–26 Nov, every detail) = PROJECT_NOTES «Archived hand-offs»;
 grep a keyword there, never read it whole.
 
-**FIRST (owner 29 Nov):** **iOS store screenshots (owner 29 Nov 14:50, mail chat):** App Store shows the OLD interface. Build chat (Opus): make new App Store screenshots of the CURRENT site (iPhone 6.9" 1320x2868, 5–8 shots: home, flights results, hotels Agoda, city guide, plan/map; Arabic; real data only, no fake prices — Apple 2.3.3) via ios.yml/ios-shots, + build 64 as version **1.0.1** (screenshots change only with a new version). Then mail chat guides the owner: new version 1.0.1 in App Store Connect, upload shots, answer new Age Rating questions, submit. Apple check: compliant. **+ owner 29 Nov 14:54:** (a) store shows LANGUAGE «EN» only — App Store reads .lproj folders, app has only Base.lproj (Info.plist CFBundleLocalizations ar,en is not enough) → add ar.lproj + en.lproj (InfoPlist.strings) in build 64, CFBundleDevelopmentRegion ar. (b) Subtitle says only flights+hotels; we offer much more → new subtitles (≤30): ar-SA «دليل سفرك: وجهات، مواسم، أسعار», en-US/en-GB «Arabic Travel Guide & Planner»; drop «booking/حجز» wording from description/keywords/promo («From budget to booking») — Apple 5.1.1(ix): we are a guide/comparison, not a seller. Update docs/app-store/listing.json; metadata changes only with version 1.0.1. **+ owner 29 Nov 15:07:** (c) App Store search keywords (the words people type): rewrite keywords for ar-SA/en-US/en-GB (≤100 chars each, comma no spaces, no words already in name/subtitle, no competitor/brand names — Apple 2.3.7) to cover ALL our services (destinations by budget, seasons/weather, visas, currency, attractions, city guide, trip plan, hotels, flight prices, car rental, eSIM, tours); no «حجز/booking». (d) Site → App Store link: every Apple/App Store badge on sfrtna.com → https://apps.apple.com/app/id6828197852 (official badge, AR+EN); add Smart App Banner `<meta name="apple-itunes-app" content="app-id=6828197852, app-argument=<current url>">` in the root layout (Safari on iPhone/iPad shows «Open/Get» automatically). Inside the iOS app (WKWebView ignores the meta) hide any own «download the app» prompt/badge (iosClean). Apple check (a–d): compliant. Verify live on iPhone Safari before closing.
+**FIRST — iOS 1.0.1 (29 Nov) BUILT, waiting for the owner.** Build **64** =
+1.0.1 uploaded (ar.lproj + en.lproj, region ar). New store images (current
+site, live data, ATT prompt no longer over them: CI-only `-sfrAttAllow`,
+`-sfrDo scroll:<css>`) = `docs/app-store/screenshots` ar/en 1–8 (home,
+flights, hotels, city, plan, map, discover, seasons), made by
+`scripts/ios/store-art.py <shots dir>` (LATIN_FONTS = @fontsource/inter
+files). listing.json 1.0.1: subtitles, keywords (≤100), What's New, no
+booking wording. Site LIVE (checked by `app-links-check.yml`): Smart App
+Banner meta on every page, footer = Apple's official badge
+(`apple-badges.yml` → public/badges) → id6828197852, no store buttons in
+the apps, no 2nd install bar in iPhone Safari. **Left:** (1) owner's choice:
+run `ios-store.yml` (creates 1.0.1, fills texts + images + build 64) or
+do it by hand in the mail chat; then Age Rating questions + submit (owner).
+(2) owner checks the Safari banner on his iPhone. (3) owner decision: the
+site still says «من الميزانية إلى الحجز» / tab «احجز» (in the shots too).
 
 **NOW (owner 28 Nov) — finish AGODA 100%, then the next company the same way
 (direct first; order in INBOX «28 Nov 04:40»).** Done 28 Nov: Agoda Partners
