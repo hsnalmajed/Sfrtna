@@ -134,8 +134,8 @@ Banner meta on every page, footer = Apple's official badge
 the apps, no 2nd install bar in iPhone Safari. **29 Nov 16:50: `ios-store.yml` DONE** — version 1.0.1 created in App Store
 Connect: texts, subtitles, keywords, age rating, category, 9 images per
 language (+ «خريطتي», art order = SHOTS list in store-art.py), build 64
-attached. **SUBMITTED 29 Nov 16:57 → Waiting for Review.** **Left (owner):** check the Safari
-banner on his iPhone; decide on «من الميزانية إلى الحجز» / tab «احجز».
+attached. **SUBMITTED 29 Nov 16:57 → Waiting for Review.** **Left (owner):** Safari banner checked by
+owner ✔. Site «الحجز»/«احجز» wording KEPT (owner 29 Nov: Apple approved it).
 
 **NOW (owner 28 Nov) — finish AGODA 100%, then the next company the same way
 (direct first; order in INBOX «28 Nov 04:40»).** Done 28 Nov: Agoda Partners
