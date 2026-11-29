@@ -116,7 +116,7 @@ City guide / Viator / Search Console / Status email / Feedback / Dashboard /
 «رحلتي» / Google Play account / Workers Paid / Hotels like Booking /
 iPhone app.
 
-## ▶ Hand-off (26 Nov 2026) — current state
+## ▶ Hand-off (29 Nov 2026) — current state
 Old hand-offs (15–26 Nov, every detail) = PROJECT_NOTES «Archived hand-offs»;
 grep a keyword there, never read it whole.
 
@@ -162,26 +162,30 @@ words/ ≤20 MB each, ours.json). 1,272,786 hotels, 49,436 Agoda cities.
 (Workers paid limit 100k; 25 MiB/file). Gap report: Sheet «مدن أجودا غير
 المغطاة في سفرتنا» https://claude.ai/artifact/H236Td8v2MEvgAH1oFHSpB
 (1,208 Agoda cities ≥100 hotels we lack; full list = release gap.tsv).
-**NEXT (Opus) — owner 29 Nov 02:58: «add Agoda's missing cities under their
-countries, not only cities with airports; give me more than I ask».** Facts:
-we cover 133 countries / 415 cities; Agoda cities we lack inside OUR
-countries: 1,181 with ≥100 hotels, 2,105 ≥50, 4,629 ≥20 (gap.tsv; Sheet
-above). Plan (decided, build in waves, each city fully automated):
-1. City record from Agoda (AR/EN name, country, centre, Agoda city id) →
-   listed under its country in destinations, search, city box, discover.
-2. «How to get there»: 2 nearest airports with IATA (airports list, distance,
-   drive time) → flight search lands on that airport + the onward leg.
-3. Multi-city by land: arrive airport A, cities by road, leave from airport
-   B (open-jaw in multicity-results) + distances/times between cities.
-4. Guide: sights, photos (existing guide/photo pipelines; Unsplash
-   Production key needed — owner step pending), season, Agoda hotels (done),
-   countryside radius (done).
-5. More: car rental + intercity train/bus partners DIRECT (for the road legs).
-Waves: Arab-traveller countries first (TR, MY, ID, GE, AZ, EG, MA, GB, IT,
-TH, BA, CH, AT…), each by Agoda hotel count; first read how a city is built
-today: `src/lib/cities.ts` (COUNTRY_CITIES), `src/data/cityAirports.ts`,
-`src/data/cityCoords.ts`, `public/data/guide/<slug>.json`, `originInfo.ts`
-(nearest airport already exists), destinationPlace.ts, discoverPool.ts.
+**AGODA CITIES WAVE 1 (29 Nov, owner «add Agoda's missing cities under their
+countries, more than I ask») — STAGED, collecting.** `scripts/geo/batch4.json`
+= 264 cities (TR 31, MY 48, ID 62, TH 71, AT 18, CH 16, MA 9, EG 6, GE 3):
+Agoda cities we lack, ≥30 hotels (≥50 ID/MY/TH), >12 km from ours, suburbs/
+regions dropped, AR names by hand; trip types in destinationTypes v1.5.
+Staging now: Agoda id + hotels' centre (geocode >25 km off → Agoda centre,
+flagged; `keepGeocode` = 13 towns where Agoda's «city» is a province).
+Started 29 Nov ~11:50 (Riyadh): places.yml + hotels.yml (staged, missing_only),
+climate-stations ✔, climate-power ✔ (264 ids → branch climate-power).
+**«How to get there» LIVE for all 690 (415 + staged):** `near_airports.py`
+(Geo stage) → `src/data/cityNearAirports.ts` (gateway first + nearest real
+airport, AR names: `scripts/geo/airport_names_ar.json`); city page facts
+🛬/🛫 open the planner with that airport. publish_staged now refuses a far
+gateway without an AR name.
+**NEXT (Opus), in order:** (1) wait places + hotels (re-dispatch if they hit
+the limit); then re-collect the 13 keepGeocode cities (they were collected
+around Agoda's centre): places.yml `only=<13>`; hotels has no `only` —
+add one. (2) climate: merge stations + POWER (`merge_sources.py`, see
+PROJECT_NOTES «climate for the 56») → `node scripts/climate/generate_seasons.mts`.
+(3) `python3 scripts/coverage/check.py` → `publish_staged.py` (dry, then
+`--apply`) → `npx tsx scripts/hotels/build-index.ts` → push, live check.
+(4) guide.yml deep, restaurants, photos, partner-pages for the 264.
+(5) wave 2: GB 122 + IT 221 (≥30), then the rest of gap.tsv; plan steps 3
+(open-jaw by land) and 5 (car/train/bus partners DIRECT).
 Small fixes: «Shangri-La Chongqing» name search; Agoda rate in Google cards.
 Then: Skyscanner (impact.com + API), Klook direct, airlines.
 
@@ -233,4 +237,4 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
   Booking-style, home hero, plan map).
 - Release gate: green again (26 Nov 01:30).
 
-**Recommended model for the next chat: Opus 5.5** (new cities from Agoda, wave 1).
+**Recommended model for the next chat: Opus 5.5** (Agoda cities wave 1: collect → publish).
