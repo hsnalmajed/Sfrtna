@@ -1,6 +1,6 @@
 {
  "source": "OpenStreetMap Nominatim",
- "retrievedAt": "2026-11-29T09:10:09+00:00",
+ "retrievedAt": "2026-11-29T14:47:27+00:00",
  "cities": {
   "graz": {
    "country": "AT",
@@ -389,12 +389,12 @@
    "country": "AT",
    "query": "Turracher Höhe",
    "plain": {
-    "lat": 46.91317,
-    "lon": 13.87645,
+    "lat": 46.9155,
+    "lon": 13.87466,
     "display_name": "Turracher Höhe, Reichenau, Bezirk Feldkirchen, Carinthia, 9565, Austria",
     "osm_type": "node",
-    "osm_id": 8944755509,
-    "type": "yes",
+    "osm_id": 11539955014,
+    "type": "village",
     "url": "https://nominatim.openstreetmap.org/search?q=Turracher+H%C3%B6he&countrycodes=at&format=jsonv2&limit=1&accept-language=en"
    },
    "city": null,
@@ -2326,11 +2326,11 @@
    "country": "ID",
    "query": "Pematangsiantar",
    "plain": {
-    "lat": 3.00156,
-    "lon": 99.08326,
+    "lat": 2.98172,
+    "lon": 99.08037,
     "display_name": "Jalan Medan-Pematangsiantar, Pondok Sayur, Siantar Martoba, City of Pematang Siantar, North Sumatra, 21146, Indonesia",
     "osm_type": "way",
-    "osm_id": 672206406,
+    "osm_id": 598510215,
     "type": "trunk",
     "url": "https://nominatim.openstreetmap.org/search?q=Pematangsiantar&countrycodes=id&format=jsonv2&limit=1&accept-language=en"
    },
@@ -4563,7 +4563,7 @@
    "plain": {
     "lat": 11.66216,
     "lon": 102.56811,
-    "display_name": "Ko Kut, Ban Bang Bao, Ko Kut District, Trat Province, Thailand",
+    "display_name": "Ko Kut, Ao Ta Nin, Ko Kut District, Trat Province, Thailand",
     "osm_type": "relation",
     "osm_id": 5734231,
     "type": "island",
@@ -4871,7 +4871,7 @@
    "city": {
     "lat": 15.38234,
     "lon": 100.02805,
-    "display_name": "Uthai Thani, Hat Thanong, Mueang Uthai Thani District, Uthai Thani Province, 61000, Thailand",
+    "display_name": "Uthai Thani, Mueang Uthai Thani District, Uthai Thani Province, 61000, Thailand",
     "osm_type": "relation",
     "osm_id": 20582318,
     "type": "administrative",

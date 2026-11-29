@@ -618,13 +618,13 @@
     "geocodeKm": 0.2
    },
    "airport": {
-    "iata": "ACH",
-    "name": "Sankt Gallen Altenrhein Airport",
-    "km": 53,
-    "source": "nearest-airport rule",
-    "lat": 47.485001,
-    "lon": 9.56077,
-    "type": "medium_airport"
+    "iata": "INN",
+    "name": "Innsbruck Airport",
+    "km": 91,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 47.260278,
+    "lon": 11.343889,
+    "type": "large_airport"
    },
    "nearAirports": [
     {
@@ -687,20 +687,20 @@
    "nameEn": "Turracher Höhe",
    "wikiTitle": "Turracher Höhe",
    "flags": [],
-   "lat": 46.91317,
-   "lon": 13.87645,
+   "lat": 46.9155,
+   "lon": 13.87466,
    "geocode": "Turracher Höhe, Reichenau, Bezirk Feldkirchen, Carinthia, 9565, Austria",
    "agoda": {
     "cityId": 71794,
     "lat": 46.9251,
     "lon": 13.8708,
     "hotels": 32,
-    "geocodeKm": 1.4
+    "geocodeKm": 1.1
    },
    "airport": {
     "iata": "KLU",
     "name": "Klagenfurt Airport",
-    "km": 46,
+    "km": 47,
     "source": "nearest-airport rule",
     "lat": 46.642502,
     "lon": 14.3377,
@@ -710,7 +710,7 @@
     {
      "iata": "KLU",
      "name": "Klagenfurt Airport",
-     "km": 46,
+     "km": 47,
      "type": "large_airport"
     },
     {
@@ -738,13 +738,13 @@
     "geocodeKm": 1.0
    },
    "airport": {
-    "iata": "MXP",
-    "name": "Milan Malpensa International Airport",
-    "km": 45,
-    "source": "nearest-airport rule",
-    "lat": 45.6306,
-    "lon": 8.72811,
-    "type": "large_airport"
+    "iata": "LUG",
+    "name": "Lugano Airport",
+    "km": 3,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 46.004299,
+    "lon": 8.91058,
+    "type": "medium_airport"
    },
    "nearAirports": [
     {
@@ -979,12 +979,12 @@
     "geocodeKm": 0.9
    },
    "airport": {
-    "iata": "FDH",
-    "name": "Bodensee Airport Friedrichshafen",
-    "km": 100,
-    "source": "nearest-airport rule",
-    "lat": 47.671299,
-    "lon": 9.51149,
+    "iata": "ZRH",
+    "name": "Zürich Airport",
+    "km": 121,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 47.458056,
+    "lon": 8.548056,
     "type": "large_airport"
    },
    "nearAirports": [
@@ -1019,12 +1019,12 @@
     "geocodeKm": 0.8
    },
    "airport": {
-    "iata": "BGY",
-    "name": "Il Caravaggio International Airport",
-    "km": 93,
-    "source": "nearest-airport rule",
-    "lat": 45.669362,
-    "lon": 9.708851,
+    "iata": "ZRH",
+    "name": "Zürich Airport",
+    "km": 145,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 47.458056,
+    "lon": 8.548056,
     "type": "large_airport"
    },
    "nearAirports": [
@@ -1099,12 +1099,12 @@
     "geocodeKm": 0.2
    },
    "airport": {
-    "iata": "FDH",
-    "name": "Bodensee Airport Friedrichshafen",
-    "km": 29,
-    "source": "nearest-airport rule",
-    "lat": 47.671299,
-    "lon": 9.51149,
+    "iata": "ZRH",
+    "name": "Zürich Airport",
+    "km": 62,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 47.458056,
+    "lon": 8.548056,
     "type": "large_airport"
    },
    "nearAirports": [
@@ -1179,12 +1179,12 @@
     "geocodeKm": 0.5
    },
    "airport": {
-    "iata": "MXP",
-    "name": "Milan Malpensa International Airport",
-    "km": 82,
-    "source": "nearest-airport rule",
-    "lat": 45.6306,
-    "lon": 8.72811,
+    "iata": "GVA",
+    "name": "Geneva International Airport",
+    "km": 141,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 46.238098,
+    "lon": 6.10895,
     "type": "large_airport"
    },
    "nearAirports": [
@@ -1259,13 +1259,13 @@
     "geocodeKm": 0.1
    },
    "airport": {
-    "iata": "MXP",
-    "name": "Milan Malpensa International Airport",
-    "km": 58,
-    "source": "nearest-airport rule",
-    "lat": 45.6306,
-    "lon": 8.72811,
-    "type": "large_airport"
+    "iata": "LUG",
+    "name": "Lugano Airport",
+    "km": 20,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 46.004299,
+    "lon": 8.91058,
+    "type": "medium_airport"
    },
    "nearAirports": [
     {
@@ -1504,7 +1504,7 @@
     "iata": "MUH",
     "name": "Mersa Matruh International Airport",
     "km": 287,
-    "source": "owner list, confirmed in OurAirports",
+    "source": "named in the batch, confirmed in OurAirports",
     "lat": 31.324313,
     "lon": 27.22227,
     "type": "large_airport"
@@ -2584,7 +2584,7 @@
     "iata": "DJB",
     "name": "Sultan Thaha Airport",
     "km": 4,
-    "source": "owner list, confirmed in OurAirports",
+    "source": "named in the batch, confirmed in OurAirports",
     "lat": -1.638685,
     "lon": 103.645063,
     "type": "small_airport"
@@ -3689,9 +3689,7 @@
    "nameAr": "جزر راجا أمبات",
    "nameEn": "Raja Ampat",
    "wikiTitle": "Raja Ampat Islands",
-   "flags": [
-    "geocode 151 km from Agoda's hotels — Agoda centre used"
-   ],
+   "flags": [],
    "lat": -0.5214,
    "lon": 130.6968,
    "geocode": "Agoda city 512755 (centre of 69 hotels); Nominatim said: Raja Ampat Islands, Raja Ampat, Southwest Papua, Indonesia",
@@ -3724,6 +3722,10 @@
      "km": 319,
      "type": "medium_airport"
     }
+   ],
+   "reviewedFlags": [
+    "geocode 151 km from Agoda's hotels — Agoda centre used",
+    "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)"
    ]
   },
   "kuningan": {
@@ -3786,7 +3788,7 @@
     "iata": "TJQ",
     "name": "H A S Hanandjoeddin International Airport",
     "km": 19,
-    "source": "owner list, confirmed in OurAirports",
+    "source": "named in the batch, confirmed in OurAirports",
     "lat": -2.744109,
     "lon": 107.754535,
     "type": "small_airport"
@@ -3972,9 +3974,7 @@
    "nameAr": "تولونغاغونغ",
    "nameEn": "Tulungagung",
    "wikiTitle": "Tulungagung Regency",
-   "flags": [
-    "geocode 425 km from Agoda's hotels — Agoda centre used"
-   ],
+   "flags": [],
    "lat": -8.0572,
    "lon": 111.8884,
    "geocode": "Agoda city 256216 (centre of 55 hotels); Nominatim said: Tulungagung, Indramayu, West Java, 45274, Indonesia",
@@ -4007,6 +4007,10 @@
      "km": 92,
      "type": "medium_airport"
     }
+   ],
+   "reviewedFlags": [
+    "geocode 425 km from Agoda's hotels — Agoda centre used",
+    "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)"
    ]
   },
   "pasuruan": {
@@ -4069,7 +4073,7 @@
     "iata": "ENE",
     "name": "H. Hasan Aroeboesman (Ende) Airport",
     "km": 2,
-    "source": "owner list, confirmed in OurAirports",
+    "source": "named in the batch, confirmed in OurAirports",
     "lat": -8.849114,
     "lon": 121.66101,
     "type": "small_airport"
@@ -4494,9 +4498,7 @@
    "nameAr": "إمليل",
    "nameEn": "Imlil",
    "wikiTitle": "Imlil, Al Haouz",
-   "flags": [
-    "geocode 110 km from Agoda's hotels — Agoda centre used"
-   ],
+   "flags": [],
    "lat": 31.1332,
    "lon": -7.9167,
    "geocode": "Agoda city 102142 (centre of 40 hotels); Nominatim said: Imlil, caïdat d'Imi-Nifri, cercle d'Oultana, Azilal Province, Béni Mellal-Khénifra, 22003, Morocco",
@@ -4529,6 +4531,10 @@
      "km": 98,
      "type": "large_airport"
     }
+   ],
+   "reviewedFlags": [
+    "geocode 110 km from Agoda's hotels — Agoda centre used",
+    "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)"
    ]
   },
   "mhamid": {
@@ -4828,12 +4834,12 @@
     "geocodeKm": 5.1
    },
    "airport": {
-    "iata": "SIN",
-    "name": "Singapore Changi Airport",
-    "km": 37,
-    "source": "nearest-airport rule",
-    "lat": 1.35019,
-    "lon": 103.994003,
+    "iata": "JHB",
+    "name": "Senai International Airport",
+    "km": 67,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 1.64131,
+    "lon": 103.669998,
     "type": "large_airport"
    },
    "nearAirports": [
@@ -6109,13 +6115,13 @@
     "geocodeKm": 3.6
    },
    "airport": {
-    "iata": "BWN",
-    "name": "Brunei International Airport",
-    "km": 53,
-    "source": "nearest-airport rule",
-    "lat": 4.9442,
-    "lon": 114.928001,
-    "type": "large_airport"
+    "iata": "LBU",
+    "name": "Labuan Airport",
+    "km": 4,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 5.301667,
+    "lon": 115.248333,
+    "type": "medium_airport"
    },
    "nearAirports": [
     {
@@ -6270,13 +6276,13 @@
     "geocodeKm": 1.9
    },
    "airport": {
-    "iata": "HDY",
-    "name": "Hat Yai International Airport",
-    "km": 56,
-    "source": "nearest-airport rule",
-    "lat": 6.93321,
-    "lon": 100.392998,
-    "type": "large_airport"
+    "iata": "AOR",
+    "name": "Sultan Abdul Halim Airport",
+    "km": 27,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 6.189670085906982,
+    "lon": 100.39800262451172,
+    "type": "medium_airport"
    },
    "nearAirports": [
     {
@@ -6498,9 +6504,7 @@
    "nameAr": "خاو ياي",
    "nameEn": "Khao Yai",
    "wikiTitle": "Khao Yai National Park",
-   "flags": [
-    "geocode 30 km from Agoda's hotels — Agoda centre used"
-   ],
+   "flags": [],
    "lat": 14.5778,
    "lon": 101.4702,
    "geocode": "Agoda city 17005 (centre of 1119 hotels); Nominatim said: Khao Yai National Park, Prachin Buri Province, Thailand",
@@ -6533,6 +6537,10 @@
      "km": 127,
      "type": "large_airport"
     }
+   ],
+   "reviewedFlags": [
+    "geocode 30 km from Agoda's hotels — Agoda centre used",
+    "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)"
    ]
   },
   "chonburi": {
@@ -7756,12 +7764,12 @@
     "geocodeKm": 1.5
    },
    "airport": {
-    "iata": "PEN",
-    "name": "Penang International Airport",
-    "km": 103,
-    "source": "nearest-airport rule",
-    "lat": 5.296303,
-    "lon": 100.276185,
+    "iata": "HDY",
+    "name": "Hat Yai International Airport",
+    "km": 149,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 6.93321,
+    "lon": 100.392998,
     "type": "large_airport"
    },
    "nearAirports": [
@@ -8116,12 +8124,12 @@
     "geocodeKm": 0.3
    },
    "airport": {
-    "iata": "LGK",
-    "name": "Langkawi International Airport",
-    "km": 50,
-    "source": "nearest-airport rule",
-    "lat": 6.32973,
-    "lon": 99.728699,
+    "iata": "HDY",
+    "name": "Hat Yai International Airport",
+    "km": 130,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 6.93321,
+    "lon": 100.392998,
     "type": "large_airport"
    },
    "nearAirports": [
@@ -8184,9 +8192,7 @@
    "nameAr": "سوكوثاي",
    "nameEn": "Sukhothai",
    "wikiTitle": "Sukhothai (city)",
-   "flags": [
-    "geocode 36 km from Agoda's hotels — Agoda centre used"
-   ],
+   "flags": [],
    "lat": 17.086,
    "lon": 99.7696,
    "geocode": "Agoda city 12546 (centre of 112 hotels); Nominatim said: Sukhothai Province, Thailand",
@@ -8219,6 +8225,10 @@
      "km": 64,
      "type": "medium_airport"
     }
+   ],
+   "reviewedFlags": [
+    "geocode 36 km from Agoda's hotels — Agoda centre used",
+    "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)"
    ]
   },
   "koh-kood": {
@@ -8226,9 +8236,7 @@
    "nameAr": "جزيرة كوه كود",
    "nameEn": "Koh Kood",
    "wikiTitle": "Ko Kut",
-   "flags": [
-    "geocode 502 km from Agoda's hotels — Agoda centre used"
-   ],
+   "flags": [],
    "lat": 11.6393,
    "lon": 102.5491,
    "geocode": "Agoda city 21676 (centre of 109 hotels); Nominatim said: Ban Kut Khaen, Khok Ko, Mueang Maha Sarakham District, Maha Sarakham Province, Thailand",
@@ -8240,13 +8248,13 @@
     "geocodeKm": 501.6
    },
    "airport": {
-    "iata": "DSY",
-    "name": "Dara Sakor International Airport",
-    "km": 109,
-    "source": "nearest-airport rule",
-    "lat": 10.914244,
-    "lon": 103.226652,
-    "type": "large_airport"
+    "iata": "TDX",
+    "name": "Trat Airport",
+    "km": 75,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 12.2746,
+    "lon": 102.319,
+    "type": "medium_airport"
    },
    "nearAirports": [
     {
@@ -8261,6 +8269,10 @@
      "km": 109,
      "type": "large_airport"
     }
+   ],
+   "reviewedFlags": [
+    "geocode 502 km from Agoda's hotels — Agoda centre used",
+    "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)"
    ]
   },
   "lamphun": {
@@ -8321,12 +8333,12 @@
     "keptGeocode": true
    },
    "airport": {
-    "iata": "LGK",
-    "name": "Langkawi International Airport",
-    "km": 49,
-    "source": "nearest-airport rule",
-    "lat": 6.32973,
-    "lon": 99.728699,
+    "iata": "HDY",
+    "name": "Hat Yai International Airport",
+    "km": 51,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 6.93321,
+    "lon": 100.392998,
     "type": "large_airport"
    },
    "nearAirports": [
@@ -8401,12 +8413,12 @@
     "geocodeKm": 4.0
    },
    "airport": {
-    "iata": "KAW",
-    "name": "Kawthoung Airport",
-    "km": 14,
-    "source": "nearest-airport rule",
-    "lat": 10.049300193786621,
-    "lon": 98.53800201416016,
+    "iata": "UNN",
+    "name": "Ranong Airport",
+    "km": 21,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 9.77762,
+    "lon": 98.585503,
     "type": "medium_airport"
    },
    "nearAirports": [
@@ -8755,7 +8767,7 @@
    ],
    "lat": 15.38234,
    "lon": 100.02805,
-   "geocode": "Uthai Thani, Hat Thanong, Mueang Uthai Thani District, Uthai Thani Province, 61000, Thailand",
+   "geocode": "Uthai Thani, Mueang Uthai Thani District, Uthai Thani Province, 61000, Thailand",
    "agoda": {
     "cityId": 17799,
     "lat": 15.3546,
@@ -8767,7 +8779,7 @@
     "iata": "PHS",
     "name": "Phitsanulok Airport",
     "km": 158,
-    "source": "owner list, confirmed in OurAirports",
+    "source": "named in the batch, confirmed in OurAirports",
     "lat": 16.7829,
     "lon": 100.278999,
     "type": "medium_airport"
@@ -8884,12 +8896,12 @@
     "geocodeKm": 2.5
    },
    "airport": {
-    "iata": "VTE",
-    "name": "Wattay International Airport",
-    "km": 22,
-    "source": "nearest-airport rule",
-    "lat": 17.985052,
-    "lon": 102.566692,
+    "iata": "UTH",
+    "name": "Udon Thani International Airport",
+    "km": 55,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 17.386186,
+    "lon": 102.788577,
     "type": "large_airport"
    },
    "nearAirports": [
@@ -8912,9 +8924,7 @@
    "nameAr": "سورين",
    "nameEn": "Surin",
    "wikiTitle": "Surin, Thailand",
-   "flags": [
-    "geocode 33 km from Agoda's hotels — Agoda centre used"
-   ],
+   "flags": [],
    "lat": 14.8552,
    "lon": 103.5346,
    "geocode": "Agoda city 17765 (centre of 78 hotels); Nominatim said: Surin Province, Thailand",
@@ -8947,6 +8957,10 @@
      "km": 51,
      "type": "medium_airport"
     }
+   ],
+   "reviewedFlags": [
+    "geocode 33 km from Agoda's hotels — Agoda centre used",
+    "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)"
    ]
   },
   "phrae": {
@@ -9007,12 +9021,12 @@
     "keptGeocode": true
    },
    "airport": {
-    "iata": "VTE",
-    "name": "Wattay International Airport",
-    "km": 122,
-    "source": "nearest-airport rule",
-    "lat": 17.985052,
-    "lon": 102.566692,
+    "iata": "UTH",
+    "name": "Udon Thani International Airport",
+    "km": 142,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 17.386186,
+    "lon": 102.788577,
     "type": "large_airport"
    },
    "nearAirports": [
@@ -9155,9 +9169,7 @@
    "nameAr": "كامفاينغ فيت",
    "nameEn": "Kamphaeng Phet",
    "wikiTitle": "Kamphaeng Phet",
-   "flags": [
-    "geocode 1031 km from Agoda's hotels — Agoda centre used"
-   ],
+   "flags": [],
    "lat": 16.3808,
    "lon": 99.503,
    "geocode": "Agoda city 19341 (centre of 62 hotels); Nominatim said: Rattaphum, Khuha Tai, Rattaphum District, Songkhla Province, Thailand",
@@ -9190,6 +9202,10 @@
      "km": 101,
      "type": "medium_airport"
     }
+   ],
+   "reviewedFlags": [
+    "geocode 1031 km from Agoda's hotels — Agoda centre used",
+    "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)"
    ]
   },
   "roi-et": {
@@ -9357,9 +9373,7 @@
    "nameAr": "ألانيا",
    "nameEn": "Alanya",
    "wikiTitle": "Alanya",
-   "flags": [
-    "geocode 123 km from Agoda's hotels — Agoda centre used"
-   ],
+   "flags": [],
    "lat": 36.5219,
    "lon": 32.0005,
    "geocode": "Agoda city 9348 (centre of 489 hotels); Nominatim said: Antalya, Muratpaşa, Antalya, Mediterranean Region, 07050, Turkey",
@@ -9392,6 +9406,10 @@
      "km": 115,
      "type": "large_airport"
     }
+   ],
+   "reviewedFlags": [
+    "geocode 123 km from Agoda's hotels — Agoda centre used",
+    "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)"
    ]
   },
   "kas": {
@@ -9491,13 +9509,13 @@
     "geocodeKm": 4.9
    },
    "airport": {
-    "iata": "JKH",
-    "name": "Chios Island National Airport",
-    "km": 14,
-    "source": "nearest-airport rule",
-    "lat": 38.34320068359375,
-    "lon": 26.140600204467773,
-    "type": "medium_airport"
+    "iata": "ADB",
+    "name": "Adnan Menderes International Airport",
+    "km": 75,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 38.2924,
+    "lon": 27.157,
+    "type": "large_airport"
    },
    "nearAirports": [
     {
@@ -9599,9 +9617,7 @@
    "nameAr": "داليان",
    "nameEn": "Dalyan",
    "wikiTitle": "Dalyan",
-   "flags": [
-    "geocode 391 km from Agoda's hotels — Agoda centre used"
-   ],
+   "flags": [],
    "lat": 36.8423,
    "lon": 28.6493,
    "geocode": "Agoda city 19788 (centre of 176 hotels); Nominatim said: Dalyan, Ezine, Canakkale, Marmara Region, Turkey",
@@ -9634,6 +9650,10 @@
      "km": 70,
      "type": "large_airport"
     }
+   ],
+   "reviewedFlags": [
+    "geocode 391 km from Agoda's hotels — Agoda centre used",
+    "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)"
    ]
   },
   "rize": {
@@ -9922,7 +9942,9 @@
    "nameAr": "أدرنة",
    "nameEn": "Edirne",
    "wikiTitle": "Edirne",
-   "flags": [],
+   "flags": [
+    "gateway 186 km away"
+   ],
    "lat": 41.67593,
    "lon": 26.55872,
    "geocode": "Edirne Merkez, Edirne, Marmara Region, Turkey",
@@ -9934,12 +9956,12 @@
     "geocodeKm": 1.2
    },
    "airport": {
-    "iata": "BOJ",
-    "name": "Burgas Airport",
-    "km": 127,
-    "source": "nearest-airport rule",
-    "lat": 42.569917,
-    "lon": 27.515173,
+    "iata": "IST",
+    "name": "İstanbul Airport",
+    "km": 186,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 41.274874,
+    "lon": 28.732136,
     "type": "large_airport"
    },
    "nearAirports": [
@@ -10014,12 +10036,12 @@
     "geocodeKm": 24.8
    },
    "airport": {
-    "iata": "RHO",
-    "name": "Rhodes International Airport \"Diagoras\"",
-    "km": 50,
-    "source": "nearest-airport rule",
-    "lat": 36.405399,
-    "lon": 28.086201,
+    "iata": "BJV",
+    "name": "Milas Bodrum International Airport",
+    "km": 58,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 37.249314,
+    "lon": 27.66401,
     "type": "large_airport"
    },
    "nearAirports": [
@@ -10454,12 +10476,12 @@
     "geocodeKm": 1.3
    },
    "airport": {
-    "iata": "KAC",
-    "name": "Qamishli International Airport",
-    "km": 47,
-    "source": "nearest-airport rule",
-    "lat": 37.020599,
-    "lon": 41.191399,
+    "iata": "MQM",
+    "name": "Mardin Airport",
+    "km": 69,
+    "source": "named in the batch, confirmed in OurAirports",
+    "lat": 37.223300933800004,
+    "lon": 40.6316986084,
     "type": "medium_airport"
    },
    "nearAirports": [
@@ -10601,16 +10623,7 @@
  },
  "review": [
   "siwa",
-  "raja-ampat",
-  "tulungagung",
-  "imlil",
-  "khao-yai",
-  "sukhothai",
-  "koh-kood",
   "uthai-thani",
-  "surin",
-  "kamphaeng-phet",
-  "alanya",
-  "dalyan"
+  "edirne"
  ]
 }
