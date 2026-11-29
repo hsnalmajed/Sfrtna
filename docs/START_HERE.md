@@ -134,7 +134,7 @@ Banner meta on every page, footer = Apple's official badge
 the apps, no 2nd install bar in iPhone Safari. **29 Nov 16:50: `ios-store.yml` DONE** — version 1.0.1 created in App Store
 Connect: texts, subtitles, keywords, age rating, category, 9 images per
 language (+ «خريطتي», art order = SHOTS list in store-art.py), build 64
-attached. **Left (owner):** Add for Review → Submit; check the Safari
+attached. **SUBMITTED 29 Nov 16:57 → Waiting for Review.** **Left (owner):** check the Safari
 banner on his iPhone; decide on «من الميزانية إلى الحجز» / tab «احجز».
 
 **NOW (owner 28 Nov) — finish AGODA 100%, then the next company the same way
