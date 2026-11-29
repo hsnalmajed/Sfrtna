@@ -30,6 +30,20 @@ export default function AppStoreButtons({ locale, title, soon }: { locale: Local
             </>
           );
           const cls = "inline-flex min-w-[9.5rem] items-center gap-2.5 rounded-xl px-3.5 py-2 ring-1 transition";
+          // The App Store button is Apple's own badge, unchanged (Apple's
+          // badge rules; public/badges from apple-badges.yml).
+          if (s.key === "ios" && s.url) {
+            return (
+              <a key={s.key} href={s.url} target="_blank" rel="noopener" data-partner="app-ios" className="inline-flex items-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`/badges/app-store-${locale === "en" ? "en" : "ar"}.svg`}
+                  alt={locale === "en" ? "Download on the App Store" : "حمّل سفرتنا من App Store"}
+                  className="h-[52px] w-auto"
+                />
+              </a>
+            );
+          }
           return s.url ? (
             <a
               key={s.key}
