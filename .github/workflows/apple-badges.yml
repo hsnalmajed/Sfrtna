@@ -1,0 +1,30 @@
+# By hand: Apple's official «Download on the App Store» badges (Arabic and
+# English, black) from Apple's marketing tools, into public/badges/ — the
+# workspace cannot reach Apple's site. The footer button shows them
+# unchanged (Apple's badge rules: official artwork, not redrawn).
+name: Apple badges
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  badges:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download
+        run: |
+          mkdir -p public/badges
+          for l in ar-sa:ar en-us:en; do
+            src=${l%%:*}; dst=${l#*:}
+            curl -fsSL "https://tools.applemarketingtools.com/api/badges/download-on-the-app-store/black/$src" -o "public/badges/app-store-$dst.svg"
+            head -c 300 "public/badges/app-store-$dst.svg" | grep -q "<svg" || { echo "::error::$src is not an SVG"; exit 1; }
+            echo "::notice::$dst $(wc -c < public/badges/app-store-$dst.svg) bytes"
+          done
+      - name: Commit
+        run: |
+          git add public/badges
+          git diff --cached --quiet && exit 0
+          git -c user.name=Claude -c user.email=noreply@anthropic.com commit -m "Apple's official App Store badges (ar, en)"
+          git push

@@ -22,6 +22,10 @@ export default function AppInstallBanner() {
     const ua = navigator.userAgent;
     if (/SfrtnaApp\//.test(ua) || document.documentElement.classList.contains("in-app")) return;
     const os = /Android/i.test(ua) ? "android" : /iPhone|iPad|iPod/i.test(ua) ? "ios" : null;
+    // Safari on iPhone/iPad shows Apple's Smart App Banner (apple-itunes-app
+    // meta, seo.ts): ours would be a second one. Other iPhone browsers
+    // (Chrome, Firefox, Edge) do not show Apple's, so they get ours.
+    if (os === "ios" && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua)) return;
     const link = os === "android" ? ANDROID_APP_URL : os === "ios" ? IOS_APP_URL : "";
     if (!link) return;
     try {

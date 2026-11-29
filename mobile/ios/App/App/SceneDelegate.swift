@@ -26,6 +26,13 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // ATT prompt — must be in sceneDidBecomeActive (not AppDelegate) when
         // SceneDelegate is present; iOS ignores applicationDidBecomeActive then.
         if #available(iOS 14.0, *) {
+            // CI only (ios.yml store shots): -sfrAttAllow stands for a visitor
+            // who tapped «Allow», so the App Store shots show the app as used,
+            // not the system prompt over every page. Users never pass arguments.
+            if ProcessInfo.processInfo.arguments.contains("-sfrAttAllow") {
+                ATTBridge.notify(.authorized)
+                return
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                 let status = ATTrackingManager.trackingAuthorizationStatus
                 guard status == .notDetermined else {

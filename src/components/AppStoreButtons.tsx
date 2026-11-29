@@ -2,14 +2,17 @@ import type { Locale } from "@/lib/types";
 import { ANDROID_APP_URL, IOS_APP_URL } from "@/lib/appLinks";
 import { AppleIcon, GooglePlayIcon } from "@/components/ui/BrandIcons";
 
-/** The two store buttons (footer). A store with no listing yet says "coming soon". */
+/**
+ * The two store buttons (footer). A store with no listing yet says "coming
+ * soon". Not shown inside our own apps (web-only): no «download the app» there.
+ */
 export default function AppStoreButtons({ locale, title, soon }: { locale: Locale; title: string; soon: string }) {
   const stores = [
     { key: "android", url: ANDROID_APP_URL, top: locale === "ar" ? "احصل عليه من" : "Get it on", name: "Google Play", icon: <GooglePlayIcon className="h-7 w-7" /> },
     { key: "ios", url: IOS_APP_URL, top: locale === "ar" ? "حمّله من" : "Download on the", name: "App Store", icon: <AppleIcon className="h-7 w-7" /> },
   ];
   return (
-    <div>
+    <div className="web-only">
       <p className="mb-3 text-2xs font-bold uppercase tracking-[0.18em] text-sun-400/85">{title}</p>
       <div className="flex flex-wrap gap-2.5">
         {stores.map((s) => {

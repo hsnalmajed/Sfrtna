@@ -2,6 +2,7 @@ import Stay22LinkSwap from "@/components/Stay22LinkSwap";
 import WideWatch from "@/components/WideWatch";
 import { preconnect } from "react-dom";
 import type { Metadata } from "next";
+import { IOS_APP_ID } from "@/lib/appLinks";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { getDictionary } from "@/lib/dictionaries";
@@ -50,6 +51,9 @@ export async function generateMetadata(
       apple: "/favicon-192.png",
       shortcut: "/favicon.ico",
     },
+    // Smart App Banner (Safari, iPhone/iPad) for pages without their own
+    // metadata; pageMetadata (seo.ts) sets the page's own address instead.
+    itunes: { appId: IOS_APP_ID, appArgument: `https://sfrtna.com/${locale === "en" ? "en" : "ar"}` },
   };
 }
 

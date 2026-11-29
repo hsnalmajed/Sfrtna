@@ -1,3 +1,4 @@
+import { IOS_APP_ID } from "@/lib/appLinks";
 import type { Metadata } from "next";
 import { SOCIAL_PROFILES } from "@/lib/social";
 import type { Locale } from "@/lib/types";
@@ -98,6 +99,9 @@ export function pageMetadata({
     title: fullTitle,
     description,
     alternates: pageAlternates(locale, path),
+    // Safari on iPhone/iPad shows Apple's own «Open / Get» bar for our app,
+    // opening this same page (WKWebView in the app ignores the tag).
+    itunes: { appId: IOS_APP_ID, appArgument: url },
     openGraph: {
       type: "website",
       siteName: dict.siteName,

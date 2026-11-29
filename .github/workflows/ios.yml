@@ -134,29 +134,32 @@ jobs:
             f=$1; w=$2; shift 2
             if [ -n "$ONLY" ] && [[ " $ONLY " != *" $f "* ]]; then return 0; fi
             t 30 xcrun simctl terminate "$UDID" com.sfrtna.app 2>/dev/null || true
-            t 90 xcrun simctl launch "$UDID" com.sfrtna.app -sfrSkipWelcome "$@" > /dev/null 2>&1 \
-              || { sleep 10; t 90 xcrun simctl launch "$UDID" com.sfrtna.app -sfrSkipWelcome "$@" > /dev/null 2>&1; } || true
+            t 90 xcrun simctl launch "$UDID" com.sfrtna.app -sfrSkipWelcome -sfrAttAllow "$@" > /dev/null 2>&1 \
+              || { sleep 10; t 90 xcrun simctl launch "$UDID" com.sfrtna.app -sfrSkipWelcome -sfrAttAllow "$@" > /dev/null 2>&1; } || true
             t 20 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3 > /dev/null 2>&1 || true
             sleep "$w"
             t 30 xcrun simctl io "$UDID" screenshot "$OUT/$f.png" > /dev/null 2>&1 && echo "$f ok" >> "$OUT/checks.txt" || echo "$f failed" >> "$OUT/checks.txt"
           }
           shot warm-up 10
+          PLAN="/ar/itinerary?city=Istanbul&from=$D1&to=$H2"
           shot store-1-home 14 -sfrPath "/ar"
           shot store-2-flights 90 -sfrPath "$FLIGHTS"
-          shot store-3-hotels 30 -sfrPath "$HOTELS"
-          shot store-4-discover 35 -sfrPath "$DISCOVER"
-          shot store-5-city 30 -sfrPath "/ar/attractions/TR/istanbul"
-          shot store-6-seasons 25 -sfrPath "/ar/seasons"
-          shot store-7-visa 25 -sfrPath "/ar/visa/TR"
-          shot store-8-currency 25 -sfrPath "/ar/currency"
+          shot store-3-hotels 40 -sfrPath "$HOTELS"
+          shot store-4-city 45 -sfrPath "/ar/attractions/TR/istanbul"
+          shot store-5-plan 30 -sfrPath "$PLAN"
+          shot store-6-map 40 -sfrPath "/ar/maps/TR/istanbul"
+          shot store-7-discover 35 -sfrPath "$DISCOVER"
+          shot store-8-seasons 25 -sfrPath "/ar/seasons"
+          shot store-9-visa 25 -sfrPath "/ar/visa/TR"
+          shot store-10-currency 25 -sfrPath "/ar/currency"
           shot store-en-1-home 14 -sfrPath "/en"
           shot store-en-2-flights 90 -sfrPath "$(en "$FLIGHTS")"
-          shot store-en-3-hotels 30 -sfrPath "$(en "$HOTELS" | sed 's/label=[^&]*/label=Istanbul/')"
-          shot store-en-4-discover 35 -sfrPath "$(en "$DISCOVER")"
-          shot store-en-5-city 30 -sfrPath "/en/attractions/TR/istanbul"
-          shot store-en-6-seasons 25 -sfrPath "/en/seasons"
-          shot store-en-7-visa 25 -sfrPath "/en/visa/TR"
-          shot store-en-8-currency 25 -sfrPath "/en/currency"
+          shot store-en-3-hotels 40 -sfrPath "$(en "$HOTELS" | sed 's/label=[^&]*/label=Istanbul/')"
+          shot store-en-4-city 45 -sfrPath "/en/attractions/TR/istanbul"
+          shot store-en-5-plan 30 -sfrPath "$(en "$PLAN")"
+          shot store-en-6-map 40 -sfrPath "/en/maps/TR/istanbul"
+          shot store-en-7-discover 35 -sfrPath "$(en "$DISCOVER")"
+          shot store-en-8-seasons 25 -sfrPath "/en/seasons"
           shot check-partner 40 -sfrPath "$HOTELS" -sfrDo partner
           shot check-print 20 -sfrPath "/ar" -sfrDo print
           shot check-share 20 -sfrPath "/ar" -sfrDo share
