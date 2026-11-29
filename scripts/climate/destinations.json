@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-18T19:08:25.286Z",
+ "generatedAt": "2026-11-29T08:49:39.071Z",
  "destinations": [
   {
    "id": "riyadh",
@@ -3287,6 +3287,456 @@
    "qa": false
   },
   {
+   "id": "nuwara-eliya",
+   "countryCode": "LK",
+   "name": "Nuwara Eliya",
+   "latitude": 6.97397,
+   "longitude": 80.76699,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "sigiriya",
+   "countryCode": "LK",
+   "name": "Sigiriya",
+   "latitude": 7.94981,
+   "longitude": 80.74635,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bentota",
+   "countryCode": "LK",
+   "name": "Bentota",
+   "latitude": 6.42153,
+   "longitude": 79.99785,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "trincomalee",
+   "countryCode": "LK",
+   "name": "Trincomalee",
+   "latitude": 8.57643,
+   "longitude": 81.2345,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "mirissa",
+   "countryCode": "LK",
+   "name": "Mirissa",
+   "latitude": 5.94936,
+   "longitude": 80.45581,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "al-khobar",
+   "countryCode": "SA",
+   "name": "Al Khobar",
+   "latitude": 26.304,
+   "longitude": 50.19602,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "tabuk",
+   "countryCode": "SA",
+   "name": "Tabuk",
+   "latitude": 28.40125,
+   "longitude": 36.56705,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "yanbu",
+   "countryCode": "SA",
+   "name": "Yanbu",
+   "latitude": 24.08902,
+   "longitude": 38.06871,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "al-baha",
+   "countryCode": "SA",
+   "name": "Al Baha",
+   "latitude": 20.01379,
+   "longitude": 41.46564,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "jazan",
+   "countryCode": "SA",
+   "name": "Jazan",
+   "latitude": 16.89472,
+   "longitude": 42.55798,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "hail",
+   "countryCode": "SA",
+   "name": "Hail",
+   "latitude": 27.52087,
+   "longitude": 41.6986,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "al-ahsa",
+   "countryCode": "SA",
+   "name": "Al Ahsa",
+   "latitude": 25.36966,
+   "longitude": 49.58652,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "najran",
+   "countryCode": "SA",
+   "name": "Najran",
+   "latitude": 17.54398,
+   "longitude": 44.22468,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "umluj",
+   "countryCode": "SA",
+   "name": "Umluj",
+   "latitude": 25.03028,
+   "longitude": 37.26223,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "fethiye",
+   "countryCode": "TR",
+   "name": "Fethiye",
+   "latitude": 36.62212,
+   "longitude": 29.11534,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "sapanca",
+   "countryCode": "TR",
+   "name": "Sapanca",
+   "latitude": 40.69161,
+   "longitude": 30.26738,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bolu",
+   "countryCode": "TR",
+   "name": "Bolu",
+   "latitude": 40.7333,
+   "longitude": 31.61105,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "ankara",
+   "countryCode": "TR",
+   "name": "Ankara",
+   "latitude": 39.92078,
+   "longitude": 32.85405,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kusadasi",
+   "countryCode": "TR",
+   "name": "Kusadasi",
+   "latitude": 37.86324,
+   "longitude": 27.26687,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "borjomi",
+   "countryCode": "GE",
+   "name": "Borjomi",
+   "latitude": 41.84124,
+   "longitude": 43.38387,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "sighnaghi",
+   "countryCode": "GE",
+   "name": "Sighnaghi",
+   "latitude": 41.61899,
+   "longitude": 45.92281,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "gudauri",
+   "countryCode": "GE",
+   "name": "Gudauri",
+   "latitude": 42.47656,
+   "longitude": 44.47703,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "sheki",
+   "countryCode": "AZ",
+   "name": "Sheki",
+   "latitude": 41.20322,
+   "longitude": 47.18033,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "shamakhi",
+   "countryCode": "AZ",
+   "name": "Shamakhi",
+   "latitude": 40.63412,
+   "longitude": 48.63834,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "qusar",
+   "countryCode": "AZ",
+   "name": "Qusar",
+   "latitude": 41.43034,
+   "longitude": 48.43273,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "cameron-highlands",
+   "countryCode": "MY",
+   "name": "Cameron Highlands",
+   "latitude": 4.47069,
+   "longitude": 101.37769,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "ipoh",
+   "countryCode": "MY",
+   "name": "Ipoh",
+   "latitude": 4.59868,
+   "longitude": 101.09002,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "kuching",
+   "countryCode": "MY",
+   "name": "Kuching",
+   "latitude": 1.55976,
+   "longitude": 110.3454,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bandung",
+   "countryCode": "ID",
+   "name": "Bandung",
+   "latitude": -6.92185,
+   "longitude": 107.60708,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "bogor",
+   "countryCode": "ID",
+   "name": "Bogor",
+   "latitude": -6.59636,
+   "longitude": 106.79732,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "lake-toba",
+   "countryCode": "ID",
+   "name": "Lake Toba",
+   "latitude": 2.66176,
+   "longitude": 98.93918,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "hua-hin",
+   "countryCode": "TH",
+   "name": "Hua Hin",
+   "latitude": 12.56993,
+   "longitude": 99.95734,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "ayutthaya",
+   "countryCode": "TH",
+   "name": "Ayutthaya",
+   "latitude": 14.35354,
+   "longitude": 100.56457,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "chiang-rai",
+   "countryCode": "TH",
+   "name": "Chiang Rai",
+   "latitude": 19.90689,
+   "longitude": 99.83327,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "dahab",
+   "countryCode": "EG",
+   "name": "Dahab",
+   "latitude": 28.49636,
+   "longitude": 34.51457,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "marsa-alam",
+   "countryCode": "EG",
+   "name": "Marsa Alam",
+   "latitude": 25.06999,
+   "longitude": 34.89382,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "el-gouna",
+   "countryCode": "EG",
+   "name": "El Gouna",
+   "latitude": 27.39893,
+   "longitude": 33.67416,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "fujairah",
+   "countryCode": "AE",
+   "name": "Fujairah",
+   "latitude": 25.12446,
+   "longitude": 56.33551,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "al-ain",
+   "countryCode": "AE",
+   "name": "Al Ain",
+   "latitude": 24.22487,
+   "longitude": 55.74522,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "wadi-rum",
+   "countryCode": "JO",
+   "name": "Wadi Rum",
+   "latitude": 29.57478,
+   "longitude": 35.42183,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "jerash",
+   "countryCode": "JO",
+   "name": "Jerash",
+   "latitude": 32.28124,
+   "longitude": 35.901,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "sur",
+   "countryCode": "OM",
+   "name": "Sur",
+   "latitude": 22.56931,
+   "longitude": 59.52955,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "khasab",
+   "countryCode": "OM",
+   "name": "Khasab",
+   "latitude": 26.18413,
+   "longitude": 56.24698,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "heviz",
+   "countryCode": "HU",
+   "name": "Heviz",
+   "latitude": 46.7906,
+   "longitude": 17.18345,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "khiva",
+   "countryCode": "UZ",
+   "name": "Khiva",
+   "latitude": 41.37751,
+   "longitude": 60.36346,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "annecy",
+   "countryCode": "FR",
+   "name": "Annecy",
+   "latitude": 45.89923,
+   "longitude": 6.12888,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "como",
+   "countryCode": "IT",
+   "name": "Como",
+   "latitude": 45.81156,
+   "longitude": 9.08304,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "amalfi",
+   "countryCode": "IT",
+   "name": "Amalfi",
+   "latitude": 40.63367,
+   "longitude": 14.60261,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "negombo",
+   "countryCode": "LK",
+   "name": "Negombo",
+   "latitude": 7.20943,
+   "longitude": 79.83312,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
+   "id": "jajce",
+   "countryCode": "BA",
+   "name": "Jajce",
+   "latitude": 44.33967,
+   "longitude": 17.27118,
+   "coordinateSource": "OpenStreetMap Nominatim, via src/data/cityCoords.ts",
+   "qa": false
+  },
+  {
    "id": "paro",
    "countryCode": "BT",
    "name": "Paro",
@@ -3332,150 +3782,6 @@
    "qa": false
   },
   {
-   "id": "nuwara-eliya",
-   "countryCode": "LK",
-   "name": "Nuwara Eliya",
-   "latitude": 6.97397,
-   "longitude": 80.76699,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "sigiriya",
-   "countryCode": "LK",
-   "name": "Sigiriya",
-   "latitude": 7.94981,
-   "longitude": 80.74635,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bentota",
-   "countryCode": "LK",
-   "name": "Bentota",
-   "latitude": 6.42153,
-   "longitude": 79.99785,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "negombo",
-   "countryCode": "LK",
-   "name": "Negombo",
-   "latitude": 7.20943,
-   "longitude": 79.83312,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "trincomalee",
-   "countryCode": "LK",
-   "name": "Trincomalee",
-   "latitude": 8.57643,
-   "longitude": 81.2345,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "mirissa",
-   "countryCode": "LK",
-   "name": "Mirissa",
-   "latitude": 5.94936,
-   "longitude": 80.45581,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "al-khobar",
-   "countryCode": "SA",
-   "name": "Al Khobar",
-   "latitude": 26.304,
-   "longitude": 50.19602,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "tabuk",
-   "countryCode": "SA",
-   "name": "Tabuk",
-   "latitude": 28.40125,
-   "longitude": 36.56705,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "yanbu",
-   "countryCode": "SA",
-   "name": "Yanbu",
-   "latitude": 24.08902,
-   "longitude": 38.06871,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "al-baha",
-   "countryCode": "SA",
-   "name": "Al Baha",
-   "latitude": 20.01379,
-   "longitude": 41.46564,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "jazan",
-   "countryCode": "SA",
-   "name": "Jazan",
-   "latitude": 16.89472,
-   "longitude": 42.55798,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "hail",
-   "countryCode": "SA",
-   "name": "Hail",
-   "latitude": 27.52087,
-   "longitude": 41.6986,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "al-ahsa",
-   "countryCode": "SA",
-   "name": "Al Ahsa",
-   "latitude": 25.36966,
-   "longitude": 49.58652,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "najran",
-   "countryCode": "SA",
-   "name": "Najran",
-   "latitude": 17.54398,
-   "longitude": 44.22468,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "umluj",
-   "countryCode": "SA",
-   "name": "Umluj",
-   "latitude": 25.03028,
-   "longitude": 37.26223,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "fethiye",
-   "countryCode": "TR",
-   "name": "Fethiye",
-   "latitude": 36.62212,
-   "longitude": 29.11534,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
    "id": "uzungol",
    "countryCode": "TR",
    "name": "Uzungol",
@@ -3485,110 +3791,11 @@
    "qa": false
   },
   {
-   "id": "sapanca",
-   "countryCode": "TR",
-   "name": "Sapanca",
-   "latitude": 40.69161,
-   "longitude": 30.26738,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bolu",
-   "countryCode": "TR",
-   "name": "Bolu",
-   "latitude": 40.7333,
-   "longitude": 31.61105,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "ankara",
-   "countryCode": "TR",
-   "name": "Ankara",
-   "latitude": 39.92078,
-   "longitude": 32.85405,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kusadasi",
-   "countryCode": "TR",
-   "name": "Kusadasi",
-   "latitude": 37.86324,
-   "longitude": 27.26687,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "borjomi",
-   "countryCode": "GE",
-   "name": "Borjomi",
-   "latitude": 41.84124,
-   "longitude": 43.38387,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "sighnaghi",
-   "countryCode": "GE",
-   "name": "Sighnaghi",
-   "latitude": 41.61899,
-   "longitude": 45.92281,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "gudauri",
-   "countryCode": "GE",
-   "name": "Gudauri",
-   "latitude": 42.47656,
-   "longitude": 44.47703,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
    "id": "mestia",
    "countryCode": "GE",
    "name": "Mestia",
    "latitude": 43.04376,
    "longitude": 42.72445,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "sheki",
-   "countryCode": "AZ",
-   "name": "Sheki",
-   "latitude": 41.20322,
-   "longitude": 47.18033,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "shamakhi",
-   "countryCode": "AZ",
-   "name": "Shamakhi",
-   "latitude": 40.63412,
-   "longitude": 48.63834,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "qusar",
-   "countryCode": "AZ",
-   "name": "Qusar",
-   "latitude": 41.43034,
-   "longitude": 48.43273,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "jajce",
-   "countryCode": "BA",
-   "name": "Jajce",
-   "latitude": 44.33967,
-   "longitude": 17.27118,
    "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
    "qa": false
   },
@@ -3611,168 +3818,6 @@
    "qa": false
   },
   {
-   "id": "cameron-highlands",
-   "countryCode": "MY",
-   "name": "Cameron Highlands",
-   "latitude": 4.47069,
-   "longitude": 101.37769,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "ipoh",
-   "countryCode": "MY",
-   "name": "Ipoh",
-   "latitude": 4.59868,
-   "longitude": 101.09002,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "kuching",
-   "countryCode": "MY",
-   "name": "Kuching",
-   "latitude": 1.55976,
-   "longitude": 110.3454,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bandung",
-   "countryCode": "ID",
-   "name": "Bandung",
-   "latitude": -6.92185,
-   "longitude": 107.60708,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "bogor",
-   "countryCode": "ID",
-   "name": "Bogor",
-   "latitude": -6.59636,
-   "longitude": 106.79732,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "lake-toba",
-   "countryCode": "ID",
-   "name": "Lake Toba",
-   "latitude": 2.66176,
-   "longitude": 98.93918,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "hua-hin",
-   "countryCode": "TH",
-   "name": "Hua Hin",
-   "latitude": 12.56993,
-   "longitude": 99.95734,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "ayutthaya",
-   "countryCode": "TH",
-   "name": "Ayutthaya",
-   "latitude": 14.35354,
-   "longitude": 100.56457,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "chiang-rai",
-   "countryCode": "TH",
-   "name": "Chiang Rai",
-   "latitude": 19.90689,
-   "longitude": 99.83327,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "dahab",
-   "countryCode": "EG",
-   "name": "Dahab",
-   "latitude": 28.49636,
-   "longitude": 34.51457,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "marsa-alam",
-   "countryCode": "EG",
-   "name": "Marsa Alam",
-   "latitude": 25.06999,
-   "longitude": 34.89382,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "el-gouna",
-   "countryCode": "EG",
-   "name": "El Gouna",
-   "latitude": 27.39893,
-   "longitude": 33.67416,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "fujairah",
-   "countryCode": "AE",
-   "name": "Fujairah",
-   "latitude": 25.12446,
-   "longitude": 56.33551,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "al-ain",
-   "countryCode": "AE",
-   "name": "Al Ain",
-   "latitude": 24.22487,
-   "longitude": 55.74522,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "wadi-rum",
-   "countryCode": "JO",
-   "name": "Wadi Rum",
-   "latitude": 29.57478,
-   "longitude": 35.42183,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "jerash",
-   "countryCode": "JO",
-   "name": "Jerash",
-   "latitude": 32.28124,
-   "longitude": 35.901,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "sur",
-   "countryCode": "OM",
-   "name": "Sur",
-   "latitude": 22.56931,
-   "longitude": 59.52955,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
-   "id": "khasab",
-   "countryCode": "OM",
-   "name": "Khasab",
-   "latitude": 26.18413,
-   "longitude": 56.24698,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
-   "qa": false
-  },
-  {
    "id": "zell-am-see",
    "countryCode": "AT",
    "name": "Zell am See",
@@ -3791,48 +3836,2379 @@
    "qa": false
   },
   {
-   "id": "heviz",
-   "countryCode": "HU",
-   "name": "Heviz",
-   "latitude": 46.7906,
-   "longitude": 17.18345,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
+   "id": "graz",
+   "countryCode": "AT",
+   "name": "Graz",
+   "latitude": 47.07087,
+   "longitude": 15.43828,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
   {
-   "id": "khiva",
-   "countryCode": "UZ",
-   "name": "Khiva",
-   "latitude": 41.37751,
-   "longitude": 60.36346,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
+   "id": "wald-im-pinzgau",
+   "countryCode": "AT",
+   "name": "Wald im Pinzgau",
+   "latitude": 47.24615,
+   "longitude": 12.22819,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
   {
-   "id": "annecy",
-   "countryCode": "FR",
-   "name": "Annecy",
-   "latitude": 45.89923,
-   "longitude": 6.12888,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
+   "id": "st-lorenzen-ob-murau",
+   "countryCode": "AT",
+   "name": "St. Lorenzen ob Murau",
+   "latitude": 47.10082,
+   "longitude": 14.09299,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
   {
-   "id": "como",
-   "countryCode": "IT",
-   "name": "Como",
-   "latitude": 45.81156,
-   "longitude": 9.08304,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
+   "id": "fuegen",
+   "countryCode": "AT",
+   "name": "Fügen",
+   "latitude": 47.34304,
+   "longitude": 11.84702,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
   {
-   "id": "amalfi",
-   "countryCode": "IT",
-   "name": "Amalfi",
-   "latitude": 40.63367,
-   "longitude": 14.60261,
-   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch3.staged.json",
+   "id": "linz",
+   "countryCode": "AT",
+   "name": "Linz",
+   "latitude": 48.30591,
+   "longitude": 14.2862,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "saalbach",
+   "countryCode": "AT",
+   "name": "Saalbach",
+   "latitude": 47.3725,
+   "longitude": 12.59368,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "seefeld",
+   "countryCode": "AT",
+   "name": "Seefeld in Tirol",
+   "latitude": 47.32892,
+   "longitude": 11.18672,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "st-anton",
+   "countryCode": "AT",
+   "name": "St. Anton am Arlberg",
+   "latitude": 47.1289,
+   "longitude": 10.26637,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "mayrhofen",
+   "countryCode": "AT",
+   "name": "Mayrhofen",
+   "latitude": 47.16711,
+   "longitude": 11.86419,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "wildschoenau",
+   "countryCode": "AT",
+   "name": "Wildschönau",
+   "latitude": 47.39886,
+   "longitude": 12.0311,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "schladming",
+   "countryCode": "AT",
+   "name": "Schladming",
+   "latitude": 47.39404,
+   "longitude": 13.68679,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "soelden",
+   "countryCode": "AT",
+   "name": "Sölden",
+   "latitude": 46.96663,
+   "longitude": 11.00728,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "mittersill",
+   "countryCode": "AT",
+   "name": "Mittersill",
+   "latitude": 47.28152,
+   "longitude": 12.4837,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "bad-kleinkirchheim",
+   "countryCode": "AT",
+   "name": "Bad Kleinkirchheim",
+   "latitude": 46.81442,
+   "longitude": 13.79836,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "bad-gastein",
+   "countryCode": "AT",
+   "name": "Bad Gastein",
+   "latitude": 47.08711,
+   "longitude": 13.16085,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "lech",
+   "countryCode": "AT",
+   "name": "Lech",
+   "latitude": 47.20912,
+   "longitude": 10.14013,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "neustift-stubaital",
+   "countryCode": "AT",
+   "name": "Neustift im Stubaital",
+   "latitude": 47.11064,
+   "longitude": 11.30758,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "turracher-hoehe",
+   "countryCode": "AT",
+   "name": "Turracher Höhe",
+   "latitude": 46.9155,
+   "longitude": 13.87466,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "lugano",
+   "countryCode": "CH",
+   "name": "Lugano",
+   "latitude": 46.0038,
+   "longitude": 8.95123,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "basel",
+   "countryCode": "CH",
+   "name": "Basel",
+   "latitude": 47.55811,
+   "longitude": 7.58783,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "gstaad",
+   "countryCode": "CH",
+   "name": "Gstaad",
+   "latitude": 46.47216,
+   "longitude": 7.28875,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "grindelwald",
+   "countryCode": "CH",
+   "name": "Grindelwald",
+   "latitude": 46.62427,
+   "longitude": 8.03675,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "locarno",
+   "countryCode": "CH",
+   "name": "Locarno",
+   "latitude": 45.1894,
+   "longitude": 10.7034,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "bern",
+   "countryCode": "CH",
+   "name": "Bern",
+   "latitude": 46.94847,
+   "longitude": 7.45217,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "davos",
+   "countryCode": "CH",
+   "name": "Davos",
+   "latitude": 46.7962,
+   "longitude": 9.82369,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "st-moritz",
+   "countryCode": "CH",
+   "name": "St. Moritz",
+   "latitude": 46.4979,
+   "longitude": 9.83924,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "crans-montana",
+   "countryCode": "CH",
+   "name": "Crans-Montana",
+   "latitude": 46.30692,
+   "longitude": 7.46901,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "st-gallen",
+   "countryCode": "CH",
+   "name": "St. Gallen",
+   "latitude": 47.42562,
+   "longitude": 9.37624,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "la-tzoumaz",
+   "countryCode": "CH",
+   "name": "La Tzoumaz",
+   "latitude": 46.14444,
+   "longitude": 7.23489,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "saas-fee",
+   "countryCode": "CH",
+   "name": "Saas-Fee",
+   "latitude": 46.10734,
+   "longitude": 7.92471,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "spiez",
+   "countryCode": "CH",
+   "name": "Spiez",
+   "latitude": 46.69195,
+   "longitude": 7.67747,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "ascona",
+   "countryCode": "CH",
+   "name": "Ascona",
+   "latitude": 46.15542,
+   "longitude": 8.77079,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "engelberg",
+   "countryCode": "CH",
+   "name": "Engelberg",
+   "latitude": 46.82235,
+   "longitude": 8.4044,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "montreux",
+   "countryCode": "CH",
+   "name": "Montreux",
+   "latitude": 46.43108,
+   "longitude": 6.91299,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "port-said",
+   "countryCode": "EG",
+   "name": "Port Said",
+   "latitude": 31.26324,
+   "longitude": 32.3055,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "el-alamein",
+   "countryCode": "EG",
+   "name": "El Alamein",
+   "latitude": 30.83394,
+   "longitude": 28.94927,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "ain-sokhna",
+   "countryCode": "EG",
+   "name": "Ain Sokhna",
+   "latitude": 29.63961,
+   "longitude": 32.30574,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "siwa",
+   "countryCode": "EG",
+   "name": "Siwa Oasis",
+   "latitude": 29.20347,
+   "longitude": 25.51923,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "sidi-abdel-rahman",
+   "countryCode": "EG",
+   "name": "Sidi Abdel Rahman",
+   "latitude": 30.96515,
+   "longitude": 28.74325,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "el-quseir",
+   "countryCode": "EG",
+   "name": "El Quseir",
+   "latitude": 26.10484,
+   "longitude": 34.27976,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "bakuriani",
+   "countryCode": "GE",
+   "name": "Bakuriani",
+   "latitude": 41.75109,
+   "longitude": 43.52801,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kobuleti",
+   "countryCode": "GE",
+   "name": "Kobuleti",
+   "latitude": 41.81136,
+   "longitude": 41.77932,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "telavi",
+   "countryCode": "GE",
+   "name": "Telavi",
+   "latitude": 41.91972,
+   "longitude": 45.47032,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "malang",
+   "countryCode": "ID",
+   "name": "Malang",
+   "latitude": -7.97713,
+   "longitude": 112.63403,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "surabaya",
+   "countryCode": "ID",
+   "name": "Surabaya",
+   "latitude": -7.24628,
+   "longitude": 112.73777,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "batam",
+   "countryCode": "ID",
+   "name": "Batam",
+   "latitude": 1.10308,
+   "longitude": 104.03837,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "medan",
+   "countryCode": "ID",
+   "name": "Medan",
+   "latitude": 3.58946,
+   "longitude": 98.67416,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "semarang",
+   "countryCode": "ID",
+   "name": "Semarang",
+   "latitude": -6.9904,
+   "longitude": 110.42291,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "makassar",
+   "countryCode": "ID",
+   "name": "Makassar",
+   "latitude": -5.1343,
+   "longitude": 119.41243,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "solo",
+   "countryCode": "ID",
+   "name": "Solo (Surakarta)",
+   "latitude": -7.56925,
+   "longitude": 110.82845,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "bandar-lampung",
+   "countryCode": "ID",
+   "name": "Bandar Lampung",
+   "latitude": -5.42939,
+   "longitude": 105.26262,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "banyuwangi",
+   "countryCode": "ID",
+   "name": "Banyuwangi",
+   "latitude": -8.2095,
+   "longitude": 114.37372,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "dieng",
+   "countryCode": "ID",
+   "name": "Dieng Plateau",
+   "latitude": -7.21579,
+   "longitude": 109.90656,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "pekanbaru",
+   "countryCode": "ID",
+   "name": "Pekanbaru",
+   "latitude": 0.52625,
+   "longitude": 101.45157,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "palembang",
+   "countryCode": "ID",
+   "name": "Palembang",
+   "latitude": -2.98882,
+   "longitude": 104.75685,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "balikpapan",
+   "countryCode": "ID",
+   "name": "Balikpapan",
+   "latitude": -1.23987,
+   "longitude": 116.85934,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "purwokerto",
+   "countryCode": "ID",
+   "name": "Purwokerto",
+   "latitude": -7.4279,
+   "longitude": 109.24085,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "magelang",
+   "countryCode": "ID",
+   "name": "Magelang",
+   "latitude": -7.47707,
+   "longitude": 110.21822,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "padang",
+   "countryCode": "ID",
+   "name": "Padang",
+   "latitude": -0.92476,
+   "longitude": 100.36326,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "pangandaran",
+   "countryCode": "ID",
+   "name": "Pangandaran",
+   "latitude": -7.68521,
+   "longitude": 108.64996,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "manado",
+   "countryCode": "ID",
+   "name": "Manado",
+   "latitude": 1.49004,
+   "longitude": 124.84077,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "cirebon",
+   "countryCode": "ID",
+   "name": "Cirebon",
+   "latitude": -6.7137,
+   "longitude": 108.56085,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "bromo",
+   "countryCode": "ID",
+   "name": "Mount Bromo",
+   "latitude": -7.94207,
+   "longitude": 112.95298,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "karawang",
+   "countryCode": "ID",
+   "name": "Karawang",
+   "latitude": -6.30219,
+   "longitude": 107.30461,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "jambi",
+   "countryCode": "ID",
+   "name": "Jambi",
+   "latitude": -1.62969,
+   "longitude": 103.60778,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "bukittinggi",
+   "countryCode": "ID",
+   "name": "Bukittinggi",
+   "latitude": -0.3052,
+   "longitude": 100.36949,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "garut",
+   "countryCode": "ID",
+   "name": "Garut",
+   "latitude": -7.21628,
+   "longitude": 107.90149,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "anyer",
+   "countryCode": "ID",
+   "name": "Anyer",
+   "latitude": -6.05327,
+   "longitude": 105.92274,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "banjarmasin",
+   "countryCode": "ID",
+   "name": "Banjarmasin",
+   "latitude": -3.31875,
+   "longitude": 114.59258,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "berastagi",
+   "countryCode": "ID",
+   "name": "Berastagi",
+   "latitude": 3.19287,
+   "longitude": 98.50918,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "samarinda",
+   "countryCode": "ID",
+   "name": "Samarinda",
+   "latitude": -0.50178,
+   "longitude": 117.13931,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "sukabumi",
+   "countryCode": "ID",
+   "name": "Sukabumi",
+   "latitude": -6.91993,
+   "longitude": 106.92651,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "trawas",
+   "countryCode": "ID",
+   "name": "Trawas",
+   "latitude": -7.66514,
+   "longitude": 112.59607,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "jember",
+   "countryCode": "ID",
+   "name": "Jember",
+   "latitude": -8.16886,
+   "longitude": 113.70218,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "tasikmalaya",
+   "countryCode": "ID",
+   "name": "Tasikmalaya",
+   "latitude": -7.32625,
+   "longitude": 108.22012,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "tawangmangu",
+   "countryCode": "ID",
+   "name": "Tawangmangu",
+   "latitude": -7.66787,
+   "longitude": 111.1194,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "wonosobo",
+   "countryCode": "ID",
+   "name": "Wonosobo",
+   "latitude": -7.35952,
+   "longitude": 109.90283,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "tegal",
+   "countryCode": "ID",
+   "name": "Tegal",
+   "latitude": -6.86745,
+   "longitude": 109.13783,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "salatiga",
+   "countryCode": "ID",
+   "name": "Salatiga",
+   "latitude": -7.33026,
+   "longitude": 110.49954,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "bintan",
+   "countryCode": "ID",
+   "name": "Bintan Island",
+   "latitude": 1.01966,
+   "longitude": 104.56982,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kediri",
+   "countryCode": "ID",
+   "name": "Kediri",
+   "latitude": -7.81111,
+   "longitude": 112.00461,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "palangkaraya",
+   "countryCode": "ID",
+   "name": "Palangkaraya",
+   "latitude": -2.20729,
+   "longitude": 113.91644,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "pontianak",
+   "countryCode": "ID",
+   "name": "Pontianak",
+   "latitude": -0.02269,
+   "longitude": 109.34475,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "pelabuhan-ratu",
+   "countryCode": "ID",
+   "name": "Pelabuhan Ratu",
+   "latitude": -6.98824,
+   "longitude": 106.55037,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "jepara",
+   "countryCode": "ID",
+   "name": "Jepara",
+   "latitude": -6.58991,
+   "longitude": 110.6673,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "banjarbaru",
+   "countryCode": "ID",
+   "name": "Banjarbaru",
+   "latitude": -3.44305,
+   "longitude": 114.83085,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "bengkulu",
+   "countryCode": "ID",
+   "name": "Bengkulu",
+   "latitude": -3.79229,
+   "longitude": 102.26238,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kupang",
+   "countryCode": "ID",
+   "name": "Kupang",
+   "latitude": -10.16322,
+   "longitude": 123.60178,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "klaten",
+   "countryCode": "ID",
+   "name": "Klaten",
+   "latitude": -7.70495,
+   "longitude": 110.6018,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "palu",
+   "countryCode": "ID",
+   "name": "Palu",
+   "latitude": -0.89578,
+   "longitude": 119.868,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "madiun",
+   "countryCode": "ID",
+   "name": "Madiun",
+   "latitude": -7.62908,
+   "longitude": 111.51688,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "pekalongan",
+   "countryCode": "ID",
+   "name": "Pekalongan",
+   "latitude": -6.89051,
+   "longitude": 109.67615,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "raja-ampat",
+   "countryCode": "ID",
+   "name": "Raja Ampat",
+   "latitude": -0.5214,
+   "longitude": 130.6968,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kuningan",
+   "countryCode": "ID",
+   "name": "Kuningan",
+   "latitude": -6.98215,
+   "longitude": 108.4768,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "belitung",
+   "countryCode": "ID",
+   "name": "Belitung",
+   "latitude": -2.88428,
+   "longitude": 107.66316,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "probolinggo",
+   "countryCode": "ID",
+   "name": "Probolinggo",
+   "latitude": -7.4869,
+   "longitude": 112.9977,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kendari",
+   "countryCode": "ID",
+   "name": "Kendari",
+   "latitude": -3.99181,
+   "longitude": 122.51801,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "blitar",
+   "countryCode": "ID",
+   "name": "Blitar",
+   "latitude": -8.09824,
+   "longitude": 112.16508,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "karimunjawa",
+   "countryCode": "ID",
+   "name": "Karimunjawa",
+   "latitude": -5.87963,
+   "longitude": 110.43291,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "tulungagung",
+   "countryCode": "ID",
+   "name": "Tulungagung",
+   "latitude": -8.0572,
+   "longitude": 111.8884,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "pasuruan",
+   "countryCode": "ID",
+   "name": "Pasuruan",
+   "latitude": -7.63996,
+   "longitude": 112.90706,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "ende",
+   "countryCode": "ID",
+   "name": "Ende",
+   "latitude": -8.8453,
+   "longitude": 121.64565,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "parepare",
+   "countryCode": "ID",
+   "name": "Parepare",
+   "latitude": -4.00571,
+   "longitude": 119.62361,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "cilacap",
+   "countryCode": "ID",
+   "name": "Cilacap",
+   "latitude": -7.7272,
+   "longitude": 109.00956,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "pematangsiantar",
+   "countryCode": "ID",
+   "name": "Pematangsiantar",
+   "latitude": 2.95886,
+   "longitude": 99.06536,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "merzouga",
+   "countryCode": "MA",
+   "name": "Merzouga",
+   "latitude": 31.09992,
+   "longitude": -4.01409,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "essaouira",
+   "countryCode": "MA",
+   "name": "Essaouira",
+   "latitude": 31.51183,
+   "longitude": -9.76209,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "ouarzazate",
+   "countryCode": "MA",
+   "name": "Ouarzazate",
+   "latitude": 30.92019,
+   "longitude": -6.91092,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "dakhla",
+   "countryCode": "MA",
+   "name": "Dakhla",
+   "latitude": 23.69407,
+   "longitude": -15.94313,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "meknes",
+   "countryCode": "MA",
+   "name": "Meknes",
+   "latitude": 33.89841,
+   "longitude": -5.53216,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "taghazout",
+   "countryCode": "MA",
+   "name": "Taghazout",
+   "latitude": 30.58467,
+   "longitude": -9.6785,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "tetouan",
+   "countryCode": "MA",
+   "name": "Tetouan",
+   "latitude": 35.56966,
+   "longitude": -5.37581,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "imlil",
+   "countryCode": "MA",
+   "name": "Imlil",
+   "latitude": 31.1332,
+   "longitude": -7.9167,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "mhamid",
+   "countryCode": "MA",
+   "name": "M'Hamid El Ghizlane",
+   "latitude": 29.82733,
+   "longitude": -5.72388,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "johor-bahru",
+   "countryCode": "MY",
+   "name": "Johor Bahru",
+   "latitude": 1.4582,
+   "longitude": 103.76491,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kuantan",
+   "countryCode": "MY",
+   "name": "Kuantan",
+   "latitude": 3.79745,
+   "longitude": 103.32192,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kota-bharu",
+   "countryCode": "MY",
+   "name": "Kota Bharu",
+   "latitude": 6.12479,
+   "longitude": 102.23781,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "port-dickson",
+   "countryCode": "MY",
+   "name": "Port Dickson",
+   "latitude": 2.52625,
+   "longitude": 101.81062,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kuala-terengganu",
+   "countryCode": "MY",
+   "name": "Kuala Terengganu",
+   "latitude": 5.32965,
+   "longitude": 103.13833,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "alor-setar",
+   "countryCode": "MY",
+   "name": "Alor Setar",
+   "latitude": 6.12319,
+   "longitude": 100.3684,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "desaru",
+   "countryCode": "MY",
+   "name": "Desaru",
+   "latitude": 1.541,
+   "longitude": 104.2643,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "sungai-petani",
+   "countryCode": "MY",
+   "name": "Sungai Petani",
+   "latitude": 5.64352,
+   "longitude": 100.48695,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "seremban",
+   "countryCode": "MY",
+   "name": "Seremban",
+   "latitude": 2.7231,
+   "longitude": 101.94006,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "sandakan",
+   "countryCode": "MY",
+   "name": "Sandakan",
+   "latitude": 5.83913,
+   "longitude": 118.11586,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "semporna",
+   "countryCode": "MY",
+   "name": "Semporna",
+   "latitude": 4.47907,
+   "longitude": 118.61188,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "miri",
+   "countryCode": "MY",
+   "name": "Miri",
+   "latitude": 4.39401,
+   "longitude": 113.98802,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "sibu",
+   "countryCode": "MY",
+   "name": "Sibu",
+   "latitude": 2.29064,
+   "longitude": 111.82562,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "taiping",
+   "countryCode": "MY",
+   "name": "Taiping",
+   "latitude": 4.85468,
+   "longitude": 100.74388,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "batu-pahat",
+   "countryCode": "MY",
+   "name": "Batu Pahat",
+   "latitude": 1.84726,
+   "longitude": 102.93467,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kinabalu-park",
+   "countryCode": "MY",
+   "name": "Kinabalu Park",
+   "latitude": 5.9912,
+   "longitude": 116.5978,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kuala-selangor",
+   "countryCode": "MY",
+   "name": "Kuala Selangor",
+   "latitude": 3.33146,
+   "longitude": 101.25131,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "pangkor",
+   "countryCode": "MY",
+   "name": "Pangkor Island",
+   "latitude": 4.22653,
+   "longitude": 100.56015,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "muar",
+   "countryCode": "MY",
+   "name": "Muar",
+   "latitude": 2.0425,
+   "longitude": 102.56589,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "gopeng",
+   "countryCode": "MY",
+   "name": "Gopeng",
+   "latitude": 4.47679,
+   "longitude": 101.16808,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "banting",
+   "countryCode": "MY",
+   "name": "Banting",
+   "latitude": 2.80276,
+   "longitude": 101.49568,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "bintulu",
+   "countryCode": "MY",
+   "name": "Bintulu",
+   "latitude": 3.18743,
+   "longitude": 113.04728,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kluang",
+   "countryCode": "MY",
+   "name": "Kluang",
+   "latitude": 2.03224,
+   "longitude": 103.31909,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "tawau",
+   "countryCode": "MY",
+   "name": "Tawau",
+   "latitude": 4.24352,
+   "longitude": 117.88533,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "sabak-bernam",
+   "countryCode": "MY",
+   "name": "Sabak Bernam",
+   "latitude": 3.76328,
+   "longitude": 100.98448,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kangar",
+   "countryCode": "MY",
+   "name": "Kangar",
+   "latitude": 6.43893,
+   "longitude": 100.19448,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kampar",
+   "countryCode": "MY",
+   "name": "Kampar",
+   "latitude": 4.30066,
+   "longitude": 101.16145,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "chukai",
+   "countryCode": "MY",
+   "name": "Chukai",
+   "latitude": 4.21931,
+   "longitude": 103.42252,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "sitiawan",
+   "countryCode": "MY",
+   "name": "Sitiawan",
+   "latitude": 4.21623,
+   "longitude": 100.69519,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "tanah-merah",
+   "countryCode": "MY",
+   "name": "Tanah Merah",
+   "latitude": 5.80978,
+   "longitude": 102.14841,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "dungun",
+   "countryCode": "MY",
+   "name": "Dungun",
+   "latitude": 4.7644,
+   "longitude": 103.41845,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "temerloh",
+   "countryCode": "MY",
+   "name": "Temerloh",
+   "latitude": 3.45057,
+   "longitude": 102.4191,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "mersing",
+   "countryCode": "MY",
+   "name": "Mersing",
+   "latitude": 2.42985,
+   "longitude": 103.83549,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "teluk-intan",
+   "countryCode": "MY",
+   "name": "Teluk Intan",
+   "latitude": 4.02318,
+   "longitude": 101.02618,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "merang",
+   "countryCode": "MY",
+   "name": "Merang",
+   "latitude": 5.52309,
+   "longitude": 102.94693,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "sematan",
+   "countryCode": "MY",
+   "name": "Sematan",
+   "latitude": 1.80527,
+   "longitude": 109.77827,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "marang",
+   "countryCode": "MY",
+   "name": "Marang",
+   "latitude": 5.20671,
+   "longitude": 103.20504,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "besut",
+   "countryCode": "MY",
+   "name": "Besut",
+   "latitude": 5.83155,
+   "longitude": 102.55848,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "labuan",
+   "countryCode": "MY",
+   "name": "Labuan",
+   "latitude": 5.31683,
+   "longitude": 115.21986,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "perhentian",
+   "countryCode": "MY",
+   "name": "Perhentian Islands",
+   "latitude": 5.90289,
+   "longitude": 102.75575,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "segamat",
+   "countryCode": "MY",
+   "name": "Segamat",
+   "latitude": 3.1397,
+   "longitude": 103.2489,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kulim",
+   "countryCode": "MY",
+   "name": "Kulim",
+   "latitude": 5.36638,
+   "longitude": 100.55257,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "changlun",
+   "countryCode": "MY",
+   "name": "Changlun",
+   "latitude": 6.43307,
+   "longitude": 100.43007,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kuala-kangsar",
+   "countryCode": "MY",
+   "name": "Kuala Kangsar",
+   "latitude": 4.77207,
+   "longitude": 100.94088,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "fraser-hill",
+   "countryCode": "MY",
+   "name": "Fraser's Hill",
+   "latitude": 3.71188,
+   "longitude": 101.73622,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kota-belud",
+   "countryCode": "MY",
+   "name": "Kota Belud",
+   "latitude": 6.34976,
+   "longitude": 116.42929,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "pekan",
+   "countryCode": "MY",
+   "name": "Pekan",
+   "latitude": 3.48955,
+   "longitude": 103.3904,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "lahad-datu",
+   "countryCode": "MY",
+   "name": "Lahad Datu",
+   "latitude": 5.02157,
+   "longitude": 118.32755,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "khao-yai",
+   "countryCode": "TH",
+   "name": "Khao Yai",
+   "latitude": 14.5778,
+   "longitude": 101.4702,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "chonburi",
+   "countryCode": "TH",
+   "name": "Chonburi",
+   "latitude": 13.36621,
+   "longitude": 100.98722,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "koh-phangan",
+   "countryCode": "TH",
+   "name": "Koh Phangan",
+   "latitude": 9.75715,
+   "longitude": 100.0247,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "hat-yai",
+   "countryCode": "TH",
+   "name": "Hat Yai",
+   "latitude": 7.00746,
+   "longitude": 100.46899,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "rayong",
+   "countryCode": "TH",
+   "name": "Rayong",
+   "latitude": 12.68179,
+   "longitude": 101.27777,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kanchanaburi",
+   "countryCode": "TH",
+   "name": "Kanchanaburi",
+   "latitude": 14.2753,
+   "longitude": 99.2132,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "koh-lanta",
+   "countryCode": "TH",
+   "name": "Koh Lanta",
+   "latitude": 7.53102,
+   "longitude": 99.09438,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "nakhon-si-thammarat",
+   "countryCode": "TH",
+   "name": "Nakhon Si Thammarat",
+   "latitude": 8.7525,
+   "longitude": 99.8818,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "nan",
+   "countryCode": "TH",
+   "name": "Nan",
+   "latitude": 18.77789,
+   "longitude": 100.77373,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "koh-chang",
+   "countryCode": "TH",
+   "name": "Koh Chang",
+   "latitude": 12.10664,
+   "longitude": 102.35078,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "surat-thani",
+   "countryCode": "TH",
+   "name": "Surat Thani",
+   "latitude": 9.14041,
+   "longitude": 99.32413,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "khon-kaen",
+   "countryCode": "TH",
+   "name": "Khon Kaen",
+   "latitude": 16.122,
+   "longitude": 102.1868,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "khao-kho",
+   "countryCode": "TH",
+   "name": "Khao Kho",
+   "latitude": 16.64311,
+   "longitude": 101.00621,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "udon-thani",
+   "countryCode": "TH",
+   "name": "Udon Thani",
+   "latitude": 17.40824,
+   "longitude": 102.78681,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "korat",
+   "countryCode": "TH",
+   "name": "Korat (Nakhon Ratchasima)",
+   "latitude": 14.97494,
+   "longitude": 102.09814,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "chanthaburi",
+   "countryCode": "TH",
+   "name": "Chanthaburi",
+   "latitude": 12.60645,
+   "longitude": 102.09967,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "prachuap-khiri-khan",
+   "countryCode": "TH",
+   "name": "Prachuap Khiri Khan",
+   "latitude": 11.81671,
+   "longitude": 99.78844,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "ratchaburi",
+   "countryCode": "TH",
+   "name": "Ratchaburi",
+   "latitude": 13.5237,
+   "longitude": 99.2397,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "khao-lak",
+   "countryCode": "TH",
+   "name": "Khao Lak",
+   "latitude": 8.61253,
+   "longitude": 98.24192,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "pai",
+   "countryCode": "TH",
+   "name": "Pai",
+   "latitude": 19.35811,
+   "longitude": 98.44058,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "phetchaburi",
+   "countryCode": "TH",
+   "name": "Phetchaburi",
+   "latitude": 13.10529,
+   "longitude": 99.94753,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "koh-tao",
+   "countryCode": "TH",
+   "name": "Koh Tao",
+   "latitude": 10.09218,
+   "longitude": 99.83954,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "buriram",
+   "countryCode": "TH",
+   "name": "Buriram",
+   "latitude": 14.99557,
+   "longitude": 103.10792,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "trang",
+   "countryCode": "TH",
+   "name": "Trang",
+   "latitude": 7.55578,
+   "longitude": 99.60765,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "ubon-ratchathani",
+   "countryCode": "TH",
+   "name": "Ubon Ratchathani",
+   "latitude": 15.22742,
+   "longitude": 104.85895,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "nakhon-nayok",
+   "countryCode": "TH",
+   "name": "Nakhon Nayok",
+   "latitude": 14.20365,
+   "longitude": 101.21471,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "chumphon",
+   "countryCode": "TH",
+   "name": "Chumphon",
+   "latitude": 10.49614,
+   "longitude": 99.17787,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "phang-nga",
+   "countryCode": "TH",
+   "name": "Phang Nga",
+   "latitude": 8.4612,
+   "longitude": 98.5313,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "saraburi",
+   "countryCode": "TH",
+   "name": "Saraburi",
+   "latitude": 14.52495,
+   "longitude": 100.91608,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "lampang",
+   "countryCode": "TH",
+   "name": "Lampang",
+   "latitude": 18.28995,
+   "longitude": 99.49585,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "chiang-khan",
+   "countryCode": "TH",
+   "name": "Chiang Khan",
+   "latitude": 17.89453,
+   "longitude": 101.65596,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "betong",
+   "countryCode": "TH",
+   "name": "Betong",
+   "latitude": 5.77182,
+   "longitude": 101.07152,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "nakhon-pathom",
+   "countryCode": "TH",
+   "name": "Nakhon Pathom",
+   "latitude": 13.81901,
+   "longitude": 100.06399,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "phetchabun",
+   "countryCode": "TH",
+   "name": "Phetchabun",
+   "latitude": 16.41803,
+   "longitude": 101.15568,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "phitsanulok",
+   "countryCode": "TH",
+   "name": "Phitsanulok",
+   "latitude": 16.81576,
+   "longitude": 100.26344,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "koh-phi-phi",
+   "countryCode": "TH",
+   "name": "Phi Phi Islands",
+   "latitude": 7.75224,
+   "longitude": 98.77668,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "songkhla",
+   "countryCode": "TH",
+   "name": "Songkhla",
+   "latitude": 7.19734,
+   "longitude": 100.5932,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "mae-hong-son",
+   "countryCode": "TH",
+   "name": "Mae Hong Son",
+   "latitude": 19.30151,
+   "longitude": 97.96661,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "koh-samet",
+   "countryCode": "TH",
+   "name": "Koh Samet",
+   "latitude": 12.55231,
+   "longitude": 101.44828,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "chiang-dao",
+   "countryCode": "TH",
+   "name": "Chiang Dao",
+   "latitude": 19.36957,
+   "longitude": 98.96571,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "koh-lipe",
+   "countryCode": "TH",
+   "name": "Koh Lipe",
+   "latitude": 6.48759,
+   "longitude": 99.30247,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "nakhon-phanom",
+   "countryCode": "TH",
+   "name": "Nakhon Phanom",
+   "latitude": 17.40321,
+   "longitude": 104.78529,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "sukhothai",
+   "countryCode": "TH",
+   "name": "Sukhothai",
+   "latitude": 17.086,
+   "longitude": 99.7696,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "koh-kood",
+   "countryCode": "TH",
+   "name": "Koh Kood",
+   "latitude": 11.6393,
+   "longitude": 102.5491,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "lamphun",
+   "countryCode": "TH",
+   "name": "Lamphun",
+   "latitude": 18.57764,
+   "longitude": 99.0069,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "satun",
+   "countryCode": "TH",
+   "name": "Satun",
+   "latitude": 6.764,
+   "longitude": 99.8893,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "prachinburi",
+   "countryCode": "TH",
+   "name": "Prachinburi",
+   "latitude": 14.05415,
+   "longitude": 101.37243,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "ranong",
+   "countryCode": "TH",
+   "name": "Ranong",
+   "latitude": 9.96413,
+   "longitude": 98.634,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "loei",
+   "countryCode": "TH",
+   "name": "Loei",
+   "latitude": 17.49038,
+   "longitude": 101.72865,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "suphan-buri",
+   "countryCode": "TH",
+   "name": "Suphan Buri",
+   "latitude": 14.46991,
+   "longitude": 100.1165,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "phatthalung",
+   "countryCode": "TH",
+   "name": "Phatthalung",
+   "latitude": 7.61769,
+   "longitude": 100.08094,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "amphawa",
+   "countryCode": "TH",
+   "name": "Amphawa",
+   "latitude": 13.42504,
+   "longitude": 99.95528,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "chachoengsao",
+   "countryCode": "TH",
+   "name": "Chachoengsao",
+   "latitude": 13.68918,
+   "longitude": 101.07083,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "mae-sai",
+   "countryCode": "TH",
+   "name": "Mae Sai",
+   "latitude": 20.43977,
+   "longitude": 99.88297,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "tak",
+   "countryCode": "TH",
+   "name": "Tak",
+   "latitude": 16.7816,
+   "longitude": 98.768,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "lopburi",
+   "countryCode": "TH",
+   "name": "Lopburi",
+   "latitude": 14.80233,
+   "longitude": 100.61469,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "uthai-thani",
+   "countryCode": "TH",
+   "name": "Uthai Thani",
+   "latitude": 15.38234,
+   "longitude": 100.02805,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "phayao",
+   "countryCode": "TH",
+   "name": "Phayao",
+   "latitude": 19.34167,
+   "longitude": 100.18545,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "nakhon-sawan",
+   "countryCode": "TH",
+   "name": "Nakhon Sawan",
+   "latitude": 15.70578,
+   "longitude": 100.133,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "nong-khai",
+   "countryCode": "TH",
+   "name": "Nong Khai",
+   "latitude": 17.88251,
+   "longitude": 102.74823,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "surin",
+   "countryCode": "TH",
+   "name": "Surin",
+   "latitude": 14.8552,
+   "longitude": 103.5346,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "phrae",
+   "countryCode": "TH",
+   "name": "Phrae",
+   "latitude": 18.14177,
+   "longitude": 100.14256,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "bueng-kan",
+   "countryCode": "TH",
+   "name": "Bueng Kan",
+   "latitude": 18.0933,
+   "longitude": 103.8391,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "trat",
+   "countryCode": "TH",
+   "name": "Trat",
+   "latitude": 12.24406,
+   "longitude": 102.51228,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "sakon-nakhon",
+   "countryCode": "TH",
+   "name": "Sakon Nakhon",
+   "latitude": 17.16512,
+   "longitude": 104.15007,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "chaiyaphum",
+   "countryCode": "TH",
+   "name": "Chaiyaphum",
+   "latitude": 15.80681,
+   "longitude": 102.0315,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kamphaeng-phet",
+   "countryCode": "TH",
+   "name": "Kamphaeng Phet",
+   "latitude": 16.3808,
+   "longitude": 99.503,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "roi-et",
+   "countryCode": "TH",
+   "name": "Roi Et",
+   "latitude": 16.05681,
+   "longitude": 103.65143,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "sa-kaeo",
+   "countryCode": "TH",
+   "name": "Sa Kaeo",
+   "latitude": 13.81949,
+   "longitude": 102.07025,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "maha-sarakham",
+   "countryCode": "TH",
+   "name": "Maha Sarakham",
+   "latitude": 16.18809,
+   "longitude": 103.29873,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "khao-sok",
+   "countryCode": "TH",
+   "name": "Khao Sok",
+   "latitude": 9.06869,
+   "longitude": 98.5738,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "alanya",
+   "countryCode": "TR",
+   "name": "Alanya",
+   "latitude": 36.5219,
+   "longitude": 32.0005,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kas",
+   "countryCode": "TR",
+   "name": "Kaş",
+   "latitude": 36.19938,
+   "longitude": 29.64134,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kemer",
+   "countryCode": "TR",
+   "name": "Kemer",
+   "latitude": 36.60138,
+   "longitude": 30.56386,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "cesme",
+   "countryCode": "TR",
+   "name": "Çeşme",
+   "latitude": 38.3244,
+   "longitude": 26.30296,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "manavgat",
+   "countryCode": "TR",
+   "name": "Manavgat",
+   "latitude": 36.78701,
+   "longitude": 31.44067,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "marmaris",
+   "countryCode": "TR",
+   "name": "Marmaris",
+   "latitude": 36.85225,
+   "longitude": 28.27427,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "dalyan",
+   "countryCode": "TR",
+   "name": "Dalyan",
+   "latitude": 36.8423,
+   "longitude": 28.6493,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "rize",
+   "countryCode": "TR",
+   "name": "Rize",
+   "latitude": 41.0806,
+   "longitude": 40.9305,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "ayvalik",
+   "countryCode": "TR",
+   "name": "Ayvalık",
+   "latitude": 39.3181,
+   "longitude": 26.69167,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "mardin",
+   "countryCode": "TR",
+   "name": "Mardin",
+   "latitude": 37.31326,
+   "longitude": 40.73544,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "sanliurfa",
+   "countryCode": "TR",
+   "name": "Şanlıurfa",
+   "latitude": 37.15962,
+   "longitude": 38.79193,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "canakkale",
+   "countryCode": "TR",
+   "name": "Çanakkale",
+   "latitude": 40.14627,
+   "longitude": 26.40289,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "eskisehir",
+   "countryCode": "TR",
+   "name": "Eskişehir",
+   "latitude": 39.77439,
+   "longitude": 30.51912,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "mersin",
+   "countryCode": "TR",
+   "name": "Mersin",
+   "latitude": 36.79784,
+   "longitude": 34.62984,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "edirne",
+   "countryCode": "TR",
+   "name": "Edirne",
+   "latitude": 41.67593,
+   "longitude": 26.55872,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "gaziantep",
+   "countryCode": "TR",
+   "name": "Gaziantep",
+   "latitude": 37.06283,
+   "longitude": 37.37926,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "datca",
+   "countryCode": "TR",
+   "name": "Datça",
+   "latitude": 36.72634,
+   "longitude": 27.68739,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "dalaman",
+   "countryCode": "TR",
+   "name": "Dalaman",
+   "latitude": 36.76721,
+   "longitude": 28.80027,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "gocek",
+   "countryCode": "TR",
+   "name": "Göcek",
+   "latitude": 36.75371,
+   "longitude": 28.94229,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "didim",
+   "countryCode": "TR",
+   "name": "Didim",
+   "latitude": 37.36969,
+   "longitude": 27.26848,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "seferihisar",
+   "countryCode": "TR",
+   "name": "Seferihisar",
+   "latitude": 38.19503,
+   "longitude": 26.83422,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "samsun",
+   "countryCode": "TR",
+   "name": "Samsun",
+   "latitude": 41.29461,
+   "longitude": 36.33206,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "van",
+   "countryCode": "TR",
+   "name": "Van",
+   "latitude": 38.50088,
+   "longitude": 43.39461,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "pamukkale",
+   "countryCode": "TR",
+   "name": "Pamukkale",
+   "latitude": 37.91656,
+   "longitude": 29.12231,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "urla",
+   "countryCode": "TR",
+   "name": "Urla",
+   "latitude": 38.32282,
+   "longitude": 26.7673,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "konya",
+   "countryCode": "TR",
+   "name": "Konya",
+   "latitude": 37.87273,
+   "longitude": 32.49244,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "adana",
+   "countryCode": "TR",
+   "name": "Adana",
+   "latitude": 36.98636,
+   "longitude": 35.32529,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "midyat",
+   "countryCode": "TR",
+   "name": "Midyat",
+   "latitude": 37.41527,
+   "longitude": 41.37331,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "edremit",
+   "countryCode": "TR",
+   "name": "Edremit",
+   "latitude": 39.2095,
+   "longitude": 27.2973,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "safranbolu",
+   "countryCode": "TR",
+   "name": "Safranbolu",
+   "latitude": 41.24567,
+   "longitude": 32.69296,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
+   "qa": false
+  },
+  {
+   "id": "kayseri",
+   "countryCode": "TR",
+   "name": "Kayseri",
+   "latitude": 38.7219,
+   "longitude": 35.48732,
+   "coordinateSource": "OpenStreetMap Nominatim, via scripts/geo/out/batch4.staged.json",
    "qa": false
   },
   {
