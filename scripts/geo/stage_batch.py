@@ -93,7 +93,7 @@ def main():
             if ok:
                 km = hav(pt["lat"], pt["lon"], float(a["latitude_deg"]), float(a["longitude_deg"]))
                 entry["airport"] = {
-                    "iata": named, "name": a["name"], "km": round(km), "source": "owner list, confirmed in OurAirports",
+                    "iata": named, "name": a["name"], "km": round(km), "source": "named in the batch, confirmed in OurAirports",
                     "lat": float(a["latitude_deg"]), "lon": float(a["longitude_deg"]), "type": a["type"],
                 }
                 if km > 150:
@@ -125,6 +125,11 @@ def main():
                 # No named gateway is the normal case from batch 4 on, not a
                 # finding: only real doubts stay as flags.
                 entry["flags"] = [f for f in entry["flags"] if not f.startswith("named gateway None")]
+            # `reviewed`: flags read and settled by hand — kept for the
+            # record, no longer holding the city back.
+            if entry["flags"] and slug in batch.get("reviewed", {}):
+                entry["reviewedFlags"] = entry["flags"] + [batch["reviewed"][slug]]
+                entry["flags"] = []
             if entry["flags"]:
                 review.append(slug)
             out[slug] = entry

@@ -3195,7 +3195,28 @@
   "belitung": "TJQ",
   "ende": "ENE",
   "siwa": "MUH",
-  "uthai-thani": "PHS"
+  "uthai-thani": "PHS",
+  "cesme": "ADB",
+  "edirne": "IST",
+  "datca": "BJV",
+  "midyat": "MQM",
+  "lugano": "LUG",
+  "davos": "ZRH",
+  "st-moritz": "ZRH",
+  "st-gallen": "ZRH",
+  "saas-fee": "GVA",
+  "ascona": "LUG",
+  "lech": "INN",
+  "desaru": "JHB",
+  "labuan": "LBU",
+  "changlun": "AOR",
+  "betong": "HDY",
+  "koh-lipe": "HDY",
+  "koh-kood": "TDX",
+  "satun": "HDY",
+  "ranong": "UNN",
+  "nong-khai": "UTH",
+  "bueng-kan": "UTH"
  },
  "keepGeocode": [
   "locarno",
@@ -3211,5 +3232,17 @@
   "bueng-kan",
   "rize",
   "edremit"
- ]
+ ],
+ "reviewed": {
+  "alanya": "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)",
+  "dalyan": "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)",
+  "koh-kood": "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)",
+  "kamphaeng-phet": "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)",
+  "tulungagung": "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)",
+  "imlil": "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)",
+  "raja-ampat": "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)",
+  "khao-yai": "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)",
+  "sukhothai": "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)",
+  "surin": "Agoda centre checked by hand 29 Nov (Nominatim found a namesake)"
+ }
 }
