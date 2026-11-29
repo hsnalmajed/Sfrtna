@@ -3,11 +3,13 @@
  * to do, as affiliateLinks.ts is for hotels.
  *
  * We do not have these partners' catalogues or prices (GetYourGuide gives
- * this account links only; Klook and Tiqets come through Travelpayouts), so
+ * this account links only; Klook is direct (own programme, /api/go/klook)
+ * and Tiqets comes through Travelpayouts), so
  * the site links to each partner's own search for the city or the landmark
  * and shows no price — the partner's page shows the live one.
  *
- * Every link goes through our own redirect (/api/go/gyg, /api/go/tp), not
+ * Every link goes through our own redirect (/api/go/gyg, /api/go/klook,
+ * /api/go/tp), not
  * straight to the partner: Stay22's LinkSwap rewrites partner links it
  * recognises on the page, and the redirect is also where the Travelpayouts
  * link is made (its API needs our server token). The visitor's browser only
@@ -67,7 +69,12 @@ export function activityLinks(q: string, partners: ActivityPartner[] = ["getyour
   return partners.map((partner) => ({
     partner,
     name: NAMES[partner],
-    href: partner === "getyourguide" ? `/api/go/gyg?q=${query}` : `/api/go/tp?b=${partner}&q=${query}`,
+    href:
+      partner === "getyourguide"
+        ? `/api/go/gyg?q=${query}`
+        : partner === "klook"
+          ? `/api/go/klook?q=${query}`
+          : `/api/go/tp?b=${partner}&q=${query}`,
   }));
 }
 

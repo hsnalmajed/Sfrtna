@@ -349,3 +349,21 @@ export function hotelPartnerLinks(q: HotelSearchQuery): BookingHandoff[] {
     ...(zen ? [{ partner: "ZenHotels", url: zen }] : []),
   ];
 }
+
+/**
+ * Klook's own affiliate programme (affiliate.klook.com, accepted 30 Nov 2026,
+ * 5% flat — more than its Travelpayouts offer, so direct wins). `aid` on any
+ * www.klook.com page credits the booking to us (not s.klook.com). Public in
+ * the URL, not a secret. Tracking and ad-click tags are dropped so the
+ * booking is credited to our aid alone.
+ */
+export const KLOOK_AID = "145685";
+
+export function klookAffiliateUrl(landingPage: string): string {
+  const u = new URL(landingPage);
+  for (const k of [...u.searchParams.keys()]) {
+    if (/^(utm_|gclid$|fbclid$|msclkid$|aid$|aff_)/i.test(k)) u.searchParams.delete(k);
+  }
+  u.searchParams.set("aid", KLOOK_AID);
+  return u.toString();
+}
