@@ -36,6 +36,8 @@ SHOTS = [
      ("Your day-by-day plan", "Real places, in order of distance", "With nearby restaurants and prayer times")),
     ("6-map", ("خريطة سياحية لكل مدينة", "كل المعالم في مكان واحد", "اضغط أي مكان لترى تفاصيله"),
      ("A travel map for every city", "Every sight in one place", "Tap any place to see its details")),
+    ("9-mymap", ("خريطتي", "لوّن العالم بالدول التي زرتها", "نسبتك من العالم وأوسمة وصورة تشاركها"),
+     ("My map", "Colour the world you've visited", "Your share of the world, badges, a picture to share")),
     ("7-discover", ("اقترح لي وجهة", "وجهات تناسب ميزانيتك", "مع أفضل وقت للزيارة والتأشيرة"),
      ("Suggest a destination", "Places that fit your budget", "With the best time to go and the visa")),
     ("8-seasons", ("مواسم السفر", "أفضل الوجهات لكل شهر", "وتقييم الطقس لمئات المدن"),
@@ -112,10 +114,10 @@ def main():
     for f in os.listdir(OUT):  # the set is replaced whole
         if f.endswith(".png"):
             os.remove(os.path.join(OUT, f))
-    for name, ar, en in SHOTS:
-        n = name.split("-", 1)
-        make(os.path.join(src, f"store-{name}.png"), ar, True, os.path.join(OUT, f"ar-{n[0]}-{n[1]}.png"))
-        make(os.path.join(src, f"store-en-{name}.png"), en, False, os.path.join(OUT, f"en-{n[0]}-{n[1]}.png"))
+    for i, (name, ar, en) in enumerate(SHOTS, 1):  # store order = list order
+        tag = name.split("-", 1)[1]
+        make(os.path.join(src, f"store-{name}.png"), ar, True, os.path.join(OUT, f"ar-{i}-{tag}.png"))
+        make(os.path.join(src, f"store-en-{name}.png"), en, False, os.path.join(OUT, f"en-{i}-{tag}.png"))
     print(f"{2 * len(SHOTS)} images in {OUT}")
 
 
