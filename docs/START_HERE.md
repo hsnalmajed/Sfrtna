@@ -200,10 +200,13 @@ flags settled by hand. 89 airports added (names: airport_names_ar.json).
 Named-hotel search: Agoda card + live rate on top (AgodaPinned, twin
 listings ≤1 km), Agoda list under it; empty Agoda batch re-asked in halves.
 **29 Nov 21:50 — 261 OF 264 LIVE (58c9301, release + Site check green):
-601 → 676 cities.** Left: teluk-intan, satun (no places), sematan (no
-hotels) — check why / re-collect. Stray staged from older batches still
-need climate (uzungol, mestia, konjic, genting-highlands, zell-am-see,
-hallstatt, pohnpei).
+601 → 676 cities.** **30 Nov 14:00 — WAVE 1 DONE, 679 live (7fb0fb7):**
+teluk-intan/satun = failed Overpass fetch, re-run; sematan = OSM 0 hotels,
+Agoda 80 → publish_staged counts batch «agoda» ≥30 hotels as hotels.
+agoda-world rebuilt → ours.json maps 671/679 (was 408; the 261 had only
+hotels ≤8 km of centre); gap ≥100 hotels now 1,088. Stray staged, climate
+WITHHELD on purpose (ERA5 cell height off, need official station normals):
+uzungol, mestia, konjic, genting-highlands, zell-am-see, hallstatt, pohnpei.
 **Owner 29 Nov decisions (built, LIVE):** hotels = partners first (Agoda
 list leads; Google only when Agoda has no price); Agoda cards «قارن السعر
 في كل المواقع» → hotel's every-site page. **Next asked:** Agoda activities
@@ -289,4 +292,4 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
   Booking-style, home hero, plan map).
 - Release gate: green again (26 Nov 01:30).
 
-**Recommended model for the next chat: Opus 5.5** (3 cities left + new-city guides; then Agoda activities link).
+**Recommended model for the next chat: Opus 5.5** (new-city guides: guide.yml / restaurants / partner-pages for the 264; then Agoda activities link).
