@@ -32,7 +32,7 @@ Status words: **Active** (tracked link live + payout set) · **Applied** ·
 | RateHawk / ZenHotels | Hotels | own (`partner_slug`) | needs confirmation | W-8BEN | needs confirmation | Linked (tax form was under review, Oct) | confirm review done; **24 Nov: Affiliate API = hotel list source** — keys only via account manager (site + integration + booking flow described), sandbox key → build → certification → production key; per-key query limit (raise needs booking record); docs.emergingtravel.com «Affiliate API» includes guest/card booking calls → ASK whether search + deeplink to ZenHotels (booking on their site) is allowed |
 | Agoda (direct) | Hotels | own | needs confirmation | manual site review | needs confirmation | **ACTIVE — approved (found 28 Nov 04:42: Partners dashboard open, tools incl. API + Hotel Data File + Search Box + Hotel Maps)** | CID **1976542** («Approval Site»); bank (NCB/SNB, IBAN, Current) SUBMITTED 28 Nov 05:33, approval 1–2 days; API key → Cloudflare Runtime secret AGODA_API_KEY (owner). API LIVE 28 Nov (keys _2/_3); hotel ids index (790k) → named-hotel button direct; prices in site check only, display next |
 | GetYourGuide (direct) | Activities | own (`partner_id=NNJW64J`) | needs confirmation | — | ✓ | Active (bank, 2FA) | — |
-| Viator (direct) | Activities | own | 8% (TP figure) | ID + selfie verification | ✓ | Linked 21 Oct | — |
+| Viator (direct) | Activities | own (P00315885) | 8% (TP figure) | ID + selfie verification | ✓ | **Active — bank (IBAN …4203, USD, min payout $50) + W-8BEN SUBMITTED 1 Dec 01:50** | owner to confirm IBAN …4203 = his SNB account |
 | Qatar Airways | Flights (own link live) | Partnerize / impact.com / CJ (qatarairways.com affiliates page) | needs confirmation | needs confirmation | needs confirmation | **Partnerize: REJECTED 21 Nov 03:30** (no reason given) | keep own link (no commission); apply via impact.com / CJ when active; optional: ask nmankala@qatarairways.com.qa for the reason |
 | Emirates | Flights (own link live) | Partnerize; TradeTracker (campaigns by market: AE, UK…) | 1.25–2.5%, cookie 30 d (Travelpayouts blog, not official) | needs confirmation; Saudi market coverage asked | needs confirmation | Asked Partnerize 8 Nov 10:43; TradeTracker mail BOUNCED (contact on its campaign page no longer exists) → asked via tradetracker.com/ae/contact-us form 8 Nov 10:58 | compare replies → best first, other = fallback |
 | Etihad | Flights (own link, round trip) | To check | — | — | — | To check | own link passed in owner's private window 9 Nov |
@@ -143,6 +143,14 @@ apps in store review. Tags: budget travel, trip budget planner, flights,
 hotels, price comparison, airline tickets, hotel booking, travel planning,
 destination guides, visa information, Saudi Arabia, GCC travellers, Arabic,
 family travel, eSIM, car rental.
+
+## Payout identity (owner, 1 Dec 2026 — from National Address proof + bank statement)
+Use the SAME details on every partner's payout / tax form:
+- Name: **HASSAN ALI AHMED ALMAJED** (ID English «ALMAJED, HASSAN ALI A»; CJ used «HASSAN ALI A ALMAJED»).
+- Address: **7340 Ziyad Al Bahili, Al Fath Dist.**, Secondary No. 3282, **Al Mubarraz**, Eastern Province, **36342**, Saudi Arabia.
+- W-8BEN: individual, not US person, no US TIN, foreign TIN left empty, no treaty claim.
+- To fix: Trip.com billing line 1 says «Unit 7340, Al Fath District» (no street) → correct it.
+- Payout check list (1 Dec): bank set = Travelpayouts, Trip.com, GetYourGuide, Expedia (login lost), Viator; pending = Agoda (submitted 28 Nov), CJ (needs Payoneer); NOT set = Klook, Stay22, RateHawk, Admitad.
 
 ## Accounts (where each login lives)
 
