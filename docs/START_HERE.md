@@ -240,6 +240,10 @@ branch cover-review). Many wave-1 galleries hold OTHER places' photos
 (Kobuleti=Rhodes, Banjarmasin=Colombo, Phang Nga=Chonburi…) → 110 cities
 filled, **203 still blank** → photo-candidates run + eye picks into
 scripts/photos/picks.txt; and clean those galleries.
+**Owner 30 Nov decision basis:** root cause = NAME search (Pexels) returns other
+places. For the 203: Wikimedia Commons by LOCATION (geosearch within the
+city, `scripts/photos/extra-sources.ts` has Commons + Openverse clients) →
+eye check → covers with a small «📷 author» credit on the card (CC BY).
 **Best months (owner 30 Nov):** city page + seasons page show «أفضل وقت» AND
 «ممتاز» months (EXCELLENT + VERY_GOOD), each month by name, 13px. Settled.
 
