@@ -265,6 +265,16 @@ views/beach places; was only cities with <8 sights) → row.nn; `nsheets` →
 `scripts/photos/nature-drop.txt` (tags n#; «slug *» none fit). First run
 dispatched 15:30 (250 cities); dispatch again (max 250) until log says
 «left 0». guide.yml dispatched 14:55 for the 78 live cities with no guide.
+**30 Nov 17:40 (owner):** ONE gallery, no tabs (kinds still mixed l,n,v).
+`scripts/photos/signature.json` = what a city is known for (Commons
+«Category:X» or «search:words», files first in nature): al-ahsa = palms
+(owner: «known for palms, photos show mountains»); add more cities' signatures
+while eye-checking. al-ahsa re-collect queued (gallery-nature only=al-ahsa
+redo). All 679 have a guide now. **CARD PHOTOS: 209 live cities blank** (76
+have a gallery but no Pexels view passed the eye; 133 no gallery yet) →
+build: covers from eye-checked Commons gallery photos (landmark/nature) with
+a small «📷 author» credit on the card (owner decided 30 Nov), then
+gallery2.yml collect for the 133.
 **NEXT:** fetch nature-sheets (`git fetch --depth 1 origin
 +nature-sheets:refs/remotes/origin/nature-sheets`), eye-check ~60 cities a
 chat (Read each n-<slug>.jpg: drop insides, people, other places, ugly),
@@ -314,6 +324,7 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
   Booking-style, home hero, plan map).
 - Release gate: green again (26 Nov 01:30).
 
-**الخطوة التالية: Opus 5.5** — eye-check the nature sheets (CITY GALLERY
-NEXT above), then for the 78 new guides: gallery2.yml collect (landmarks),
+**الخطوة التالية: Opus 5.5** — card covers with credit for the 209 blank
+cities (CARD PHOTOS above) + al-ahsa palms; then eye-check the nature
+sheets (CITY GALLERY NEXT); gallery2.yml collect for the 133 with none,
 then restaurants / partner-pages for the 264, then Agoda activities link.
