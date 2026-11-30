@@ -255,8 +255,20 @@ new cities have NO guide yet → run guide.yml for them first); nature = NEW
 kind: Commons photos of the parks/beaches/peaks/waterfalls/lakes in our
 places + OSM natural= within the city area; city views = Commons geosearch
 (skyline/streets/old town) + Pexels/Unsplash only those passing the eye.
-Apple: يوافق (photos + author credit). Plan: guide.yml (264) → add
-`nature` to gallery2.ts → collect → sheets → eye check → build.
+Apple: يوافق (photos + author credit). **BUILT 30 Nov 15:30:** viewer
+(CityPhotos) = 3 tabs المعالم/الطبيعة/المناظر, grid takes l,n,v in turn;
+build keeps k:"n" (views ≤40, nature ≤25, sights ≤25; no gallery lost a
+photo). `gallery2.ts nature` (Commons BY LOCATION: centre + 8 guide nature/
+views/beach places; was only cities with <8 sights) → row.nn; `nsheets` →
+`gallery-nature.yml` (input max, 250/run, ~25 s/city) → branch
+**nature-sheets** n-<slug>.jpg. Shown ONLY once listed in
+`scripts/photos/nature-drop.txt` (tags n#; «slug *» none fit). First run
+dispatched 15:30 (250 cities); dispatch again (max 250) until log says
+«left 0». guide.yml dispatched 14:55 for the 78 live cities with no guide.
+**NEXT:** fetch nature-sheets (`git fetch --depth 1 origin
++nature-sheets:refs/remotes/origin/nature-sheets`), eye-check ~60 cities a
+chat (Read each n-<slug>.jpg: drop insides, people, other places, ugly),
+append lines, build from photo-review-v2 gallery2.json, push.
 **Best months (owner 30 Nov):** city page + seasons page show «أفضل وقت» AND
 «ممتاز» months (EXCELLENT + VERY_GOOD), each month by name, 13px. Settled.
 
@@ -302,6 +314,6 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
   Booking-style, home hero, plan map).
 - Release gate: green again (26 Nov 01:30).
 
-**الخطوة التالية: Opus 5.5** — the varied city gallery above (guide.yml
-for the 264 first, then the `nature` kind), then restaurants / partner-pages
-for the 264, then Agoda activities link.
+**الخطوة التالية: Opus 5.5** — eye-check the nature sheets (CITY GALLERY
+NEXT above), then for the 78 new guides: gallery2.yml collect (landmarks),
+then restaurants / partner-pages for the 264, then Agoda activities link.
