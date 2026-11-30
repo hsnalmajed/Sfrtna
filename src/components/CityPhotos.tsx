@@ -60,13 +60,14 @@ export default function CityPhotos({
     for (let i = 0; i < longest; i++) for (const k of ["l", "n", "v"] as const) if (lists[k][i]) out.push(lists[k][i]);
     return out;
   }, [lists]);
-  const [open, setOpen] = useState<{ kind: GalleryPhoto["k"]; i: number } | null>(null);
+  // Owner 30 Nov 17:21: one gallery, no tabs — the traveller just looks at the city.
+  const [open, setOpen] = useState<{ i: number } | null>(null);
 
-  const list = open ? lists[open.kind] : [];
+  const list = open ? ordered : [];
   const n = list.length;
   const go = useCallback(
-    (d: number) => setOpen((o) => (o ? { ...o, i: (o.i + d + lists[o.kind].length) % lists[o.kind].length } : o)),
-    [lists]
+    (d: number) => setOpen((o) => (o ? { i: (o.i + d + ordered.length) % ordered.length } : o)),
+    [ordered]
   );
   const touch = useRef<number | null>(null);
   const thumbs = useRef<HTMLDivElement>(null);
@@ -96,9 +97,7 @@ export default function CityPhotos({
   if (photos.length < 4) return null;
 
   const start = (p: GalleryPhoto) => {
-    const kind = p.k;
-    const i = lists[kind].indexOf(p);
-    setOpen({ kind, i: Math.max(0, i) });
+    setOpen({ i: Math.max(0, ordered.indexOf(p)) });
     track("photo_tour", { photos: photos.length });
   };
 
@@ -186,27 +185,8 @@ export default function CityPhotos({
             go((dx < 0) !== isAr ? 1 : -1);
           }}
         >
-          {/* Top: views / landmarks, where we are, close. */}
-          <div className="flex items-center justify-between gap-3 px-3 pb-2 pt-[0.6rem] sm:px-5">
-            <div className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/15">
-              {([
-                ["l", lists.l, t.landmarks],
-                ["n", lists.n, t.nature ?? t.views],
-                ["v", lists.v, t.views],
-              ] as const).map(([k, l, label]) =>
-                l.length ? (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => setOpen({ kind: k, i: 0 })}
-                    aria-pressed={open.kind === k}
-                    className={`min-h-9 rounded-full px-3.5 text-sm font-bold transition ${open.kind === k ? "bg-sun-400 text-navy-950" : "text-white/80 hover:text-white"}`}
-                  >
-                    {label} <span className={open.kind === k ? "text-navy-900/70" : "text-white/50"}>{l.length}</span>
-                  </button>
-                ) : null
-              )}
-            </div>
+          {/* Top: where we are, close. */}
+          <div className="flex items-center justify-end gap-3 px-3 pb-2 pt-[0.6rem] sm:px-5">
             <div className="flex items-center gap-3">
               <span className="text-sm font-bold tabular-nums text-white/70">{t.of.replace("{n}", String(open.i + 1)).replace("{total}", String(n))}</span>
               <button type="button" onClick={() => setOpen(null)} aria-label={t.close} className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-lg hover:bg-white/25">
@@ -293,7 +273,7 @@ export default function CityPhotos({
               <img src="/sfrtna-logo-360.webp" alt="Sfrtna" width={90} height={36} className="hidden h-9 w-auto shrink-0 rounded-lg bg-white px-1.5 py-0.5 sm:block" />
             </div>
 
-            {/* Every photo of this kind, small; the one on screen ringed. */}
+            {/* Every photo, small; the one on screen ringed. */}
             {n > 1 && (
               <div ref={thumbs} className="mt-3">
                 <ScrollRow className="flex gap-1.5">
@@ -302,7 +282,7 @@ export default function CityPhotos({
                       key={ph.o}
                       type="button"
                       data-i={i}
-                      onClick={() => setOpen({ kind: open.kind, i })}
+                      onClick={() => setOpen({ i })}
                       aria-label={alt(ph)}
                       aria-current={i === open.i}
                       className={`h-12 w-16 shrink-0 overflow-hidden rounded-md ring-2 transition ${i === open.i ? "ring-sun-400" : "opacity-60 ring-transparent hover:opacity-100"}`}

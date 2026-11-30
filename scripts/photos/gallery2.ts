@@ -45,6 +45,10 @@ const UDROP = "scripts/photos/unsplash-drop.txt";
 const UPINGED = "scripts/photos/unsplash-pinged.txt";
 /** Nature eye check (owner 30 Nov), same format, tags n# over row.nn: «rize n2 n7», «siwa *», «van». */
 const NDROP = "scripts/photos/nature-drop.txt";
+/** What a city is known for, as Commons categories (owner 30 Nov: Al-Ahsa = palm oasis). */
+const SIGNATURE: Record<string, string[]> = existsSync("scripts/photos/signature.json")
+  ? JSON.parse(readFileSync("scripts/photos/signature.json", "utf8"))
+  : {};
 const UTM = "utm_source=sfrtna&utm_medium=referral";
 /** View candidates kept for the eye check; about half survive it. */
 const MAX_VIEWS = 30;
@@ -240,6 +244,8 @@ async function commonsNear(
   centre: { lat: number; lon: number },
   places: GuidePlace[],
   maxPoints = 4,
+  /** Commons categories of what the city is known for (signature.json): their files come first. */
+  sigCats: string[] = [],
 ): Promise<Photo[]> {
   const points = [
     { y: centre.lat, x: centre.lon },
@@ -250,6 +256,34 @@ async function commonsNear(
       .map((p) => ({ y: p.y!, x: p.x! })),
   ];
   const files = new Map<string, { y: number; x: number }>();
+  // Owner 30 Nov: «Al-Ahsa is known for its palm oasis, yet most photos are mountains».
+  // A city's signature = its Commons category (precise, unlike a free-text name search).
+  const sig = new Set<string>();
+  for (const cat of sigCats) {
+    const url = new URL("https://commons.wikimedia.org/w/api.php");
+    // «Category:X» = its files; «search:words» = a files-only search for that exact subject.
+    const search = cat.startsWith("search:");
+    url.search = new URLSearchParams(
+      search
+        ? { action: "query", format: "json", formatversion: "2", list: "search", srsearch: cat.slice(7), srnamespace: "6", srlimit: "100" }
+        : { action: "query", format: "json", formatversion: "2", list: "categorymembers", cmtitle: cat, cmtype: "file", cmlimit: "200" },
+    ).toString();
+    try {
+      const res = await fetch(url, { headers: { "User-Agent": UA } });
+      const body = (await res.json()) as { query?: { categorymembers?: { title: string }[]; search?: { title: string }[] } };
+      const found = body.query?.categorymembers ?? body.query?.search ?? [];
+      console.log(`  signature ${cat}: ${found.length} files`);
+      for (const m of found) {
+        if (/\.(jpe?g)$/i.test(m.title) && !BAD_TITLE.test(fold(m.title))) {
+          sig.add(m.title);
+          if (!files.has(m.title)) files.set(m.title, { y: centre.lat, x: centre.lon });
+        }
+      }
+    } catch {
+      /* this category is skipped */
+    }
+    await new Promise((r) => setTimeout(r, 300));
+  }
   for (const pt of points) {
     const url = new URL("https://commons.wikimedia.org/w/api.php");
     url.search = new URLSearchParams({
@@ -273,7 +307,7 @@ async function commonsNear(
     }
     await new Promise((r) => setTimeout(r, 300));
   }
-  type Hit = Photo & { q: number; nat: boolean };
+  type Hit = Photo & { q: number; nat: boolean; sig: boolean };
   const hits: Hit[] = [];
   const titles = [...files.keys()];
   for (let i = 0; i < titles.length; i += 50) {
@@ -301,13 +335,14 @@ async function commonsNear(
       };
       for (const p of body.query?.pages ?? []) {
         const ii = p.imageinfo?.[0];
-        if (!ii || ii.width < 1600 || ii.width < ii.height * 1.2) continue;
+        const isSig = sig.has(p.title);
+        if (!ii || ii.width < (isSig ? 1200 : 1600) || ii.width < ii.height * 1.2) continue;
         const cats = fold(ii.extmetadata?.Categories?.value ?? "");
         const q = cats.includes("featured pictures") ? 3 : cats.includes("quality images") ? 2 : cats.includes("valued images") ? 1 : 0;
         if (BAD_TITLE.test(cats.replace(/quality images[^|]*|featured pictures[^|]*|valued images[^|]*/g, ""))) continue;
         const nat = NATURE_CATS.test(cats + " " + fold(p.title));
         // Unrated files only when they are clearly a view; the eye check removes the rest.
-        if (!q && (!nat || ii.width < 2400)) continue;
+        if (!isSig && !q && (!nat || ii.width < 2400)) continue;
         // Same shape as the guide's paths: no tracking query, not percent-encoded.
         const o = decodeURIComponent((ii.url.split("/wikipedia/commons/")[1] ?? "").split("?")[0]);
         if (!o) continue;
@@ -326,6 +361,7 @@ async function commonsNear(
           c: [artist, md.LicenseShortName?.value].filter(Boolean).join(" · ") || undefined,
           q,
           nat,
+          sig: isSig,
         });
       }
     } catch {
@@ -345,11 +381,12 @@ async function commonsNear(
     return true;
   });
   return once
-    .sort((a, b) => Number(b.nat) - Number(a.nat) || b.q - a.q)
+    .sort((a, b) => Number(b.sig) - Number(a.sig) || Number(b.nat) - Number(a.nat) || b.q - a.q)
     .slice(0, MAX_NATURE)
     .map((h) => {
       const p: Photo & { q?: number; nat?: boolean } = { ...h };
       delete p.q;
+      delete (p as { sig?: boolean }).sig;
       delete p.nat;
       return p as Photo;
     });
@@ -498,7 +535,7 @@ async function natureCollect() {
     if (!row || !centre || (row.nn && !redo)) continue;
     if (budget-- <= 0) break;
     const city = c.nameEn.replace(/\s*\(.*?\)\s*/g, " ").trim();
-    row.nn = await commonsNear({ an: c.nameAr, en: city }, centre, guide(c.slug), 8);
+    row.nn = await commonsNear({ an: c.nameAr, en: city }, centre, guide(c.slug), 8, SIGNATURE[c.slug] ?? []);
     writeFileSync(FILE, JSON.stringify(store));
     console.log(`${c.slug}: ${row.nn.length} nature`);
     if (row.nn.length) fresh.push(c.slug);
