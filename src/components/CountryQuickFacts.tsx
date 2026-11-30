@@ -18,6 +18,8 @@ export interface QuickFact {
   href?: string;
   /** A line under the value — the riyal rate and its converter, say. */
   extra?: React.ReactNode;
+  /** A long value (every best month by name): a smaller, lighter line. */
+  small?: boolean;
 }
 
 // Static class names, so Tailwind sees them: how many columns the facts take
@@ -75,7 +77,11 @@ export default function CountryQuickFacts({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-xs font-semibold text-navy-500">{f.label}</span>
-                    <span className="mt-0.5 block text-[15px] font-extrabold leading-snug text-navy-900">
+                    <span
+                      className={`mt-0.5 block leading-snug text-navy-900 ${
+                        f.small ? "text-[13px] font-bold" : "text-[15px] font-extrabold"
+                      }`}
+                    >
                       {f.value}
                       {f.href && (
                         <span className="ms-1.5 text-navy-300 transition group-hover:text-brand-600" aria-hidden="true">

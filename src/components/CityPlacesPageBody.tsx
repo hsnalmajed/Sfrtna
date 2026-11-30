@@ -12,7 +12,7 @@ import { findCountry } from "@/lib/countries";
 import { findCity } from "@/lib/cities";
 import { fetchCityOverviews, fetchPlacesAroundCities, readStoredRestaurants } from "@/lib/mapPins";
 import { fetchCityHighlights } from "@/lib/guideHighlights";
-import { countLabel, monthRanges, placeCountLabel } from "@/lib/format";
+import { countLabel, placeCountLabel } from "@/lib/format";
 import { flightHoursBetween } from "@/lib/originInfo";
 import { userOrigin } from "@/lib/origin";
 import { CITY_AIRPORTS } from "@/data/cityAirports";
@@ -271,7 +271,15 @@ export default async function CityPlacesPageBody({
     facts.push({
       icon: "🗓️",
       label: dict.attractions.factBestMonths,
-      value: monthRanges(best, (m) => monthName(m, loc), loc),
+      // Every month by name (owner 30 Nov: «مارس – نوفمبر» read as two
+      // months), the same list the seasons page shows, in a smaller line.
+      value:
+        best.length === 12
+          ? loc === "ar"
+            ? "طوال العام"
+            : "All year"
+          : best.map((m) => monthName(m, loc)).join(loc === "ar" ? "، " : ", "),
+      small: true,
       href: `/${loc}/seasons?city=${cityEntry.slug}`,
     });
   }
