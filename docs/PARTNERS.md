@@ -150,7 +150,8 @@ Use the SAME details on every partner's payout / tax form:
 - Address: **7340 Ziyad Al Bahili, Al Fath Dist.**, Secondary No. 3282, **Al Mubarraz**, Eastern Province, **36342**, Saudi Arabia.
 - W-8BEN: individual, not US person, no US TIN, foreign TIN left empty, no treaty claim.
 - To fix: Trip.com billing line 1 says «Unit 7340, Al Fath District» (no street) → correct it.
-- Payout check list (1 Dec): bank set = Travelpayouts, Trip.com, GetYourGuide, Expedia (login lost), Viator; pending = Agoda (submitted 28 Nov), CJ (needs Payoneer); NOT set = Klook, Stay22, RateHawk, Admitad.
+- Payout check list (1 Dec): bank set = Travelpayouts, Trip.com, GetYourGuide, Expedia (login lost), Viator; pending = Agoda (submitted 28 Nov), CJ (needs Payoneer); Klook SET 1 Dec 01:58 (SNB IBAN …4203, USD, tax info individual, passport); NOT set = Stay22, RateHawk, Admitad.
+- Every payout = SNB IBAN …4203 (valid), SWIFT NCBKSAJE. Klook/forms refusing commas → write addresses without commas.
 
 ## Accounts (where each login lives)
 
