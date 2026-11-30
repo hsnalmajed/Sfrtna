@@ -1455,10 +1455,11 @@ const ar = {
   },
   tripPlan: {
     photosTitle: "{city} بالصور",
-    photosSub: "{count} صورة لمناظر المدينة وأشهر معالمها",
+    photosSub: "{count} صورة لمعالم المدينة وطبيعتها ومناظرها",
     photosOpen: "استعرض الصور",
     photosViews: "المناظر",
     photosLandmarks: "المعالم",
+    photosNature: "الطبيعة",
     photosMore: "+{count}",
     tourClose: "إغلاق",
     tourPrev: "الصورة السابقة",

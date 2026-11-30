@@ -131,7 +131,7 @@ export default async function CityPlacesPageBody({
   const galleryPhotoFor = (lat: number, lon: number): string | undefined => {
     for (const g of gallery) {
       // The city's own views sit at its centre: they are not a landmark's photo.
-      if (g.k === "v") continue;
+      if (g.k !== "l") continue;
       if (Math.abs(g.y - lat) < 0.002 && Math.abs(g.x - lon) < 0.0025) return galleryUrl(g, 640);
     }
     return undefined;
@@ -376,6 +376,7 @@ export default async function CityPlacesPageBody({
             open: dict.tripPlan.photosOpen,
             views: dict.tripPlan.photosViews,
             landmarks: dict.tripPlan.photosLandmarks,
+            nature: dict.tripPlan.photosNature,
             close: dict.tripPlan.tourClose,
             prev: dict.tripPlan.tourPrev,
             next: dict.tripPlan.tourNext,

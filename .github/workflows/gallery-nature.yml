@@ -1,0 +1,83 @@
+name: Gallery nature
+
+# Owner 30 Nov 2026: every city's gallery mixes landmarks, nature and the
+# city. Commons photos BY LOCATION around each city (gallery2.ts nature) →
+# photo-review-v2 gallery2.json row.nn; one sheet per city → branch
+# nature-sheets n-<slug>.jpg. Nothing shows before its eye check in
+# scripts/photos/nature-drop.txt (tags n#); the next build publishes it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "Cities this run (about 25 s each)"
+        type: string
+        default: "250"
+      only:
+        description: "Only these cities (comma list)"
+        type: string
+        default: ""
+      redo:
+        description: "Collect the listed cities again"
+        type: boolean
+        default: false
+      sheets_only:
+        description: "Only draw sheets for «only» (no collection)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  # Same group as gallery2.yml / gallery-unsplash.yml: all write gallery2.json.
+  group: gallery-v3
+  cancel-in-progress: false
+
+jobs:
+  nature:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          check-latest: true
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Bring back the review branch
+        run: |
+          mkdir -p photo-review
+          git fetch -q origin photo-review-v2
+          git show origin/photo-review-v2:gallery2.json > photo-review/gallery2.json
+      - name: Collect nature by location
+        if: ${{ !inputs.sheets_only }}
+        run: npx --yes tsx@4 scripts/photos/gallery2.ts nature --max ${{ inputs.max }} ${{ inputs.only && format('--only {0}', inputs.only) || '' }} ${{ inputs.redo && '--redo' || '' }}
+      - name: Save the candidates (only gallery2.json; the sheets on the branch stay)
+        if: ${{ !inputs.sheets_only }}
+        run: |
+          git clone -q --depth 1 -b photo-review-v2 "$REPO_URL" branch
+          cp photo-review/gallery2.json branch/gallery2.json
+          cd branch
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add gallery2.json
+          if git commit -q -m "Nature candidates"; then git push -q origin photo-review-v2; else echo "nothing new"; fi
+      - name: Sheets → branch nature-sheets
+        run: |
+          list="${{ inputs.only }}"
+          [ -z "$list" ] && [ -f photo-review/n-new.txt ] && list=$(cat photo-review/n-new.txt)
+          [ -z "$list" ] && { echo "no new cities"; exit 0; }
+          npx --yes tsx@4 scripts/photos/gallery2.ts nsheets --only "$list"
+          if git ls-remote --exit-code --heads origin nature-sheets >/dev/null; then
+            git clone -q --depth 1 -b nature-sheets "$REPO_URL" sheets
+          else
+            mkdir sheets && cd sheets && git init -q && git checkout -q -b nature-sheets && git remote add origin "$REPO_URL" && cd ..
+          fi
+          cp photo-review/n-*.jpg sheets/ 2>/dev/null || { echo "no photos to show"; exit 0; }
+          cd sheets
+          git config user.name "Claude"; git config user.email "noreply@anthropic.com"
+          git add -A
+          if git commit -q -m "Nature sheets"; then git push -q origin nature-sheets; else echo "nothing new"; fi

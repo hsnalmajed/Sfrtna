@@ -12,6 +12,7 @@ export interface CityPhotosText {
   open: string;
   views: string;
   landmarks: string;
+  nature?: string;
   close: string;
   prev: string;
   next: string;
@@ -43,17 +44,29 @@ export default function CityPhotos({
   t: CityPhotosText;
 }) {
   const isAr = locale === "ar";
-  const views = useMemo(() => photos.filter((p) => p.k === "v"), [photos]);
-  const landmarks = useMemo(() => photos.filter((p) => p.k === "l"), [photos]);
-  // The section shows views first: the city as a whole, then its sights.
-  const ordered = useMemo(() => [...views, ...landmarks], [views, landmarks]);
-  const [open, setOpen] = useState<{ kind: "v" | "l"; i: number } | null>(null);
+  const lists = useMemo(
+    () => ({
+      v: photos.filter((p) => p.k === "v"),
+      l: photos.filter((p) => p.k === "l"),
+      n: photos.filter((p) => p.k === "n"),
+    }),
+    [photos]
+  );
+  // Owner 30 Nov: a varied first look — landmarks, nature and the city in turn,
+  // so the first photos already show all three kinds.
+  const ordered = useMemo(() => {
+    const out: GalleryPhoto[] = [];
+    const longest = Math.max(lists.v.length, lists.l.length, lists.n.length);
+    for (let i = 0; i < longest; i++) for (const k of ["l", "n", "v"] as const) if (lists[k][i]) out.push(lists[k][i]);
+    return out;
+  }, [lists]);
+  const [open, setOpen] = useState<{ kind: GalleryPhoto["k"]; i: number } | null>(null);
 
-  const list = open ? (open.kind === "v" ? views : landmarks) : [];
+  const list = open ? lists[open.kind] : [];
   const n = list.length;
   const go = useCallback(
-    (d: number) => setOpen((o) => (o ? { ...o, i: (o.i + d + (o.kind === "v" ? views : landmarks).length) % (o.kind === "v" ? views : landmarks).length } : o)),
-    [views, landmarks]
+    (d: number) => setOpen((o) => (o ? { ...o, i: (o.i + d + lists[o.kind].length) % lists[o.kind].length } : o)),
+    [lists]
   );
   const touch = useRef<number | null>(null);
   const thumbs = useRef<HTMLDivElement>(null);
@@ -84,7 +97,7 @@ export default function CityPhotos({
 
   const start = (p: GalleryPhoto) => {
     const kind = p.k;
-    const i = (kind === "v" ? views : landmarks).indexOf(p);
+    const i = lists[kind].indexOf(p);
     setOpen({ kind, i: Math.max(0, i) });
     track("photo_tour", { photos: photos.length });
   };
@@ -92,7 +105,7 @@ export default function CityPhotos({
   const tiles = ordered.slice(0, 5);
   const rest = ordered.length - 4;
   const name = (p: GalleryPhoto) => (isAr ? p.an : p.en);
-  const alt = (p: GalleryPhoto) => (p.k === "v" ? `${cityName}، ${countryName}` : `${name(p)} — ${cityName}`);
+  const alt = (p: GalleryPhoto) => (p.k !== "l" ? `${cityName}، ${countryName}` : `${name(p)} — ${cityName}`);
 
   const p = open ? list[open.i] : null;
   const next = open && n > 1 ? list[(open.i + 1) % n] : null;
@@ -177,8 +190,9 @@ export default function CityPhotos({
           <div className="flex items-center justify-between gap-3 px-3 pb-2 pt-[0.6rem] sm:px-5">
             <div className="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/15">
               {([
-                ["v", views, t.views],
-                ["l", landmarks, t.landmarks],
+                ["l", lists.l, t.landmarks],
+                ["n", lists.n, t.nature ?? t.views],
+                ["v", lists.v, t.views],
               ] as const).map(([k, l, label]) =>
                 l.length ? (
                   <button
@@ -233,9 +247,9 @@ export default function CityPhotos({
           <div className="border-t-2 border-sun-400 bg-navy-900 px-4 pb-[calc(0.75rem+var(--safe-area-inset-bottom,0px))] pt-3 sm:px-6">
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-lg font-extrabold leading-snug sm:text-xl">{p.k === "v" ? cityName : name(p)}</p>
+                <p className="truncate font-display text-lg font-extrabold leading-snug sm:text-xl">{p.k !== "l" ? cityName : name(p)}</p>
                 <p className="truncate text-sm text-white/65">
-                  {p.k === "v" ? countryName : `${cityName}، ${countryName}`}
+                  {p.k !== "l" ? countryName : `${cityName}، ${countryName}`}
                   {p.c && p.s !== "u" && <span className="text-white/40"> · 📷 {p.c}</span>}
                   {/* Unsplash's terms: «Photo by X on Unsplash», both linked with our referral tags. */}
                   {p.s === "u" && (

@@ -8,8 +8,8 @@ export interface GalleryPhoto {
   en: string;
   y: number;
   x: number;
-  /** v = a view of the city, l = a landmark. */
-  k: "v" | "l";
+  /** v = a view of the city, l = a landmark, n = its nature (owner 30 Nov: a varied first look). */
+  k: "v" | "l" | "n";
   /** p = Pexels, c = Wikimedia Commons, u = Unsplash. */
   s: "p" | "c" | "u";
   /** The file's own width (Commons thumbnails are never asked wider). */

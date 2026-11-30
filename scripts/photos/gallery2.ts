@@ -24,6 +24,9 @@
 //     → photo-review/u-<slug>.jpg (Unsplash photos not yet in unsplash-drop.txt)
 //   UNSPLASH_ACCESS_KEY=… npx tsx scripts/photos/gallery2.ts uping
 //     → tells Unsplash once about every published photo (its API terms)
+//   npx tsx scripts/photos/gallery2.ts nature [--max 60] [--only a,b] [--redo]
+//     → row.nn (Commons nature BY LOCATION, every city; eye check in nature-drop.txt)
+//   npx tsx scripts/photos/gallery2.ts nsheets [--only a,b] → photo-review/n-<slug>.jpg
 //   npx tsx scripts/photos/gallery2.ts build <gallery2.json>
 //     → public/data/gallery/<slug>.json for every reviewed city
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -40,6 +43,8 @@ const DROP = "scripts/photos/gallery2-drop.txt";
 const UDROP = "scripts/photos/unsplash-drop.txt";
 /** Unsplash photo ids already reported as used (download_location ping). */
 const UPINGED = "scripts/photos/unsplash-pinged.txt";
+/** Nature eye check (owner 30 Nov), same format, tags n# over row.nn: «rize n2 n7», «siwa *», «van». */
+const NDROP = "scripts/photos/nature-drop.txt";
 const UTM = "utm_source=sfrtna&utm_medium=referral";
 /** View candidates kept for the eye check; about half survive it. */
 const MAX_VIEWS = 30;
@@ -79,7 +84,8 @@ export type Photo = {
   /** Unsplash: its description, for the eye-check sheet only. */
   t?: string;
 };
-type Store = Record<string, { v: Photo[]; l: Photo[]; n?: Photo[]; s?: Photo[]; u?: Photo[]; uv?: number }>;
+/** nn = nature by location for EVERY city (owner 30 Nov), eye-checked in NDROP. */
+type Store = Record<string, { v: Photo[]; l: Photo[]; n?: Photo[]; nn?: Photo[]; s?: Photo[]; u?: Photo[]; uv?: number }>;
 /** Unsplash filter version: rows searched with an older filter are searched again. */
 const UVER = 3;
 type GuidePlace = {
@@ -233,12 +239,14 @@ async function commonsNear(
   city: { an: string; en: string },
   centre: { lat: number; lon: number },
   places: GuidePlace[],
+  maxPoints = 4,
 ): Promise<Photo[]> {
   const points = [
     { y: centre.lat, x: centre.lon },
     ...places
       .filter((p) => p.g === "nature" || p.g === "views" || p.g === "beach")
-      .slice(0, 4)
+      .filter((p) => p.y != null && p.x != null)
+      .slice(0, maxPoints)
       .map((p) => ({ y: p.y!, x: p.x! })),
   ];
   const files = new Map<string, { y: number; x: number }>();
@@ -470,6 +478,38 @@ async function collect() {
   console.log(`collected ${Object.keys(store).length}/${cities().length}`);
 }
 
+/**
+ * Owner 30 Nov: every city's gallery mixes landmarks, nature and the city.
+ * Commons photos BY LOCATION (never by name: names gave other places) around
+ * the centre and up to 8 of the guide's nature / views / beach places.
+ * Goes to row.nn; shown only after the eye check in NDROP.
+ *   npx tsx scripts/photos/gallery2.ts nature [--max 60] [--only a,b] [--redo]
+ */
+async function natureCollect() {
+  const store: Store = JSON.parse(readFileSync(FILE, "utf8"));
+  const redo = process.argv.includes("--redo");
+  let budget = Number(arg("--max") ?? 60);
+  let n = 0;
+  const fresh: string[] = [];
+  for (const c of cities()) {
+    if (only.size && !only.has(c.slug)) continue;
+    const row = store[c.slug];
+    const centre = CITY_COORDS[c.slug];
+    if (!row || !centre || (row.nn && !redo)) continue;
+    if (budget-- <= 0) break;
+    const city = c.nameEn.replace(/\s*\(.*?\)\s*/g, " ").trim();
+    row.nn = await commonsNear({ an: c.nameAr, en: city }, centre, guide(c.slug), 8);
+    writeFileSync(FILE, JSON.stringify(store));
+    console.log(`${c.slug}: ${row.nn.length} nature`);
+    if (row.nn.length) fresh.push(c.slug);
+    n++;
+  }
+  // The workflow draws sheets for these (photo-review/n-new.txt).
+  writeFileSync(`${DIR}/n-new.txt`, fresh.join(","));
+  const left = cities().filter((c) => store[c.slug] && CITY_COORDS[c.slug] && !store[c.slug].nn).length;
+  console.log(`nature collected for ${n}; left ${left}`);
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Not a city view on Unsplash (food, insides, screens…); people/animals via UNFIT/ANIMALS. */
@@ -640,10 +680,10 @@ function reviewed(file = DROP): Map<string, Set<string> | "all"> {
 
 const thumb = (p: Photo, w: number) => galleryUrl(p, w);
 
-async function sheets(unsplash = false) {
+async function sheets(unsplash = false, nature = false) {
   const sharp = (await import("sharp")).default;
   const store: Store = JSON.parse(readFileSync(FILE, "utf8"));
-  const done = reviewed(unsplash ? UDROP : DROP);
+  const done = reviewed(nature ? NDROP : unsplash ? UDROP : DROP);
   const W = 200,
     H = 133,
     PER_ROW = 8,
@@ -656,7 +696,7 @@ async function sheets(unsplash = false) {
   const index: string[] = [];
   for (const [slug, row] of Object.entries(store)) {
     if (only.size ? !only.has(slug) : done.has(slug)) continue;
-    const all = unsplash ? (row.u ?? []).map((p, i) => ({ p, tag: `u${i + 1}` })) : [
+    const all = nature ? (row.nn ?? []).map((p, i) => ({ p, tag: `n${i + 1}` })) : unsplash ? (row.u ?? []).map((p, i) => ({ p, tag: `u${i + 1}` })) : [
       ...(row.s ?? []).map((p, i) => ({ p, tag: `s${i + 1}` })),
       ...(row.n ?? []).map((p, i) => ({ p, tag: `n${i + 1}` })),
       ...row.v.map((p, i) => ({ p, tag: `v${i + 1}` })),
@@ -667,7 +707,9 @@ async function sheets(unsplash = false) {
     const width = PER_ROW * (W + GAP) + GAP,
       height = 34 + rows * (H + 22);
     const layers: { input: Buffer; left: number; top: number }[] = [];
-    let svg = unsplash
+    let svg = nature
+      ? `<text x="6" y="24" font-size="20" font-weight="bold" font-family="sans-serif">${esc(slug)} — ${all.length} nature</text>`
+      : unsplash
       ? `<text x="6" y="24" font-size="20" font-weight="bold" font-family="sans-serif">${esc(slug)} — ${all.length} Unsplash</text>`
       : `<text x="6" y="24" font-size="20" font-weight="bold" font-family="sans-serif">${esc(slug)} — ${(row.n ?? []).length} nature, ${row.v.length} views, ${row.l.length} landmarks</text>`;
     // One at a time with a pause: Wikimedia refuses bursts (blank tiles).
@@ -706,10 +748,10 @@ async function sheets(unsplash = false) {
     await sharp({ create: { width, height, channels: 3, background: "#fff" } })
       .composite(layers)
       .jpeg({ quality: 70 })
-      .toFile(`${DIR}/${unsplash ? "u" : "v2"}-${slug}.jpg`);
+      .toFile(`${DIR}/${nature ? "n" : unsplash ? "u" : "v2"}-${slug}.jpg`);
     index.push(slug);
   }
-  writeFileSync(`${DIR}/${unsplash ? "u" : "v2"}-index.json`, JSON.stringify(index));
+  writeFileSync(`${DIR}/${nature ? "n" : unsplash ? "u" : "v2"}-index.json`, JSON.stringify(index));
   console.log(`sheets ${index.length}`);
 }
 
@@ -717,6 +759,7 @@ function build(file: string) {
   const store: Store = JSON.parse(readFileSync(file, "utf8"));
   const done = reviewed();
   const udone = reviewed(UDROP);
+  const ndone = reviewed(NDROP);
   mkdirSync("public/data/gallery", { recursive: true });
   let n = 0,
     photos = 0;
@@ -767,14 +810,19 @@ function build(file: string) {
         }
       }
     }
-    const nat = seenByEye ? keep(row.n ?? [], "n") : [];
+    // Owner 30 Nov: nature is its own kind (tab «الطبيعة»); the viewer shows
+    // landmarks, nature and city views in turn, so the first look is varied.
+    // Nature by location (row.nn) once its own eye check is done; before that, the older round-3 nature.
+    const nd = ndone.get(c.slug);
+    const natList = nd === "all" ? [] : nd ? (row.nn ?? []).filter((_, i) => !nd.has(`n${i + 1}`)) : seenByEye ? keep(row.n ?? [], "n") : [];
+    const nat = natList.slice(0, MAX_NATURE).map((p) => ({ ...p, k: "n" as const }));
     const general = seenByEye ? keep(row.v, "v").slice(0, 6) : [];
     // Owner 26 Nov: Unsplash = the best city scenes, right after each sight's own photos.
-    const views = [...rounds, ...uKept, ...nat, ...general].slice(0, 40).map((p) => ({ ...p, k: "v" as const }));
+    const views = [...rounds, ...uKept, ...general].slice(0, 40).map((p) => ({ ...p, k: "v" as const }));
     const sights = byFame(keep(row.l, "l"))
       .filter((p) => !NOT_A_SIGHT.has(kindOf.get(p.o) ?? ""))
       .slice(0, 25);
-    const items = [...views, ...sights];
+    const items = [...views, ...nat, ...sights];
     if (items.length < 4) continue;
     const out = items.map(publicPhoto);
     writeFileSync(`public/data/gallery/${c.slug}.json`, JSON.stringify(out));
@@ -823,6 +871,8 @@ const modes: Record<string, () => Promise<void> | void> = {
   left,
   unsplash: unsplashCollect,
   usheets: () => sheets(true),
+  nature: natureCollect,
+  nsheets: () => sheets(false, true),
   uping: unsplashPing,
 };
 Promise.resolve()

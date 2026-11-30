@@ -1436,10 +1436,11 @@ const en = {
   },
   tripPlan: {
     photosTitle: "{city} in pictures",
-    photosSub: "{count} photos of the city and its best-known sights",
+    photosSub: "{count} photos of the city's landmarks, nature and views",
     photosOpen: "Browse the photos",
     photosViews: "Views",
     photosLandmarks: "Landmarks",
+    photosNature: "Nature",
     photosMore: "+{count}",
     tourClose: "Close",
     tourPrev: "Previous photo",
