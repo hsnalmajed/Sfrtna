@@ -1,5 +1,5 @@
 # Contact sheets of every country's and city's stored photos
-# (scripts/photos/contact-sheet.ts), pushed to the branch `photo-review` so
+# (scripts/photos/contact-sheet.mts), pushed to the branch `photo-review` so
 # they can be looked at from the workspace (which cannot reach Pexels).
 name: Photo review
 
@@ -26,7 +26,7 @@ jobs:
           check-latest: true
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npx --yes tsx@4 scripts/photos/contact-sheet.ts ${{ inputs.covers && '--covers' || '' }}
+      - run: npx --yes tsx@4 scripts/photos/contact-sheet.mts ${{ inputs.covers && '--covers' || '' }}
       - name: Push the sheets
         env:
           BRANCH: ${{ inputs.covers && 'cover-review' || 'photo-review' }}

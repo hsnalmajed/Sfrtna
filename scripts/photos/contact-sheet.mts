@@ -2,7 +2,7 @@
 // (or Claude) to look at before the owner does: is each one the place's
 // landmark or nature, with no people, no view from above, no plane?
 //
-//   npx tsx scripts/photos/contact-sheet.ts   → photo-review/sheet-NN.jpg + index.json
+//   npx tsx scripts/photos/contact-sheet.mts   → photo-review/sheet-NN.jpg + index.json
 //
 // Run by .github/workflows/photo-review.yml (the workspace cannot reach
 // Pexels); the sheets are pushed to the branch `photo-review`.
