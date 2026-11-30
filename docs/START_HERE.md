@@ -229,6 +229,8 @@ mail scanners, link previews, script fetches → 403 (x-sfr-exit header);
 SMOKE_TOKEN passes; cases tested in check-guard.mjs. Site check no longer
 calls stay22.com/allez (source check instead) → no check clicks a partner.
 Watch TP/Klook/Stay22 clicks drop next days.
+**Best months (owner 30 Nov):** city page + seasons page show «أفضل وقت» AND
+«ممتاز» months (EXCELLENT + VERY_GOOD), each month by name, 13px. Settled.
 
 **NOW — Unsplash in the city galleries (BUILT 26 Nov, 6d27623 + 9c7948d).**
 `gallery2.ts unsplash` (one «City Country» search a city, ≤20 kept: those
@@ -252,8 +254,8 @@ photo-review-v2 is force-pushed, so always fetch with +), read the sheets of
 cities not yet in unsplash-drop.txt, append lines with a keep-list script
 (see 26 Nov commit), build from photo-review-v2's gallery2.json, push
 gallery + drop file. If no run in 2 h, dispatch gallery-unsplash.yml.
-**Owner step pending:** apply for Unsplash **Production** (31 cities live;
-needs a screenshot of the credit line in a city's photo viewer) → 1,000/h.
+**Unsplash Production: NOT now (owner 30 Nov)** — Demo 50/h is enough until
+launch; apply later (screenshot of the credit line) → 1,000/h.
 Then Pixabay API, Saudi Tourism media bank (ask permission).
 
 **Open, in owner's order (details: PROJECT_NOTES archive):**
