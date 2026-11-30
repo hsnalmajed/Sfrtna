@@ -434,6 +434,7 @@ export const COUNTRY_CITIES: Record<string, CityEntry[]> = {
     { slug: "sakon-nakhon", nameAr: "ساكون ناخون", nameEn: "Sakon Nakhon", wikiTitle: "Sakon Nakhon" },
     { slug: "roi-et", nameAr: "روي إت", nameEn: "Roi Et", wikiTitle: "Roi Et" },
     { slug: "sa-kaeo", nameAr: "سا كايو", nameEn: "Sa Kaeo", wikiTitle: "Sa Kaeo" },
+    { slug: "satun", nameAr: "ساتون", nameEn: "Satun", wikiTitle: "Satun" },
   ],
   MY: [
     { slug: "kuala-lumpur", nameAr: "كوالالمبور", nameEn: "Kuala Lumpur", wikiTitle: "Kuala Lumpur" },
@@ -490,6 +491,8 @@ export const COUNTRY_CITIES: Record<string, CityEntry[]> = {
     { slug: "temerloh", nameAr: "تيميرلوه", nameEn: "Temerloh", wikiTitle: "Temerloh" },
     { slug: "segamat", nameAr: "سيغامات", nameEn: "Segamat", wikiTitle: "Segamat" },
     { slug: "pekan", nameAr: "بيكان", nameEn: "Pekan", wikiTitle: "Pekan" },
+    { slug: "teluk-intan", nameAr: "تيلوك إنتان", nameEn: "Teluk Intan", wikiTitle: "Teluk Intan" },
+    { slug: "sematan", nameAr: "سيماتان", nameEn: "Sematan", wikiTitle: "Sematan" },
   ],
   SG: [{ slug: "singapore", nameAr: "سنغافورة", nameEn: "Singapore", wikiTitle: "Singapore" }],
   JP: [

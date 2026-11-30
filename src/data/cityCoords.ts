@@ -701,6 +701,9 @@ export const CITY_COORDS: Record<string, Point & { code: string }> = {
   "urla": { lat: 38.32282, lon: 26.7673, code: "TR" },
   "edremit": { lat: 39.59384, lon: 27.01568, code: "TR" },
   "safranbolu": { lat: 41.24567, lon: 32.69296, code: "TR" },
+  "teluk-intan": { lat: 4.02318, lon: 101.02618, code: "MY" },
+  "sematan": { lat: 1.80527, lon: 109.77827, code: "MY" },
+  "satun": { lat: 6.61516, lon: 100.06644, code: "TH" },
 };
 
 /** Curated landmarks, keyed by "<country code>:<English name>". */

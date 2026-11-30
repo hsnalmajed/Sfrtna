@@ -702,4 +702,7 @@ export const CITY_AIRPORTS: Record<string, { iata: string; km: number | null }> 
   "urla": { iata: "ADB", km: 34 },
   "edremit": { iata: "EDO", km: 5 },
   "safranbolu": { iata: "ONQ", km: 58 },
+  "teluk-intan": { iata: "IPH", km: 61 },
+  "sematan": { iata: "KCH", km: 73 },
+  "satun": { iata: "HDY", km: 51 },
 };

@@ -1,19 +1,19 @@
 # Coverage
 
-## Live: 676 cities in 133 countries
+## Live: 679 cities in 133 countries
 
-- centre: 676/676
-- airport: 676/676
-- type: 676/676
-- climate: 673/676
-- places: 676/676
-- hotels: 676/676
-- visa: 676/676
-- currency: 676/676
-- country: 676/676
-- tourism (expected): 118/676
-- guide (expected): 510/676
-- photo (expected): 0/676
+- centre: 679/679
+- airport: 679/679
+- type: 679/679
+- climate: 676/679
+- places: 679/679
+- hotels: 679/679
+- visa: 679/679
+- currency: 679/679
+- country: 679/679
+- tourism (expected): 118/679
+- guide (expected): 513/679
+- photo (expected): 0/679
 
 Missing a required item (3):
 
@@ -21,22 +21,22 @@ Missing a required item (3):
 - GE kazbegi: climate
 - MT valletta: climate
 
-## Staged (not on the site yet): 14 cities in 10 countries
+## Staged (not on the site yet): 11 cities in 9 countries
 
-- centre: 0/14
-- airport: 0/14
-- type: 14/14
-- climate: 6/14
-- places: 12/14
-- hotels: 0/14
-- visa: 12/14
-- currency: 14/14
-- country: 14/14
-- tourism (expected): 0/14
-- guide (expected): 8/14
-- photo (expected): 0/14
+- centre: 0/11
+- airport: 0/11
+- type: 11/11
+- climate: 3/11
+- places: 11/11
+- hotels: 0/11
+- visa: 9/11
+- currency: 11/11
+- country: 11/11
+- tourism (expected): 0/11
+- guide (expected): 5/11
+- photo (expected): 0/11
 
-Missing a required item (14):
+Missing a required item (11):
 
 - BT paro: centre, airport, climate, hotels
 - MG antananarivo: centre, airport, hotels, visa
@@ -49,7 +49,4 @@ Missing a required item (14):
 - MY genting-highlands: centre, airport, climate, hotels
 - AT zell-am-see: centre, airport, climate, hotels
 - AT hallstatt: centre, airport, climate, hotels
-- MY teluk-intan: centre, airport, places, hotels
-- MY sematan: centre, airport, hotels
-- TH satun: centre, airport, places, hotels
 

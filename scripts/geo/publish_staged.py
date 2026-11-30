@@ -63,6 +63,14 @@ def main() -> None:
     hotels = {p.stem for p in (ROOT / "public/data/hotels").glob("*.json")} | {
         p.stem for p in (ROOT / "scripts/hotels/cities").glob("*.json") if p.stat().st_size > 2
     }
+    # 30 Nov: a town OpenStreetMap knows no hotel in (sematan) still has a
+    # hotel list when Agoda has ≥30 there: the hotels page leads with Agoda's
+    # list (owner 29 Nov), so the batch's Agoda entry [id, lat, lng, hotels]
+    # counts as stored hotels.
+    for p in HERE.glob("batch*.json"):
+        for s, a in (json.loads(p.read_text(encoding="utf-8")).get("agoda") or {}).items():
+            if isinstance(a, list) and len(a) >= 4 and a[3] >= 30:
+                hotels.add(s)
     visa = keys(read("src/data/visaStatus.ts"), r"^  ([A-Z]{2}): \{") | {"SA"}
     countries = {
         m.group(1): (m.group(2), m.group(3))
