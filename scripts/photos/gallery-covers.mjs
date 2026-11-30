@@ -15,6 +15,15 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 const DIR = "public/data/gallery";
 // Only cities with no hand pick: the file is bundled into the Worker, keep it small.
 const picks = JSON.parse(readFileSync("src/data/photoPicks.json", "utf8"));
+// Only what was checked by eye (owner 30 Nov: «are the photos of the city?»
+// — many were not): scripts/photos/cover-keep.txt.
+const keep = new Map();
+for (const line of readFileSync("scripts/photos/cover-keep.txt", "utf8").split("\n")) {
+  const t = line.trim();
+  if (!t || t.startsWith("#")) continue;
+  const [slug, ...idx] = t.split(/\s+/);
+  keep.set(slug, idx.map(Number));
+}
 const out = {};
 for (const f of readdirSync(DIR).sort()) {
   if (!f.endsWith(".json") || picks[`city:${f.slice(0, -5)}`]) continue;
@@ -28,7 +37,9 @@ for (const f of readdirSync(DIR).sort()) {
   const pexels = list.filter((p) => p && p.s === "p" && typeof p.o === "string" && p.o.startsWith("https://images.pexels.com/"));
   const views = pexels.filter((p) => p.k === "v");
   const pick = (views.length ? views : pexels).slice(0, 3).map((p) => p.o);
-  if (pick.length) out[f.slice(0, -5)] = [...new Set(pick)];
+  const slug = f.slice(0, -5);
+  const chosen = (keep.get(slug) ?? []).map((i) => pick[i - 1]).filter(Boolean);
+  if (chosen.length) out[slug] = [...new Set(chosen)];
 }
 writeFileSync("src/data/cityGalleryCovers.json", JSON.stringify(out, null, 0) + "\n");
 console.log(`${Object.keys(out).length} cities with a gallery cover`);
