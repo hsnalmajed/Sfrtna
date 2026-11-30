@@ -220,7 +220,7 @@ Trip.com affiliation@trip.com (hotel/flight API, cars/transfers/tours).
 Trip.com dashboard 0 clicks 22–29 Nov — link code checked OK
 (Allianceid/SID/trip_sub1 on /api/go/trip); check our own click counts.
 Small fixes: «Shangri-La Chongqing» name search; Agoda rate in Google cards.
-Then: Skyscanner (impact.com + API), airlines.
+Then: airlines. Skyscanner: WAIT until >100k monthly visits (API criterion; reply 30 Nov, PARTNERS.md).
 **30 Nov 01:40 — KLOOK DIRECT LIVE:** every Klook button → `/api/go/klook`
 (www.klook.com …&aid=145685, utm/gclid dropped); fallback = Runtime var
 `KLOOK_DIRECT=off` → TP again. Site check tests both. **30 Nov 02:20 — NO ROBOT CLICKS:** edge-guard
