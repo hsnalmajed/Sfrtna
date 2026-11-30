@@ -5,6 +5,11 @@ name: Photo review
 
 on:
   workflow_dispatch:
+    inputs:
+      covers:
+        description: "Sheets of the gallery card covers instead (→ branch cover-review)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,12 +26,14 @@ jobs:
           check-latest: true
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npx --yes tsx@4 scripts/photos/contact-sheet.ts
+      - run: npx --yes tsx@4 scripts/photos/contact-sheet.ts ${{ inputs.covers && '--covers' || '' }}
       - name: Push the sheets
+        env:
+          BRANCH: ${{ inputs.covers && 'cover-review' || 'photo-review' }}
         run: |
           cd photo-review
           git init -q
           git config user.name "Claude"; git config user.email "noreply@anthropic.com"
-          git checkout -q -b photo-review
+          git checkout -q -b "$BRANCH"
           git add . && git commit -q -m "Photo review sheets"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" photo-review
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$BRANCH"

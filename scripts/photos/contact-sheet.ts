@@ -16,7 +16,11 @@ import { subjectKey, type StoredPhoto } from "@/lib/pexels";
 const stored = JSON.parse(readFileSync("public/data/photos.json", "utf8")) as Record<string, StoredPhoto>;
 type Row = { label: string; urls: string[] };
 const rows: Row[] = [];
-for (const [code, list] of Object.entries(COUNTRY_CITIES)) {
+// --covers: the card photos taken from city galleries (cityGalleryCovers.json,
+// scripts/photos/gallery-covers.mjs), to check each is of its own city.
+const COVERS = process.argv.includes("--covers");
+const covers = COVERS ? (JSON.parse(readFileSync("src/data/cityGalleryCovers.json", "utf8")) as Record<string, string[]>) : {};
+for (const [code, list] of Object.entries(COVERS ? {} : COUNTRY_CITIES)) {
   const cq = countryPhotoQueries(code);
   const rec = stored[subjectKey(cq)];
   rows.push({ label: `${code} ${findCountry(code)?.nameEn}`, urls: (Array.isArray(rec) ? rec : rec ? [rec] : []).map((r) => r.o) });
@@ -24,6 +28,10 @@ for (const [code, list] of Object.entries(COUNTRY_CITIES)) {
     const r2 = stored[subjectKey(cityPhotoQueries(code, c.slug, c.nameEn))];
     rows.push({ label: `  ${c.slug}`, urls: (Array.isArray(r2) ? r2 : r2 ? [r2] : []).map((r) => r.o) });
   }
+}
+
+for (const [code, list] of Object.entries(COVERS ? COUNTRY_CITIES : {})) {
+  for (const c of list) if (covers[c.slug]) rows.push({ label: `${code} ${c.nameEn}`, urls: covers[c.slug] });
 }
 
 const W = 150, H = 100, LABEL = 150, PER_SHEET = 30, COLS = 2;
