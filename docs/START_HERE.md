@@ -247,6 +247,16 @@ scripts/photos/picks.txt; and clean those galleries.
 places. For the 203: Wikimedia Commons by LOCATION (geosearch within the
 city, `scripts/photos/extra-sources.ts` has Commons + Openverse clients) →
 eye check → covers with a small «📷 author» credit on the card (CC BY).
+**CITY GALLERY = A VARIED FIRST LOOK (owner 30 Nov 14:44, decided):** every
+city's gallery mixes معالم + طبيعة + جمال المدينة, interleaved (first 6
+photos = all three kinds), target ~40, eye-checked. All BY LOCATION:
+landmarks = Commons photo of each guide sight (gallery2 landmarks; the 264
+new cities have NO guide yet → run guide.yml for them first); nature = NEW
+kind: Commons photos of the parks/beaches/peaks/waterfalls/lakes in our
+places + OSM natural= within the city area; city views = Commons geosearch
+(skyline/streets/old town) + Pexels/Unsplash only those passing the eye.
+Apple: يوافق (photos + author credit). Plan: guide.yml (264) → add
+`nature` to gallery2.ts → collect → sheets → eye check → build.
 **Best months (owner 30 Nov):** city page + seasons page show «أفضل وقت» AND
 «ممتاز» months (EXCELLENT + VERY_GOOD), each month by name, 13px. Settled.
 
@@ -292,4 +302,6 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
   Booking-style, home hero, plan map).
 - Release gate: green again (26 Nov 01:30).
 
-**Recommended model for the next chat: Opus 5.5** (new-city guides: guide.yml / restaurants / partner-pages for the 264; then Agoda activities link).
+**الخطوة التالية: Opus 5.5** — the varied city gallery above (guide.yml
+for the 264 first, then the `nature` kind), then restaurants / partner-pages
+for the 264, then Agoda activities link.
