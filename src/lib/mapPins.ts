@@ -16,7 +16,7 @@ import { CITY_COORDS } from "@/data/cityCoords";
 import { cachedJson, readJson, writeJson } from "@/lib/edgeCache";
 import { findCountry } from "@/lib/countries";
 import PLACE_COUNTS from "@/data/placeCounts.json";
-import { pickedPhoto, searchPexelsPhotos, type PexelsQuery } from "@/lib/pexels";
+import { galleryCoverPhoto, pickedPhoto, searchPexelsPhotos, type PexelsQuery } from "@/lib/pexels";
 import { cityPhotoQueries } from "@/lib/photoSubjects";
 import type { PinCategory } from "@/lib/pinStyles";
 import type { Locale } from "@/lib/types";
@@ -521,7 +521,7 @@ export async function fetchCityOverviews(
     // No count: knowing how many places a city has would mean one Overpass
     // query per card, and a country page has a dozen cards. The card shows
     // the photograph and the name, and the city page does the counting.
-    const photo = pickedPhoto(`city:${c.slug}`) ?? photos.get(c.slug);
+    const photo = pickedPhoto(`city:${c.slug}`) ?? photos.get(c.slug) ?? galleryCoverPhoto(c.slug) ?? undefined;
     result.set(c.slug, {
       photo: photo?.small,
       photoLarge: photo?.url,

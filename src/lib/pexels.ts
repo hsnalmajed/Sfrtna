@@ -1,4 +1,5 @@
 import PICKS from "@/data/photoPicks.json";
+import GALLERY_COVERS from "@/data/cityGalleryCovers.json";
 /**
  * Photographs from Pexels — the site's one source of pictures.
  *
@@ -287,4 +288,15 @@ export function pickedPhoto(key: string): PexelsPhoto | null {
   const list = (PICKS as Record<string, string[]>)[key];
   if (!list?.length) return null;
   return fromStored(key, list.map((o) => ({ o, n: "" })));
+}
+
+/**
+ * A city with no hand pick: a photo from its own eye-checked gallery
+ * (src/data/cityGalleryCovers.json, scripts/photos/gallery-covers.mjs), so
+ * its card is not a blank tile. Pexels only; a later hand pick wins.
+ */
+export function galleryCoverPhoto(slug: string): PexelsPhoto | null {
+  const list = (GALLERY_COVERS as Record<string, string[]>)[slug];
+  if (!list?.length) return null;
+  return fromStored(`city:${slug}`, list.map((o) => ({ o, n: "" })));
 }

@@ -1,6 +1,6 @@
 import { COUNTRY_GUIDES } from "@/lib/countryGuides";
 import { findCountry } from "@/lib/countries";
-import { pickedPhoto, searchPexelsPhotos, type PexelsQuery } from "@/lib/pexels";
+import { galleryCoverPhoto, pickedPhoto, searchPexelsPhotos, type PexelsQuery } from "@/lib/pexels";
 import { cityPhotoQueries, countryPhotoQueries } from "@/lib/photoSubjects";
 
 /**
@@ -63,8 +63,9 @@ export async function fetchCityPhotos(
   const photos = new Map<string, string>();
   for (const [key, p] of found) photos.set(key, p.small);
   for (const c of cities) {
-    const pick = pickedPhoto(`city:${c.slug}`);
-    if (pick) photos.set(`${c.code}/${c.slug}`, pick.small);
+    const key = `${c.code}/${c.slug}`;
+    const pick = pickedPhoto(`city:${c.slug}`) ?? (photos.has(key) ? null : galleryCoverPhoto(c.slug));
+    if (pick) photos.set(key, pick.small);
   }
   return photos;
 }

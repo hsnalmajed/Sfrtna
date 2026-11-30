@@ -231,6 +231,14 @@ mail scanners, link previews, script fetches → 403 (x-sfr-exit header);
 SMOKE_TOKEN passes; cases tested in check-guard.mjs. Site check no longer
 calls stay22.com/allez (source check instead) → no check clicks a partner.
 Watch TP/Klook/Stay22 clicks drop next days.
+**CITY CARD PHOTOS (owner 30 Nov: many navy tiles):** cause = card photo comes
+only from hand picks (photoPicks.json, 360 cities) — photos.yml is DISABLED
+since 27 Oct — so 313/676 cards were blank. Fix: `galleryCoverPhoto` =
+Pexels views from the city's eye-checked gallery
+(`scripts/photos/gallery-covers.mjs` → src/data/cityGalleryCovers.json;
+re-run after galleries grow) → 173 filled. **140 left** (no pick, no gallery:
+jazan, najran, datca, rize, siwa, st-moritz…) → photo-candidates run + eye
+picks into scripts/photos/picks.txt.
 **Best months (owner 30 Nov):** city page + seasons page show «أفضل وقت» AND
 «ممتاز» months (EXCELLENT + VERY_GOOD), each month by name, 13px. Settled.
 
