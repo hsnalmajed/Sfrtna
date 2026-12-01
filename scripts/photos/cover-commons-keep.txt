@@ -210,3 +210,15 @@ uthai-thani 1
 merang 1
 kota-belud 3 2 1
 segamat 2 4
+# 1 Dec 2026, signature search (signature.json). Nothing fit: dalaman
+# («Dalaman river» search = Ladakh), sitiawan (roads, people).
+st-lorenzen-ob-murau 1 2
+saalbach 2 4 1
+trat 3
+jazan 1 4
+loei 6 4
+phayao 5 1
+maha-sarakham 4
+umluj 4 1 3
+belitung 6 4
+tanah-merah 4 5
