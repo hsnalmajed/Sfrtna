@@ -324,6 +324,7 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
   Booking-style, home hero, plan map).
 - Release gate: green again (26 Nov 01:30).
 
+**CHECK (owner 1 Dec, GYG dashboard):** GetYourGuide «Visitors» spikes with 0 bookings: 1,598 on 14 Nov and 1,742 on 30 Nov (other days ~0–2) → find the source (our checks / widget / bots after the 30 Nov 02:20 robot guard?) before GYG flags invalid traffic. PayPal LOCKED → never a payout method. Payouts: docs/PARTNERS.md «Payout identity».
 **الخطوة التالية: Opus 5.5** — card covers with credit for the 209 blank
 cities (CARD PHOTOS above) + al-ahsa palms; then eye-check the nature
 sheets (CITY GALLERY NEXT); gallery2.yml collect for the 133 with none,
