@@ -1,3 +1,54 @@
 {
-  "al-ahsa": ["Category:Al-Ahsa Oasis", "search:Al-Ahsa palm", "search:Al-Hasa oasis palm trees", "search:Hofuf palm grove"]
+  "al-ahsa": [
+    "Category:Al-Ahsa Oasis",
+    "search:Al-Ahsa palm",
+    "search:Al-Hasa oasis palm trees",
+    "search:Hofuf palm grove"
+  ],
+  "jazan": [
+    "Category:Jizan",
+    "search:Jazan corniche",
+    "search:Jizan city"
+  ],
+  "umluj": [
+    "search:Umluj",
+    "search:Umluj beach"
+  ],
+  "dalaman": [
+    "Category:Dalaman",
+    "search:Dalaman river"
+  ],
+  "st-lorenzen-ob-murau": [
+    "Category:Sankt Lorenzen ob Murau"
+  ],
+  "saalbach": [
+    "Category:Saalbach-Hinterglemm",
+    "search:Saalbach Hinterglemm"
+  ],
+  "trat": [
+    "Category:Trat",
+    "search:Trat town Thailand"
+  ],
+  "loei": [
+    "Category:Loei",
+    "search:Phu Kradueng"
+  ],
+  "phayao": [
+    "Category:Kwan Phayao",
+    "search:Phayao lake"
+  ],
+  "maha-sarakham": [
+    "Category:Maha Sarakham"
+  ],
+  "sitiawan": [
+    "Category:Sitiawan",
+    "search:Sitiawan Perak"
+  ],
+  "belitung": [
+    "Category:Belitung",
+    "search:Belitung beach granite"
+  ],
+  "tanah-merah": [
+    "search:Tanah Merah Kelantan"
+  ]
 }

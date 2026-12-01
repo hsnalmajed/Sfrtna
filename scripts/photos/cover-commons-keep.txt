@@ -198,3 +198,15 @@ temerloh 1
 pekan 1 3
 telavi 2 1
 satun 1
+# 1 Dec 2026, loose candidates (row.cv). Nothing fit yet: dalaman,
+# st-lorenzen-ob-murau, saalbach (photos = Zell am See), trat, jazan, loei,
+# phayao, maha-sarakham, sitiawan; none found: umluj, belitung, tanah-merah.
+kediri 4
+suphan-buri 6 5 4
+sidi-abdel-rahman 1
+parepare 3
+kanchanaburi 4 1
+uthai-thani 1
+merang 1
+kota-belud 3 2 1
+segamat 2 4
