@@ -1,6 +1,7 @@
 import UIKit
 import Capacitor
 import AppTrackingTransparency
+import StoreKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -23,6 +24,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// next 60 of all kept plans, so each visit moves the window forward.
     func sceneDidBecomeActive(_ scene: UIScene) {
         TripAlerts.rescheduleAll()
+        RatePrompt.visit(scene)
         // ATT prompt — must be in sceneDidBecomeActive (not AppDelegate) when
         // SceneDelegate is present; iOS ignores applicationDidBecomeActive then.
         if #available(iOS 14.0, *) {
@@ -59,5 +61,36 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
         SceneDelegateProxy.shared.scene(scene, continue: userActivity)
+    }
+}
+
+/// Apple's own «rate this app» card (owner 1 Dec: the store showed no stars).
+/// Asked once per app version, only from the 4th visit (visits ≥ 1 h apart)
+/// and 3 days after the first, never over the tracking prompt; iOS itself
+/// shows it at most 3 times a year. Guideline 5.6.1: Apple's API only.
+enum RatePrompt {
+    private static let d = UserDefaults.standard
+
+    static func visit(_ scene: UIScene) {
+        if ProcessInfo.processInfo.arguments.contains("-sfrAttAllow") { return }  // CI store shots
+        let now = Date().timeIntervalSince1970
+        if d.double(forKey: "sfrFirstOpen") == 0 { d.set(now, forKey: "sfrFirstOpen") }
+        if now - d.double(forKey: "sfrLastVisit") >= 3600 {
+            d.set(d.integer(forKey: "sfrVisits") + 1, forKey: "sfrVisits")
+        }
+        d.set(now, forKey: "sfrLastVisit")
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        guard d.integer(forKey: "sfrVisits") >= 4,
+              now - d.double(forKey: "sfrFirstOpen") >= 3 * 86_400,
+              d.string(forKey: "sfrRatedAsk") != version else { return }
+        if #available(iOS 14.0, *), ATTrackingManager.trackingAuthorizationStatus == .notDetermined { return }
+        // After a while in the app, not the moment it opens.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 25) {
+            guard let ws = scene as? UIWindowScene, ws.activationState == .foregroundActive,
+                  ws.windows.first(where: { $0.isKeyWindow })?.rootViewController?.presentedViewController == nil
+            else { return }
+            d.set(version, forKey: "sfrRatedAsk")
+            SKStoreReviewController.requestReview(in: ws)
+        }
     }
 }

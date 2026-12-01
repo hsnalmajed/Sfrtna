@@ -1,5 +1,5 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.2",
   "copyright": "2026 Sfrtna",
   "category": "TRAVEL",
   "supportUrl": {
@@ -33,9 +33,9 @@
     "en-GB": "Your Arabic travel guide: pick a destination or let us suggest one within your budget, compare flights and hotels at live prices and get a day-by-day plan."
   },
   "whatsNew": {
-    "ar-SA": "• واجهة جديدة أوضح وأسرع.\n• فنادق أكثر حول العالم بأسعار حية وصور وتفاصيل.\n• دليل المدينة وخطة الرحلة على الخريطة.\n• «كيف تصل» لكل مدينة: أقرب المطارات إليها.\n• التطبيق الآن بالعربية والإنجليزية.",
-    "en-US": "• A new, clearer and faster interface.\n• Many more hotels worldwide, with live prices, photos and details.\n• City guide and trip plan on the map.\n• «How to get there» for every city: its nearest airports.\n• The app is now in Arabic and English.",
-    "en-GB": "• A new, clearer and faster interface.\n• Many more hotels worldwide, with live prices, photos and details.\n• City guide and trip plan on the map.\n• «How to get there» for every city: its nearest airports.\n• The app is now in Arabic and English."
+    "ar-SA": "• صفحات الشركاء تفتح بشريط ثابت: زر الإغلاق والمشاركة في متناولك دائماً.\n• صور حقيقية لبطاقات مدن أكثر.\n• يمكنك الآن تقييم التطبيق من داخله.",
+    "en-US": "• Partner pages open with a fixed bar: Close and Share are always within reach.\n• Real photos on many more city cards.\n• You can now rate the app from inside it.",
+    "en-GB": "• Partner pages open with a fixed bar: Close and Share are always within reach.\n• Real photos on many more city cards.\n• You can now rate the app from inside it."
   },
   "keywords": {
     "ar-SA": "فنادق,طيران,رحلات,سياحة,ميزانية,ارخص,طقس,تأشيرة,فيزا,عملة,صرف,معالم,خطة,جولات,سيارات,تأجير,شريحة",
