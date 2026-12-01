@@ -49,15 +49,26 @@ for (const [code, list] of Object.entries(COVERS ? COUNTRY_CITIES : {})) {
 const W = COMMONS ? 200 : 150, H = COMMONS ? 133 : 100, LABEL = 150, PER_SHEET = COMMONS ? 12 : 30, COLS = COMMONS ? 1 : 2, PER_ROW = COMMONS ? 6 : 3;
 const esc = (s: string) => s.replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[ch]!);
 async function thumb(url: string): Promise<Buffer | null> {
-  try {
-    const res = await fetch(url.includes("wikimedia.org") ? url : `${url}?auto=compress&w=300`, {
-      headers: { "User-Agent": "SfrtnaPhotoReview/1.0 (https://sfrtna.com; noreply@anthropic.com)" },
-    });
-    if (!res.ok) return null;
-    return await sharp(Buffer.from(await res.arrayBuffer())).resize(W, H, { fit: "cover" }).jpeg().toBuffer();
-  } catch {
-    return null;
+  const wiki = url.includes("wikimedia.org");
+  // Wikimedia refuses fast runs of thumbnails (1 Dec: most of a sheet blank): pace and retry.
+  for (let attempt = 0; attempt < (wiki ? 5 : 1); attempt++) {
+    try {
+      if (wiki) await new Promise((r) => setTimeout(r, attempt ? 4000 * attempt : 700));
+      const res = await fetch(wiki ? url : `${url}?auto=compress&w=300`, {
+        headers: { "User-Agent": "SfrtnaPhotoReview/1.0 (https://sfrtna.com; noreply@anthropic.com)" },
+      });
+      if (!res.ok) {
+        if (wiki && (res.status === 429 || res.status >= 500)) continue;
+        if (wiki) console.log(`thumb ${res.status} ${url}`);
+        return null;
+      }
+      return await sharp(Buffer.from(await res.arrayBuffer())).resize(W, H, { fit: "cover" }).jpeg().toBuffer();
+    } catch {
+      /* try again */
+    }
   }
+  console.log(`thumb failed ${url}`);
+  return null;
 }
 mkdirSync("photo-review", { recursive: true });
 const index: { sheet: number; labels: string[] }[] = [];
