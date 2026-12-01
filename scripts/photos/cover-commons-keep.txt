@@ -104,3 +104,97 @@ bakuriani 4 6 2
 kobuleti 1 4
 teluk-intan 2 1
 sematan 2 1
+# 1 Dec 2026 evening, after the nature run (107 cities). Nothing fit yet:
+# dalaman, st-lorenzen-ob-murau, saalbach, kediri, suphan-buri, trat.
+hail 2
+najran 2 3
+dakhla 4 3
+bandar-lampung 4
+kuningan 1 5 6
+blitar 1
+buriram 2
+dungun 1
+lahad-datu 1
+yanbu 4 2
+datca 6 5
+gocek 1 4 5
+rize 4 2 5
+sanliurfa 2 6
+seferihisar 6 1
+samsun 4 6
+van 5 1
+urla 5 1
+edremit 3
+safranbolu 6 3 5
+ain-sokhna 1 3
+siwa 3 2 6
+merzouga 1 5 6
+mhamid 3 1
+taghazout 4 6
+tetouan 3 2 1
+locarno 5 6
+st-moritz 1 2
+st-gallen 6 2
+saas-fee 2 3 6
+spiez 4 3 1
+wald-im-pinzgau 1 3
+seefeld 5 4
+st-anton 6 1
+wildschoenau 2 6 1
+schladming 1 6
+soelden 3 2 4
+turracher-hoehe 6 1
+karawang 5
+pelabuhan-ratu 4 1 5
+kendari 1
+surabaya 5 6
+semarang 2
+solo 1
+samarinda 6 3 1
+sukabumi 4 3
+trawas 1 4
+tasikmalaya 3
+tawangmangu 3 4 6
+wonosobo 2
+tegal 6 4
+salatiga 4 5
+probolinggo 1
+tulungagung 1 3
+khao-kho 2 5
+chiang-khan 2 3 6
+betong 1 3
+phetchabun 1
+rayong 3
+nakhon-si-thammarat 1
+surat-thani 1 2
+khon-kaen 2 1
+udon-thani 2 3
+ratchaburi 2 1 3
+trang 6 4 1
+ubon-ratchathani 1
+saraburi 2 1
+songkhla 1 2 5
+sukhothai 3
+tak 4 3
+surin 3
+bueng-kan 3 1 2
+sakon-nakhon 1
+roi-et 3 6
+sa-kaeo 1
+bintulu 6 2
+kampar 2 4 3
+besut 1
+fraser-hill 1 4 2
+sungai-petani 5 4
+seremban 3 4 2
+sandakan 6 5 2
+semporna 1
+sibu 4 1 6
+taiping 1 4 5
+kinabalu-park 2 3
+tawau 2 1
+sabak-bernam 3 2
+temerloh 1
+pekan 1 3
+telavi 2 1
+satun 1
