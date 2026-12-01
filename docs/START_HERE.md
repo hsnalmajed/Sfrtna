@@ -271,21 +271,16 @@ dispatched 15:30 (250 cities); dispatch again (max 250) until log says
 (owner: «known for palms, photos show mountains»); add more cities' signatures
 while eye-checking. al-ahsa re-collect queued (gallery-nature only=al-ahsa
 redo). All 679 have a guide now.
-**1 Dec — COMMONS CARD COVERS LIVE (afd5855): 96 of the 209 blank cities**
-now show a Commons photo with «📷 author · licence» on the card (credit rides
-in the address #fragment, `Photo` draws it; photoSizes.ts withCredit). Flow:
-`commons-covers.mjs <gallery2.json>` → cover-commons-candidates.json (≤6/city,
-sights + nature) → photo-review.yml commons=true → branch cover-commons
-(numbered sheets) → eye picks in `cover-commons-keep.txt` → gallery-covers.mjs.
-Nature run of 30 Nov had crashed («URI malformed», nothing saved) → fixed;
-re-run for the 209 dispatched 1 Dec 12:48 (Riyadh); al-ahsa palms redo queued
-after it (signature files were dropped as «flora/fruit» → fixed).
-**NEXT:** when gallery-nature is done: fetch photo-review-v2 (+), run
-commons-covers.mjs with `--redo hail,najran,dakhla,bandar-lampung,kuningan,blitar,buriram,dungun,lahad-datu`,
-push, dispatch photo-review commons=true, eye-check the ~113 left, rebuild,
-push. Then nature for the other ~470 cities (gallery-nature max 250, no
-only), eye-check nature-sheets (Read n-<slug>.jpg: drop insides, people,
-other places, ugly) → nature-drop.txt; al-ahsa sheet first (palms?).
+**1 Dec — EVERY CITY CARD HAS A PHOTO (679/679, 65cfc0c):** 209 blank
+cities got Commons covers with «📷 author · licence» on the card (credit in
+the address #fragment, `Photo` draws it). Flow: `commons-covers.mjs
+<gallery2.json> [--redo a,b]` → cover-commons-candidates.json → photo-review
+commons=true → branch cover-commons (numbered sheets) → eye picks in
+`cover-commons-keep.txt` → gallery-covers.mjs. Small towns: gallery-nature
+`loose=true` (any wide Commons photo → row.cv) + `signature.json` (what a
+town is known for). Commons answers now retried (throttling gave «0»).
+**NEXT (photos):** nature for the other ~470 cities (gallery-nature max 250,
+no only), eye-check nature-sheets → nature-drop.txt; al-ahsa palms sheet.
 **iOS 1.0.2 (1 Dec) — build 68 uploaded + version filled (ios-store.yml):**
 Safari sheet bar never folds (partner pages drew ✕/share under the clock),
 Apple rating card (RatePrompt in SceneDelegate: 4th visit ≥1 h apart, 3 days,
@@ -336,8 +331,7 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
 - Release gate: green again (26 Nov 01:30).
 
 **CHECK (owner 1 Dec, GYG dashboard):** GetYourGuide «Visitors» spikes with 0 bookings: 1,598 on 14 Nov and 1,742 on 30 Nov (other days ~0–2) → find the source (our checks / widget / bots after the 30 Nov 02:20 robot guard?) before GYG flags invalid traffic. PayPal LOCKED → never a payout method. Payouts: docs/PARTNERS.md «Payout identity».
-**الخطوة التالية: Opus 5.5** — finish the blank card covers (NEXT above:
-nature refill → sheets → eye picks, ~113 cities), al-ahsa palms; then nature
-for all cities + nature-sheets eye check; gallery2.yml collect for the cities
-with no gallery, then restaurants / partner-pages for the 264, then Agoda
-activities link.
+**الخطوة التالية: Opus 5.5** — GYG visitor spikes (CHECK above) first;
+then nature for all cities + nature-sheets eye check, al-ahsa palms;
+gallery2.yml collect for cities with no gallery; restaurants / partner-pages
+for the 264; Agoda activities link.
