@@ -21,6 +21,10 @@ on:
         description: "Collect the listed cities again"
         type: boolean
         default: false
+      loose:
+        description: "Card-cover candidates: any wide Commons photo in the town → row.cv (with only + redo)"
+        type: boolean
+        default: false
       sheets_only:
         description: "Only draw sheets for «only» (no collection)"
         type: boolean
@@ -55,7 +59,7 @@ jobs:
           git show origin/photo-review-v2:gallery2.json > photo-review/gallery2.json
       - name: Collect nature by location
         if: ${{ !inputs.sheets_only }}
-        run: npx --yes tsx@4 scripts/photos/gallery2.ts nature --max ${{ inputs.max }} ${{ inputs.only && format('--only {0}', inputs.only) || '' }} ${{ inputs.redo && '--redo' || '' }}
+        run: npx --yes tsx@4 scripts/photos/gallery2.ts nature --max ${{ inputs.max }} ${{ inputs.only && format('--only {0}', inputs.only) || '' }} ${{ inputs.redo && '--redo' || '' }} ${{ inputs.loose && '--loose' || '' }}
       - name: Save the candidates (only gallery2.json; the sheets on the branch stay)
         if: ${{ !inputs.sheets_only }}
         run: |

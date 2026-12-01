@@ -43,7 +43,7 @@ for (const [slug, row] of Object.entries(g2)) {
   }
   // Sights and nature in turn, so the sheet offers both kinds.
   const l = commons([...(row.l ?? []), ...gal.filter((p) => p.k === "l")]);
-  const n = commons([...(row.nn ?? []), ...gal.filter((p) => p.k === "n")]);
+  const n = commons([...(row.nn ?? []), ...gal.filter((p) => p.k === "n"), ...(row.cv ?? [])]);
   const seen = new Set();
   const list = [];
   for (let i = 0; list.length < MAX && (i < l.length || i < n.length); i++) {

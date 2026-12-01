@@ -89,7 +89,7 @@ export type Photo = {
   t?: string;
 };
 /** nn = nature by location for EVERY city (owner 30 Nov), eye-checked in NDROP. */
-type Store = Record<string, { v: Photo[]; l: Photo[]; n?: Photo[]; nn?: Photo[]; s?: Photo[]; u?: Photo[]; uv?: number }>;
+type Store = Record<string, { v: Photo[]; l: Photo[]; n?: Photo[]; nn?: Photo[]; cv?: Photo[]; s?: Photo[]; u?: Photo[]; uv?: number }>;
 /** Unsplash filter version: rows searched with an older filter are searched again. */
 const UVER = 3;
 type GuidePlace = {
@@ -268,6 +268,9 @@ async function commonsJson(url: URL): Promise<unknown> {
   }
 }
 
+/** nature --loose: every wide Commons photo in the town → row.cv (card-cover candidates only, never the gallery). */
+const LOOSE = process.argv.includes("--loose");
+
 async function commonsNear(
   city: { an: string; en: string },
   centre: { lat: number; lon: number },
@@ -371,7 +374,8 @@ async function commonsNear(
         if (isSig ? SIG_BAD.test(cleanCats) : BAD_TITLE.test(cleanCats)) continue;
         const nat = NATURE_CATS.test(cats + " " + fold(p.title));
         // Unrated files only when they are clearly a view; the eye check removes the rest.
-        if (!isSig && !q && (!nat || ii.width < 2400)) continue;
+        // --loose (card covers of small towns with no rated or nature file, 1 Dec): any wide photo; the eye decides.
+        if (!isSig && !q && !LOOSE && (!nat || ii.width < 2400)) continue;
         // Same shape as the guide's paths: no tracking query, not percent-encoded.
         // A file name with a bare «%» (30 Nov: «URI malformed» stopped the whole run) is skipped.
         let o = "";
@@ -567,11 +571,19 @@ async function natureCollect() {
     if (only.size && !only.has(c.slug)) continue;
     const row = store[c.slug];
     const centre = CITY_COORDS[c.slug];
-    if (!row || !centre || (row.nn && !redo)) continue;
+    if (!row || !centre || ((LOOSE ? row.cv : row.nn) && !redo)) continue;
     if (budget-- <= 0) break;
     const city = c.nameEn.replace(/\s*\(.*?\)\s*/g, " ").trim();
     try {
-      row.nn = await commonsNear({ an: c.nameAr, en: city }, centre, guide(c.slug), 8, SIGNATURE[c.slug] ?? []);
+      const found = await commonsNear({ an: c.nameAr, en: city }, centre, guide(c.slug), 8, SIGNATURE[c.slug] ?? []);
+      if (LOOSE) {
+        row.cv = found;
+        writeFileSync(FILE, JSON.stringify(store));
+        console.log(`${c.slug}: ${found.length} cover candidates`);
+        n++;
+        continue;
+      }
+      row.nn = found;
     } catch (e) {
       // One city's error must not lose the rest of the run (30 Nov: 150 cities lost).
       console.log(`${c.slug}: skipped (${(e as Error).message})`);
