@@ -250,6 +250,24 @@ const MAX_NATURE = 25;
  * the city and near its nature places — mountains, coast, old streets — the
  * scenes Pexels rarely has for small places. Never insides, worship, statues.
  */
+/**
+ * Commons API answer, retried: a throttled or failed answer used to count as
+ * «0 photos» (1 Dec: Jazan, Kanchanaburi… came back empty from a fast run).
+ */
+async function commonsJson(url: URL): Promise<unknown> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const res = await fetch(url, { headers: { "User-Agent": UA } });
+      const body = (await res.json()) as { error?: { code?: string } };
+      if (res.ok && !body.error) return body;
+      if (attempt >= 4) throw new Error(`Commons ${res.status} ${body.error?.code ?? ""}`);
+    } catch (e) {
+      if (attempt >= 4) throw e;
+    }
+    await new Promise((r) => setTimeout(r, 3000 * (attempt + 1)));
+  }
+}
+
 async function commonsNear(
   city: { an: string; en: string },
   centre: { lat: number; lon: number },
@@ -280,8 +298,7 @@ async function commonsNear(
         : { action: "query", format: "json", formatversion: "2", list: "categorymembers", cmtitle: cat, cmtype: "file", cmlimit: "200" },
     ).toString();
     try {
-      const res = await fetch(url, { headers: { "User-Agent": UA } });
-      const body = (await res.json()) as { query?: { categorymembers?: { title: string }[]; search?: { title: string }[] } };
+      const body = (await commonsJson(url)) as { query?: { categorymembers?: { title: string }[]; search?: { title: string }[] } };
       const found = body.query?.categorymembers ?? body.query?.search ?? [];
       console.log(`  signature ${cat}: ${found.length} files`);
       for (const m of found) {
@@ -308,8 +325,7 @@ async function commonsNear(
       gslimit: "500",
     }).toString();
     try {
-      const res = await fetch(url, { headers: { "User-Agent": UA } });
-      const body = (await res.json()) as { query?: { geosearch?: { title: string; lat: number; lon: number }[] } };
+      const body = (await commonsJson(url)) as { query?: { geosearch?: { title: string; lat: number; lon: number }[] } };
       for (const g of body.query?.geosearch ?? []) {
         if (/\.(jpe?g)$/i.test(g.title) && !BAD_TITLE.test(fold(g.title))) files.set(g.title, { y: g.lat, x: g.lon });
       }
@@ -335,8 +351,7 @@ async function commonsNear(
       titles: part.join("|"),
     }).toString();
     try {
-      const res = await fetch(url, { headers: { "User-Agent": UA } });
-      const body = (await res.json()) as {
+      const body = (await commonsJson(url)) as {
         query?: {
           pages?: {
             title: string;
