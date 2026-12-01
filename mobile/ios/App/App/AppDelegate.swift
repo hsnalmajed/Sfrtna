@@ -180,7 +180,13 @@ class MainViewController: CAPBridgeViewController {
     }
 
     func openOutside(_ url: URL) {
-        let safari = SFSafariViewController(url: url)
+        // Owner 1 Dec: on a partner's page the ✕ and share sat under the clock
+        // and could not be tapped. Safari's bar folds away on scroll and lets a
+        // partner page that ignores the notch draw under it; a bar that never
+        // folds keeps every partner page below it.
+        let cfg = SFSafariViewController.Configuration()
+        cfg.barCollapsingEnabled = false
+        let safari = SFSafariViewController(url: url, configuration: cfg)
         safari.preferredControlTintColor = UIColor(red: 0x0B / 255, green: 0x2D / 255, blue: 0x5B / 255, alpha: 1)
         present(safari, animated: true)
     }
