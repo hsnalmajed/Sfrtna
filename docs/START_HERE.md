@@ -286,6 +286,10 @@ push, dispatch photo-review commons=true, eye-check the ~113 left, rebuild,
 push. Then nature for the other ~470 cities (gallery-nature max 250, no
 only), eye-check nature-sheets (Read n-<slug>.jpg: drop insides, people,
 other places, ugly) → nature-drop.txt; al-ahsa sheet first (palms?).
+**iOS 1.0.2 (1 Dec) — build 68 uploaded + version filled (ios-store.yml):**
+Safari sheet bar never folds (partner pages drew ✕/share under the clock),
+Apple rating card (RatePrompt in SceneDelegate: 4th visit ≥1 h apart, 3 days,
+once a version). Owner submits for review in App Store Connect.
 **Best months (owner 30 Nov):** city page + seasons page show «أفضل وقت» AND
 «ممتاز» months (EXCELLENT + VERY_GOOD), each month by name, 13px. Settled.
 

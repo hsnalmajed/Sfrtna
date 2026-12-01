@@ -129,7 +129,7 @@ await step("age rating (no objectionable content)", async () => {
 let version = ((await get(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=10`)).data || []).find((v) =>
   ["PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED"].includes(v.attributes.appStoreState || v.attributes.appVersionState)
 );
-await step("version 1.0", async () => {
+await step(`version ${listing.version}`, async () => {
   const attributes = { copyright: listing.copyright, releaseType: "AFTER_APPROVAL" };
   if (version) {
     await api("PATCH", `/v1/appStoreVersions/${version.id}`, { data: { type: "appStoreVersions", id: version.id, attributes: { ...attributes, versionString: listing.version } } });
