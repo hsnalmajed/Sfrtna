@@ -126,9 +126,18 @@ function guide(slug: string): GuidePlace[] {
   );
 }
 
+/** decodeURIComponent that keeps the text as it is when it holds a bare «%» (30 Nov: «URI malformed» stopped a whole run). */
+const unesc = (s: string) => {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+};
+
 /** Commons file page title from the stored "a/ab/File.jpg" path. */
 const fileTitle = (im: string) =>
-  `File:${decodeURIComponent(im.split("/").slice(2).join("/")).replace(/_/g, " ")}`;
+  `File:${unesc(im.split("/").slice(2).join("/")).replace(/_/g, " ")}`;
 
 type Info = { width: number; height: number; quality: number };
 /** Size and Commons' own quality marks for up to 50 files at a time. */
@@ -344,7 +353,13 @@ async function commonsNear(
         // Unrated files only when they are clearly a view; the eye check removes the rest.
         if (!isSig && !q && (!nat || ii.width < 2400)) continue;
         // Same shape as the guide's paths: no tracking query, not percent-encoded.
-        const o = decodeURIComponent((ii.url.split("/wikipedia/commons/")[1] ?? "").split("?")[0]);
+        // A file name with a bare «%» (30 Nov: «URI malformed» stopped the whole run) is skipped.
+        let o = "";
+        try {
+          o = decodeURIComponent((ii.url.split("/wikipedia/commons/")[1] ?? "").split("?")[0]);
+        } catch {
+          continue;
+        }
         if (!o) continue;
         const md = ii.extmetadata ?? {};
         const artist = (md.Artist?.value ?? "").replace(/<[^>]+>/g, "").trim().slice(0, 60);
@@ -372,7 +387,7 @@ async function commonsNear(
   // One photo per series («X (1)», «X (2)», «…P1086456»): the same scene again is not another view.
   const series = new Set<string>();
   const once = hits.filter((h) => {
-    const key = fold(decodeURIComponent(h.o.split("/").pop() ?? ""))
+    const key = fold(unesc(h.o.split("/").pop() ?? ""))
       .replace(/\.[a-z]+$/, "")
       .replace(/[\s_-]*(\(\d+\)|\d{2,})[\s_)-]*$/g, "")
       .replace(/\d+$/, "");
@@ -535,7 +550,13 @@ async function natureCollect() {
     if (!row || !centre || (row.nn && !redo)) continue;
     if (budget-- <= 0) break;
     const city = c.nameEn.replace(/\s*\(.*?\)\s*/g, " ").trim();
-    row.nn = await commonsNear({ an: c.nameAr, en: city }, centre, guide(c.slug), 8, SIGNATURE[c.slug] ?? []);
+    try {
+      row.nn = await commonsNear({ an: c.nameAr, en: city }, centre, guide(c.slug), 8, SIGNATURE[c.slug] ?? []);
+    } catch (e) {
+      // One city's error must not lose the rest of the run (30 Nov: 150 cities lost).
+      console.log(`${c.slug}: skipped (${(e as Error).message})`);
+      continue;
+    }
     writeFileSync(FILE, JSON.stringify(store));
     console.log(`${c.slug}: ${row.nn.length} nature`);
     if (row.nn.length) fresh.push(c.slug);
