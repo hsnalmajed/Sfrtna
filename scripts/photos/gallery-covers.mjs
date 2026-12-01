@@ -4,7 +4,7 @@
 // city cards were a blank navy tile because the hand-pick round covered the
 // first cities only and the automatic search (photos.yml) is off.
 //
-// Pexels photos only (no credit line needed on a card; Unsplash and others
+// Pexels photos (no credit line needed on a card; Unsplash and others
 // keep their credit in the gallery viewer). Views first («v»), up to three,
 // rotated weekly like the picks. pickedPhoto() still wins wherever a hand
 // pick exists, so a later pick replaces this with no change here.
@@ -41,5 +41,25 @@ for (const f of readdirSync(DIR).sort()) {
   const chosen = (keep.get(slug) ?? []).map((i) => pick[i - 1]).filter(Boolean);
   if (chosen.length) out[slug] = [...new Set(chosen)];
 }
+// Commons covers (owner 30 Nov): for the cities still without one, the photos
+// kept by eye in cover-commons-keep.txt, with their author for the card.
+const cand = JSON.parse(readFileSync("scripts/photos/cover-commons-candidates.json", "utf8"));
+let commons = 0;
+for (const line of readFileSync("scripts/photos/cover-commons-keep.txt", "utf8").split("\n")) {
+  const t = line.trim();
+  if (!t || t.startsWith("#")) continue;
+  const [slug, ...idx] = t.split(/\s+/);
+  if (out[slug] || picks[`city:${slug}`]) continue;
+  const chosen = idx
+    .filter((i) => /^\d+$/.test(i))
+    .map((i) => cand[slug]?.[Number(i) - 1])
+    .filter(Boolean)
+    .map((p) => ({ c: p.c, w: p.w, a: p.a }));
+  if (chosen.length) {
+    out[slug] = chosen;
+    commons++;
+  }
+}
+console.log(`${commons} of them from Commons`);
 writeFileSync("src/data/cityGalleryCovers.json", JSON.stringify(out, null, 0) + "\n");
 console.log(`${Object.keys(out).length} cities with a gallery cover`);

@@ -1,0 +1,7 @@
+# Commons card covers checked by eye (owner 30 Nov 2026: covers BY LOCATION
+# for the cities still blank, with «📷 author» on the card). Sheets: branch
+# cover-commons (photo-review.yml commons=true), candidates numbered 1–6 from
+# scripts/photos/cover-commons-candidates.json. «slug 3 1» = keep the 3rd and
+# 1st, in that order (≤3); «slug *» = none fit (looked at, nothing kept).
+# A kept photo is of the city itself (its sights, nature, streets): no
+# insides, no people in front, no maps/aerials/satellite, not another place.

@@ -10,6 +10,10 @@ on:
         description: "Sheets of the gallery card covers instead (→ branch cover-review)"
         type: boolean
         default: false
+      commons:
+        description: "Commons cover candidates of the blank cities (→ branch cover-commons)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,10 +30,10 @@ jobs:
           check-latest: true
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: npx --yes tsx@4 scripts/photos/contact-sheet.mts ${{ inputs.covers && '--covers' || '' }}
+      - run: npx --yes tsx@4 scripts/photos/contact-sheet.mts ${{ inputs.covers && '--covers' || '' }} ${{ inputs.commons && '--commons' || '' }}
       - name: Push the sheets
         env:
-          BRANCH: ${{ inputs.covers && 'cover-review' || 'photo-review' }}
+          BRANCH: ${{ inputs.commons && 'cover-commons' || inputs.covers && 'cover-review' || 'photo-review' }}
         run: |
           cd photo-review
           git init -q
