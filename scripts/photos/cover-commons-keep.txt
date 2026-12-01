@@ -222,3 +222,5 @@ maha-sarakham 4
 umluj 4 1 3
 belitung 6 4
 tanah-merah 4 5
+dalaman 1
+sitiawan 4
