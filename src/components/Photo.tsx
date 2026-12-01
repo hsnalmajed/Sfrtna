@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { splitCredit } from "@/lib/photoSizes";
 
 /**
  * A photo that quietly gives up.
@@ -54,6 +55,17 @@ export default function Photo({
   const [failed, setFailed] = useState(false);
 
   if (!src || failed) return <>{fallback}</>;
+  // A Commons card cover carries its author (photoSizes.ts withCredit): shown
+  // small in the top corner, where the cards keep no badge.
+  const { url: imgSrc, credit } = splitCredit(src);
+  const creditTag = credit ? (
+    <span
+      dir="ltr"
+      className="pointer-events-none absolute end-1 top-1 z-[1] max-w-[70%] truncate rounded bg-black/40 px-1 py-px text-[9px] font-semibold leading-tight text-white/85"
+    >
+      📷 {credit}
+    </span>
+  ) : null;
 
   // With `placeholder`, the card's own tile is drawn underneath and the
   // photo paints over it as it arrives — no blank rectangle, and no waiting
@@ -66,7 +78,7 @@ export default function Photo({
         <picture>
           <source media="(orientation: portrait)" srcSet={portraitSrcSet} sizes="100vw" />
           <img
-            src={src}
+            src={imgSrc}
             srcSet={srcSet}
             sizes={sizes}
             alt=""
@@ -80,7 +92,7 @@ export default function Photo({
       ) : (
       /* eslint-disable-next-line @next/next/no-img-element */
       <img
-        src={src}
+        src={imgSrc}
         srcSet={srcSet}
         sizes={sizes}
         alt=""
@@ -91,6 +103,7 @@ export default function Photo({
         onError={() => setFailed(true)}
       />
       )}
+      {creditTag}
     </>
   );
 }

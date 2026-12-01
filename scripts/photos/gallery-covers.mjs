@@ -53,7 +53,8 @@ for (const line of readFileSync("scripts/photos/cover-commons-keep.txt", "utf8")
   const chosen = idx
     .filter((i) => /^\d+$/.test(i))
     .map((i) => cand[slug]?.[Number(i) - 1])
-    .filter(Boolean)
+    // CC BY needs the author on the card: a file with no author named is not used.
+    .filter((p) => p && / · /.test(p.a) && !/^no machine-readable/i.test(p.a))
     .map((p) => ({ c: p.c, w: p.w, a: p.a }));
   if (chosen.length) {
     out[slug] = chosen;

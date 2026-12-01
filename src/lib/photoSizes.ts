@@ -25,3 +25,29 @@ export function cardSrcSet(src?: string): string | undefined {
   if (!src || !src.includes("images.pexels.com/") || !/[?&]w=\d+/.test(src)) return undefined;
   return WIDTHS.map((w) => `${src.replace(/([?&])w=\d+/, `$1w=${w}`)} ${w}w`).join(", ");
 }
+
+/**
+ * A card photo that must show its author (owner 30 Nov: Commons covers for
+ * the cities with no other photo, with a small «📷 author» on the card).
+ * The credit rides in the address's #fragment, which the browser never sends,
+ * so every list that passes card photos as plain strings (home, seasons,
+ * discover, map pins) carries it with no change; `Photo` draws it.
+ */
+const CREDIT = "#sfr-credit=";
+
+export function withCredit(url: string, credit: string): string {
+  return credit ? `${url}${CREDIT}${encodeURIComponent(credit)}` : url;
+}
+
+/** The address without the credit, and the credit (or ""). */
+export function splitCredit(src: string): { url: string; credit: string } {
+  const i = src.indexOf(CREDIT);
+  if (i < 0) return { url: src, credit: "" };
+  let credit = "";
+  try {
+    credit = decodeURIComponent(src.slice(i + CREDIT.length));
+  } catch {
+    /* a broken credit is dropped, the photo still shows */
+  }
+  return { url: src.slice(0, i), credit };
+}

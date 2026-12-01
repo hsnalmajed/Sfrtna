@@ -229,6 +229,8 @@ async function pexels(
 /** File names that are not a view: insides, worship, statues, flags, transport, people. */
 const BAD_TITLE =
   /(interior|inside|innen|indoor|altar|nave|ceiling|dome interior|mihrab|minbar|church|cathedral|chapel|mosque|masjid|cami|synagogue|museum|exhibit|statue|sculpture|bust|plaque|inscription|grave|tomb|cemetery|flag|metro|station|bus|train|tram|car |cars|airport|aircraft|portrait|people|crowd|map|logo|sign|night|iss\d|view of earth|space station|astronaut|bird|dove|insect|butterfly|moth|dragonfly|frog|lizard|gecko|snake|beetle|spider|fish|coral|flower|orchid|fungi|mushroom|specimen|fauna|flora|animalia|plantae|shark|elephant|loxodonta|giraffe|monkey|baboon|fruit|prickly pear|fig at|pomegranate|apple at|food|dish|road,|street sign|traffic)/;
+/** What still rules out a signature file (its subject may be a plant, a fruit, a crop). */
+const SIG_BAD = /(interior|inside|indoor|portrait|people|crowd|map|logo|night|food|dish|specimen|herbarium)/;
 /** Sights searched by name per city (one Pexels search each). */
 const SIGHTS = 12;
 /** Guide kinds that are not what a city is known for. */
@@ -348,7 +350,10 @@ async function commonsNear(
         if (!ii || ii.width < (isSig ? 1200 : 1600) || ii.width < ii.height * 1.2) continue;
         const cats = fold(ii.extmetadata?.Categories?.value ?? "");
         const q = cats.includes("featured pictures") ? 3 : cats.includes("quality images") ? 2 : cats.includes("valued images") ? 1 : 0;
-        if (BAD_TITLE.test(cats.replace(/quality images[^|]*|featured pictures[^|]*|valued images[^|]*/g, ""))) continue;
+        const cleanCats = cats.replace(/quality images[^|]*|featured pictures[^|]*|valued images[^|]*/g, "");
+        // The signature subject itself is often «flora»/«fruit» (al-ahsa's palms, 1 Dec: all 31 dropped):
+        // for those only the true misses (insides, people, maps) are refused.
+        if (isSig ? SIG_BAD.test(cleanCats) : BAD_TITLE.test(cleanCats)) continue;
         const nat = NATURE_CATS.test(cats + " " + fold(p.title));
         // Unrated files only when they are clearly a view; the eye check removes the rest.
         if (!isSig && !q && (!nat || ii.width < 2400)) continue;

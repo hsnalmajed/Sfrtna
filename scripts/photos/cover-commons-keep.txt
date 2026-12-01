@@ -5,3 +5,102 @@
 # 1st, in that order (≤3); «slug *» = none fit (looked at, nothing kept).
 # A kept photo is of the city itself (its sights, nature, streets): no
 # insides, no people in front, no maps/aerials/satellite, not another place.
+# 1 Dec 2026, sheets 1–9 (105 cities). Not listed = nothing fit yet (hail,
+# najran, dakhla, bandar-lampung, kuningan, blitar, buriram, dungun,
+# lahad-datu): refill with --redo after the nature run, then look again.
+nukualofa 2 4 6
+georgetown 2 4 5
+paramaribo 3 5 6
+al-ahsa 6 2
+sigiriya 6 5
+kuching 6 1 3
+shamakhi 1 5 3
+qusar 1
+heviz 1 4
+port-vila 6
+koror 5 2 1
+cesme 3 1
+mersin 2 6 1
+el-quseir 1
+imlil 2 3 4
+basel 2 3
+montreux 1 6 2
+linz 1 6
+mayrhofen 3 5 6
+bad-kleinkirchheim 1 6 5
+bad-gastein 5 6 1
+lech 1 4
+neustift-stubaital 2 4 1
+banyuwangi 1
+dieng 1 4
+pekanbaru 2 1
+balikpapan 1 2
+pangandaran 1
+cirebon 1 2 5
+garut 1 2
+banjarmasin 2 5 1
+jember 1
+bintan 2
+palangkaraya 3 1 2
+pontianak 3 2 4
+jepara 2
+banjarbaru 2 1
+bengkulu 3 2
+kupang 3
+palu 1
+madiun 1
+pekalongan 1
+raja-ampat 1
+karimunjawa 2
+pasuruan 1
+ende 1
+cilacap 2 1
+pematangsiantar 1
+hat-yai 6 3
+koh-lanta 2 3 5
+koh-chang 1
+chanthaburi 2 1
+prachuap-khiri-khan 1
+khao-lak 1
+pai 1 2
+phetchaburi 1 2 3
+chumphon 1 3
+lampang 1 2 4
+nakhon-pathom 3 6
+phitsanulok 1 5 2
+koh-phi-phi 1 3 5
+mae-hong-son 3 5 2
+koh-samet 1
+chiang-dao 1 2
+koh-lipe 1
+nakhon-phanom 1
+koh-kood 1
+prachinburi 2
+ranong 4 2 3
+phatthalung 2 3 4
+mae-sai 2 5 4
+lopburi 1 2
+nakhon-sawan 2
+phrae 1 3 4
+chaiyaphum 1
+kuantan 1
+kota-bharu 1 2
+alor-setar 1 3 2
+miri 1
+batu-pahat 1 2
+kuala-selangor 2
+muar 1 2
+banting 1 3 5
+kluang 1
+kangar 1 2
+chukai 1
+marang 1 3
+labuan 2 1
+perhentian 1 2
+kulim 1
+changlun 1
+kuala-kangsar 1 3
+bakuriani 4 6 2
+kobuleti 1 4
+teluk-intan 2 1
+sematan 2 1

@@ -1,5 +1,7 @@
 import PICKS from "@/data/photoPicks.json";
 import GALLERY_COVERS from "@/data/cityGalleryCovers.json";
+import { commonsUrl } from "@/lib/gallery";
+import { withCredit } from "@/lib/photoSizes";
 /**
  * Photographs from Pexels — the site's one source of pictures.
  *
@@ -293,10 +295,20 @@ export function pickedPhoto(key: string): PexelsPhoto | null {
 /**
  * A city with no hand pick: a photo from its own eye-checked gallery
  * (src/data/cityGalleryCovers.json, scripts/photos/gallery-covers.mjs), so
- * its card is not a blank tile. Pexels only; a later hand pick wins.
+ * its card is not a blank tile. A later hand pick wins.
+ *
+ * An entry is a Pexels address, or a Commons photo { c: "a/ab/File.jpg",
+ * w: file width, a: "author · licence" } (owner 30 Nov: Commons covers BY
+ * LOCATION for the cities Pexels had no photo of, with the author on the card).
  */
+type CoverEntry = string | { c: string; w: number; a: string };
+
 export function galleryCoverPhoto(slug: string): PexelsPhoto | null {
-  const list = (GALLERY_COVERS as Record<string, string[]>)[slug];
+  const list = (GALLERY_COVERS as Record<string, CoverEntry[]>)[slug];
   if (!list?.length) return null;
-  return fromStored(`city:${slug}`, list.map((o) => ({ o, n: "" })));
+  const week = Math.floor(Date.now() / (7 * 86_400_000));
+  const e = list[(week + spread(`city:${slug}`)) % list.length];
+  if (typeof e === "string") return toPhoto({ o: e, n: "" });
+  const at = (w: number) => withCredit(commonsUrl(e.c, w, e.w), e.a);
+  return { url: at(1920), url4k: at(1920), small: at(960), photographer: e.a, photographerUrl: "", pageUrl: "" };
 }
