@@ -285,11 +285,16 @@ no only), eye-check nature-sheets → nature-drop.txt; al-ahsa palms sheet.
 Safari sheet bar never folds (partner pages drew ✕/share under the clock),
 Apple rating card (RatePrompt in SceneDelegate: 4th visit ≥1 h apart, 3 days,
 once a version). Owner submits for review in App Store Connect.
-**2 Dec — flights «no flights» for a friend (DMM→JED):** iPhone app with
-tracking refused showed sites only → now live fares from /api/flight-fallback
-in FlightsOutside (ATT-safe, open outside); backup fetch retries once.
-**Scrapingdog = 403 «account limit»** (backup #1 dead) → SerpApi free
-allowance alone carries every backup/iOS search: owner decision on credit.
+**2 Dec — iPhone, tracking refused = FULL flight results LIVE:** results
+page renders FlightResultsGuide `noPartner` (our /api/flight-fallback fares,
+same tabs/filters/cards, no partner code; ios-clean-check passes; shots:
+`att-shots.yml` → branch att-shots). Gaps: one price per flight, «احجز»
+opens Google Flights (no commission). Sources: Scrapingdog 0 credits (owner
+asked their free-credit offer in chat), SerpApi free; **FlightAPI.io** =
+next source (Skyscanner-style data: several agencies per flight + links;
+2 credits/search, $49/mo 30k credits, free trial ~20–30 credits) → owner
+signs up, key as Runtime secret, then build. TP Flight Search API needs
+50k MAU (not yet). Duffel/Amadeus/Kiwi: unfit or closed.
 **Best months (owner 30 Nov):** city page + seasons page show «أفضل وقت» AND
 «ممتاز» months (EXCELLENT + VERY_GOOD), each month by name, 13px. Settled.
 
