@@ -78,14 +78,19 @@ export function useFallbackFares(
       locale,
       directOnly: String(directOnly),
     });
-    fetch(`/api/flight-fallback?${qs}`)
-      .then(async (r): Promise<FallbackAnswer | "none"> => {
-        if (r.status !== 200) return "none";
-        const a = (await r.json()) as FallbackAnswer;
-        return a.flights?.length ? a : "none";
-      })
-      .then((a) => live && setAnswer(a))
-      .catch(() => live && setAnswer("none"));
+    // One more try before «none» (owner 2 Dec: a friend got links only while
+    // the owner, beside him, got flights): a source can miss one answer.
+    const ask = (): Promise<FallbackAnswer | "none"> =>
+      fetch(`/api/flight-fallback?${qs}`)
+        .then(async (r): Promise<FallbackAnswer | "none"> => {
+          if (r.status !== 200) return "none";
+          const a = (await r.json()) as FallbackAnswer;
+          return a.flights?.length ? a : "none";
+        })
+        .catch((): "none" => "none");
+    ask()
+      .then((a) => (a !== "none" || !live ? a : new Promise<FallbackAnswer | "none">((ok) => setTimeout(() => ok(ask()), 2500))))
+      .then((a) => live && setAnswer(a));
     return () => {
       live = false;
     };
