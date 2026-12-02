@@ -1,24 +1,16 @@
-2026-11-30T21:47:25.114Z
+2026-12-02T06:07:51.230Z
 model: gemini-3.8-flash (then gemini-3.5-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-2.5-flash-lite, gemma-4-31b-it, gemma-4-26b-a4b-it); cities: 679
 gemini-3.8-flash: daily quota reached after 0 calls — switching to gemini-3.5-flash
+konya: batch failed — Error: generate: gave up
+konya: done (0 written so far, 0 calls)
+nakhon-pathom: batch failed — Error: generate: gave up
+nakhon-pathom: done (0 written so far, 0 calls)
+sukhothai: batch failed — Error: generate: gave up
+sukhothai: done (0 written so far, 0 calls)
+amphawa: batch failed — Error: generate: gave up
 gemini-3.5-flash: daily quota reached after 0 calls — switching to gemini-3.5-flash-lite
-konya: done (7 written so far, 1 calls)
-wildschoenau: done (8 written so far, 2 calls)
-padang: done (14 written so far, 3 calls)
-medan: done (16 written so far, 4 calls)
-nakhon-pathom: done (17 written so far, 6 calls)
-tetouan: done (47 written so far, 8 calls)
-sukhothai: done (48 written so far, 9 calls)
-phitsanulok: done (50 written so far, 10 calls)
-lopburi: done (50 written so far, 11 calls)
-amphawa: done (50 written so far, 13 calls)
-safranbolu: done (50 written so far, 14 calls)
-nakhon-nayok: done (52 written so far, 15 calls)
-lamphun: done (53 written so far, 16 calls)
-surat-thani: done (54 written so far, 17 calls)
-korat: done (59 written so far, 18 calls)
-chachoengsao: done (69 written so far, 20 calls)
-suphan-buri: done (69 written so far, 21 calls)
-rize: done (72 written so far, 22 calls)
-saraburi: done (72 written so far, 23 calls)
-all done; 72 places written in 23 calls
+amphawa: done (0 written so far, 1 calls)
+safranbolu: done (1 written so far, 2 calls)
+chachoengsao: done (1 written so far, 3 calls)
+suphan-buri: done (6 written so far, 4 calls)
+all done; 6 places written in 4 calls
