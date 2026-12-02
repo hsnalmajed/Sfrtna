@@ -20,7 +20,7 @@ const departDate = process.env.DEPART || "2026-12-17";
 const returnDate = process.env.RETURN ?? "2026-12-24";
 for (const r of routes) {
   const [origin, destination] = r.split("-");
-  const p = { origin, destination, departDate, adults: "2", children: "1", currency: "SAR", locale: "ar" };
+  const p = { origin, destination, departDate, adults: (process.env.PAX || "2,1").split(",")[0], children: (process.env.PAX || "2,1").split(",")[1] ?? "0", currency: "SAR", locale: "ar" };
   if (returnDate) p.returnDate = returnDate;
   if (process.env.PROBE) p.probe = process.env.PROBE;
   const res = await fetch(`${BASE}/api/flight-fallback?${new URLSearchParams(p)}`, { headers })

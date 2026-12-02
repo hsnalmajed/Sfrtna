@@ -16,6 +16,9 @@ on:
         description: "Return date YYYY-MM-DD (empty = one way)"
         type: string
         default: "2026-12-24"
+      pax:
+        description: "adults,children (default 2,1)"
+        default: "2,1"
       probe:
         description: "Probe instead of the normal check (sky = Skyscanner)"
         type: string
@@ -38,4 +41,5 @@ jobs:
           DEPART: ${{ inputs.depart }}
           RETURN: ${{ inputs.return }}
           PROBE: ${{ inputs.probe }}
+          PAX: ${{ inputs.pax }}
         run: node scripts/flight-source-check.mjs
