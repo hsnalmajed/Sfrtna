@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import type { AgodaCard } from "@/components/AgodaCatalog";
+import { normalizeSearch } from "@/lib/search";
 import { usePriceMode } from "@/lib/priceMode";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { HotelResult, HotelSearch } from "@/lib/providers/serpapi";
@@ -62,6 +64,41 @@ function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
 // when it is paid: only the first counts.
 const hasBreakfast = (h: HotelResult) => h.amenities.some((a) => /free breakfast/i.test(a));
 
+/** An Agoda hotel with Agoda's live rate, as one more card of the same list. */
+function fromAgoda(h: AgodaCard, nights: number): HotelResult | null {
+  if (h.perNight == null) return null;
+  return {
+    name: h.name,
+    nameAr: h.nameAr ?? undefined,
+    // Its page opens from this snapshot (rememberHotel) while every site's prices load.
+    token: `ag${h.id}`,
+    stars: h.stars ? Math.round(h.stars) : null,
+    // Same scale as Google's cards (out of 5): Agoda scores out of 10.
+    rating: h.rating ? Math.round((h.rating / 2) * 10) / 10 : null,
+    reviews: h.reviews || null,
+    perNight: h.perNight,
+    total: h.perNight * Math.max(1, nights),
+    offers: [{ source: "Agoda", perNight: null, total: null, perNightBeforeTax: Math.round(h.perNight), official: false, link: h.url }],
+    images: h.photo ? [{ thumb: h.photo, full: h.photo.replace("?s=400x300", "?s=1024x768") }] : [],
+    address: "",
+    amenities: h.breakfast ? ["Free breakfast"] : [],
+    description: "",
+    locationRating: null,
+    checkInTime: "",
+    checkOutTime: "",
+    lat: h.lat || null,
+    lng: h.lng || null,
+    agodaId: h.id,
+    beforeTax: true,
+  } as HotelResult;
+}
+const searchWords = (q: string) => {
+  const skip = new Set(["فندق", "hotel", "هوتيل", "the"].map((w) => normalizeSearch(w)));
+  const all = normalizeSearch(q).split(" ").filter(Boolean);
+  const named = all.filter((w) => !skip.has(w));
+  return named.length ? named : all;
+};
+
 export default function HotelList({
   cityQuery,
   citySlug,
@@ -73,18 +110,22 @@ export default function HotelList({
   c,
   onUnavailable,
   pinned,
-  pinnedFallback = true,
   onShown,
+  agoda,
 }: {
+  /**
+   * Agoda's whole city with live rates (useAgodaCity): every priced hotel the
+   * list above lacks joins the SAME list, one card style, sorted together
+   * (owner 3 Dec: one list, every hotel, its cheapest price).
+   */
+  agoda?: { cards: AgodaCard[]; done: boolean; asked: number; total: number };
   /** The Agoda ids of the hotels this list holds (the list under it skips them). */
   onShown?: (ids: number[]) => void;
   /**
    * The hotel the traveller searched for by name (Booking): shown first and
    * framed apart, the others measured from it.
    */
-  pinned?: { name: string; label: string; token?: string | null; href: string };
-  /** The «no price yet» card when Google's list lacks the searched hotel (off when Agoda has it). */
-  pinnedFallback?: boolean;
+  pinned?: { name: string; label: string; token?: string | null; href: string; priceQuery?: string };
   /** What Google is asked: "Istanbul, Türkiye". */
   cityQuery: string;
   citySlug?: string;
@@ -110,7 +151,8 @@ export default function HotelList({
       p.set("open", "1");
       p.set("hotel", h.name);
       if (c.locale === "ar" && h.nameAr) p.set("label", h.nameAr);
-      if (h.token) p.set("token", h.token);
+      if (h.token && !h.beforeTax) p.set("token", h.token);
+      if (h.beforeTax && h.agodaId) p.set("ag", String(h.agodaId));
       p.set("hotelArea", cityQuery);
       p.set("areaLabel", cityName);
       if (citySlug) p.set("hcity", citySlug);
@@ -122,7 +164,17 @@ export default function HotelList({
   const { t, locale } = c;
   const hp = useDictionary().hotelPrefs;
   type Sort = "best" | "cheapest" | "expensive" | "rating" | "stars" | "reviews" | "near";
-  const [sort, setSort] = useState<Sort>(prefs.nearTo ? "near" : "best");
+  // Cheapest first (owner 3 Dec), unless the traveller chose a place to be near.
+  const [sort, setSort] = useState<Sort>(prefs.nearTo ? "near" : "cheapest");
+  // Cards drawn so far: more as the traveller scrolls (no wall of hundreds at once).
+  const [limit, setLimit] = useState(30);
+  const [tail, setTail] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!tail) return;
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setLimit((n) => n + 30), { rootMargin: "1200px 0px" });
+    io.observe(tail);
+    return () => io.disconnect();
+  }, [tail, limit]);
   // Booking-style: the price for the whole stay, or a night.
   // Night or whole stay: chosen once at the top of the page (priceMode.ts).
   const perNight = usePriceMode() === "night";
@@ -207,6 +259,41 @@ export default function HotelList({
     onShown?.(heldIds);
   }, [heldIds, onShown]);
 
+  // The searched hotel when the city's list lacks it (Google names Lafif
+  // Al-Khaldia «LVIV Hotel 7»): its own prices on every site — the same
+  // answer its page uses — so its card shows the cheapest price. No price
+  // anywhere → no card (owner 3 Dec: a price or nothing, never «no price yet»).
+  const listHasPin = useMemo(() => {
+    if (!pinned || !result || result.kind !== "list") return false;
+    const n = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    return [...result.hotels, ...extra.hotels].some((h) => (pinned.token && h.token === pinned.token) || n(h.name) === n(pinned.name));
+  }, [pinned, result, extra.hotels]);
+  const pinUrl = useMemo(() => {
+    if (!pinned || !result || listHasPin) return "";
+    const q = (pinned.priceQuery || pinned.name).slice(0, 120);
+    const p = new URLSearchParams({ checkIn: c.checkIn, checkOut: c.checkOut, adults: String(c.adults), q });
+    if (pinned.token) p.set("token", pinned.token);
+    else p.set("one", "1");
+    if (c.childrenAges.length) p.set("childrenAges", c.childrenAges.join(","));
+    if (locale === "ar") p.set("lang", "ar");
+    return `/api/hotel-prices?${p.toString()}`;
+  }, [pinned, result, listHasPin, c.checkIn, c.checkOut, c.adults, c.childrenAges, locale]);
+  const [pinOwn, setPinOwn] = useState<{ url: string; hotel: HotelResult | null } | null>(null);
+  useEffect(() => {
+    if (!pinUrl) return;
+    let live = true;
+    fetch(pinUrl)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b: { result?: HotelSearch | null } | null) => {
+        const h = b?.result?.hotels?.[0] ?? null;
+        if (live) setPinOwn({ url: pinUrl, hotel: h && (h.total || h.perNight) ? h : null });
+      })
+      .catch(() => live && setPinOwn({ url: pinUrl, hotel: null }));
+    return () => {
+      live = false;
+    };
+  }, [pinUrl]);
+
   const nextToken = extra.hotels.length ? extra.next : result?.nextPage ?? null;
   const loadMore = () => {
     if (!nextToken || extra.busy) return;
@@ -245,14 +332,32 @@ export default function HotelList({
   const norm = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const isPinned = (h: HotelResult) =>
     Boolean(pinned) && ((pinned?.token && h.token === pinned.token) || norm(h.name) === norm(pinned?.name ?? ""));
-  const pinHotel = pinned ? [...result.hotels, ...extra.hotels].find(isPinned) : undefined;
+  // Agoda's priced hotels that Google's list lacks: the same list, same cards.
+  const held = new Set(heldIds);
+  const agodaHotels = (agoda?.cards ?? [])
+    .filter((a) => !held.has(a.id))
+    .map((a) => fromAgoda(a, c.nights))
+    .filter((h): h is HotelResult => h !== null);
+  const pinWords = pinned ? searchWords(pinned.label || pinned.name) : [];
+  const agodaIsPin = (h: HotelResult) =>
+    pinWords.length > 0 && pinWords.every((w) => `${normalizeSearch(h.name)} ${normalizeSearch(h.nameAr ?? "")}`.includes(w));
+  const own = pinOwn?.url === pinUrl ? pinOwn.hotel : null;
+  const pinHotel = pinned
+    ? [...result.hotels, ...extra.hotels].find(isPinned) ??
+      (own ? { ...own, token: own.token ?? pinned.token ?? null } : undefined) ??
+      agodaHotels.find(agodaIsPin)
+    : undefined;
+  // One card for the searched hotel: its Agoda twin is not listed again.
+  const pinAgoda = pinHotel?.agodaId ?? null;
+  const pinKey = pinHotel ? pinHotel.token || pinHotel.name : "";
   const pinAt = pinHotel?.lat != null && pinHotel.lng != null ? { lat: pinHotel.lat, lon: pinHotel.lng } : undefined;
   const centre = prefs.nearTo ? { lat: prefs.nearTo.y, lon: prefs.nearTo.x } : pinAt ?? (citySlug ? CITY_COORDS[citySlug] : undefined);
   const fromName = prefs.nearTo?.n ?? (pinAt && pinHotel ? (locale === "ar" && pinHotel.nameAr) || pinHotel.name : null);
   const seen = new Set<string>();
-  let hotels = [...result.hotels, ...extra.hotels].filter((h) => {
+  let hotels = [...result.hotels, ...extra.hotels, ...agodaHotels].filter((h) => {
     const key = h.token || h.name;
     if (!h.name || !(h.total || h.perNight) || seen.has(key)) return false;
+    if (pinHotel && (key === pinKey || (h.beforeTax && (h.agodaId === pinAgoda || agodaIsPin(h))))) return false;
     seen.add(key);
     return true;
   });
@@ -578,7 +683,7 @@ export default function HotelList({
           <b className="text-navy-950">
             {t.bkFound
               .replace("{city}", cityName)
-              .replace("{count}", (activeCount(facets) ? hotels.length : result?.total || hotels.length).toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US"))}
+              .replace("{count}", (activeCount(facets) || agodaHotels.length ? hotels.length + (pinHotel ? 1 : 0) : result?.total || hotels.length).toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US"))}
           </b>
         </p>
         <div className="ms-auto hidden lg:block">
@@ -595,21 +700,15 @@ export default function HotelList({
       {quickRow}
       {chips}
       {note && <p className="text-sm font-semibold text-navy-700">{note}</p>}
-      {pinned && !pinHotel && pinnedFallback && (
-        <article aria-label={t.bkSearched} className="rounded-2xl bg-navy-50 p-4 ring-2 ring-navy-500">
-          <p className="text-[11px] font-extrabold text-navy-600">{t.bkSearched}</p>
-          <h3 className="mt-0.5 font-display text-lg font-extrabold text-navy-950">
-            <bdi>{pinned.label}</bdi>
-          </h3>
-          <p className="mt-1 text-xs text-navy-600">{t.bkNoPriceYet}</p>
-          <a href={pinned.href} className="mt-3 inline-flex min-h-10 items-center rounded-lg bg-sun-500 px-4 text-sm font-extrabold text-white hover:bg-sun-600">
-            {t.bkSeePrices}
-          </a>
-        </article>
+      {agoda && !agoda.done && (
+        <p className="flex items-center gap-2 text-xs font-semibold text-navy-600" aria-live="polite">
+          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-navy-200 border-t-sun-500" aria-hidden="true" />
+          {t.listMoreLoading.replace("{d}", agoda.asked.toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US")).replace("{n}", agoda.total.toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US"))}
+        </p>
       )}
-      {(pinHotel ? [pinHotel, ...hotels.filter((h) => !isPinned(h))] : hotels).map((h) => {
+      {(pinHotel ? [pinHotel, ...hotels] : hotels).slice(0, limit).map((h) => {
         const d = centre && h.lat != null && h.lng != null ? km(centre, { lat: h.lat, lon: h.lng }) : null;
-        const own = pinHotel ? isPinned(h) : false;
+        const own = pinHotel ? h === pinHotel : false;
         return (
           <HotelCard
             key={h.token || h.name}
@@ -624,7 +723,14 @@ export default function HotelList({
           />
         );
       })}
-      {nextToken && !extra.ended && (
+      {hotels.length + (pinHotel ? 1 : 0) > limit && (
+        <div ref={setTail} className="flex justify-center">
+          <button type="button" onClick={() => setLimit((n) => n + 150)} className="min-h-11 rounded-xl bg-white px-5 text-sm font-extrabold text-navy-900 ring-1 ring-mist-200 hover:ring-navy-300">
+            {t.moreHotels.replace("{count}", String(Math.min(limit, hotels.length)))}
+          </button>
+        </div>
+      )}
+      {hotels.length + (pinHotel ? 1 : 0) <= limit && nextToken && !extra.ended && (
         <button
           type="button"
           onClick={loadMore}
@@ -767,7 +873,7 @@ function HotelCard({
                 <p className="text-[11.5px] text-navy-500">{nightly ? t.lowestNight : stayLine}</p>
                 <p className="font-display text-xl font-black leading-tight text-navy-950 sm:text-2xl">{money(shownPrice, locale)}</p>
                 <p className="text-[11px] text-navy-500">
-                  {t.bkTaxes}
+                  {hotel.beforeTax ? t.bkBeforeTax : t.bkTaxes}
                   {sites > 1 ? ` · ${t.bkCheapestOf.replace("{sites}", sitesText)}` : ""}
                 </p>
                 {c.budget > 0 && total != null && (
@@ -776,8 +882,6 @@ function HotelCard({
                   </p>
                 )}
               </div>
-            ) : pinned ? (
-              <p className="mt-2 text-xs font-semibold text-navy-600">{t.bkNoPriceYet}</p>
             ) : null}
             <a
               href={href}

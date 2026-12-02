@@ -12,7 +12,7 @@ import Icon from "@/components/ui/Icon";
 import HotelPrices from "@/components/HotelPrices";
 import Stay22HotelMap from "@/components/Stay22HotelMap";
 import HotelList from "@/components/HotelList";
-import AgodaCatalog from "@/components/AgodaCatalog";
+import AgodaCatalog, { useAgodaForList } from "@/components/AgodaCatalog";
 import { setPriceMode, usePriceMode } from "@/lib/priceMode";
 import { findHotelCity, hotelCityPlace } from "@/components/HotelCityInput";
 import NextStepTabs, { markStep, tripCityFrom } from "@/components/NextStepTabs";
@@ -134,6 +134,23 @@ function HotelResultsContent() {
     }),
     [checkIn, checkOut, adults, childrenAges, share, rooms, nights, locale, t, budget]
   );
+  // Agoda's whole city with live rates: its priced hotels join the main list
+  // (one list, one card, sorted together — owner 3 Dec).
+  const agodaSlug = hotelListFirst ? (hcity ?? findHotelCity(hotelArea)?.slug) : mode !== "known" ? findHotelCity(query)?.slug : undefined;
+  const agodaCid = !agodaSlug && mode !== "known" && agodaCityId > 0 ? agodaCityId : undefined;
+  const nightsN = complete ? nightsBetween(checkIn, checkOut) : 0;
+  const agodaForList = useAgodaForList({
+    citySlug: agodaSlug,
+    agodaCityId: agodaCid,
+    checkIn,
+    checkOut,
+    adults: share.adults,
+    childrenAges: share.childrenAges,
+    rooms,
+    off: !complete || (mode === "known" && !hotelListFirst),
+    minStars: hotelListFirst ? 0 : minStars,
+    maxPerNight: !hotelListFirst && budget > 0 && nightsN > 0 ? budget / nightsN / rooms : 0,
+  });
   // Arabic counts nights like any noun: ليلة واحدة · ليلتان · 3–10 ليالٍ · 11+ ليلة.
   const nightsText =
     nights === 1
@@ -325,10 +342,11 @@ function HotelResultsContent() {
                     c={listCommon}
                     onUnavailable={onListDown}
                     onShown={onShown}
-                    pinned={{ name: query, label: label || query, token, href: pinnedHref }}
+                    agoda={agodaForList}
+                    pinned={{ name: query, label: label || query, token, href: pinnedHref, priceQuery: hotelArea ? `${query} ${hotelArea}` : query }}
                   />
                 )}
-                {findHotelCity(hotelArea) && (
+                {listDown && findHotelCity(hotelArea) && (
                   <AgodaCatalog
                     citySlug={hcity ?? findHotelCity(hotelArea)!.slug}
                     cityName={areaLabel || hotelArea}
@@ -402,10 +420,11 @@ function HotelResultsContent() {
                       c={listCommon}
                       onUnavailable={onListDown}
                       onShown={onShown}
+                      agoda={agodaForList}
                     />
                   </div>
                 )}
-                {(findHotelCity(query)?.slug || agodaCityId > 0) && (
+                {listDown && (findHotelCity(query)?.slug || agodaCityId > 0) && (
                   <AgodaCatalog
                     citySlug={findHotelCity(query)?.slug}
                     agodaCityId={findHotelCity(query) ? undefined : agodaCityId}

@@ -239,6 +239,8 @@ export interface HotelResult {
   dealPct?: number | null;
   /** The hotel's Agoda id (added by the route from our Agoda index), when matched. */
   agodaId?: number | null;
+  /** Priced by Agoda alone: per night BEFORE taxes and fees (labelled so). */
+  beforeTax?: boolean;
 }
 
 export interface HotelRoom {

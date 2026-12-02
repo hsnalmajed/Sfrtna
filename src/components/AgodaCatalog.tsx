@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDictionary } from "@/lib/dict/context";
 import ScrollRow from "@/components/ui/ScrollRow";
 import { usePriceMode } from "@/lib/priceMode";
@@ -22,7 +22,7 @@ import type { HotelResult } from "@/lib/providers/serpapi";
  * page 20+ behind hundreds of unpriced ones.
  */
 
-interface AgodaCard {
+export interface AgodaCard {
   id: number;
   name: string;
   nameAr: string | null;
@@ -55,6 +55,7 @@ type Swept = [number, string, number, number, number, string, number, number, nu
 const fmt = (n: number, locale: "ar" | "en") => `⁨${Math.round(n).toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US")} SAR⁩`;
 const popular = (h: { rating: number | null; reviews: number }) => (h.reviews > 0 ? (h.rating || 6) * Math.log10(h.reviews + 1) : 0);
 const PART = 150;
+const NO_SWEEP: { base: string; hotels: Swept[]; done: boolean } = { base: "", hotels: [], done: false };
 const STEP = 40;
 const GENERIC = new Set(["فندق", "hotel", "هوتيل", "the"].map((w) => normalizeSearch(w)));
 const words = (q: string) => {
@@ -111,26 +112,19 @@ export default function AgodaCatalog({
   const [sort, setSort] = useState<"price" | "popular" | "rating" | "stars" | "near">("price");
   // 0 = the city itself; else everything within that many km (countryside, resorts).
   const [radius, setRadius] = useState(0);
-  const [limit, setLimit] = useState(STEP);
 
-  const base = useMemo(() => {
-    const p = new URLSearchParams({ checkIn, checkOut, adults: String(adults), rooms: String(rooms), all: "1" });
-    if (citySlug) p.set("city", citySlug);
-    else if (agodaCityId) p.set("cid", String(agodaCityId));
-    if (radius) p.set("radius", String(radius));
-    if (childrenAges.length) p.set("childrenAges", childrenAges.join(","));
-    return `/api/agoda-hotels?${p.toString()}`;
-  }, [citySlug, agodaCityId, checkIn, checkOut, adults, rooms, childrenAges, radius]);
-
-  const [list, setList] = useState<{ base: string; all: AllAnswer | null; gone: boolean } | null>(null);
-  const [rates, setRates] = useState<{ base: string; got: Map<number, Rate>; asked: number; done: boolean; ok: boolean }>({
-    base: "",
-    got: new Map(),
-    asked: 0,
-    done: false,
-    ok: true,
-  });
-  const [swept, setSwept] = useState<{ base: string; hotels: Swept[]; done: boolean }>({ base: "", hotels: [], done: false });
+  const { base, all, r, swept, gone } = useAgodaCity({ citySlug, agodaCityId, checkIn, checkOut, adults, childrenAges, rooms, radius, onFirstPage });
+  // Cards drawn so far, per search (a new city/date starts again at STEP).
+  const [lim, setLim] = useState<{ base: string; n: number }>({ base: "", n: STEP });
+  const limit = lim.base === base ? lim.n : STEP;
+  const setLimit = useCallback(
+    (f: number | ((n: number) => number)) =>
+      setLim((l) => {
+        const cur = l.base === base ? l.n : STEP;
+        return { base, n: typeof f === "function" ? f(cur) : f };
+      }),
+    [base],
+  );
 
   // Debounced name search (on the list we hold: no new request).
   useEffect(() => {
@@ -138,152 +132,18 @@ export default function AgodaCatalog({
     return () => clearTimeout(id);
   }, [typed]);
 
-  // The whole list, then every hotel's rate, most reviewed first.
-  const onDone = useRef(onFirstPage);
-  useEffect(() => {
-    onDone.current = onFirstPage;
-  }, [onFirstPage]);
-  useEffect(() => {
-    let live = true;
-    void (async () => {
-      const b = (await fetch(base)
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null)) as { result?: AllAnswer | null } | null;
-      if (!live) return;
-      const all = b?.result ?? null;
-      setList({ base, all, gone: !all });
-      // Agoda's own city search, side by side: every hotel it sells for these
-      // dates, those missing from our copy of its file included.
-      setSwept({ base, hotels: [], done: false });
-      const sq = new URLSearchParams({ checkIn, checkOut, adults: String(adults) });
-      if (citySlug) sq.set("city", citySlug);
-      else if (agodaCityId) sq.set("cid", String(agodaCityId));
-      if (childrenAges.length) sq.set("childrenAges", childrenAges.join(","));
-      const sweep =
-        radius > 0
-          ? Promise.resolve()
-          : fetch(`/api/agoda-sweep?${sq.toString()}`)
-              .then((r) => (r.ok ? r.json() : null))
-              .catch(() => null)
-              .then((j: { hotels?: Swept[] } | null) => {
-                if (live) setSwept({ base, hotels: j?.hotels ?? [], done: true });
-              });
-      setLimit(STEP);
-      if (!all) {
-        onDone.current?.(false);
-        return;
-      }
-      const ids = [...all.rows].sort((a, c) => popular({ rating: c[4], reviews: c[5] }) - popular({ rating: a[4], reviews: a[5] })).map((r) => r[0]);
-      const parts: number[][] = [];
-      for (let i = 0; i < ids.length; i += PART) parts.push(ids.slice(i, i + PART));
-      const got = new Map<number, Rate>();
-      let asked = 0;
-      let ok = false;
-      setRates({ base, got, asked: 0, done: !parts.length, ok: true });
-      const q = new URLSearchParams({ checkIn, checkOut, adults: String(adults) });
-      if (childrenAges.length) q.set("childrenAges", childrenAges.join(","));
-      const ask = async (part: number[]) => {
-        for (let attempt = 0; attempt < 3 && live; attempt++) {
-          const r = await fetch(`/api/agoda-rates?${q.toString()}&ids=${part.join(",")}`).catch(() => null);
-          if (r?.status === 429) {
-            await new Promise((res) => setTimeout(res, 4000));
-            continue;
-          }
-          const j = (r?.ok ? await r.json().catch(() => null) : null) as { ok: boolean; rates: Rate[] } | null;
-          if (j) {
-            ok ||= j.ok;
-            for (const x of j.rates) got.set(x[0], x);
-            return;
-          }
-        }
-      };
-      let next = 0;
-      const worker = async () => {
-        while (live && next < parts.length) {
-          const part = parts[next++];
-          await ask(part);
-          asked += part.length;
-          if (live) setRates({ base, got: new Map(got), asked, done: false, ok: true });
-        }
-      };
-      await Promise.all(Array.from({ length: Math.min(4, parts.length) }, worker));
-      await sweep;
-      if (!live) return;
-      setRates({ base, got: new Map(got), asked: ids.length, done: true, ok });
-      setSwept((s) => (s.base === base ? { ...s, done: true } : s));
-      onDone.current?.(got.size > 0);
-    })();
-    return () => {
-      live = false;
-    };
-    // childrenAges/adults/dates are inside `base`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [base]);
 
   const mode = usePriceMode();
-  const current = list?.base === base ? list : null;
-  const r = rates.base === base ? rates : null;
-  const all = current?.all ?? null;
 
   const cards = useMemo(() => {
-    if (!all) return [] as AgodaCard[];
-    const got = r?.got ?? new Map<number, Rate>();
-    const sw = new Map((swept.base === base ? swept.hotels : []).map((h) => [h[0], h]));
     const ws = query ? words(query) : [];
-    const out: AgodaCard[] = [];
-    for (const x of all.rows) {
-      if (exclude?.has(x[0])) continue;
-      if (minStars && !(x[3] >= minStars)) continue;
-      if (ws.length) {
-        const hay = `${normalizeSearch(x[1])} ${normalizeSearch(x[2])}`;
-        if (!ws.every((w) => hay.includes(w))) continue;
-      }
-      const s = sw.get(x[0]);
-      sw.delete(x[0]);
-      const rate: Rate | undefined = got.get(x[0]) ?? (s ? [s[0], s[6], s[7], s[8], ""] : undefined);
-      out.push({
-        id: x[0],
-        name: x[1],
-        nameAr: x[2] || null,
-        stars: x[3] || null,
-        rating: x[4] || null,
-        reviews: x[5] || 0,
-        lat: x[6],
-        lng: x[7],
-        photo: x[8] ? `${all.photoBase}${x[8]}?s=400x300` : "",
-        type: x[9],
-        km: x[10],
-        perNight: rate ? rate[1] : null,
-        crossedOut: rate && rate[2] ? rate[2] : null,
-        breakfast: rate ? rate[3] === 1 : false,
-        room: rate?.[4] || null,
-        url: `/api/go/agoda?landing=${encodeURIComponent(all.landing.replace("hid=0", `hid=${x[0]}`))}`,
-      });
-    }
-    // Hotels Agoda sells that our copy of its file lacks.
-    for (const h of sw.values()) {
-      if (exclude?.has(h[0])) continue;
-      if (minStars && !(h[2] >= minStars)) continue;
-      if (ws.length && !ws.every((w) => normalizeSearch(h[1]).includes(w))) continue;
-      out.push({
-        id: h[0],
-        name: h[1],
-        nameAr: null,
-        stars: h[2] || null,
-        rating: h[3] || null,
-        reviews: h[4] || 0,
-        lat: 0,
-        lng: 0,
-        photo: h[5],
-        type: "",
-        km: null,
-        perNight: h[6],
-        crossedOut: h[7] || null,
-        breakfast: h[8] === 1,
-        room: null,
-        url: `/api/go/agoda?landing=${encodeURIComponent(all.landing.replace("hid=0", `hid=${h[0]}`))}`,
-      });
-    }
+    const out = agodaCityCards(all, r?.got, swept.hotels).filter((h) => {
+      if (exclude?.has(h.id)) return false;
+      if (minStars && !((h.stars ?? 0) >= minStars)) return false;
+      if (!ws.length) return true;
+      const hay = `${normalizeSearch(h.name)} ${normalizeSearch(h.nameAr ?? "")}`;
+      return ws.every((w) => hay.includes(w));
+    });
     const pin = pinName ? words(pinName) : [];
     const pinned = (h: AgodaCard) => {
       if (!pin.length) return 0;
@@ -301,7 +161,7 @@ export default function AgodaCatalog({
     // The searched hotel first; then hotels with a price; a hotel with no
     // room for these dates last, never dropped.
     return out.sort((a, b) => pinned(b) - pinned(a) || priced(b) - priced(a) || by[sort](a, b));
-  }, [all, r, swept, base, query, minStars, exclude, pinName, sort]);
+  }, [all, r, swept, query, minStars, exclude, pinName, sort]);
 
   // Draw more cards as the traveller nears the end (nothing hidden behind a
   // button). A state ref: the marker appears only once every price is in.
@@ -311,9 +171,9 @@ export default function AgodaCatalog({
     const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setLimit((n) => n + STEP), { rootMargin: "1200px 0px" });
     io.observe(tail);
     return () => io.disconnect();
-  }, [tail, limit]);
+  }, [tail, limit, setLimit]);
 
-  if (current?.gone) return null;
+  if (gone) return null;
   const done = r?.done ?? false;
   const nf = locale === "ar" ? "ar-SA-u-nu-latn" : "en-US";
   const pricedCount = cards.filter((h) => h.perNight != null).length;
@@ -403,6 +263,218 @@ export default function AgodaCatalog({
       )}
     </section>
   );
+}
+
+
+/**
+ * Agoda's whole city for these dates: every hotel (our copy of Agoda's file),
+ * Agoda's live rate for EVERY one (150 a call, most reviewed first), and
+ * Agoda's own city search (hotels the file lacks). Shared by the merged hotel
+ * list (HotelList) and AgodaCatalog.
+ */
+export function useAgodaCity({
+  citySlug,
+  agodaCityId,
+  checkIn,
+  checkOut,
+  adults,
+  childrenAges,
+  rooms,
+  radius = 0,
+  onFirstPage,
+  off = false,
+}: {
+  citySlug?: string;
+  agodaCityId?: number;
+  checkIn: string;
+  checkOut: string;
+  adults: number;
+  childrenAges: number[];
+  rooms: number;
+  radius?: number;
+  onFirstPage?: (priced: boolean) => void;
+  /** Ask nothing (no city to ask for). */
+  off?: boolean;
+}) {
+  const base = useMemo(() => {
+    if (off || (!citySlug && !agodaCityId)) return "";
+    const p = new URLSearchParams({ checkIn, checkOut, adults: String(adults), rooms: String(rooms), all: "1" });
+    if (citySlug) p.set("city", citySlug);
+    else if (agodaCityId) p.set("cid", String(agodaCityId));
+    if (radius) p.set("radius", String(radius));
+    if (childrenAges.length) p.set("childrenAges", childrenAges.join(","));
+    return `/api/agoda-hotels?${p.toString()}`;
+  }, [off, citySlug, agodaCityId, checkIn, checkOut, adults, rooms, childrenAges, radius]);
+
+  const [list, setList] = useState<{ base: string; all: AllAnswer | null; gone: boolean } | null>(null);
+  const [rates, setRates] = useState<{ base: string; got: Map<number, Rate>; asked: number; done: boolean; ok: boolean }>({
+    base: "",
+    got: new Map(),
+    asked: 0,
+    done: false,
+    ok: true,
+  });
+  const [swept, setSwept] = useState<{ base: string; hotels: Swept[]; done: boolean }>({ base: "", hotels: [], done: false });
+
+  // The whole list, then every hotel's rate, most reviewed first.
+  const onDone = useRef(onFirstPage);
+  useEffect(() => {
+    onDone.current = onFirstPage;
+  }, [onFirstPage]);
+  useEffect(() => {
+    let live = true;
+    if (!base) return;
+    void (async () => {
+      const b = (await fetch(base)
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)) as { result?: AllAnswer | null } | null;
+      if (!live) return;
+      const all = b?.result ?? null;
+      setList({ base, all, gone: !all });
+      // Agoda's own city search, side by side: every hotel it sells for these
+      // dates, those missing from our copy of its file included.
+      setSwept({ base, hotels: [], done: false });
+      const sq = new URLSearchParams({ checkIn, checkOut, adults: String(adults) });
+      if (citySlug) sq.set("city", citySlug);
+      else if (agodaCityId) sq.set("cid", String(agodaCityId));
+      if (childrenAges.length) sq.set("childrenAges", childrenAges.join(","));
+      const sweep =
+        radius > 0
+          ? Promise.resolve()
+          : fetch(`/api/agoda-sweep?${sq.toString()}`)
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null)
+              .then((j: { hotels?: Swept[] } | null) => {
+                if (live) setSwept({ base, hotels: j?.hotels ?? [], done: true });
+              });
+      if (!all) {
+        onDone.current?.(false);
+        return;
+      }
+      const ids = [...all.rows].sort((a, c) => popular({ rating: c[4], reviews: c[5] }) - popular({ rating: a[4], reviews: a[5] })).map((r) => r[0]);
+      const parts: number[][] = [];
+      for (let i = 0; i < ids.length; i += PART) parts.push(ids.slice(i, i + PART));
+      const got = new Map<number, Rate>();
+      let asked = 0;
+      let ok = false;
+      setRates({ base, got, asked: 0, done: !parts.length, ok: true });
+      const q = new URLSearchParams({ checkIn, checkOut, adults: String(adults) });
+      if (childrenAges.length) q.set("childrenAges", childrenAges.join(","));
+      const ask = async (part: number[]) => {
+        for (let attempt = 0; attempt < 3 && live; attempt++) {
+          const r = await fetch(`/api/agoda-rates?${q.toString()}&ids=${part.join(",")}`).catch(() => null);
+          if (r?.status === 429) {
+            await new Promise((res) => setTimeout(res, 4000));
+            continue;
+          }
+          const j = (r?.ok ? await r.json().catch(() => null) : null) as { ok: boolean; rates: Rate[] } | null;
+          if (j) {
+            ok ||= j.ok;
+            for (const x of j.rates) got.set(x[0], x);
+            return;
+          }
+        }
+      };
+      let next = 0;
+      const worker = async () => {
+        while (live && next < parts.length) {
+          const part = parts[next++];
+          await ask(part);
+          asked += part.length;
+          if (live) setRates({ base, got: new Map(got), asked, done: false, ok: true });
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(4, parts.length) }, worker));
+      await sweep;
+      if (!live) return;
+      setRates({ base, got: new Map(got), asked: ids.length, done: true, ok });
+      setSwept((s) => (s.base === base ? { ...s, done: true } : s));
+      onDone.current?.(got.size > 0);
+    })();
+    return () => {
+      live = false;
+    };
+    // childrenAges/adults/dates are inside `base`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [base]);
+  const current = list?.base === base ? list : null;
+  const r = rates.base === base ? rates : null;
+  return {
+    base,
+    all: current?.all ?? null,
+    r,
+    swept: swept.base === base ? swept : NO_SWEEP,
+    gone: current?.gone ?? false,
+    done: r?.done ?? false,
+  };
+}
+
+/** The city's Agoda hotels that have a live rate, for the main list (HotelList `agoda`). */
+export function useAgodaForList(
+  opts: Parameters<typeof useAgodaCity>[0] & { minStars?: number; maxPerNight?: number },
+): { cards: AgodaCard[]; done: boolean; asked: number; total: number } {
+  const { minStars = 0, maxPerNight = 0, ...rest } = opts;
+  const { all, r, swept, base, gone, done } = useAgodaCity(rest);
+  const hotels = swept.hotels;
+  const cards = useMemo(
+    () =>
+      agodaCityCards(all, r?.got, hotels).filter(
+        (h) => h.perNight != null && (!minStars || (h.stars ?? 0) >= minStars) && (!maxPerNight || h.perNight <= maxPerNight),
+      ),
+    [all, r, hotels, minStars, maxPerNight],
+  );
+  return { cards, done: !base || gone || done, asked: r?.asked ?? 0, total: all?.rows.length ?? 0 };
+}
+
+/** Every Agoda hotel of the city as cards (rate from the hotel-id ask, else Agoda's city search). */
+export function agodaCityCards(all: AllAnswer | null, got: Map<number, Rate> | undefined, swept: Swept[]): AgodaCard[] {
+  if (!all) return [];
+  const sw = new Map(swept.map((h) => [h[0], h]));
+  const landing = (id: number) => `/api/go/agoda?landing=${encodeURIComponent(all.landing.replace("hid=0", `hid=${id}`))}`;
+  const out: AgodaCard[] = [];
+  for (const x of all.rows) {
+    const s = sw.get(x[0]);
+    sw.delete(x[0]);
+    const rate: Rate | undefined = got?.get(x[0]) ?? (s ? [s[0], s[6], s[7], s[8], ""] : undefined);
+    out.push({
+      id: x[0],
+      name: x[1],
+      nameAr: x[2] || null,
+      stars: x[3] || null,
+      rating: x[4] || null,
+      reviews: x[5] || 0,
+      lat: x[6],
+      lng: x[7],
+      photo: x[8] ? `${all.photoBase}${x[8]}?s=400x300` : "",
+      type: x[9],
+      km: x[10],
+      perNight: rate ? rate[1] : null,
+      crossedOut: rate && rate[2] ? rate[2] : null,
+      breakfast: rate ? rate[3] === 1 : false,
+      room: rate?.[4] || null,
+      url: landing(x[0]),
+    });
+  }
+  for (const h of sw.values())
+    out.push({
+      id: h[0],
+      name: h[1],
+      nameAr: null,
+      stars: h[2] || null,
+      rating: h[3] || null,
+      reviews: h[4] || 0,
+      lat: 0,
+      lng: 0,
+      photo: h[5],
+      type: "",
+      km: null,
+      perNight: h[6],
+      crossedOut: h[7] || null,
+      breakfast: h[8] === 1,
+      room: null,
+      url: landing(h[0]),
+    });
+  return out;
 }
 
 type T = ReturnType<typeof useDictionary>["hotelResults"];

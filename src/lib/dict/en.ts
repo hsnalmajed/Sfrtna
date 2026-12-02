@@ -1143,6 +1143,8 @@ const en = {
     bkSiteTwo: "2 sites",
     bkSitesFew: "{count} sites",
     bkSitesMany: "{count} sites",
+    bkBeforeTax: "Before taxes and fees",
+    listMoreLoading: "Adding the city's other hotels with prices… {d} of {n}",
     bkTaxes: "Includes taxes and fees",
     bkCheapestOf: "Cheapest of {sites}",
     bkSeePrices: "See prices",
