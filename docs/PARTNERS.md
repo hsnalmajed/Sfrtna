@@ -58,20 +58,22 @@ FIRST) or a network, apply, then route its button through our link
 (`OUR_FLIGHT_SELLERS` in FlightResultsGuide.tsx + its flightSites entry).
 Seen 2 Dec (DMM→JED): 
 
-| Seller | Our programme now | Next |
+| Seller | Programme found (2 Dec research) | Status / next |
 |---|---|---|
-| Trip.com | ✓ direct (AID 11517619) | routed (our link) |
-| Expedia | ✓ (login lost) | routed (our link); recover login |
-| Booking.com | via TP — locked (3 months traffic) | research direct flights programme |
-| Rehlat.com / Alrehlat | — | research (Saudi/Kuwaiti OTA) |
-| Almosafer | — (link only) | research programme |
-| Kiwi.com | via TP (open) | route through TP Kiwi link |
-| Mytrip, Gotogate, Flightnetwork (Etraveli) | — | research Etraveli affiliate |
-| Wingie | — | research |
-| MakeMyTrip | — | research |
-| UBFly | — | research |
-| AkbarTravels.com | — | research |
-| flynas, flyadeal, Saudia (airlines) | — | research airline programmes (Saudia: own) |
+| Trip.com | direct (AID 11517619) | ✓ routed (our link) |
+| Expedia | Partnerize (login lost) | ✓ routed; recover login |
+| Kiwi.com | Travelpayouts (open, 3%, 30-day cookie); also Awin/Webgains | ✓ ROUTED 2 Dec (`/api/go/tp?b=kiwi`, kiwi.com/deep) — **owner: join «Kiwi.com» in Travelpayouts** (until then: plain link, no commission) |
+| Mytrip, Gotogate, Flightnetwork (Etraveli) | Awin: Mytrip (incl. ae.mytrip.com), Gotogate; flat CPA (Mytrip USD 10/order, 30 days) since Jun 2026 | owner: open an **Awin** publisher account, apply to Mytrip + Gotogate → then route |
+| flynas | Admitad «Flynas WW» (open; approval ~34%) and AffiliatePort | owner: **Admitad** publisher account → apply → route |
+| Almosafer | Admitad/Kwanko programmes CLOSED | write to Almosafer partnerships (corporate.almosafer.com) for a direct deal — mail chat |
+| Rehlat | Cuelinks paused, Admitad closed | ask Rehlat directly (partners) — mail chat |
+| Wingie | none found | ask Wingie directly — mail chat |
+| Booking.com (flights) | Travelpayouts locked (3 months traffic) | wait |
+| flyadeal, Saudia | no affiliate programme found (Saudia = AlFursan loyalty only) | link + price, no commission |
+| MakeMyTrip, UBFly, AkbarTravels | not searched yet (rarely shown from KSA) | after the weekly seller report shows them |
+
+Rule (owner 8 Nov): every seller stays shown with its price, commission or not.
+Order of work = the weekly report «بائعو تذاكر الطيران» (most seen first).
 
 ## Networks — conditions to join
 
