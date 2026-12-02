@@ -407,7 +407,15 @@ export default function FlightResultsGuide({
   onPicked,
   route,
   initialOut = [],
+  noPartner = false,
 }: {
+  /**
+   * iPhone app, tracking not allowed (owner 2 Dec 2026: a friend saw sites
+   * only while the owner beside him saw flights): the partner's search is
+   * never loaded, so the same tabs, filters and cards are drawn from OUR
+   * server's live fares straight away — no 12 s wait, no partner code.
+   */
+  noPartner?: boolean;
   /** Departure slots chosen on the search form ("1,2"): the results open filtered. */
   initialOut?: string[];
   locale: Locale;
@@ -434,8 +442,9 @@ export default function FlightResultsGuide({
   // every partner host timed out after 30–40 s), the moving plane would run
   // for ever. After 12 s with nothing loaded, the page says so and offers a
   // retry — never a made-up result.
-  const [stalled, setStalled] = useState(false);
+  const [stalled, setStalled] = useState(noPartner);
   useEffect(() => {
+    if (noPartner) return;
     const id = window.setTimeout(() => {
       if (!document.getElementById("tpwl-tickets")?.shadowRoot) {
         setStalled(true);
@@ -453,7 +462,7 @@ export default function FlightResultsGuide({
       window.clearTimeout(id);
       window.clearInterval(watch);
     };
-  }, []);
+  }, [noPartner]);
   const [showWithin, setShowWithin] = useState(false);
   const [showOver, setShowOver] = useState(false);
   const [sort, setSort] = useState<Sort>("cheapest");
@@ -1090,7 +1099,7 @@ export default function FlightResultsGuide({
   ];
 
   return (
-    <section aria-live="polite">
+    <section aria-live="polite" data-flights-outside={noPartner ? "" : undefined}>
       {/* The search, while it runs: a plane along a line at the top, and
           how many flights are in so far. Results below appear as they
           arrive; the bar stays until every agency has answered. */}

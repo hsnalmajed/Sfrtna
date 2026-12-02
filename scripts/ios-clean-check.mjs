@@ -133,7 +133,7 @@ for (const [name, path, opts = {}] of PAGES) {
       }),
     );
     if (frames.length) bad.push(`frame(s) from another site: ${frames.slice(0, 3).join(" ")}`);
-    if (opts.flights && !(await page.locator("[data-flights-outside]").count())) bad.push("no «open outside» flights panel");
+    if (opts.flights && !(await page.locator("[data-flights-outside]").count())) bad.push("no flights panel (our own fares, no partner code)");
     if (opts.hotels && !(await page.locator("[data-hotels-outside]").count())) bad.push("no «open outside» hotels panel");
 
     if (bad.length) failures.push(`✗ ${name}: ${[...new Set(bad)].slice(0, 6).join(" · ")}`);

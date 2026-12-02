@@ -9,7 +9,6 @@ import { useDictionary } from "@/lib/dict/context";
 import { CABINS, type Cabin, type RoomType, type Locale, type MultiCityLegInput, type SearchParams, type TripType } from "@/lib/types";
 import TripCurrencyInline from "@/components/TripCurrencyInline";
 import FlightMetasearch from "@/components/FlightMetasearch";
-import FlightsOutside from "@/components/FlightsOutside";
 import { useIosApp, useIosClean } from "@/lib/iosClean";
 import FlightResultsGuide from "@/components/FlightResultsGuide";
 import NextStepTabs, { markStep } from "@/components/NextStepTabs";
@@ -548,13 +547,29 @@ function ResultsContent() {
           currency={search.currency}
         />
       )}
-      {/* In the iPhone app the live results open on the partner's own site
-          (lib/iosClean.ts); the guide and the widget below run in browsers
-          and in the Android app only. Nothing until it is known which. */}
+      {/* iPhone app with tracking not allowed (lib/iosClean.ts): the same
+          results view, its fares from our own server — the partner's search
+          (below) runs in browsers, the Android app and after «Allow» only.
+          Nothing until it is known which. */}
       {flightsOutside && flightRoute && (
-        <div className="mt-5">
-          <FlightsOutside locale={locale} route={flightRoute} code={flightSearchCode(search)} currency={search.currency} />
-        </div>
+        <FlightResultsGuide
+          locale={locale}
+          budget={flightBudget}
+          noPartner
+          onPicked={(fare) => {
+            if (isMulti) savePick(fare);
+            if (destinationCity) markStep(destinationCity.slug, "flight");
+            if (!isMulti) keepTrip();
+          }}
+          currency={search.currency}
+          travelers={travelers}
+          cityName={destinationCityName ?? search.destination}
+          editHref={`/${locale}?${editSearchParams}#plan`}
+          directOnly={Boolean(search.directFlightsOnly)}
+          initialOut={(q.get("dep") || "").split(",").filter(Boolean)}
+          bagIncluded={Boolean(search.baggageIncluded)}
+          route={flightRoute}
+        />
       )}
       {flightsLive && (
       <>
