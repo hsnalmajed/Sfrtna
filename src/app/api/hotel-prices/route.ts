@@ -83,6 +83,22 @@ export async function GET(req: NextRequest) {
   if (result?.hotels.length) {
     const ids = await agodaIdsFor(result.hotels);
     result.hotels.forEach((h, i) => (h.agodaId = ids[i]?.hotelId ?? null));
+    // Agoda direct as one more seller of each hotel (owner 2 Dec: every
+    // supplier's price, not one): its live rate where Google's list has no
+    // Agoda offer. Agoda's rate is per night BEFORE taxes, so it goes in
+    // perNightBeforeTax only; the page labels it and never ranks it above a
+    // price with taxes (HotelPrices siteOffers).
+    if (agodaConfigured()) {
+      const want = result.hotels.filter((h) => h.agodaId && !h.offers.some((o) => /agoda/i.test(o.source)));
+      const live = want.length
+        ? await agodaHotelRates(want.map((h) => h.agodaId as number), { checkIn, checkOut, adults, childrenAges }).catch(() => null)
+        : null;
+      for (const h of want) {
+        const r = live?.find((x) => x.hotelId === h.agodaId);
+        if (!r || !(r.dailyRate > 0)) continue;
+        h.offers.push({ source: "Agoda", perNight: null, total: null, perNightBeforeTax: Math.round(r.dailyRate), official: false, link: r.landingURL || null });
+      }
+    }
     // Site check only, for now: Agoda's live rate beside Google's Agoda price
     // for the same hotels, to learn how they compare (Agoda's dailyRate is
     // before taxes) before any Agoda number is shown to travellers.

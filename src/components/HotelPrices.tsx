@@ -136,6 +136,8 @@ export interface SiteOffer {
   official: boolean;
   known: boolean;
   logo: string;
+  /** Agoda direct: its rate is before taxes and fees (labelled, ranked after taxed prices). */
+  beforeTax?: boolean;
 }
 
 /** Names travellers book with out of habit or trust: always in view. */
@@ -161,13 +163,17 @@ export function siteOffers(hotel: HotelResult, c: Common): SiteOffer[] {
   });
   const out: SiteOffer[] = [];
   for (const o of hotel.offers) {
-    const one = o.total ?? (o.perNight ? o.perNight * c.nights : null);
+    const taxed = o.total ?? (o.perNight ? o.perNight * c.nights : null);
+    const beforeTax = !taxed && o.perNightBeforeTax ? true : false;
+    const one = taxed ?? (o.perNightBeforeTax ? o.perNightBeforeTax * c.nights : null);
     if (!one) continue;
     const total = forRooms(one, c);
     const p = PARTNERS.find((x) => x.match.test(o.source));
     const partnerLink = p ? links.find((l) => l.partner === p.partner) : undefined;
+    const base = o.official ? `${o.source} · ${c.t.officialSite}` : p?.label ?? o.source;
     out.push({
-      label: o.official ? `${o.source} · ${c.t.officialSite}` : p?.label ?? o.source,
+      beforeTax,
+      label: beforeTax ? `${base} · ${c.locale === "ar" ? "قبل الضرائب والرسوم" : "before taxes and fees"}` : base,
       partner: p?.partner ?? o.source,
       total,
       url: partnerLink?.url ?? o.link,
@@ -177,7 +183,9 @@ export function siteOffers(hotel: HotelResult, c: Common): SiteOffer[] {
       logo: o.logo ?? "",
     });
   }
-  return out.sort((a, b) => a.total - b.total);
+  // A price before taxes is never ranked above one with taxes: it would look
+  // cheaper than it is. Alone, it still shows (labelled).
+  return out.sort((a, b) => Number(Boolean(a.beforeTax)) - Number(Boolean(b.beforeTax)) || a.total - b.total);
 }
 
 export function ratingWord(r: number, t: T) {
@@ -1388,9 +1396,11 @@ export default function HotelPrices(
     token?: string;
     /** Our slug for the hotel's city: the centre for the distance and the map. */
     citySlug?: string;
+    /** A hotel chosen from the «more hotels» list: its facts kept under this key. */
+    snapKey?: string;
   }
 ) {
-  const { query, priceQuery, fallback, token, citySlug, ...c } = props;
+  const { query, priceQuery, fallback, token, citySlug, snapKey, ...c } = props;
   const url = useMemo(
     // By its id: the same search (and cache) as the list's «قارن الأسعار».
     () => apiUrl(c, token ? { q: (priceQuery || query).slice(0, 120), token } : { q: (priceQuery || query).slice(0, 120), one: "1" }),
@@ -1401,7 +1411,7 @@ export default function HotelPrices(
   const centre = citySlug ? CITY_COORDS[citySlug] : undefined;
   // The list's facts for this hotel (same tab), shown while the answer loads.
   // (This page renders in the browser only: it reads the query string.)
-  const snap = useMemo(() => (typeof window === "undefined" ? null : recallHotel(token)), [token]);
+  const snap = useMemo(() => (typeof window === "undefined" ? null : recallHotel(token ?? snapKey)), [token, snapKey]);
 
   const [state, setState] = useState<{ url: string; result: HotelSearch | null } | null>(null);
   useEffect(() => {

@@ -73,7 +73,10 @@ export default function HotelList({
   onUnavailable,
   pinned,
   pinnedFallback = true,
+  onShown,
 }: {
+  /** The Agoda ids of the hotels this list holds (the list under it skips them). */
+  onShown?: (ids: number[]) => void;
   /**
    * The hotel the traveller searched for by name (Booking): shown first and
    * framed apart, the others measured from it.
@@ -184,6 +187,14 @@ export default function HotelList({
     onUnavailable();
     track("service_failure", { service: "hotel_list", reason: result === null ? "no_answer" : "not_a_list" });
   }, [failed, onUnavailable, result]);
+
+  const heldIds = useMemo(
+    () => (result && result.kind === "list" ? [...result.hotels, ...extra.hotels].map((h) => h.agodaId ?? 0).filter((n) => n > 0) : []),
+    [result, extra.hotels],
+  );
+  useEffect(() => {
+    onShown?.(heldIds);
+  }, [heldIds, onShown]);
 
   const nextToken = extra.hotels.length ? extra.next : result?.nextPage ?? null;
   const loadMore = () => {

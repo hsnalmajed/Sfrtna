@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDictionary } from "@/lib/dict/context";
 import ScrollRow from "@/components/ui/ScrollRow";
+import { rememberHotel } from "@/components/HotelPrices";
+import type { HotelResult } from "@/lib/providers/serpapi";
 
 /**
  * Every Agoda hotel of the city (Agoda Partners, direct): our copy of Agoda's
@@ -39,16 +41,6 @@ interface AgodaPage {
   ratesOk: boolean;
   hotels: AgodaCard[];
 }
-interface AgodaInfo {
-  photos: string[];
-  address: string;
-  addressAr: string;
-  overview: string;
-  overviewAr: string;
-  checkIn: string;
-  checkOut: string;
-  rooms: number | null;
-}
 
 const fmt = (n: number, locale: "ar" | "en") => `⁨${Math.round(n).toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US")} SAR⁩`;
 
@@ -66,6 +58,7 @@ export default function AgodaCatalog({
   lead = false,
   onFirstPage,
   compare,
+  exclude,
 }: {
   /** One of our cities… */
   citySlug?: string;
@@ -86,7 +79,9 @@ export default function AgodaCatalog({
   /** First page answered: whether any hotel has a live price (else the page asks Google). */
   onFirstPage?: (priced: boolean) => void;
   /** Link to a hotel's «price on every site» page (English name, shown name). */
-  compare?: (name: string, label: string) => string;
+  compare?: (name: string, label: string, agodaId?: number) => string;
+  /** Agoda ids already shown in the list above (every site's prices): not repeated. */
+  exclude?: ReadonlySet<number>;
 }) {
   const t = useDictionary().hotelResults;
   const [query, setQuery] = useState("");
@@ -149,7 +144,7 @@ export default function AgodaCatalog({
   if (gone) return null;
   const first = pages[0];
   const last = pages[pages.length - 1];
-  const shown = pages.flatMap((p) => p.hotels);
+  const shown = pages.flatMap((p) => p.hotels).filter((h) => !exclude?.has(h.id));
   const left = last ? last.matching - (last.page + 1) * last.pageSize : 0;
 
   return (
@@ -221,114 +216,75 @@ export default function AgodaCatalog({
 
 type T = ReturnType<typeof useDictionary>["hotelResults"];
 
-function AgodaRow({ h, citySlug, locale, t, compare }: { h: AgodaCard; citySlug: string; locale: "ar" | "en"; t: T; compare?: (name: string, label: string) => string }) {
-  const [open, setOpen] = useState(false);
-  const [info, setInfo] = useState<AgodaInfo | null>(null);
+function AgodaRow({ h, locale, t, compare }: { h: AgodaCard; citySlug?: string; locale: "ar" | "en"; t: T; compare?: (name: string, label: string, agodaId?: number) => string }) {
   const name = locale === "ar" && h.nameAr ? h.nameAr : h.name;
   const other = locale === "ar" && h.nameAr && h.nameAr !== h.name ? h.name : null;
-  const map = `https://www.google.com/maps/search/?api=1&query=${h.lat},${h.lng}`;
-
-  const toggle = async () => {
-    setOpen((o) => !o);
-    if (info) return;
-    try {
-      const p = new URLSearchParams({ id: String(h.id) });
-      if (h.shard >= 0 && citySlug) {
-        p.set("city", citySlug);
-        p.set("shard", String(h.shard));
-      }
-      const res = await fetch(`/api/agoda-hotel?${p.toString()}`);
-      const json = (await res.json()) as { result?: AgodaInfo | null };
-      if (json.result) setInfo(json.result);
-    } catch {
-      /* details stay closed-empty; the Agoda button still works */
-    }
+  const nf = locale === "ar" ? "ar-SA-u-nu-latn" : "en-US";
+  // Same scale as the cards above (Google's, out of 5): Agoda scores out of 10.
+  const score = h.rating ? Math.round((h.rating / 2) * 10) / 10 : null;
+  const href = compare ? compare(h.name, name, h.id) : h.url;
+  // The hotel's page opens at once with these facts (and Agoda's price as one
+  // of the sellers) while every site's prices load.
+  const choose = () => {
+    const snap: HotelResult = {
+      name: h.name,
+      nameAr: h.nameAr ?? undefined,
+      token: `ag${h.id}`,
+      stars: h.stars ? Math.round(h.stars) : null,
+      rating: score,
+      reviews: h.reviews || null,
+      perNight: null,
+      total: null,
+      offers: h.perNight != null ? [{ source: "Agoda", perNight: null, total: null, perNightBeforeTax: Math.round(h.perNight), official: false, link: h.url }] : [],
+      images: h.photo ? [{ thumb: h.photo, full: h.photo.replace("?s=400x300", "?s=1024x768") }] : [],
+      address: "",
+      amenities: h.breakfast ? ["Breakfast"] : [],
+      description: "",
+      locationRating: null,
+      checkInTime: "",
+      checkOutTime: "",
+      lat: h.lat,
+      lng: h.lng,
+      agodaId: h.id,
+    } as HotelResult;
+    rememberHotel(snap);
   };
-
   return (
     <li className="overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm">
-      <div className="flex gap-3 p-3">
+      <a href={href} onClick={choose} className="flex gap-3 p-3 hover:bg-navy-50/40">
         {h.photo ? (
-          // eslint-disable-next-line @next/next/no-img-element -- Agoda's hotel photo CDN, sized by the browser
-          <img src={h.photo} alt={name} loading="lazy" className="h-28 w-28 shrink-0 rounded-xl object-cover sm:h-32 sm:w-44" />
+          // eslint-disable-next-line @next/next/no-img-element -- hotel photo CDN, sized by the browser
+          <img src={h.photo} alt={name} loading="lazy" className="h-28 w-28 shrink-0 rounded-xl object-cover sm:h-36 sm:w-48" />
         ) : (
-          <div className="h-28 w-28 shrink-0 rounded-xl bg-navy-50 sm:h-32 sm:w-44" />
+          <div className="h-28 w-28 shrink-0 rounded-xl bg-navy-50 sm:h-36 sm:w-48" />
         )}
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
           <h3 className="font-extrabold leading-snug text-navy-950">{name}</h3>
           {other && <p className="truncate text-xs text-navy-500" dir="ltr">{other}</p>}
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-navy-700">
             {h.stars ? <span className="text-sun-500" aria-label={`${h.stars}★`}>{"★".repeat(Math.round(h.stars))}</span> : null}
-            {h.rating ? (
-              <span className="rounded-md bg-navy-900 px-1.5 py-0.5 font-bold text-white">{h.rating.toFixed(1)}</span>
-            ) : null}
-            {h.reviews ? <span>{t.agodaReviews.replace("{n}", h.reviews.toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US"))}</span> : null}
-            {h.type && <span className="text-navy-500">{h.type}</span>}
-            {h.km !== null && h.km !== undefined && (
-              <span className="text-navy-500">📍 {t.agodaKm.replace("{n}", h.km.toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US"))}</span>
-            )}
+            {score ? <span className="rounded-md bg-navy-700 px-1.5 py-0.5 font-bold text-white" dir="ltr">{score.toFixed(1)}</span> : null}
+            {h.reviews ? <span>{t.agodaReviews.replace("{n}", h.reviews.toLocaleString(nf))}</span> : null}
           </div>
-          <div className="mt-2">
-            {h.perNight !== null ? (
-              <p className="text-sm">
+          <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-navy-700">
+            {h.km != null && <li>📍 {t.agodaKm.replace("{n}", h.km.toLocaleString(nf))}</li>}
+            {h.breakfast && <li className="font-bold text-emerald-700">✓ {t.agodaBreakfast}</li>}
+            {h.room && <li className="truncate text-navy-500">{h.room}</li>}
+          </ul>
+          <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+            {h.perNight != null ? (
+              <p className="text-sm leading-tight">
                 {h.crossedOut && <s className="me-1 text-xs text-navy-400">{fmt(h.crossedOut, locale)}</s>}
-                <strong className="text-lg font-extrabold text-navy-950">{fmt(h.perNight, locale)}</strong>{" "}
-                <span className="text-xs text-navy-600">{t.agodaPerNight}</span>
-                {h.breakfast && <span className="ms-2 text-xs font-bold text-emerald-700">{t.agodaBreakfast}</span>}
+                <strong className="text-lg font-extrabold text-navy-950">{fmt(h.perNight, locale)}</strong>
+                <span className="block text-[11px] text-navy-600">{t.agodaPerNight}</span>
               </p>
             ) : (
-              <p className="text-xs text-navy-500">{t.agodaNoRoom}</p>
+              <span />
             )}
+            <span className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-sun-400 px-5 text-sm font-extrabold text-navy-950">{t.choose}</span>
           </div>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2 border-t border-navy-50 px-3 py-2">
-        <a
-          href={h.url}
-          target="_blank"
-          rel="noopener nofollow sponsored"
-          className="inline-flex min-h-11 items-center rounded-xl bg-sun-400 px-4 text-sm font-extrabold text-navy-950 hover:bg-sun-300"
-        >
-          {h.perNight !== null ? t.agodaView : t.agodaCheck}
-        </a>
-        {/* The same hotel's price on every site that sells it (one more
-            search, only when asked): the traveller compares, not one site. */}
-        {compare && (
-          <a href={compare(h.name, name)} className="inline-flex min-h-11 items-center rounded-xl bg-navy-900 px-4 text-sm font-extrabold text-white hover:bg-navy-800">
-            {t.agodaCompare}
-          </a>
-        )}
-        <button type="button" onClick={() => void toggle()} aria-expanded={open} className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-bold text-navy-800 hover:bg-navy-50">
-          {open ? t.agodaHide : t.agodaDetails}
-        </button>
-        <a href={map} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-bold text-navy-800 hover:bg-navy-50">
-          📍 {t.agodaMap}
-        </a>
-      </div>
-      {open && info && (
-        <div className="border-t border-navy-50 p-3 text-sm text-navy-800">
-          {(h.photo || info.photos.length > 0) && (
-            <ScrollRow className="flex gap-2 pb-2">
-              {[...(h.photo ? [h.photo.replace("?s=400x300", "?s=1024x768")] : []), ...info.photos].filter((v, i, a) => a.indexOf(v) === i).map((src) => (
-                // eslint-disable-next-line @next/next/no-img-element -- Agoda's hotel photo CDN
-                <img key={src} src={src} alt={name} loading="lazy" className="h-40 w-60 shrink-0 rounded-xl object-cover" />
-              ))}
-            </ScrollRow>
-          )}
-          {(locale === "ar" ? info.addressAr || info.address : info.address) && (
-            <p className="mt-1 text-navy-700">📍 {locale === "ar" ? info.addressAr || info.address : info.address}</p>
-          )}
-          {(info.checkIn || info.checkOut) && (
-            <p className="mt-1 text-navy-700">{t.agodaInOut.replace("{in}", info.checkIn || "—").replace("{out}", info.checkOut || "—")}</p>
-          )}
-          {info.rooms ? <p className="mt-1 text-navy-700">{t.agodaRooms.replace("{n}", String(info.rooms))}</p> : null}
-          {(locale === "ar" ? info.overviewAr || info.overview : info.overview) && (
-            <p className="mt-2 leading-relaxed" dir={locale === "ar" && info.overviewAr ? "rtl" : "auto"}>
-              {locale === "ar" ? info.overviewAr || info.overview : info.overview}
-            </p>
-          )}
-        </div>
-      )}
+      </a>
     </li>
   );
 }
@@ -368,7 +324,7 @@ export function AgodaPinned({
   rooms: number;
   locale: "ar" | "en";
   onFound?: (found: boolean) => void;
-  compare?: (name: string, label: string) => string;
+  compare?: (name: string, label: string, agodaId?: number) => string;
 }) {
   const t = useDictionary().hotelResults;
   const url = useMemo(() => {
