@@ -285,16 +285,20 @@ no only), eye-check nature-sheets → nature-drop.txt; al-ahsa palms sheet.
 Safari sheet bar never folds (partner pages drew ✕/share under the clock),
 Apple rating card (RatePrompt in SceneDelegate: 4th visit ≥1 h apart, 3 days,
 once a version). Owner submits for review in App Store Connect.
-**2 Dec — iPhone, tracking refused = FULL flight results LIVE:** results
-page renders FlightResultsGuide `noPartner` (our /api/flight-fallback fares,
-same tabs/filters/cards, no partner code; ios-clean-check passes; shots:
-`att-shots.yml` → branch att-shots). Gaps: one price per flight, «احجز»
-opens Google Flights (no commission). Sources: Scrapingdog 0 credits (owner
-asked their free-credit offer in chat), SerpApi free; **FlightAPI.io** =
-next source (Skyscanner-style data: several agencies per flight + links;
-2 credits/search, $49/mo 30k credits, free trial ~20–30 credits) → owner
-signs up, key as Runtime secret, then build. TP Flight Search API needs
-50k MAU (not yet). Duffel/Amadeus/Kiwi: unfit or closed.
+**2 Dec — iPhone, tracking refused = EVERY SELLER LIVE:** results page
+FlightResultsGuide `noPartner` → /api/flight-fallback?sky=1 → `skyFlights`
+(Scrapingdog → Skyscanner: both ways + every seller, price = whole party;
+asks twice when agencies still quoting; cap Runtime var SKYSCANNER_DAILY,
+default 28 calls/day, then Google Flights; 20 min cache; seller names → stats
+kind «seller»). Cards: «احجز» = cheapest seller, «كل الأسعار» list; Trip.com
++ Expedia via our links (OUR_FLIGHT_SELLERS). Check: flight-source-check
+probe=sky1 (pax input). Scrapingdog credits 4,200 (free offer, resets 1 Jan).
+FlightAPI.io tested: partial (10 itineraries, 2 sellers) → not used.
+**NEXT (owner 2 Dec plan):** (1) merge Skyscanner sellers into the results
+of visitors who ALLOW (Aviasales stays, sellers it lacks added; mind the
+cap / paid plan); (2) weekly seller report from stats «seller»; (3) apply
+to every seller's programme (PARTNERS.md «Flight sellers seen») → route its
+button; (4) rotate Scrapingdog key (owner shared it in their chat).
 **Best months (owner 30 Nov):** city page + seasons page show «أفضل وقت» AND
 «ممتاز» months (EXCELLENT + VERY_GOOD), each month by name, 13px. Settled.
 
@@ -341,7 +345,6 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
 - Release gate: green again (26 Nov 01:30).
 
 **CHECK (owner 1 Dec, GYG dashboard):** GetYourGuide «Visitors» spikes with 0 bookings: 1,598 on 14 Nov and 1,742 on 30 Nov (other days ~0–2) → find the source (our checks / widget / bots after the 30 Nov 02:20 robot guard?) before GYG flags invalid traffic. PayPal LOCKED → never a payout method. Payouts: docs/PARTNERS.md «Payout identity».
-**الخطوة التالية: Opus 5.5** — GYG visitor spikes (CHECK above) first;
-then nature for all cities + nature-sheets eye check, al-ahsa palms;
-gallery2.yml collect for cities with no gallery; restaurants / partner-pages
-for the 264; Agoda activities link.
+**الخطوة التالية: Opus 5.5** — flights NEXT (1)–(3) above (merge sellers
+for «Allow» visitors, weekly seller report, partner applications); then GYG
+visitor spikes (CHECK above); photos NEXT.
