@@ -481,7 +481,13 @@ export async function skyFlights(q: {
         return null;
       }
     };
+    // Scrapingdog sometimes answers 400 «Something went wrong» and then
+    // succeeds on the same search (seen 2 Dec): one more try after a pause.
     let a = await ask();
+    if (!a) {
+      await new Promise((r) => setTimeout(r, 2500));
+      a = await ask();
+    }
     if (a && a.search_metadata?.results_complete === false && (a.search_information?.quote_requests?.pending ?? 0) > 0) {
       await new Promise((r) => setTimeout(r, 4000));
       const again = await ask();
