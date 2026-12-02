@@ -285,6 +285,11 @@ no only), eye-check nature-sheets → nature-drop.txt; al-ahsa palms sheet.
 Safari sheet bar never folds (partner pages drew ✕/share under the clock),
 Apple rating card (RatePrompt in SceneDelegate: 4th visit ≥1 h apart, 3 days,
 once a version). Owner submits for review in App Store Connect.
+**2 Dec — flights «no flights» for a friend (DMM→JED):** iPhone app with
+tracking refused showed sites only → now live fares from /api/flight-fallback
+in FlightsOutside (ATT-safe, open outside); backup fetch retries once.
+**Scrapingdog = 403 «account limit»** (backup #1 dead) → SerpApi free
+allowance alone carries every backup/iOS search: owner decision on credit.
 **Best months (owner 30 Nov):** city page + seasons page show «أفضل وقت» AND
 «ممتاز» months (EXCELLENT + VERY_GOOD), each month by name, 13px. Settled.
 
