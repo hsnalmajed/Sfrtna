@@ -437,3 +437,27 @@ Cuelinks = paused; Airbnb programme ended 31 Mar 2021 (file correct).
 - 2 Dec 18:40 after 8626041 (child age fix): probe=merge DMM-JED → 120
   flights, 7 sellers, cheapest 1,591 SAR (Scrapingdog Google path: 1,824).
   Real cause of the 400s = child age 0 from an empty ages field.
+
+## FULL SUPPLY step 1 — every Agoda hotel priced (3 Dec 2026, 24–26 Dec, 2 adults, SAR)
+Commits 25c95d2 (all rows + /api/agoda-rates for every hotel, price sort, no 30-cap),
+ab sweep (/api/agoda-sweep: Agoda City Search paged by price), observer fix.
+Ours = Agoda list on sfrtna.com (rows of our copy of Agoda's file + sweep extras);
+priced = has an Agoda live rate. The every-site list above adds ~50–60 Google-priced hotels.
+
+| City | agoda.com «مكان إقامة» | ours listed | ours priced | before (3 Dec) |
+|---|---|---|---|---|
+| Madinah | 454 (344 in price sort) | 844 | 298 | 20 priced of first 30 |
+| Makkah | 389 | 717 | 297 | 30/page |
+| Riyadh | 1,315 | 2,181 | 729 | 30/page |
+| Istanbul | 3,144 | 4,004 | 2,446 | 30/page |
+| Dubai | 8,390 | 5,905 | 2,003 | 30/page |
+
+- «لفيف الخالدية» (91948701): now in the list, 394.49/night (789 stay), #115 by price.
+- Madinah, agoda.com's 95 cheapest: 78 were in our file (17 missing, e.g. Rotana
+  Al Maskan 6491242, Rekaz Diamond 36159519 → sweep adds those Agoda's API sells);
+  the Lite API prices 68/95 (by id) — 27 (Rotana Al Maskan, Diyar Al Safa…) get NO
+  rate from the API (by id or city search) though agoda.com sells them. → ask Agoda.
+- Price gap: agoda.com applies an on-site coupon (ALEAIRY 3: site 84 SAR «SAR 31
+  coupon, -75%», API 119.53). API dailyRate = before coupon. → ask Agoda.
+- Dubai gap: agoda.com counts homes/apartments that are not in the affiliate file
+  nor returned by the API.

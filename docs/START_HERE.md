@@ -420,8 +420,15 @@ this order, each to 100% with counts vs the partner's own site in TEST_PLAN:
    another live source); fares + durations compared with Skyscanner/Wego.
 4. ACTIVITIES: Klook + GYG + Viator + Trip.com tours + Agoda activities in
    one list, priced.
-**الخطوة التالية: Opus 5.5** — «FULL SUPPLY» step 1 (above), then the rest
-in order. Earlier items below wait. owner's phone check of the hotel pages
-(72481cc), then VERIFY the flight merge on a real results page (after 03:00
-Riyadh cap reset), then more sellers per hotel in the list. Owner's partner
-steps (Awin, Admitad, Scrapingdog key) = a separate Sonnet chat.
+**3 Dec 01:30 — FULL SUPPLY step 1 BUILT (25c95d2 + sweep + scroll fix), NOT 100%:**
+Lafif root cause = Agoda list sorted by reviews, only the shown 30 priced (new
+hotel with 8 reviews on page ~20) — every city. Now: `/api/agoda-hotels?all=1`
+(every row) + `/api/agoda-rates` (150 ids/call, batches of 30, 30 min cache) +
+`/api/agoda-sweep` (City Search paged by price: hotels missing from Agoda's
+file) → AgodaCatalog sorts by price, no-room hotels last, cards drawn on scroll,
+searched hotel pinned. Counts vs agoda.com = TEST_PLAN «FULL SUPPLY step 1».
+GAPS (need Agoda, mail chat): Lite API gives no rate for ~28% of what agoda.com
+sells (Rotana Al Maskan…), and agoda.com prices carry an on-site coupon the API
+lacks. **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
+support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
+product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.

@@ -303,15 +303,15 @@ export default function AgodaCatalog({
     return out.sort((a, b) => pinned(b) - pinned(a) || priced(b) - priced(a) || by[sort](a, b));
   }, [all, r, swept, base, query, minStars, exclude, pinName, sort]);
 
-  // Draw more cards as the traveller nears the end (nothing hidden behind a button).
-  const tail = useRef<HTMLDivElement | null>(null);
+  // Draw more cards as the traveller nears the end (nothing hidden behind a
+  // button). A state ref: the marker appears only once every price is in.
+  const [tail, setTail] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
-    const el = tail.current;
-    if (!el) return;
+    if (!tail) return;
     const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setLimit((n) => n + STEP), { rootMargin: "1200px 0px" });
-    io.observe(el);
+    io.observe(tail);
     return () => io.disconnect();
-  }, [cards.length, limit]);
+  }, [tail, limit]);
 
   if (current?.gone) return null;
   const done = r?.done ?? false;
@@ -391,7 +391,7 @@ export default function AgodaCatalog({
         </p>
       )}
       {done && shown.length < cards.length && (
-        <div ref={tail} className="mt-4 flex justify-center">
+        <div ref={setTail} className="mt-4 flex justify-center">
           <button
             type="button"
             onClick={() => setLimit((n) => n + STEP * 5)}
