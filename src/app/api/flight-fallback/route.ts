@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { googleFlights } from "@/lib/providers/serpapi";
-import { sdConfigured, sdFlights, sdLastError, sdSkyscannerProbe, skyFlights } from "@/lib/providers/scrapingdog";
+import { sdConfigured, sdFlights, sdLastError, sdSkyscannerProbe, skyFlights, skyLastWhy } from "@/lib/providers/scrapingdog";
 
 export const dynamic = "force-dynamic";
 
@@ -58,9 +58,12 @@ export async function GET(request: Request) {
   // screen): Skyscanner only, within its own cap — nothing else is spent.
   if (q.get("merge") === "1") {
     const extra = await skyFlights(ask, true);
-    return extra && extra.flights.length > 0
-      ? NextResponse.json(extra, { headers: { "Cache-Control": "no-store" } })
-      : new NextResponse(null, { status: 204 });
+    const mine =
+      Boolean(process.env.SMOKE_TOKEN) &&
+      request.headers.get("x-sfrtna-smoke") === process.env.SMOKE_TOKEN &&
+      request.headers.get("x-sfrtna-spend") === "1";
+    if (extra && extra.flights.length > 0) return NextResponse.json(extra, { headers: { "Cache-Control": "no-store" } });
+    return mine ? NextResponse.json({ check: { via: "none", sdError: skyLastWhy() } }) : new NextResponse(null, { status: 204 });
   }
   const sky = q.get("sky") === "1" ? await skyFlights(ask) : null;
   const first = sky && sky.flights.length > 0 ? sky : await sdFlights(ask);
@@ -71,7 +74,7 @@ export async function GET(request: Request) {
     Boolean(process.env.SMOKE_TOKEN) &&
     request.headers.get("x-sfrtna-smoke") === process.env.SMOKE_TOKEN &&
     request.headers.get("x-sfrtna-spend") === "1";
-  const check = own ? { via: result === sky ? "sky" : result === first ? "sd" : result ? "serp" : "none", sdOn: sdConfigured(), sdError: sdLastError() } : undefined;
+  const check = own ? { via: result === sky ? "sky" : result === first ? "sd" : result ? "serp" : "none", sdOn: sdConfigured(), sdError: `${sdLastError()} | sky: ${skyLastWhy() || "ok"}` } : undefined;
   if (!result || result.flights.length === 0) {
     return own ? NextResponse.json({ check }, { status: 200 }) : new NextResponse(null, { status: 204 });
   }

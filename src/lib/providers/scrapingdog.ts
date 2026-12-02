@@ -388,6 +388,12 @@ function skyWay(leg: SkyLeg, ar = false): { minutes: number; stops: number; layo
  * SKYSCANNER_MERGE_DAILY, default 10), so the visitors with no other source
  * (iPhone, tracking refused) always keep the rest of the day's calls.
  */
+/** Why the last Skyscanner ask gave nothing (own site check only). */
+let skyWhy = "";
+export function skyLastWhy(): string {
+  return skyWhy;
+}
+
 async function skyBudgetLeft(merge = false): Promise<boolean> {
   const cap = Number(process.env.SKYSCANNER_DAILY || 28);
   if (!(cap > 0)) return false;
@@ -439,7 +445,11 @@ export async function skyFlights(q: {
   const cacheKey = `sky-flights1:${q.locale}:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${ages.join(".")}:${q.currency}:${q.directOnly ? 1 : 0}`;
   return cachedJson<FallbackFlights>(cacheKey, 20 * 60, async () => {
     if (await isOwnCheck()) return null;
-    if (!(await skyBudgetLeft(merge))) return null;
+    if (!(await skyBudgetLeft(merge))) {
+      skyWhy = merge ? "cap (merge or daily)" : "cap (daily)";
+      return null;
+    }
+    skyWhy = "";
     const url = new URL("https://api.scrapingdog.com/skyscanner/search");
     const p: Record<string, string> = {
       api_key: key(),
@@ -462,12 +472,12 @@ export async function skyFlights(q: {
         countUse("skyscanner");
         if (merge) countUse("skyscanner-merge");
         if (!res.ok) {
-          lastError = `sky: http ${res.status}`;
+          lastError = skyWhy = `sky: http ${res.status}`;
           return null;
         }
         return (await res.json()) as SkyAnswer;
       } catch (e) {
-        lastError = `sky: ${e instanceof Error ? e.message : "fetch failed"}`;
+        lastError = skyWhy = `sky: ${e instanceof Error ? e.message : "fetch failed"}`;
         return null;
       }
     };
@@ -478,7 +488,10 @@ export async function skyFlights(q: {
       if (again && (again.itineraries?.length ?? 0) >= (a.itineraries?.length ?? 0)) a = again;
     }
     const its = (a?.itineraries ?? []).filter((it) => typeof it.price === "number" && (it.legs?.length ?? 0) >= (round ? 2 : 1));
-    if (its.length === 0) return null;
+    if (its.length === 0) {
+      skyWhy ||= `sky: 0 itineraries (complete=${a?.search_metadata?.results_complete ?? "-"})`;
+      return null;
+    }
     const mapped = its.map((it): FallbackFlight => {
       const ar = q.locale !== "en";
       const out = skyWay(it.legs![0], ar);
