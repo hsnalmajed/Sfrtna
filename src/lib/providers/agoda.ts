@@ -271,6 +271,33 @@ export async function agodaHotelRates(ids: number[], q: AgodaQuery): Promise<Ago
 }
 
 /**
+ * Live rates for MANY hotels (a whole city, a part at a time): batches of 30
+ * (Agoda's page), five at once, each batch cached 30 min. null only when
+ * every batch failed (Agoda down); a failed batch is asked once more.
+ */
+export async function agodaRatesMany(ids: number[], q: AgodaQuery): Promise<AgodaRate[] | null> {
+  const list = [...new Set(ids)].filter((n) => n > 0);
+  if (!list.length || !agodaConfigured()) return null;
+  const batches: number[][] = [];
+  for (let i = 0; i < list.length; i += 30) batches.push(list.slice(i, i + 30));
+  const out: AgodaRate[] = [];
+  let ok = 0;
+  let next = 0;
+  const worker = async () => {
+    while (next < batches.length) {
+      const b = batches[next++];
+      const got = (await agodaHotelRates(b, q)) ?? (await agodaHotelRates(b, q));
+      if (got) {
+        ok++;
+        out.push(...got);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(5, batches.length) }, worker));
+  return ok ? out : null;
+}
+
+/**
  * One listing Agoda no longer sells (a twin, a closed hotel) can make the
  * whole batch answer «no result» (911): Lafif Al-Khaldia had its rate alone
  * and none beside two such ids (29 Nov). An empty batch is asked again in

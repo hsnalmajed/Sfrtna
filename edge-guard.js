@@ -47,6 +47,7 @@ export const ROUTES = {
   "/api/country-places": { methods: ["GET"], caller: "page", heavy: true },
   "/api/hotel-prices": { methods: ["GET"], caller: "page", heavy: true },
   "/api/agoda-hotels": { methods: ["GET"], caller: "page", heavy: true },
+  "/api/agoda-rates": { methods: ["GET"], caller: "page" },
   "/api/agoda-hotel": { methods: ["GET"], caller: "page" },
   "/api/agoda-cities": { methods: ["GET"], caller: "page" },
   // Live fares when the flight partner cannot be reached (results page).

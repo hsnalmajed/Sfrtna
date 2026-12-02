@@ -340,6 +340,7 @@ function HotelResultsContent() {
                     locale={locale}
                     compare={compareHref}
                     exclude={shownIds}
+                    pinName={query}
                   />
                 )}
               </>

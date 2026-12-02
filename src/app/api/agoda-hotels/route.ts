@@ -126,6 +126,27 @@ export async function GET(req: NextRequest) {
   else if (sort === "near") rows.sort((a, b) => (a.km ?? 0) - (b.km ?? 0));
   else rows.sort((a, b) => score(b) - score(a));
 
+  // Every hotel of the area at once, without rates (owner 3 Dec «everything,
+  // priced, no page limit»): the page asks /api/agoda-rates for all of them
+  // and sorts by price. Rows: [id, name, nameAr, stars, rating/10, reviews,
+  // lat, lng, photo path, type, km|null].
+  if (sp.get("all") === "1") {
+    return NextResponse.json(
+      {
+        result: {
+          total,
+          matching: rows.length,
+          world,
+          radius,
+          photoBase: agodaPhoto("x", "400x300").replace(/x\?s=.*$/, ""),
+          rows: rows.map((r) => [r.id, r.name, r.nameAr, r.stars, r.rating, r.reviews, r.lat, r.lng, r.photo, r.type, radius > 0 ? r.km : null]),
+          landing: agodaHotelLanding(0, { checkIn, checkOut, adults: adults * rooms, childrenAges, rooms }),
+        },
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const slice = rows.slice(page * PAGE, page * PAGE + PAGE);
   const rates =
     agodaConfigured() && slice.length
