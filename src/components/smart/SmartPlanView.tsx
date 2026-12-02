@@ -549,7 +549,7 @@ export default function SmartPlanView({
             </span>
           )}
           <span className="font-display text-base font-extrabold text-navy-950 sm:text-lg">{it.name}</span>
-          {it.durationMin > 0 && <span className="rounded-full bg-mist-100 px-2 py-0.5 text-[11px] font-bold text-navy-600">⏱ {dur(it.durationMin)}</span>}
+          {it.durationMin > 0 && <span className="rounded-full bg-mist-100 px-2 py-0.5 text-[11px] font-bold text-navy-600">⏱ {t.stay.replace("{t}", dur(it.durationMin))}</span>}
           {it.kind !== "place" && <span className="text-xs font-semibold text-navy-500">· {it.kind === "meal" ? t.meal : t.rest}</span>}
         </div>
         {(it.localName && it.localName !== it.name) || it.area ? (

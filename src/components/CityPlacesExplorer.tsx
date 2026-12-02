@@ -78,6 +78,8 @@ export interface GuideLabels {
   hours: string;
   hoursMin: string;
   visit: string;
+  /** Chip on a place card, «{t}» = the length (owner 2 Dec: a bare time meant nothing to visitors). */
+  visitChip: string;
   best: string;
   dress: string;
   tip: string;
@@ -374,7 +376,7 @@ export default function CityPlacesExplorer({
                         <span className="rounded-full bg-mist-50 px-2 py-0.5 text-[10px] font-bold text-navy-600 ring-1 ring-mist-200 sm:text-[11px]">👀 {dict.guide.outside}</span>
                       )}
                       {p.guide.minutes && !p.guide.outside && (
-                        <span className="rounded-full bg-mist-50 px-2 py-0.5 text-[10px] font-bold text-navy-700 ring-1 ring-mist-200 sm:text-[11px]">⏱ {visitLength(p.guide.minutes, dict.guide)}</span>
+                        <span className="rounded-full bg-mist-50 px-2 py-0.5 text-[10px] font-bold text-navy-700 ring-1 ring-mist-200 sm:text-[11px]">⏱ {dict.guide.visitChip.replace("{t}", visitLength(p.guide.minutes, dict.guide))}</span>
                       )}
                     </div>
                   )}
