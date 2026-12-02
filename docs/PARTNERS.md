@@ -49,6 +49,30 @@ Status words: **Active** (tracked link live + payout set) · **Applied** ·
 | Skyscanner, KAYAK, Trip.com (flights) | Flights, hotels, cars | To check | — | — | — | To check | — |
 | Google Flights / Google Hotels | Flights, hotels | To check (no programme known) | — | — | — | To check | — |
 
+## Flight sellers seen in our results (owner 2 Dec 2026: «link with EVERY seller Scrapingdog shows, commission or not»)
+
+Source: Skyscanner via Scrapingdog (iPhone, tracking refused; stats kind
+«seller» counts how often each appears in visitors' searches — read them
+weekly, most seen first). Each one: find its own affiliate programme (DIRECT
+FIRST) or a network, apply, then route its button through our link
+(`OUR_FLIGHT_SELLERS` in FlightResultsGuide.tsx + its flightSites entry).
+Seen 2 Dec (DMM→JED): 
+
+| Seller | Our programme now | Next |
+|---|---|---|
+| Trip.com | ✓ direct (AID 11517619) | routed (our link) |
+| Expedia | ✓ (login lost) | routed (our link); recover login |
+| Booking.com | via TP — locked (3 months traffic) | research direct flights programme |
+| Rehlat.com / Alrehlat | — | research (Saudi/Kuwaiti OTA) |
+| Almosafer | — (link only) | research programme |
+| Kiwi.com | via TP (open) | route through TP Kiwi link |
+| Mytrip, Gotogate, Flightnetwork (Etraveli) | — | research Etraveli affiliate |
+| Wingie | — | research |
+| MakeMyTrip | — | research |
+| UBFly | — | research |
+| AkbarTravels.com | — | research |
+| flynas, flyadeal, Saudia (airlines) | — | research airline programmes (Saudia: own) |
+
 ## Networks — conditions to join
 
 | Network | Conditions (source) | We meet? | Account |

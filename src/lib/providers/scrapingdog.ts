@@ -307,6 +307,7 @@ interface SkyFlight {
   duration?: number;
   airline?: string;
   airline_logo?: string;
+  airline_code?: string;
   flight_number?: string;
 }
 interface SkyLeg {
@@ -338,7 +339,28 @@ const minutesAt = (p?: SkyPlace) => {
   return Number.isFinite(ms) ? ms / 60_000 : NaN;
 };
 
-function skyWay(leg: SkyLeg): { minutes: number; stops: number; layovers: { code: string; minutes: number }[]; legs: FallbackFlight["legs"] } {
+/** The airlines' own Arabic names (Skyscanner answers in English), by IATA code. */
+const AIRLINE_AR: Record<string, string> = {
+  SV: "السعودية",
+  XY: "طيران ناس",
+  F3: "طيران أديل",
+  G9: "العربية للطيران",
+  "3L": "العربية للطيران أبوظبي",
+  EK: "طيران الإمارات",
+  FZ: "فلاي دبي",
+  EY: "الاتحاد للطيران",
+  QR: "الخطوط الجوية القطرية",
+  GF: "طيران الخليج",
+  WY: "الطيران العماني",
+  KU: "الخطوط الجوية الكويتية",
+  J9: "طيران الجزيرة",
+  MS: "مصر للطيران",
+  RJ: "الملكية الأردنية",
+  ME: "طيران الشرق الأوسط",
+  TK: "الخطوط الجوية التركية",
+};
+
+function skyWay(leg: SkyLeg, ar = false): { minutes: number; stops: number; layovers: { code: string; minutes: number }[]; legs: FallbackFlight["legs"] } {
   const fl = leg.flights ?? [];
   const legs = fl.map((f) => ({
     depDate: f.departure_airport?.date ?? "",
@@ -348,7 +370,7 @@ function skyWay(leg: SkyLeg): { minutes: number; stops: number; layovers: { code
     arrTime: f.arrival_airport?.time ?? "",
     arrCode: f.arrival_airport?.id ?? "",
     minutes: f.duration ?? 0,
-    airline: f.airline ?? "",
+    airline: (ar && f.airline_code && AIRLINE_AR[f.airline_code]) || f.airline || "",
     logo: https(f.airline_logo),
     flightNumber: f.flight_number ?? "",
   }));
@@ -403,7 +425,7 @@ export async function skyFlights(q: {
   if (!key()) return null;
   const round = Boolean(q.returnDate);
   const ages = [...(q.childrenAges ?? []).slice(0, q.children), ...Array(Math.max(0, q.children - (q.childrenAges?.length ?? 0))).fill(8), ...Array(q.infants).fill(1)];
-  const cacheKey = `sky-flights1:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${ages.join(".")}:${q.currency}:${q.directOnly ? 1 : 0}`;
+  const cacheKey = `sky-flights1:${q.locale}:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${ages.join(".")}:${q.currency}:${q.directOnly ? 1 : 0}`;
   return cachedJson<FallbackFlights>(cacheKey, 20 * 60, async () => {
     if (await isOwnCheck()) return null;
     if (!(await skyBudgetLeft())) return null;
@@ -446,8 +468,9 @@ export async function skyFlights(q: {
     const its = (a?.itineraries ?? []).filter((it) => typeof it.price === "number" && (it.legs?.length ?? 0) >= (round ? 2 : 1));
     if (its.length === 0) return null;
     const mapped = its.map((it): FallbackFlight => {
-      const out = skyWay(it.legs![0]);
-      const back = round && it.legs![1] ? skyWay(it.legs![1]) : undefined;
+      const ar = q.locale !== "en";
+      const out = skyWay(it.legs![0], ar);
+      const back = round && it.legs![1] ? skyWay(it.legs![1], ar) : undefined;
       const byName = new Map<string, NonNullable<FallbackFlight["sellers"]>[number]>();
       for (const b of it.booking_options ?? []) {
         if (!b.book_with || typeof b.price !== "number" || !https(b.tracking_link)) continue;

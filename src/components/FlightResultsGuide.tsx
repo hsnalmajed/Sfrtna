@@ -889,7 +889,8 @@ export default function FlightResultsGuide({
   const bestWhy = (() => {
     if (!bestFit || !cheapestFit) return "";
     const isFastest = fastestFit === bestFit;
-    if (bestFit === cheapestFit) return isFastest ? t.bestWhyBoth : t.bestWhyCheapest;
+    // Same price as the cheapest (another flight at that fare): no «for 0 SAR» line.
+    if (bestFit === cheapestFit || bestFit.price <= cheapestFit.price) return isFastest ? t.bestWhyBoth : t.bestWhyCheapest;
     const saved = Math.round((tripMinutes(cheapestFit) - tripMinutes(bestFit)) / 60);
     const more = money(bestFit.price - cheapestFit.price);
     return saved >= 1
