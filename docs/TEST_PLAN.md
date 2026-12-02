@@ -422,3 +422,15 @@ Cuelinks = paused; Airbnb programme ended 31 Mar 2021 (file correct).
 - City search: Agoda's list (our copy of Agoda's file + live rate per page) leads; Google's list is asked only when Agoda's first page has no live price (or the city has no Agoda hotels).
 - Named hotel: Agoda card first (AgodaPinned, twin listings ≤1 km); Google's list only when Agoda has no price for it.
 - Checked 29 Nov: Madinah «فندق لفيف الخالدية» → Agoda id 91948701, 300.57 SAR/night before taxes (6–12 Dec, 2 adults); agoda.com app showed 246 SAR with an app-only «VIP Deal». Pai: 266 Agoda hotels, live rates.
+
+## Flights: Skyscanner sellers merged for «Allow» visitors (2 Dec 2026)
+- Path: results page, partner list settled → `/api/flight-fallback?merge=1`
+  (Skyscanner only, own cap SKYSCANNER_MERGE_DAILY=10 inside SKYSCANNER_DAILY).
+  Same flight = each way's airports + dep/arr minute + stops; partner card
+  keeps price/bag/«احجز», gains «كل الأسعار»; flights the partner lacks added
+  (hidden while a booking site is chosen). Page shows
+  `data-sky-merge="<sky flights>:<matched>:<added>"` on the results section.
+- Prices are Skyscanner's live quotes for the whole party (same as sky=1).
+- Check: `flight-source-check.yml` probe=merge (spends 1 call). 2 Dec 17:20:
+  Scrapingdog answered 400 «Something went wrong» twice while the raw probe
+  answered (126 itineraries) → one retry added (6ae1fc3).

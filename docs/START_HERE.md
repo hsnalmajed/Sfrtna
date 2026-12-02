@@ -294,11 +294,21 @@ kind «seller»). Cards: «احجز» = cheapest seller, «كل الأسعار»
 + Expedia via our links (OUR_FLIGHT_SELLERS). Check: flight-source-check
 probe=sky1 (pax input). Scrapingdog credits 4,200 (free offer, resets 1 Jan).
 FlightAPI.io tested: partial (10 itineraries, 2 sellers) → not used.
-**NEXT (owner 2 Dec plan):** (1) merge Skyscanner sellers into the results
-of visitors who ALLOW (Aviasales stays, sellers it lacks added; mind the
-cap / paid plan); (2) weekly seller report from stats «seller»; (3) apply
-to every seller's programme (PARTNERS.md «Flight sellers seen») → route its
-button; (4) rotate Scrapingdog key (owner shared it in their chat).
+**2 Dec 17:30 — (1)+(2) BUILT (f26d3b5, 6cd896b, 6ae1fc3):** «Allow»
+visitors: once the partner's list settles → `/api/flight-fallback?merge=1`
+(Skyscanner only; own cap Runtime var SKYSCANNER_MERGE_DAILY, default 10,
+inside SKYSCANNER_DAILY 28) → partner cards keep price/bag/«احجز» and gain
+«كل الأسعار» (same flight = airports + dep/arr minute + stops); flights the
+partner lacks are added (not while a booking site is chosen). Seller links no
+longer press the partner's button. Debug attr `data-sky-merge="sky:matched:added"`
+on the results section. Weekly report: «بائعو تذاكر الطيران» (stats «seller»)
++ Skyscanner usage row. Check: flight-source-check probe=merge (own check
+prints the reason: cap / http / empty). Scrapingdog gave 400 twice → 1 retry.
+**VERIFY FIRST next chat:** probe=merge returns options>0, then a real
+results page (Chrome, sfrtna.com) shows data-sky-merge with matched>0.
+**Left:** (3) apply to every seller's programme (PARTNERS.md «Flight sellers
+seen», owner steps in dashboards → Sonnet) → route its button
+(OUR_FLIGHT_SELLERS); (4) owner rotates the Scrapingdog key.
 **Best months (owner 30 Nov):** city page + seasons page show «أفضل وقت» AND
 «ممتاز» months (EXCELLENT + VERY_GOOD), each month by name, 13px. Settled.
 
@@ -345,6 +355,5 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
 - Release gate: green again (26 Nov 01:30).
 
 **CHECK (owner 1 Dec, GYG dashboard):** GetYourGuide «Visitors» spikes with 0 bookings: 1,598 on 14 Nov and 1,742 on 30 Nov (other days ~0–2) → find the source (our checks / widget / bots after the 30 Nov 02:20 robot guard?) before GYG flags invalid traffic. PayPal LOCKED → never a payout method. Payouts: docs/PARTNERS.md «Payout identity».
-**الخطوة التالية: Opus 5.5** — flights NEXT (1)–(3) above (merge sellers
-for «Allow» visitors, weekly seller report, partner applications); then GYG
-visitor spikes (CHECK above); photos NEXT.
+**الخطوة التالية: Opus 5.5** — VERIFY the merge (above), then GYG visitor
+spikes (CHECK above); seller programmes (3) in a Sonnet chat; photos NEXT.
