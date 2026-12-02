@@ -327,6 +327,23 @@ tap from our pages (Sec-Fetch-Site same-origin, our referrer, or `tap=`
 stamp from `ExitStamp.tsx` — the iPhone Safari sheet has no referrer);
 else a noindex «متابعة» page with one button. Tests in check-guard.mjs.
 Re-run exit-traffic.yml in a week: exits ≈ our clicks.
+**HOTELS FIXED (owner 2 Dec, angry: «Agoda only, bad buttons») — 72481cc,
+release green:** the 29 Nov «Agoda first» order is REVERSED. City + named
+hotel search: the every-site list (HotelList, agreed Booking card: distance,
+facilities, sites count, «اختر») leads; the city's other hotels follow in
+AgodaCatalog, NOT repeated (`onShown` ids), card = photo, ★, rating /5,
+reviews, km, breakfast, room, price, one «اختر» → hotel page (`ag=` param +
+rememberHotel snap). Removed: «لا غرف متاحة في أجودا», «افتح في أجودا»,
+«قارن السعر في كل المواقع», details/map links on cards. Agoda live rate =
+one more seller in lists + hotel page where Google lacks Agoda (before tax,
+labelled, ranked after taxed prices). dfs-check sources 2 Dec: Madinah 51
+hotels/20 sites, Riyadh 60/9, 23 sites in all (Booking, Agoda, Trip.com,
+Expedia, Hotels.com, Vio, Wego, Skyscanner, official sites…).
+**Owner's rule (2 Dec): every supplier's price on every hotel, never one
+partner alone; card details on the card, photos/rooms/map on the hotel page.**
+NEXT hotels: more sellers per hotel in the LIST (list mode gives ~1 offer
+per hotel; hotel page gives all) — Trip.com/RateHawk/Hotelbeds APIs (mail
+chat replies), Stay22 prices.
 **Best months (owner 30 Nov):** city page + seasons page show «أفضل وقت» AND
 «ممتاز» months (EXCELLENT + VERY_GOOD), each month by name, 13px. Settled.
 
@@ -373,6 +390,7 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
 - Release gate: green again (26 Nov 01:30).
 
 PayPal LOCKED → never a payout method. Payouts: docs/PARTNERS.md «Payout identity».
-**الخطوة التالية: Opus 5.5** — VERIFY the merge on a real results page
-(above, after 03:00 Riyadh cap reset), then photos NEXT. Owner's partner
+**الخطوة التالية: Opus 5.5** — owner's phone check of the hotel pages
+(72481cc), then VERIFY the flight merge on a real results page (after 03:00
+Riyadh cap reset), then more sellers per hotel in the list. Owner's partner
 steps (Awin, Admitad, Scrapingdog key) = a separate Sonnet chat.
