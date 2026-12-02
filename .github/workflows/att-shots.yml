@@ -1,0 +1,30 @@
+name: iOS tracking shots
+# Read-only screenshots of the live results page as the iPhone app shows it,
+# tracking refused vs allowed (scripts/ios/att-shots.mjs) → branch att-shots.
+on:
+  workflow_dispatch:
+    inputs:
+      query:
+        description: "results query"
+        default: "tripType=flight&origin=DMM&destination=JED&departDate=2026-12-10&returnDate=2026-12-12&adults=1&currency=SAR&budget=0"
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium 2>&1 | tail -n 3
+      - env:
+          SMOKE_TOKEN: ${{ secrets.SMOKE_TOKEN }}
+        run: node scripts/ios/att-shots.mjs https://sfrtna.com shots "${{ inputs.query }}"
+      - run: |
+          cd shots && git init -q && git checkout -q -b att-shots && git add . \
+            && git -c user.name=Claude -c user.email=noreply@anthropic.com commit -qm "shots" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" att-shots
