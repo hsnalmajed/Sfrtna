@@ -61,6 +61,13 @@ Rules from now on:
 - No invented data, no Wikipedia text, no secrets/keys in code or chat; never
   delete a file unless the owner asks. Secrets = Cloudflare Runtime vars /
   GitHub secrets. Never name data sources/tools to visitors.
+- **EVERYTHING, PRICED (owner 3 Dec 00:07, firm, overrides any older
+  limit):** every hotel, flight, activity and service that exists for the
+  search — no cap on count («even 100 million»), no page limit that hides
+  results, no «top N». Every company, WITH OR WITHOUT commission, appears
+  with its live price. Commission only decides which link a button uses,
+  never whether something is shown. A result without a price is a gap to
+  fix, never a reason to drop it.
 - No ads, ever (site and apps). Income = partner commission only.
 - **Commission check (owner 8 Nov 10:45, corrected):** show EVERY company
   we can link to, with or without commission, and keep showing its live
