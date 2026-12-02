@@ -10,6 +10,7 @@ import type { Locale } from "@/lib/types";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import NavTracker from "@/components/NavTracker";
+import ExitStamp from "@/components/ExitStamp";
 import Analytics from "@/components/Analytics";
 import AppTabBar from "@/components/AppTabBar";
 import IosTabsGuard from "@/components/IosTabsGuard";
@@ -131,6 +132,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <NavTracker />
           {/* GA4 + consent banner + partner-click tracking (sfrtna.com only). */}
           <Analytics locale={loc} />
+          <ExitStamp />
           <Stay22LinkSwap />
         </DictionaryProvider>
       </body>

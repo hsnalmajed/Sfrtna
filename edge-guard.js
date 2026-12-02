@@ -171,7 +171,37 @@ export function refuseRobotExit(request, env) {
   if (!ua.startsWith("Mozilla/") || NOT_A_PERSON.test(ua)) return deny(403, "forbidden", { "x-sfr-exit": "robot" });
   const mode = request.headers.get("sec-fetch-mode");
   if (mode && mode !== "navigate") return deny(403, "forbidden", { "x-sfr-exit": "not-a-tap" });
-  return null;
+  // A tap from our pages: the browser says so, our page is the referrer, or
+  // the link carries the time of the tap (ExitStamp.tsx; the iPhone app's
+  // Safari sheet sends no referrer). Anything else is a link someone or
+  // something fetched on its own (robots that dress as browsers sent ~1,700
+  // such «visitors» to GetYourGuide on 14 and 30 Nov): it gets a «continue»
+  // page, so a person still goes on with one tap and the partner sees no robot.
+  const url = new URL(request.url);
+  if (fromOurPage(request, url.origin) || freshTap(url.searchParams.get("tap"))) return null;
+  return continuePage(url);
+}
+
+/** The stamp is the tap's time (base 36); visitors' clocks can be off by days. */
+function freshTap(v) {
+  const t = v && /^[0-9a-z]{6,12}$/.test(v) ? parseInt(v, 36) : NaN;
+  return Number.isFinite(t) && Math.abs(Date.now() - t) < 7 * 86400e3;
+}
+
+function continuePage(url) {
+  const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>سفرتنا</title>
+<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:0;background:#f6f7f9;color:#101828}main{text-align:center;padding:24px}button{font:inherit;font-size:17px;padding:12px 28px;border:0;border-radius:10px;background:#0b3b60;color:#fff;cursor:pointer}p{color:#475467}</style></head>
+<body><main><p>سننقلك إلى موقع الشريك · Continue to the partner's site</p><button id="go" type="button">متابعة · Continue</button></main>
+<script>document.getElementById("go").onclick=function(){var u=new URL(location.href);u.searchParams.set("tap",Date.now().toString(36));location.replace(u.toString())}</script></body></html>`;
+  return new Response(html, {
+    status: 200,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "x-robots-tag": "noindex, nofollow",
+      "x-sfr-exit": "continue",
+    },
+  });
 }
 
 async function overLimit(binding, key) {

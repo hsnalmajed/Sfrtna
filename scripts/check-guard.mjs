@@ -70,8 +70,11 @@ for (const path of Object.keys(ROUTES)) {
   const IOS_APP = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
   const cases = [
     ["Chrome tap", { "user-agent": CHROME, "sec-fetch-mode": "navigate", "sec-fetch-site": "same-origin" }, null],
-    ["iPhone app tap (no Sec-Fetch)", { "user-agent": IOS_APP }, null],
-    ["mail link opened in browser", { "user-agent": CHROME, "sec-fetch-mode": "navigate", "sec-fetch-site": "none" }, null],
+    ["old browser tap (referrer only)", { "user-agent": CHROME, referer: "https://sfrtna.com/ar/city/istanbul" }, null],
+    ["iPhone app tap (stamped, no referrer)", { "user-agent": IOS_APP }, null, `&tap=${Date.now().toString(36)}`],
+    ["iPhone app, no stamp", { "user-agent": IOS_APP }, 200],
+    ["link fetched on its own (robot as browser)", { "user-agent": CHROME, "sec-fetch-mode": "navigate", "sec-fetch-site": "none" }, 200],
+    ["old stamp (30 days)", { "user-agent": CHROME, "sec-fetch-site": "none" }, 200, `&tap=${(Date.now() - 30 * 86400e3).toString(36)}`],
     ["site check with token", { "user-agent": "x", "x-sfrtna-smoke": "t0k" }, null],
     ["prefetch", { "user-agent": CHROME, "sec-purpose": "prefetch" }, 204],
     ["no user agent", {}, 403],
@@ -81,8 +84,8 @@ for (const path of Object.keys(ROUTES)) {
     ["script fetch in a browser", { "user-agent": CHROME, "sec-fetch-mode": "cors" }, 403],
     ["wrong token", { "user-agent": "python-requests/2.31", "x-sfrtna-smoke": "nope" }, 403],
   ];
-  for (const [name, headers, want] of cases) {
-    const res = refuseRobotExit(new Request("https://sfrtna.com/api/go/klook?q=x", { headers }), { SMOKE_TOKEN: "t0k" });
+  for (const [name, headers, want, extra = ""] of cases) {
+    const res = refuseRobotExit(new Request(`https://sfrtna.com/api/go/klook?q=x${extra}`, { headers }), { SMOKE_TOKEN: "t0k" });
     const got = res ? res.status : null;
     if (got !== want) problems.push(`partner exit filter, ${name}: expected ${want ?? "pass"}, got ${got ?? "pass"}`);
   }
