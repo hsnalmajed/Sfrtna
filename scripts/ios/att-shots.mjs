@@ -28,6 +28,9 @@ for (const [name, att] of [["refused", "denied"], ["allowed", "authorized"]]) {
   }, att);
   const page = await ctx.newPage();
   await page.goto(`${base}/ar/results?${query}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  // A first visit shows the welcome cards over the page: skip them, as a visitor would.
+  await page.waitForTimeout(4_000);
+  await page.getByText("تخطي", { exact: true }).first().click({ timeout: 5_000 }).catch(() => {});
   await page.waitForTimeout(35_000);
   await page.screenshot({ path: `${out}/${name}-top.png` });
   await page.screenshot({ path: `${out}/${name}-full.png`, fullPage: true });
