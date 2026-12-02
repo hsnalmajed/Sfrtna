@@ -270,6 +270,10 @@ export async function sdSkyscannerProbe(q: {
           `itineraries=${its.length} direct=${direct} cheapest=${prices[0]} 5th=${prices[4]} 10th=${prices[9]} ` +
           `airlines(${airlines.size})=${[...airlines].join(", ")} || sellers(${sellers.size})=` +
           [...sellers.entries()].sort((a, b) => a[1].min - b[1].min).map(([k, v]) => `${k}${v.airline ? "(airline)" : ""} x${v.n} min ${Math.round(v.min)}`).join("; ");
+        // One itinerary in full (2 Dec: to build the live list from it), and the metadata.
+        outline +=
+          ` || META ${JSON.stringify({ m: j.search_metadata, i: j.search_information }).replaceAll(key(), "***").slice(0, 800)}` +
+          ` || SAMPLE ${JSON.stringify(its[0]).replaceAll(key(), "***").slice(0, 3500)}`;
       } catch {
         outline = text.replace(/\s+/g, " ").replaceAll(key(), "***").slice(0, 1500);
       }
