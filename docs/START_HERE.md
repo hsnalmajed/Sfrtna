@@ -303,9 +303,14 @@ partner lacks are added (not while a booking site is chosen). Seller links no
 longer press the partner's button. Debug attr `data-sky-merge="sky:matched:added"`
 on the results section. Weekly report: «بائعو تذاكر الطيران» (stats «seller»)
 + Skyscanner usage row. Check: flight-source-check probe=merge (own check
-prints the reason: cap / http / empty). Scrapingdog gave 400 twice → 1 retry.
-**VERIFY FIRST next chat:** probe=merge returns options>0, then a real
-results page (Chrome, sfrtna.com) shows data-sky-merge with matched>0.
+prints the reason + error text). **Root bug fixed (8626041):** an empty
+?ages= was read as child age 0 → Scrapingdog 400 for EVERY search with
+children (iPhone refusers too fell to Google); babies <2 → Skyscanner skipped
+(it takes ages 2–17 only). probe=merge DMM-JED 17–24 Dec 2ad+1ch: 120 flights,
+7 sellers (Rehlat, Kiwi, Wingie, flynas, Expedia, Almosafer, flyadeal),
+cheapest 1,591 SAR (sd/Google 1,824). Today's cap used by these tests.
+**VERIFY FIRST next chat:** a real results page (Chrome, sfrtna.com, with
+children) shows data-sky-merge with matched>0 and «كل الأسعار» on cards.
 **Left:** (3) apply to every seller's programme (PARTNERS.md «Flight sellers
 seen», owner steps in dashboards → Sonnet) → route its button
 (OUR_FLIGHT_SELLERS); (4) owner rotates the Scrapingdog key.

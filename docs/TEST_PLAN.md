@@ -434,3 +434,6 @@ Cuelinks = paused; Airbnb programme ended 31 Mar 2021 (file correct).
 - Check: `flight-source-check.yml` probe=merge (spends 1 call). 2 Dec 17:20:
   Scrapingdog answered 400 «Something went wrong» twice while the raw probe
   answered (126 itineraries) → one retry added (6ae1fc3).
+- 2 Dec 18:40 after 8626041 (child age fix): probe=merge DMM-JED → 120
+  flights, 7 sellers, cheapest 1,591 SAR (Scrapingdog Google path: 1,824).
+  Real cause of the 400s = child age 0 from an empty ages field.
