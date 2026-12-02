@@ -311,9 +311,22 @@ children (iPhone refusers too fell to Google); babies <2 → Skyscanner skipped
 cheapest 1,591 SAR (sd/Google 1,824). Today's cap used by these tests.
 **VERIFY FIRST next chat:** a real results page (Chrome, sfrtna.com, with
 children) shows data-sky-merge with matched>0 and «كل الأسعار» on cards.
-**Left:** (3) apply to every seller's programme (PARTNERS.md «Flight sellers
-seen», owner steps in dashboards → Sonnet) → route its button
-(OUR_FLIGHT_SELLERS); (4) owner rotates the Scrapingdog key.
+**2 Dec 21:30 — (3) started:** KIWI.COM ROUTED (db2f8fc): every flight
+site list + seller button → `/api/go/tp?b=kiwi` (kiwi.com/deep), Site check
+✓ «carries our tag» (tp.media). Programmes researched → PARTNERS.md seller
+table: Mytrip/Gotogate = **Awin**, flynas = **Admitad**, Almosafer/Rehlat/
+Wingie = ask directly (mail chat), flyadeal/Saudia = none.
+**Left (owner, Sonnet chat, one step a message):** Awin publisher account →
+Mytrip + Gotogate; Admitad → flynas; then route each (OUR_FLIGHT_SELLERS);
+rotate the Scrapingdog key (then Cloudflare Runtime secret).
+**GYG SPIKES SOLVED (f8bb0e6, release green):** `exit-traffic.yml` showed
+0 GYG clicks of ours on 14/30 Nov but 1.6k exits — robots with browser UAs
+(14 Nov Mac Firefox 151 US/DE/FR; 30 Nov old Chrome 118–121 PK/BD/IN/AR; the
+30 Nov «3,263 visits» = same wave). Every /api/go/* now goes on only for a
+tap from our pages (Sec-Fetch-Site same-origin, our referrer, or `tap=`
+stamp from `ExitStamp.tsx` — the iPhone Safari sheet has no referrer);
+else a noindex «متابعة» page with one button. Tests in check-guard.mjs.
+Re-run exit-traffic.yml in a week: exits ≈ our clicks.
 **Best months (owner 30 Nov):** city page + seasons page show «أفضل وقت» AND
 «ممتاز» months (EXCELLENT + VERY_GOOD), each month by name, 13px. Settled.
 
@@ -359,6 +372,7 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
   Booking-style, home hero, plan map).
 - Release gate: green again (26 Nov 01:30).
 
-**CHECK (owner 1 Dec, GYG dashboard):** GetYourGuide «Visitors» spikes with 0 bookings: 1,598 on 14 Nov and 1,742 on 30 Nov (other days ~0–2) → find the source (our checks / widget / bots after the 30 Nov 02:20 robot guard?) before GYG flags invalid traffic. PayPal LOCKED → never a payout method. Payouts: docs/PARTNERS.md «Payout identity».
-**الخطوة التالية: Opus 5.5** — VERIFY the merge (above), then GYG visitor
-spikes (CHECK above); seller programmes (3) in a Sonnet chat; photos NEXT.
+PayPal LOCKED → never a payout method. Payouts: docs/PARTNERS.md «Payout identity».
+**الخطوة التالية: Opus 5.5** — VERIFY the merge on a real results page
+(above, after 03:00 Riyadh cap reset), then photos NEXT. Owner's partner
+steps (Awin, Admitad, Scrapingdog key) = a separate Sonnet chat.
