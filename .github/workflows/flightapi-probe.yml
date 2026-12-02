@@ -1,0 +1,20 @@
+name: FlightAPI probe
+# One FlightAPI.io search outlined (sellers per flight) — own check, 2 credits.
+on:
+  workflow_dispatch:
+    inputs:
+      args:
+        description: "FROM TO DEPART RETURN ADULTS CHILDREN CURRENCY"
+        default: "DMM JED 2026-12-10 2026-12-12 2 1 SAR"
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - env:
+          FLIGHTAPI_KEY: ${{ secrets.FLIGHTAPI_KEY }}
+        run: node scripts/flights/flightapi-probe.mjs ${{ inputs.args }}
