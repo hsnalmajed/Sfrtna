@@ -284,3 +284,197 @@ export async function sdSkyscannerProbe(q: {
   }
   return { form: "none", status: 0, keys: [], outline: "", errors };
 }
+
+/* ── Skyscanner through Scrapingdog: every seller of every itinerary ──────
+ * Owner 2 Dec 2026: «the iPhone visitor who refuses tracking must see all the
+ * prices, like the one who allows» — and every company, commission or not.
+ * Probe (DMM→JED 10–12 Dec, 2ad+1ch): 1,164 itineraries, 17 sellers, cheapest
+ * 1,781 SAR (Google Flights: 2,214). `price` = the whole party (1 adult:
+ * 580; 2ad+1ch: 1,781). The first answer can be partial (agencies still
+ * quoting: results_complete false, quote_requests.pending > 0), so it is
+ * asked once more after a few seconds. A daily cap (Runtime var
+ * SKYSCANNER_DAILY, calls a day, default 28) keeps the prepaid credit from
+ * running out early; past it, Google Flights answers.
+ */
+interface SkyPlace {
+  id?: string;
+  date?: string;
+  time?: string;
+}
+interface SkyFlight {
+  departure_airport?: SkyPlace;
+  arrival_airport?: SkyPlace;
+  duration?: number;
+  airline?: string;
+  airline_logo?: string;
+  flight_number?: string;
+}
+interface SkyLeg {
+  departure_airport?: SkyPlace;
+  arrival_airport?: SkyPlace;
+  total_duration?: number;
+  stops?: number;
+  flights?: SkyFlight[];
+}
+interface SkyOption {
+  book_with?: string;
+  is_airline?: boolean;
+  price?: number;
+  tracking_link?: string;
+}
+interface SkyItinerary {
+  price?: number;
+  legs?: SkyLeg[];
+  booking_options?: SkyOption[];
+}
+interface SkyAnswer {
+  search_metadata?: { results_complete?: boolean };
+  search_information?: { quote_requests?: { pending?: number } };
+  itineraries?: SkyItinerary[];
+}
+
+const minutesAt = (p?: SkyPlace) => {
+  const ms = Date.parse(`${p?.date ?? ""}T${p?.time ?? ""}:00Z`);
+  return Number.isFinite(ms) ? ms / 60_000 : NaN;
+};
+
+function skyWay(leg: SkyLeg): { minutes: number; stops: number; layovers: { code: string; minutes: number }[]; legs: FallbackFlight["legs"] } {
+  const fl = leg.flights ?? [];
+  const legs = fl.map((f) => ({
+    depDate: f.departure_airport?.date ?? "",
+    arrDate: f.arrival_airport?.date ?? "",
+    depTime: f.departure_airport?.time ?? "",
+    depCode: f.departure_airport?.id ?? "",
+    arrTime: f.arrival_airport?.time ?? "",
+    arrCode: f.arrival_airport?.id ?? "",
+    minutes: f.duration ?? 0,
+    airline: f.airline ?? "",
+    logo: https(f.airline_logo),
+    flightNumber: f.flight_number ?? "",
+  }));
+  const layovers = fl.slice(0, -1).map((f, i) => {
+    const wait = minutesAt(fl[i + 1].departure_airport) - minutesAt(f.arrival_airport);
+    return { code: f.arrival_airport?.id ?? "", minutes: Number.isFinite(wait) && wait > 0 ? Math.round(wait) : 0 };
+  });
+  return { minutes: leg.total_duration ?? legs.reduce((n, l) => n + l.minutes, 0), stops: leg.stops ?? layovers.length, layovers, legs };
+}
+
+async function skyBudgetLeft(): Promise<boolean> {
+  const cap = Number(process.env.SKYSCANNER_DAILY || 28);
+  if (!(cap > 0)) return false;
+  try {
+    const { accounts } = await import("@/lib/accounts");
+    const store = await accounts();
+    if (!store) return true;
+    const day = new Date().toISOString().slice(0, 10);
+    const next = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    const used = (await store.statsRange(day, next)).find((r) => r.kind === "ext" && r.key === "skyscanner")?.n ?? 0;
+    return used < cap;
+  } catch {
+    return true;
+  }
+}
+
+/** Which sellers the visitors' searches show, for the partner study (owner 2 Dec). */
+function logSellers(names: string[]): void {
+  const job = (async () => {
+    const { accounts } = await import("@/lib/accounts");
+    const store = await accounts();
+    if (store && names.length) await store.statsAdd(names.map((n) => ["seller", n.slice(0, 60)] as [string, string]));
+  })().catch(() => undefined);
+  void import("@opennextjs/cloudflare")
+    .then(({ getCloudflareContext }) => getCloudflareContext().ctx.waitUntil(job))
+    .catch(() => undefined);
+}
+
+export async function skyFlights(q: {
+  origin: string;
+  destination: string;
+  departDate: string;
+  returnDate?: string;
+  adults: number;
+  children: number;
+  childrenAges?: number[];
+  infants: number;
+  currency: string;
+  locale: string;
+  directOnly?: boolean;
+}): Promise<FallbackFlights | null> {
+  if (!key()) return null;
+  const round = Boolean(q.returnDate);
+  const ages = [...(q.childrenAges ?? []).slice(0, q.children), ...Array(Math.max(0, q.children - (q.childrenAges?.length ?? 0))).fill(8), ...Array(q.infants).fill(1)];
+  const cacheKey = `sky-flights1:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${ages.join(".")}:${q.currency}:${q.directOnly ? 1 : 0}`;
+  return cachedJson<FallbackFlights>(cacheKey, 20 * 60, async () => {
+    if (await isOwnCheck()) return null;
+    if (!(await skyBudgetLeft())) return null;
+    const url = new URL("https://api.scrapingdog.com/skyscanner/search");
+    const p: Record<string, string> = {
+      api_key: key(),
+      froms: q.origin,
+      to: q.destination,
+      date1: q.departDate,
+      adults: String(q.adults),
+      children: String(ages.length),
+      cabinclass: "economy",
+      region: "SA",
+      currency: q.currency,
+    };
+    if (round) p.date2 = q.returnDate as string;
+    if (ages.length) p.child_ages = ages.join(",");
+    for (const [k, v] of Object.entries(p)) url.searchParams.set(k, v);
+    const ask = async (): Promise<SkyAnswer | null> => {
+      try {
+        const res = await fetch(url.toString());
+        countUse("scrapingdog");
+        countUse("skyscanner");
+        if (!res.ok) {
+          lastError = `sky: http ${res.status}`;
+          return null;
+        }
+        return (await res.json()) as SkyAnswer;
+      } catch (e) {
+        lastError = `sky: ${e instanceof Error ? e.message : "fetch failed"}`;
+        return null;
+      }
+    };
+    let a = await ask();
+    if (a && a.search_metadata?.results_complete === false && (a.search_information?.quote_requests?.pending ?? 0) > 0) {
+      await new Promise((r) => setTimeout(r, 4000));
+      const again = await ask();
+      if (again && (again.itineraries?.length ?? 0) >= (a.itineraries?.length ?? 0)) a = again;
+    }
+    const its = (a?.itineraries ?? []).filter((it) => typeof it.price === "number" && (it.legs?.length ?? 0) >= (round ? 2 : 1));
+    if (its.length === 0) return null;
+    const mapped = its.map((it): FallbackFlight => {
+      const out = skyWay(it.legs![0]);
+      const back = round && it.legs![1] ? skyWay(it.legs![1]) : undefined;
+      const byName = new Map<string, NonNullable<FallbackFlight["sellers"]>[number]>();
+      for (const b of it.booking_options ?? []) {
+        if (!b.book_with || typeof b.price !== "number" || !https(b.tracking_link)) continue;
+        const had = byName.get(b.book_with);
+        if (!had || b.price < had.price) byName.set(b.book_with, { name: b.book_with, price: b.price, href: b.tracking_link!, airline: Boolean(b.is_airline) });
+      }
+      const sellers = [...byName.values()].sort((x, y) => x.price - y.price).slice(0, 30);
+      return {
+        price: sellers[0]?.price ?? (it.price as number),
+        minutes: out.minutes,
+        stops: out.stops,
+        layovers: out.layovers,
+        legs: out.legs,
+        best: false,
+        back,
+        sellers,
+      };
+    });
+    const pool = q.directOnly ? mapped.filter((f) => f.stops === 0 && (f.back?.stops ?? 0) === 0) : mapped;
+    // The list a person reads: the cheapest 120 and the quickest 20.
+    const byPrice = [...pool].sort((x, y) => x.price - y.price);
+    const byTime = [...pool].sort((x, y) => x.minutes + (x.back?.minutes ?? 0) - (y.minutes + (y.back?.minutes ?? 0)));
+    const flights = [...new Set([...byPrice.slice(0, 120), ...byTime.slice(0, 20)])];
+    if (flights.length === 0) return null;
+    // «Best»: among the 15 cheapest, the quickest few.
+    for (const f of [...byPrice.slice(0, 15)].sort((x, y) => x.minutes - y.minutes).slice(0, 3)) f.best = true;
+    logSellers([...new Set(flights.flatMap((f) => (f.sellers ?? []).map((s) => s.name)))]);
+    return { flights, url: googleFlightsUrl({ ...q, locale: q.locale === "en" ? "en" : "ar" }), roundTrip: false, currency: q.currency };
+  });
+}

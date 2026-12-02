@@ -616,6 +616,14 @@ export interface FallbackLeg {
   flightNumber: string;
 }
 
+/** One seller of one itinerary: its live price for the whole party and its booking page. */
+export interface FallbackSeller {
+  name: string;
+  price: number;
+  href: string;
+  airline: boolean;
+}
+
 export interface FallbackFlight {
   price: number;
   minutes: number;
@@ -623,6 +631,10 @@ export interface FallbackFlight {
   layovers: { code: string; minutes: number }[];
   legs: FallbackLeg[];
   best: boolean;
+  /** The way back, when the source gives the whole round trip (Skyscanner). */
+  back?: { minutes: number; stops: number; layovers: { code: string; minutes: number }[]; legs: FallbackLeg[] };
+  /** Every seller and its price, cheapest first (Skyscanner). */
+  sellers?: FallbackSeller[];
 }
 
 export interface FallbackFlights {

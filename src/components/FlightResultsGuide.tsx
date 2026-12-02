@@ -1,7 +1,7 @@
 "use client";
 
 import ShareButton from "@/components/ShareButton";
-import FallbackLinks, { useFallbackFares, type FallbackAnswer, type FallbackRoute } from "@/components/FallbackFlights";
+import FallbackLinks, { useFallbackFares, type FallbackAnswer, type FallbackFlight, type FallbackRoute } from "@/components/FallbackFlights";
 import { flightSites } from "@/lib/suppliers";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -206,6 +206,12 @@ interface Flight {
    */
   href?: string;
   roundTripFare?: boolean;
+  /**
+   * Every seller and its live price for the party, cheapest first (owner
+   * 2 Dec: «the customer chooses freely, commission or not»). `ours`: the
+   * button goes through our programme with that company.
+   */
+  sellers?: { name: string; price: number; href: string; airline: boolean; ours: boolean }[];
 }
 
 /** A booking site in the live search, with its cheapest fare. */
@@ -785,11 +791,19 @@ export default function FlightResultsGuide({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (fbNow) setFbWanted(true);
   }, [fbNow]);
-  const fbAnswer = useFallbackFares(route, fbWanted, currency, locale, directOnly);
+  const fbAnswer = useFallbackFares(route, fbWanted, currency, locale, directOnly, noPartner);
   const fbFlights = useMemo(() => {
     if (!route || !fbAnswer || fbAnswer === "none") return null;
-    const google = flightSites({ ...route, childrenAges: route.childrenAges ?? [], currency, locale }).find((o) => o.id === "google-flights");
-    return fromFallback(fbAnswer, locale, t, fbAnswer.url || google?.href || "");
+    const sites = flightSites({ ...route, childrenAges: route.childrenAges ?? [], currency, locale });
+    const google = sites.find((o) => o.id === "google-flights");
+    // A seller we have a programme with: its button through our link (the
+    // same trip on its site), so the booking pays us; the rest go straight.
+    const ours = new Map<string, string>();
+    for (const [name, id] of OUR_FLIGHT_SELLERS) {
+      const site = sites.find((o) => o.id === id);
+      if (site) ours.set(name, site.href);
+    }
+    return fromFallback(fbAnswer, locale, t, fbAnswer.url || google?.href || "", ours);
   }, [fbAnswer, route, locale, t, currency]);
   const fbShown = fbWanted && fbFlights !== null && state.total === 0;
   const st: State = useMemo(
@@ -1363,7 +1377,13 @@ type Dict = Dictionary["results"];
  * round trip by its way out), its stops and waits, local times as given.
  * Nothing is added that Google did not say — no bag, no seller list.
  */
-function fromFallback(a: FallbackAnswer, locale: Locale, t: Dict, href: string): Flight[] {
+/** Sellers (as Skyscanner names them) we have a flight programme with → our link's id in flightSites. */
+const OUR_FLIGHT_SELLERS: [string, string][] = [
+  ["Trip.com", "trip-com-flights"],
+  ["Expedia", "expedia-flights"],
+];
+
+function fromFallback(a: FallbackAnswer, locale: Locale, t: Dict, href: string, ours: Map<string, string> = new Map()): Flight[] {
   const isAr = locale === "ar";
   const cityOf = (code: string) => {
     const x = findAirport(code);
@@ -1384,39 +1404,45 @@ function fromFallback(a: FallbackAnswer, locale: Locale, t: Dict, href: string):
     const m = s.match(/^(\d{1,2}):(\d{2})/);
     return m ? Number(m[1]) + Number(m[2]) / 60 : -1;
   };
+  // One way of the trip (its flights and stops) as a card leg.
+  const toLeg = (w: { legs: FallbackFlight["legs"]; layovers: FallbackFlight["layovers"]; minutes: number }): Leg => {
+    const first = w.legs[0];
+    const last = w.legs[w.legs.length - 1];
+    const plus =
+      first.depDate && last.arrDate ? Math.max(0, Math.round((Date.parse(last.arrDate) - Date.parse(first.depDate)) / 86_400_000)) : 0;
+    const minutes = w.minutes || w.legs.reduce((n, l) => n + l.minutes, 0);
+    return {
+      depTime: first.depTime,
+      depCode: first.depCode,
+      depCity: cityOf(first.depCode),
+      depDay: day(first.depDate),
+      arrTime: last.arrTime,
+      arrCode: last.arrCode,
+      arrCity: cityOf(last.arrCode),
+      plusDays: plus,
+      duration: minutes ? dur(minutes) : "",
+      minutes,
+      stops: w.layovers.map((l) => ({ city: cityOf(l.code), wait: l.minutes ? dur(l.minutes) : "", waitMin: l.minutes })),
+      depHour: hour(first.depTime),
+      arrHour: hour(last.arrTime),
+    };
+  };
   return a.flights
     .filter((f) => f.legs.length > 0)
     .map((f, i): Flight => {
-      const first = f.legs[0];
-      const last = f.legs[f.legs.length - 1];
-      const plus =
-        first.depDate && last.arrDate
-          ? Math.max(0, Math.round((Date.parse(last.arrDate) - Date.parse(first.depDate)) / 86_400_000))
-          : 0;
-      const minutes = f.minutes || f.legs.reduce((n, l) => n + l.minutes, 0);
-      const leg: Leg = {
-        depTime: first.depTime,
-        depCode: first.depCode,
-        depCity: cityOf(first.depCode),
-        depDay: day(first.depDate),
-        arrTime: last.arrTime,
-        arrCode: last.arrCode,
-        arrCity: cityOf(last.arrCode),
-        plusDays: plus,
-        duration: minutes ? dur(minutes) : "",
-        minutes,
-        stops: f.layovers.map((l) => ({ city: cityOf(l.code), wait: l.minutes ? dur(l.minutes) : "", waitMin: l.minutes })),
-        depHour: hour(first.depTime),
-        arrHour: hour(last.arrTime),
-      };
+      const out = toLeg(f);
+      const back = f.back && f.back.legs.length > 0 ? toLeg(f.back) : null;
+      const legs = back ? [out, back] : [out];
+      const all = [...f.legs, ...(f.back?.legs ?? [])];
+      const sellers = (f.sellers ?? []).map((x) => ({ ...x, href: ours.get(x.name) ?? x.href, ours: ours.has(x.name) }));
       return {
         id: `fb-${i}`,
         price: f.price,
-        airlines: [...new Set(f.legs.map((l) => l.airline).filter(Boolean))],
-        logos: [...new Set(f.legs.map((l) => l.logo).filter(Boolean))].slice(0, 2),
-        legs: [leg],
-        avgMinutes: minutes,
-        maxStops: Math.max(f.stops, f.layovers.length),
+        airlines: [...new Set(all.map((l) => l.airline).filter(Boolean))],
+        logos: [...new Set(all.map((l) => l.logo).filter(Boolean))].slice(0, 2),
+        legs,
+        avgMinutes: Math.round(legs.reduce((n, l) => n + l.minutes, 0) / legs.length),
+        maxStops: Math.max(f.stops, f.layovers.length, f.back?.stops ?? 0),
         bag: null,
         bagExtra: null,
         bagAllowance: "",
@@ -1424,8 +1450,10 @@ function fromFallback(a: FallbackAnswer, locale: Locale, t: Dict, href: string):
         total: f.price,
         best: f.best,
         warnings: [],
-        href: href || undefined,
-        roundTripFare: a.roundTrip,
+        // «احجز» = the cheapest seller (or Google Flights, without sellers).
+        href: sellers[0]?.href || href || undefined,
+        roundTripFare: back ? false : a.roundTrip,
+        sellers: sellers.length ? sellers : undefined,
       };
     });
 }
@@ -1485,7 +1513,7 @@ function FlightCard({
         href={flight.href}
         target="_blank"
         rel="noopener noreferrer"
-        data-partner="google-flights"
+        data-partner={flight.sellers?.[0]?.ours ? flight.sellers[0].name : flight.sellers ? "seller" : "google-flights"}
         data-placement="flight_card"
         onClick={() => onBook(flight)}
         className={cls}
@@ -1682,6 +1710,8 @@ function FlightCard({
           )}
           </div>
 
+          {flight.sellers && flight.sellers.length > 1 && <SellerList sellers={flight.sellers} t={t} money={money} onBook={() => onBook(flight)} />}
+
           {flight.bag === "extra" && flight.bagExtra !== null && (
             <div className="rounded-xl ring-1 ring-mist-200">
               <label className="flex cursor-pointer items-center gap-2.5 px-3 py-2.5">
@@ -1853,5 +1883,67 @@ function NoneWithinDialog({
       </div>
     </div>,
     document.body
+  );
+}
+
+/**
+ * Every seller of one flight with its live price for the party, cheapest
+ * first (owner 2 Dec 2026: «the customer chooses freely, commission or not»):
+ * five shown, the rest behind «all prices». Each opens the seller's page.
+ */
+function SellerList({
+  sellers,
+  t,
+  money,
+  onBook,
+}: {
+  sellers: NonNullable<Flight["sellers"]>;
+  t: Dict;
+  money: (n: number) => string;
+  onBook: () => void;
+}) {
+  const [all, setAll] = useState(false);
+  const shown = all ? sellers : sellers.slice(0, 5);
+  return (
+    <div className="rounded-xl ring-1 ring-mist-200" data-sellers={sellers.length}>
+      <p className="px-3 pt-2.5 text-xs font-bold text-navy-600">{t.sellersTitle}</p>
+      <ul className="divide-y divide-mist-100">
+        {shown.map((x, i) => (
+          <li key={x.name} className="flex items-center gap-2 px-3 py-2">
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-sm font-black text-navy-950">
+                <bdi dir="ltr">{money(x.price)}</bdi>
+              </p>
+              <p className="truncate text-xs text-navy-600">
+                <bdi>{x.name}</bdi>
+                {x.airline && <span className="ms-1 text-[10px] font-bold text-emerald-700">· {t.sellerAirline}</span>}
+              </p>
+            </div>
+            <a
+              href={x.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-partner={x.ours ? x.name : "seller"}
+              data-placement="flight_sellers"
+              onClick={onBook}
+              className={`shrink-0 rounded-lg px-4 py-1.5 text-xs font-extrabold ${
+                i === 0 ? "bg-sun-400 text-navy-950" : "bg-mist-100 text-navy-900"
+              }`}
+            >
+              {t.sellerBook}
+            </a>
+          </li>
+        ))}
+      </ul>
+      {sellers.length > 5 && (
+        <button
+          type="button"
+          onClick={() => setAll((v) => !v)}
+          className="w-full border-t border-mist-100 px-3 py-2 text-xs font-bold text-navy-700"
+        >
+          {all ? t.sellersLess : t.sellersMore.replace("{n}", String(sellers.length))}
+        </button>
+      )}
+    </div>
   );
 }

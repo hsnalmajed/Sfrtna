@@ -29,6 +29,13 @@ export interface FallbackLeg {
   logo: string;
   flightNumber: string;
 }
+export interface FallbackSeller {
+  name: string;
+  /** Live, for the whole party. */
+  price: number;
+  href: string;
+  airline: boolean;
+}
 export interface FallbackFlight {
   price: number;
   minutes: number;
@@ -36,6 +43,10 @@ export interface FallbackFlight {
   layovers: { code: string; minutes: number }[];
   legs: FallbackLeg[];
   best: boolean;
+  /** The way back, when the source gives the whole round trip. */
+  back?: { minutes: number; stops: number; layovers: { code: string; minutes: number }[]; legs: FallbackLeg[] };
+  /** Every seller and its price, cheapest first. */
+  sellers?: FallbackSeller[];
 }
 export interface FallbackAnswer {
   flights: FallbackFlight[];
@@ -57,7 +68,9 @@ export function useFallbackFares(
   enabled: boolean,
   currency: string,
   locale: Locale,
-  directOnly: boolean
+  directOnly: boolean,
+  /** Every seller of every flight (the iPhone app with tracking refused). */
+  sky = false
 ): FallbackAnswer | null | "none" {
   const [answer, setAnswer] = useState<FallbackAnswer | null | "none">(null);
   const key = route
@@ -78,6 +91,8 @@ export function useFallbackFares(
       locale,
       directOnly: String(directOnly),
     });
+    if (sky) qs.set("sky", "1");
+    if (route.childrenAges?.length) qs.set("ages", route.childrenAges.join(","));
     // One more try before «none» (owner 2 Dec: a friend got links only while
     // the owner, beside him, got flights): a source can miss one answer.
     const ask = (): Promise<FallbackAnswer | "none"> =>
@@ -96,7 +111,7 @@ export function useFallbackFares(
     };
     // route is read through `key`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, key, currency, locale, directOnly]);
+  }, [enabled, key, currency, locale, directOnly, sky]);
   return answer;
 }
 

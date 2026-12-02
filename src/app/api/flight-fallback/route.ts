@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { googleFlights } from "@/lib/providers/serpapi";
-import { sdConfigured, sdFlights, sdLastError, sdSkyscannerProbe } from "@/lib/providers/scrapingdog";
+import { sdConfigured, sdFlights, sdLastError, sdSkyscannerProbe, skyFlights } from "@/lib/providers/scrapingdog";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +34,11 @@ export async function GET(request: Request) {
     currency,
     locale: (q.get("locale") === "en" ? "en" : "ar") as "ar" | "en",
     directOnly: q.get("directOnly") === "true",
+    childrenAges: (q.get("ages") || "")
+      .split(",")
+      .map((x) => Number(x))
+      .filter((x) => Number.isInteger(x) && x >= 0 && x < 18)
+      .slice(0, 8),
   };
   // Source probe (own spending check only): Skyscanner through Scrapingdog.
   if (
@@ -47,7 +52,10 @@ export async function GET(request: Request) {
   // Paid-per-search source first (cheap, prepaid); SerpApi's small free
   // allowance stays for the destination explorer, and answers when the
   // first one is not set up, is out of credit, or finds nothing.
-  const first = await sdFlights(ask);
+  // sky=1 (the iPhone app with tracking refused, 2 Dec): Skyscanner first —
+  // every seller of every flight, within its daily cap.
+  const sky = q.get("sky") === "1" ? await skyFlights(ask) : null;
+  const first = sky && sky.flights.length > 0 ? sky : await sdFlights(ask);
   const result = first && first.flights.length > 0 ? first : await googleFlights(ask);
   // Which source answered: for our own site check only, never for visitors.
   // (Only the source check that spends on purpose: page checks keep the 204.)
@@ -55,7 +63,7 @@ export async function GET(request: Request) {
     Boolean(process.env.SMOKE_TOKEN) &&
     request.headers.get("x-sfrtna-smoke") === process.env.SMOKE_TOKEN &&
     request.headers.get("x-sfrtna-spend") === "1";
-  const check = own ? { via: result === first ? "sd" : result ? "serp" : "none", sdOn: sdConfigured(), sdError: sdLastError() } : undefined;
+  const check = own ? { via: result === sky ? "sky" : result === first ? "sd" : result ? "serp" : "none", sdOn: sdConfigured(), sdError: sdLastError() } : undefined;
   if (!result || result.flights.length === 0) {
     return own ? NextResponse.json({ check }, { status: 200 }) : new NextResponse(null, { status: 204 });
   }
