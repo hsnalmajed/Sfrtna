@@ -34,6 +34,22 @@ export function findHotelCity(name: string): CityEntry | undefined {
   return ALL.find(({ city }) => searchEquals(city.nameEn, n) || searchEquals(city.nameAr, n))?.city;
 }
 
+/**
+ * Our city for a hotel's area as the suggestions write it: «Medina, Saudi
+ * Arabia», «Beşiktaş/İstanbul, Türkiye», «المدينة المنورة، السعودية». The
+ * whole text, else each part (bug 3 Dec: «Medina, Saudi Arabia» matched no
+ * city, so a hotel picked from the suggestions got no Agoda hotels at all).
+ */
+export function findAreaCity(area: string): CityEntry | undefined {
+  const whole = findHotelCity(area);
+  if (whole) return whole;
+  for (const part of area.split(/[,،/]/)) {
+    const hit = findHotelCity(part);
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
 /** One of Agoda's cities that we don't list ourselves (village, island, resort town). */
 export interface AgodaCityPick {
   id: number;

@@ -14,7 +14,7 @@ import Stay22HotelMap from "@/components/Stay22HotelMap";
 import HotelList from "@/components/HotelList";
 import AgodaCatalog, { useAgodaForList } from "@/components/AgodaCatalog";
 import { setPriceMode, usePriceMode } from "@/lib/priceMode";
-import { findHotelCity, hotelCityPlace } from "@/components/HotelCityInput";
+import { findAreaCity, findHotelCity, hotelCityPlace } from "@/components/HotelCityInput";
 import NextStepTabs, { markStep, tripCityFrom } from "@/components/NextStepTabs";
 import { RATING_LABEL, readHotelPrefs } from "@/lib/hotelPrefs";
 import ShareButton from "@/components/ShareButton";
@@ -105,7 +105,7 @@ function HotelResultsContent() {
   const compareHref = useCallback(
     (name: string, shown: string, agodaId?: number) => {
       const city = mode === "known" ? hotelArea : query;
-      const slug = mode === "known" ? (hcity ?? findHotelCity(hotelArea)?.slug) : findHotelCity(query)?.slug;
+      const slug = mode === "known" ? (hcity ?? findAreaCity(hotelArea)?.slug) : findHotelCity(query)?.slug;
       const p = new URLSearchParams({ hmode: "known", hotel: name, label: shown, hotelArea: city, areaLabel: (mode === "known" ? areaLabel : label) || city, open: "1" });
       if (slug) p.set("hcity", slug);
       if (agodaId) p.set("ag", String(agodaId));
@@ -136,7 +136,7 @@ function HotelResultsContent() {
   );
   // Agoda's whole city with live rates: its priced hotels join the main list
   // (one list, one card, sorted together — owner 3 Dec).
-  const agodaSlug = hotelListFirst ? (hcity ?? findHotelCity(hotelArea)?.slug) : mode !== "known" ? findHotelCity(query)?.slug : undefined;
+  const agodaSlug = hotelListFirst ? (hcity ?? findAreaCity(hotelArea)?.slug) : mode !== "known" ? findHotelCity(query)?.slug : undefined;
   const agodaCid = !agodaSlug && mode !== "known" && agodaCityId > 0 ? agodaCityId : undefined;
   const nightsN = complete ? nightsBetween(checkIn, checkOut) : 0;
   const agodaForList = useAgodaForList({
@@ -334,7 +334,7 @@ function HotelResultsContent() {
                 {!listDown && (
                   <HotelList
                     cityQuery={hotelCityPlace(hotelArea) ?? hotelArea}
-                    citySlug={hcity ?? findHotelCity(hotelArea)?.slug}
+                    citySlug={hcity ?? findAreaCity(hotelArea)?.slug}
                     cityName={areaLabel || hotelArea}
                     minStars={0}
                     maxPerNight={0}
@@ -346,9 +346,9 @@ function HotelResultsContent() {
                     pinned={{ name: query, label: label || query, token, href: pinnedHref, priceQuery: hotelArea ? `${query} ${hotelArea}` : query }}
                   />
                 )}
-                {listDown && findHotelCity(hotelArea) && (
+                {listDown && findAreaCity(hotelArea) && (
                   <AgodaCatalog
-                    citySlug={hcity ?? findHotelCity(hotelArea)!.slug}
+                    citySlug={hcity ?? findAreaCity(hotelArea)!.slug}
                     cityName={areaLabel || hotelArea}
                     checkIn={checkIn}
                     checkOut={checkOut}
