@@ -1,0 +1,2 @@
+Note: No display specified. Defaulting to display: C547607A-B24D-49C7-AA00-D9DBE937758B (screenID: 1, name: LCD)
+Recording started

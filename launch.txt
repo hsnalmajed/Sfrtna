@@ -1,0 +1,2 @@
++ perl -e 'alarm shift; exec @ARGV' 90 xcrun simctl launch 3C77BD39-D906-4EE7-A765-141CEFD8EFDF com.sfrtna.app
+com.sfrtna.app: 5029
