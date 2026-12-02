@@ -13,6 +13,7 @@ import HotelPrices from "@/components/HotelPrices";
 import Stay22HotelMap from "@/components/Stay22HotelMap";
 import HotelList from "@/components/HotelList";
 import AgodaCatalog from "@/components/AgodaCatalog";
+import { setPriceMode, usePriceMode } from "@/lib/priceMode";
 import { findHotelCity, hotelCityPlace } from "@/components/HotelCityInput";
 import NextStepTabs, { markStep, tripCityFrom } from "@/components/NextStepTabs";
 import { RATING_LABEL, readHotelPrefs } from "@/lib/hotelPrefs";
@@ -117,6 +118,7 @@ function HotelResultsContent() {
     [mode, hotelArea, query, hcity, areaLabel, label, sp, locale],
   );
   const nights = complete ? nightsBetween(checkIn, checkOut) : 0;
+  const priceMode = usePriceMode();
   const listCommon = useMemo(
     () => ({
       checkIn,
@@ -274,6 +276,26 @@ function HotelResultsContent() {
           if (tripCity && (e.target as HTMLElement).closest("a[data-partner]")) markStep(tripCity.slug, "hotel");
         }}
       >
+        {/* Owner 2 Dec: the traveller picks, at the top, a night's price or
+            the whole stay's; every list on the page follows (priceMode.ts). */}
+        {complete && nights > 1 && (mode !== "known" || hotelListFirst) && (
+          <div className="mb-5 flex items-center justify-end gap-2">
+            <span className="text-sm font-bold text-navy-800">{t.priceShowLabel}</span>
+            <div className="flex rounded-full bg-mist-100 p-1 text-sm font-bold" role="group" aria-label={t.priceShowLabel}>
+              {(["stay", "night"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={priceMode === m}
+                  onClick={() => setPriceMode(m)}
+                  className={`min-h-10 rounded-full px-4 ${priceMode === m ? "bg-navy-950 text-white" : "text-navy-700"}`}
+                >
+                  {m === "night" ? t.pricePerNight : t.priceWholeStay}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         {!complete ? (
           <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-black/5">
             <p className="font-semibold text-navy-700">{t.missing}</p>

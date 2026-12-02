@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDictionary } from "@/lib/dict/context";
 import ScrollRow from "@/components/ui/ScrollRow";
+import { usePriceMode } from "@/lib/priceMode";
 import { rememberHotel } from "@/components/HotelPrices";
 import type { HotelResult } from "@/lib/providers/serpapi";
 
@@ -139,12 +140,16 @@ export default function AgodaCatalog({
     }
   };
 
+  const mode = usePriceMode();
   const gone = current?.gone ?? false;
   const pages = current?.pages ?? state.pages;
   if (gone) return null;
   const first = pages[0];
   const last = pages[pages.length - 1];
   const shown = pages.flatMap((p) => p.hotels).filter((h) => !exclude?.has(h.id));
+  // The whole stay (owner's choice at the top): nights × rooms, as the list above.
+  const nights = Math.max(1, Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000) || 1);
+  const stay = mode === "stay" && nights > 1 ? { nights, rooms: Math.max(1, rooms) } : null;
   const left = last ? last.matching - (last.page + 1) * last.pageSize : 0;
 
   return (
@@ -197,7 +202,7 @@ export default function AgodaCatalog({
       {first && first.matching === 0 && <p className="mt-4 text-sm text-navy-600">{t.agodaNone}</p>}
       <ul className="mt-4 grid gap-3">
         {shown.map((h) => (
-          <AgodaRow key={h.id} h={h} citySlug={citySlug ?? ""} locale={locale} t={t} compare={compare} />
+          <AgodaRow key={h.id} h={h} locale={locale} t={t} compare={compare} stay={stay} />
         ))}
       </ul>
       {loading && <p className="mt-3 text-center text-sm text-navy-600">{t.agodaLoading}</p>}
@@ -216,7 +221,21 @@ export default function AgodaCatalog({
 
 type T = ReturnType<typeof useDictionary>["hotelResults"];
 
-function AgodaRow({ h, locale, t, compare }: { h: AgodaCard; citySlug?: string; locale: "ar" | "en"; t: T; compare?: (name: string, label: string, agodaId?: number) => string }) {
+function AgodaRow({
+  h,
+  locale,
+  t,
+  compare,
+  stay,
+}: {
+  h: AgodaCard;
+  locale: "ar" | "en";
+  t: T;
+  compare?: (name: string, label: string, agodaId?: number) => string;
+  /** Whole-stay prices: nights × rooms (null = a night). */
+  stay: { nights: number; rooms: number } | null;
+}) {
+  const times = stay ? stay.nights * stay.rooms : 1;
   const name = locale === "ar" && h.nameAr ? h.nameAr : h.name;
   const other = locale === "ar" && h.nameAr && h.nameAr !== h.name ? h.name : null;
   const nf = locale === "ar" ? "ar-SA-u-nu-latn" : "en-US";
@@ -274,9 +293,9 @@ function AgodaRow({ h, locale, t, compare }: { h: AgodaCard; citySlug?: string; 
           <div className="mt-auto flex items-end justify-between gap-2 pt-2">
             {h.perNight != null ? (
               <p className="text-sm leading-tight">
-                {h.crossedOut && <s className="me-1 text-xs text-navy-400">{fmt(h.crossedOut, locale)}</s>}
-                <strong className="text-lg font-extrabold text-navy-950">{fmt(h.perNight, locale)}</strong>
-                <span className="block text-[11px] text-navy-600">{t.agodaPerNight}</span>
+                {h.crossedOut && <s className="me-1 text-xs text-navy-400">{fmt(h.crossedOut * times, locale)}</s>}
+                <strong className="text-lg font-extrabold text-navy-950">{fmt(h.perNight * times, locale)}</strong>
+                <span className="block text-[11px] text-navy-600">{stay ? t.agodaStay : t.agodaPerNight}</span>
               </p>
             ) : (
               <span />
@@ -399,10 +418,10 @@ export function AgodaPinned({
           <AgodaRow
             key={h.id}
             h={h}
-            citySlug={citySlug}
             locale={locale}
             t={t}
             compare={compare}
+            stay={null}
           />
         ))}
       </ul>

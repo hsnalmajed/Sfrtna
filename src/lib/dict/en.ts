@@ -1176,6 +1176,7 @@ const en = {
     agodaSortRating: "Top rated",
     agodaSortStars: "Most stars",
     agodaPerNight: "per night before taxes and fees",
+    agodaStay: "whole stay, before taxes and fees",
     agodaNoRoom: "No rooms at Agoda for these dates",
     agodaView: "See price at Agoda",
     agodaCheck: "Open the hotel at Agoda",

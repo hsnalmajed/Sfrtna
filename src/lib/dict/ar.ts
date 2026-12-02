@@ -1192,6 +1192,7 @@ const ar = {
     agodaSortRating: "الأعلى تقييمًا",
     agodaSortStars: "الأعلى نجومًا",
     agodaPerNight: "لليلة قبل الضرائب والرسوم",
+    agodaStay: "للإقامة كاملة قبل الضرائب والرسوم",
     agodaNoRoom: "لا غرف متاحة في أجودا لهذه التواريخ",
     agodaView: "عرض السعر في أجودا",
     agodaCheck: "افتح الفندق في أجودا",

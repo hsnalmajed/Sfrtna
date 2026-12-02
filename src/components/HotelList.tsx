@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { usePriceMode } from "@/lib/priceMode";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { HotelResult, HotelSearch } from "@/lib/providers/serpapi";
 import { keyAmenities } from "@/lib/hotelAmenities";
@@ -123,7 +124,8 @@ export default function HotelList({
   type Sort = "best" | "cheapest" | "expensive" | "rating" | "stars" | "reviews" | "near";
   const [sort, setSort] = useState<Sort>(prefs.nearTo ? "near" : "best");
   // Booking-style: the price for the whole stay, or a night.
-  const [perNight, setPerNight] = useState(false);
+  // Night or whole stay: chosen once at the top of the page (priceMode.ts).
+  const perNight = usePriceMode() === "night";
   // Booking-style filters on the list we hold: instant, no extra search.
   const [facets, setFacets] = useState<Facets>(NO_FACETS);
   // The list on a full-screen map (Booking's «Show on map»).
@@ -580,21 +582,6 @@ export default function HotelList({
             locale={c.locale}
           />
         </div>
-        {c.nights > 1 && (
-          <div className="flex rounded-full bg-mist-100 p-1 text-xs font-bold lg:ms-0" role="group" aria-label={t.priceShowLabel}>
-            {[false, true].map((pn) => (
-              <button
-                key={String(pn)}
-                type="button"
-                aria-pressed={perNight === pn}
-                onClick={() => setPerNight(pn)}
-                className={`min-h-8 rounded-full px-3 ${perNight === pn ? "bg-navy-950 text-white" : "text-navy-700"}`}
-              >
-                {pn ? t.pricePerNight : t.priceWholeStay}
-              </button>
-            ))}
-          </div>
-        )}
       </div>
       {quickRow}
       {chips}
