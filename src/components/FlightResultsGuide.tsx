@@ -806,6 +806,63 @@ export default function FlightResultsGuide({
     return fromFallback(fbAnswer, locale, t, fbAnswer.url || google?.href || "", ours);
   }, [fbAnswer, route, locale, t, currency]);
   const fbShown = fbWanted && fbFlights !== null && state.total === 0;
+
+  // Every seller for the visitor who ALLOWED tracking too (owner 2 Dec, plan
+  // step 1): once the partner's search has settled, Skyscanner's answer for
+  // the same trip is asked once. The partner's cards stay as they are (price,
+  // bag, «احجز»); each gets the other sellers of that same flight under
+  // «كل الأسعار», and the flights the partner lacks are added. Its own daily
+  // cap on the server; nothing shown when it has no answer.
+  const [mergeWanted, setMergeWanted] = useState(false);
+  const mergeNow = Boolean(route) && !noPartner && state.settled && state.filtering && state.total > 0;
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (mergeNow) setMergeWanted(true);
+  }, [mergeNow]);
+  const skyAnswer = useFallbackFares(route, mergeWanted, currency, locale, directOnly, true, true);
+  const skyExtra = useMemo(() => {
+    if (!route || !skyAnswer || skyAnswer === "none") return null;
+    const sites = flightSites({ ...route, childrenAges: route.childrenAges ?? [], currency, locale });
+    const ours = new Map<string, string>();
+    for (const [name, id] of OUR_FLIGHT_SELLERS) {
+      const site = sites.find((o) => o.id === id);
+      if (site) ours.set(name, site.href);
+    }
+    const byKey = new Map<string, Flight>();
+    for (const f of fromFallback(skyAnswer, locale, t, skyAnswer.url || "", ours, "sky")) {
+      if (!f.sellers?.length) continue;
+      const k = sameFlightKey(f);
+      const had = byKey.get(k);
+      if (!had || f.price < had.price) byKey.set(k, f);
+    }
+    return byKey;
+  }, [skyAnswer, route, locale, t, currency]);
+  const siteChosen = filters.sites.length > 0;
+  const [merged, mergedCount] = useMemo((): [State, { matched: number; extra: number }] => {
+    if (fbShown || !skyExtra || skyExtra.size === 0 || state.total === 0) return [state, { matched: 0, extra: 0 }];
+    const seen = new Set<string>();
+    const add = (f: Flight): Flight => {
+      const k = sameFlightKey(f);
+      const sky = skyExtra.get(k);
+      if (!sky) return f;
+      seen.add(k);
+      return { ...f, sellers: sky.sellers };
+    };
+    const own = [...state.fits, ...state.over].map(add);
+    // The partner applies a chosen booking site itself; Skyscanner's own
+    // flights are left out then, as the partner cannot filter them.
+    const extra = siteChosen ? [] : [...skyExtra.entries()].filter(([k]) => !seen.has(k)).map(([, f]) => f);
+    const all = [...own, ...extra];
+    return [
+      {
+        ...state,
+        total: state.total + extra.length,
+        fits: all.filter((f) => budget <= 0 || f.price <= budget).sort((x, y) => x.price - y.price),
+        over: budget <= 0 ? [] : all.filter((f) => f.price > budget).sort((x, y) => x.price - y.price),
+      },
+      { matched: seen.size, extra: extra.length },
+    ];
+  }, [fbShown, skyExtra, state, budget, siteChosen]);
   const st: State = useMemo(
     () =>
       fbShown && fbFlights
@@ -820,8 +877,8 @@ export default function FlightResultsGuide({
             hasMore: false,
             agencies: [],
           }
-        : state,
-    [fbShown, fbFlights, budget, state]
+        : merged,
+    [fbShown, fbFlights, budget, merged]
   );
   // What the second source cannot tell: a checked bag, a change of airport.
   const bagKnown = !fbShown;
@@ -1114,7 +1171,11 @@ export default function FlightResultsGuide({
   ];
 
   return (
-    <section aria-live="polite" data-flights-outside={noPartner ? "" : undefined}>
+    <section
+      aria-live="polite"
+      data-flights-outside={noPartner ? "" : undefined}
+      data-sky-merge={skyExtra ? `${skyExtra.size}:${mergedCount.matched}:${mergedCount.extra}` : undefined}
+    >
       {/* The search, while it runs: a plane along a line at the top, and
           how many flights are in so far. Results below appear as they
           arrive; the bar stays until every agency has answered. */}
@@ -1384,7 +1445,25 @@ const OUR_FLIGHT_SELLERS: [string, string][] = [
   ["Expedia", "expedia-flights"],
 ];
 
-function fromFallback(a: FallbackAnswer, locale: Locale, t: Dict, href: string, ours: Map<string, string> = new Map()): Flight[] {
+/**
+ * The same flight in both lists: each way's airports, departure and arrival
+ * clock times (to the minute) and number of stops. The partner prints its
+ * times in Arabic and 12-hour form; `depHour`/`arrHour` are already numbers.
+ */
+function sameFlightKey(f: Flight): string {
+  return f.legs
+    .map((l) => `${l.depCode}${Math.round(l.depHour * 60)}-${l.arrCode}${Math.round(l.arrHour * 60)}-${l.stops.length}`)
+    .join("|");
+}
+
+function fromFallback(
+  a: FallbackAnswer,
+  locale: Locale,
+  t: Dict,
+  href: string,
+  ours: Map<string, string> = new Map(),
+  prefix = "fb"
+): Flight[] {
   const isAr = locale === "ar";
   const cityOf = (code: string) => {
     const x = findAirport(code);
@@ -1437,7 +1516,7 @@ function fromFallback(a: FallbackAnswer, locale: Locale, t: Dict, href: string, 
       const all = [...f.legs, ...(f.back?.legs ?? [])];
       const sellers = (f.sellers ?? []).map((x) => ({ ...x, href: ours.get(x.name) ?? x.href, ours: ours.has(x.name) }));
       return {
-        id: `fb-${i}`,
+        id: `${prefix}-${i}`,
         price: f.price,
         airlines: [...new Set(all.map((l) => l.airline).filter(Boolean))],
         logos: [...new Set(all.map((l) => l.logo).filter(Boolean))].slice(0, 2),
@@ -1711,7 +1790,15 @@ function FlightCard({
           )}
           </div>
 
-          {flight.sellers && flight.sellers.length > 1 && <SellerList sellers={flight.sellers} t={t} money={money} onBook={() => onBook(flight)} />}
+          {/* Second source: the first seller is «احجز» itself; a partner card adds them all. */}
+          {flight.sellers && flight.sellers.length > (flight.href ? 1 : 0) && (
+            <SellerList
+              sellers={flight.sellers}
+              t={t}
+              money={money}
+              onBook={(x) => onBook({ ...flight, price: x.price, total: x.price, bagOn: false, href: x.href })}
+            />
+          )}
 
           {flight.bag === "extra" && flight.bagExtra !== null && (
             <div className="rounded-xl ring-1 ring-mist-200">
@@ -1901,7 +1988,8 @@ function SellerList({
   sellers: NonNullable<Flight["sellers"]>;
   t: Dict;
   money: (n: number) => string;
-  onBook: () => void;
+  /** Told which seller was chosen; the link itself opens its site. */
+  onBook: (x: NonNullable<Flight["sellers"]>[number]) => void;
 }) {
   const [all, setAll] = useState(false);
   const shown = all ? sellers : sellers.slice(0, 5);
@@ -1926,7 +2014,7 @@ function SellerList({
               rel="noopener noreferrer"
               data-partner={x.ours ? x.name : "seller"}
               data-placement="flight_sellers"
-              onClick={onBook}
+              onClick={() => onBook(x)}
               className={`shrink-0 rounded-lg px-4 py-1.5 text-xs font-extrabold ${
                 i === 0 ? "bg-sun-400 text-navy-950" : "bg-mist-100 text-navy-900"
               }`}

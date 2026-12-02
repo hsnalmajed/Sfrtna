@@ -381,17 +381,28 @@ function skyWay(leg: SkyLeg, ar = false): { minutes: number; stops: number; layo
   return { minutes: leg.total_duration ?? legs.reduce((n, l) => n + l.minutes, 0), stops: leg.stops ?? layovers.length, layovers, legs };
 }
 
-async function skyBudgetLeft(): Promise<boolean> {
+/**
+ * Merge (owner 2 Dec, plan step 1): a visitor who ALLOWS tracking already has
+ * the partner's list; Skyscanner only adds the sellers and flights it lacks.
+ * Those calls have their own smaller cap inside the daily one (Runtime var
+ * SKYSCANNER_MERGE_DAILY, default 10), so the visitors with no other source
+ * (iPhone, tracking refused) always keep the rest of the day's calls.
+ */
+async function skyBudgetLeft(merge = false): Promise<boolean> {
   const cap = Number(process.env.SKYSCANNER_DAILY || 28);
   if (!(cap > 0)) return false;
+  const mergeCap = Number(process.env.SKYSCANNER_MERGE_DAILY || 10);
+  if (merge && !(mergeCap > 0)) return false;
   try {
     const { accounts } = await import("@/lib/accounts");
     const store = await accounts();
     if (!store) return true;
     const day = new Date().toISOString().slice(0, 10);
     const next = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-    const used = (await store.statsRange(day, next)).find((r) => r.kind === "ext" && r.key === "skyscanner")?.n ?? 0;
-    return used < cap;
+    const rows = await store.statsRange(day, next);
+    const used = rows.find((r) => r.kind === "ext" && r.key === "skyscanner")?.n ?? 0;
+    const merged = rows.find((r) => r.kind === "ext" && r.key === "skyscanner-merge")?.n ?? 0;
+    return used < cap && (!merge || merged < mergeCap);
   } catch {
     return true;
   }
@@ -421,14 +432,14 @@ export async function skyFlights(q: {
   currency: string;
   locale: string;
   directOnly?: boolean;
-}): Promise<FallbackFlights | null> {
+}, merge = false): Promise<FallbackFlights | null> {
   if (!key()) return null;
   const round = Boolean(q.returnDate);
   const ages = [...(q.childrenAges ?? []).slice(0, q.children), ...Array(Math.max(0, q.children - (q.childrenAges?.length ?? 0))).fill(8), ...Array(q.infants).fill(1)];
   const cacheKey = `sky-flights1:${q.locale}:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${ages.join(".")}:${q.currency}:${q.directOnly ? 1 : 0}`;
   return cachedJson<FallbackFlights>(cacheKey, 20 * 60, async () => {
     if (await isOwnCheck()) return null;
-    if (!(await skyBudgetLeft())) return null;
+    if (!(await skyBudgetLeft(merge))) return null;
     const url = new URL("https://api.scrapingdog.com/skyscanner/search");
     const p: Record<string, string> = {
       api_key: key(),
@@ -449,6 +460,7 @@ export async function skyFlights(q: {
         const res = await fetch(url.toString());
         countUse("scrapingdog");
         countUse("skyscanner");
+        if (merge) countUse("skyscanner-merge");
         if (!res.ok) {
           lastError = `sky: http ${res.status}`;
           return null;

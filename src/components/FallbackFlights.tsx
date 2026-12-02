@@ -70,7 +70,9 @@ export function useFallbackFares(
   locale: Locale,
   directOnly: boolean,
   /** Every seller of every flight (the iPhone app with tracking refused). */
-  sky = false
+  sky = false,
+  /** Only the sellers and flights the partner's list lacks (visitor allowed tracking). */
+  merge = false
 ): FallbackAnswer | null | "none" {
   const [answer, setAnswer] = useState<FallbackAnswer | null | "none">(null);
   const key = route
@@ -92,6 +94,7 @@ export function useFallbackFares(
       directOnly: String(directOnly),
     });
     if (sky) qs.set("sky", "1");
+    if (merge) qs.set("merge", "1");
     if (route.childrenAges?.length) qs.set("ages", route.childrenAges.join(","));
     // One more try before «none» (owner 2 Dec: a friend got links only while
     // the owner, beside him, got flights): a source can miss one answer.
@@ -104,14 +107,14 @@ export function useFallbackFares(
         })
         .catch((): "none" => "none");
     ask()
-      .then((a) => (a !== "none" || !live ? a : new Promise<FallbackAnswer | "none">((ok) => setTimeout(() => ok(ask()), 2500))))
+      .then((a) => (a !== "none" || !live || merge ? a : new Promise<FallbackAnswer | "none">((ok) => setTimeout(() => ok(ask()), 2500))))
       .then((a) => live && setAnswer(a));
     return () => {
       live = false;
     };
     // route is read through `key`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, key, currency, locale, directOnly, sky]);
+  }, [enabled, key, currency, locale, directOnly, sky, merge]);
   return answer;
 }
 

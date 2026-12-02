@@ -54,6 +54,14 @@ export async function GET(request: Request) {
   // first one is not set up, is out of credit, or finds nothing.
   // sky=1 (the iPhone app with tracking refused, 2 Dec): Skyscanner first —
   // every seller of every flight, within its daily cap.
+  // merge=1 (a visitor who allowed tracking, with the partner's list on
+  // screen): Skyscanner only, within its own cap — nothing else is spent.
+  if (q.get("merge") === "1") {
+    const extra = await skyFlights(ask, true);
+    return extra && extra.flights.length > 0
+      ? NextResponse.json(extra, { headers: { "Cache-Control": "no-store" } })
+      : new NextResponse(null, { status: 204 });
+  }
   const sky = q.get("sky") === "1" ? await skyFlights(ask) : null;
   const first = sky && sky.flights.length > 0 ? sky : await sdFlights(ask);
   const result = first && first.flights.length > 0 ? first : await googleFlights(ask);

@@ -66,6 +66,9 @@ const PAGE_AR = {
 };
 const SOURCE_AR = { direct: "مباشر (كتب الرابط أو من المفضلة)", app: "التطبيق", "google.com": "جوجل", "bing.com": "بينغ", instagram: "إنستغرام", tiktok: "تيك توك", snapchat: "سناب شات", x: "X", "t.co": "X", youtube: "يوتيوب", facebook: "فيسبوك", whatsapp: "واتساب" };
 
+/** Flight sellers we already route through our own programme (FlightResultsGuide OUR_FLIGHT_SELLERS). */
+const OUR_SELLERS = ["Trip.com", "Expedia"];
+
 function table(rows, prevMap, label, limit = 10, names = {}) {
   if (!rows.length) return `<p style="margin:0"><b>${esc(label)}:</b> <span style="color:#667085">لا توجد بيانات بعد.</span></p>`;
   const td = 'style="padding:7px 10px;border-bottom:1px solid #eaecf0;text-align:right"';
@@ -221,6 +224,7 @@ const allowances = [
   ["أسماء الفنادق (HERE)", "4,800 في الشهر (حدّنا)", `${n(ext.get("here") || 0)} طلب`, visits ? (perVisit(ext.get("here") || 0) * 100).toFixed(1) : "—", carries(160, ext.get("here") || 0)],
   ["البريد (Resend)", "100 في اليوم · 3,000 في الشهر", `${n(ext.get("resend") || 0)} رسالة`, visits ? (perVisit(ext.get("resend") || 0) * 100).toFixed(1) : "—", carries(100, ext.get("resend") || 0)],
   ["أسعار الطيران الحية (Scrapingdog)", "رصيد مدفوع مسبقاً", `${n(ext.get("scrapingdog") || 0)} بحث`, visits ? (perVisit(ext.get("scrapingdog") || 0) * 100).toFixed(1) : "—", null],
+  ["طيران سكاي سكانر (Scrapingdog)", "حدّنا اليومي", `${n(ext.get("skyscanner") || 0)} بحث · منها للدمج ${n(ext.get("skyscanner-merge") || 0)}`, visits ? (perVisit(ext.get("skyscanner") || 0) * 100).toFixed(1) : "—", null],
   ["الأنشطة (Viator)", "بلا حد معلن", `${n(ext.get("viator") || 0)} طلب`, visits ? (perVisit(ext.get("viator") || 0) * 100).toFixed(1) : "—", null],
 ].filter(Boolean);
 const allowanceHtml = `<table style="width:100%;border-collapse:collapse;background:#fff;border:1px solid #eaecf0;font-size:13px">
@@ -301,6 +305,10 @@ ${h2("نقرات الحجز عند الشركاء")}
 ${table(k("partner"), pk("partner"), "الشريك", 15)}
 <div style="height:10px"></div>
 ${table(k("partner_page"), pk("partner_page"), "من أي صفحة", 8, PAGE_AR)}
+
+${h2("بائعو تذاكر الطيران في نتائجنا")}
+<p style="margin:0 0 8px;color:#475467;font-size:13px">كم بحثاً ظهر فيه كل بائع (الأكثر ظهوراً أولاً). ابدأ الانضمام لبرامج الأكثر ظهوراً؛ القائمة والحالة في docs/PARTNERS.md «Flight sellers seen». لدينا برنامج الآن: ${esc(OUR_SELLERS.join("، "))}.</p>
+${table(k("seller"), pk("seller"), "البائع", 25)}
 
 ${h2("الأرباح")}
 ${earningsHtml(e)}

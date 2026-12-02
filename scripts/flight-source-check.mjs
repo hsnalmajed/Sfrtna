@@ -24,12 +24,14 @@ for (const r of routes) {
   if (returnDate) p.returnDate = returnDate;
   // PROBE=sky1: the visitors' every-seller path (sky=1), not the raw probe.
   if (process.env.PROBE === "sky1") p.sky = "1";
+  // PROBE=merge: the «Allow» visitors' extra sellers (merge=1, own cap).
+  else if (process.env.PROBE === "merge") p.merge = "1";
   else if (process.env.PROBE) p.probe = process.env.PROBE;
   const res = await fetch(`${BASE}/api/flight-fallback?${new URLSearchParams(p)}`, { headers })
     .then(async (x) => ({ status: x.status, body: x.status === 204 ? null : await x.json().catch(() => null) }))
     .catch((e) => ({ status: 0, body: { error: String(e) } }));
   const b = res.body;
-  if (process.env.PROBE && process.env.PROBE !== "sky1") {
+  if (process.env.PROBE && !["sky1", "merge"].includes(process.env.PROBE)) {
     console.log(`CHECK ${r} probe=${process.env.PROBE}: http ${res.status} form=${b?.form} keys=${(b?.keys ?? []).join(",")}`);
     for (const e of b?.errors ?? []) console.log(`CHECK   error ${e}`);
     console.log(`CHECK   outline ${b?.outline ?? ""}`);
