@@ -339,6 +339,9 @@ one more seller in lists + hotel page where Google lacks Agoda (before tax,
 labelled, ranked after taxed prices). dfs-check sources 2 Dec: Madinah 51
 hotels/20 sites, Riyadh 60/9, 23 sites in all (Booking, Agoda, Trip.com,
 Expedia, Hotels.com, Vio, Wego, Skyscanner, official sites…).
+**Price shown (owner 2 Dec, ee703b1 LIVE):** top of hotel results =
+«عرض السعر: للإقامة كاملة / لليلة» (`src/lib/priceMode.ts`, localStorage,
+default whole stay); HotelList + AgodaCatalog (nights × rooms) follow it.
 **Owner's rule (2 Dec): every supplier's price on every hotel, never one
 partner alone; card details on the card, photos/rooms/map on the hotel page.**
 NEXT hotels: more sellers per hotel in the LIST (list mode gives ~1 offer
