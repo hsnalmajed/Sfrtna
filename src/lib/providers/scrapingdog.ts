@@ -441,7 +441,12 @@ export async function skyFlights(q: {
 }, merge = false): Promise<FallbackFlights | null> {
   if (!key()) return null;
   const round = Boolean(q.returnDate);
-  const ages = [...(q.childrenAges ?? []).slice(0, q.children), ...Array(Math.max(0, q.children - (q.childrenAges?.length ?? 0))).fill(8), ...Array(q.infants).fill(1)];
+  // Scrapingdog takes child ages 2–17 only (400 otherwise, seen 2 Dec). A
+  // baby under 2 cannot be priced there, so such a trip is left to the other
+  // sources rather than shown at a wrong price.
+  const given = (q.childrenAges ?? []).slice(0, q.children);
+  if (q.infants > 0 || given.some((x) => x < 2)) return null;
+  const ages = [...given, ...Array(Math.max(0, q.children - given.length)).fill(8)];
   const cacheKey = `sky-flights1:${q.locale}:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${ages.join(".")}:${q.currency}:${q.directOnly ? 1 : 0}`;
   return cachedJson<FallbackFlights>(cacheKey, 20 * 60, async () => {
     if (await isOwnCheck()) return null;

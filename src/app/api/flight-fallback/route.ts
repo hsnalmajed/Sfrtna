@@ -36,6 +36,7 @@ export async function GET(request: Request) {
     directOnly: q.get("directOnly") === "true",
     childrenAges: (q.get("ages") || "")
       .split(",")
+      .filter((x) => x.trim() !== "")
       .map((x) => Number(x))
       .filter((x) => Number.isInteger(x) && x >= 0 && x < 18)
       .slice(0, 8),
