@@ -64,6 +64,28 @@ function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
 // when it is paid: only the first counts.
 const hasBreakfast = (h: HotelResult) => h.amenities.some((a) => /free breakfast/i.test(a));
 
+/**
+ * The stay's cheapest price on any site, taxes included (one room): the
+ * hotel's own figure or any site's offer, whichever is lower — the card says
+ * «أرخص من N مواقع», so it must be the lowest (LVIV/Lafif 3 Dec: card 1,648,
+ * Wego 1,418 on its page).
+ */
+function cheapestStay(h: HotelResult, nights: number, guests = 1): number | null {
+  const n = Math.max(1, nights);
+  const stay = (t: number | null | undefined, p: number | null | undefined) => t ?? (p ? p * n : null);
+  const all = [
+    stay(h.total, h.perNight),
+    ...h.offers.map((o) => stay(o.total, o.perNight)),
+    // A site's rooms (the hotel's own answer): the cheapest room is the hotel's price.
+    ...(h.rooms ?? [])
+      .filter((r) => r.guests == null || r.guests >= guests)
+      .flatMap((r) => [stay(r.total, r.perNight), ...(r.rates ?? []).filter((x) => x.guests == null || x.guests >= guests).map((x) => stay(x.total, x.perNight))]),
+  ].filter(
+    (v): v is number => v != null && v > 0,
+  );
+  return all.length ? Math.min(...all) : null;
+}
+
 /** An Agoda hotel with Agoda's live rate, as one more card of the same list. */
 function fromAgoda(h: AgodaCard, nights: number): HotelResult | null {
   if (h.perNight == null) return null;
@@ -344,7 +366,8 @@ export default function HotelList({
   const own = pinOwn?.url === pinUrl ? pinOwn.hotel : null;
   const pinHotel = pinned
     ? [...result.hotels, ...extra.hotels].find(isPinned) ??
-      (own ? { ...own, token: own.token ?? pinned.token ?? null } : undefined) ??
+      // Shown under the name searched for (Google may know it by another: «LVIV Hotel 7»).
+      (own ? { ...own, nameAr: pinned.label || own.nameAr, token: own.token ?? pinned.token ?? null } : undefined) ??
       agodaHotels.find(agodaIsPin)
     : undefined;
   // One card for the searched hotel: its Agoda twin is not listed again.
@@ -382,7 +405,7 @@ export default function HotelList({
     return <p className="rounded-2xl bg-white p-6 text-center text-sm font-semibold text-navy-700 shadow-sm ring-1 ring-black/5">{t.listEmpty}</p>;
   }
   const dist = (h: HotelResult) => (centre && h.lat != null && h.lng != null ? km(centre, { lat: h.lat, lon: h.lng }) : Infinity);
-  const price = (h: HotelResult) => forRooms(h.total ?? (h.perNight ? h.perNight * c.nights : Infinity), c);
+  const price = (h: HotelResult) => forRooms(cheapestStay(h, c.nights, c.adults + c.childrenAges.length) ?? Infinity, c);
 
   // Facets: every option shows how many hotels it would keep, given the
   // other filters already chosen (as Booking counts them).
@@ -792,7 +815,7 @@ function HotelCard({
 }) {
   const { t } = c;
   const hp = useDictionary().hotelPrefs;
-  const one = hotel.total ?? (hotel.perNight ? hotel.perNight * c.nights : null);
+  const one = cheapestStay(hotel, c.nights, c.adults + c.childrenAges.length);
   const total = one === null ? null : forRooms(one, c);
   const name = (locale === "ar" && hotel.nameAr) || hotel.name;
   const choose = () => {
