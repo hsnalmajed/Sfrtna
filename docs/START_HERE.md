@@ -429,6 +429,15 @@ file) → AgodaCatalog sorts by price, no-room hotels last, cards drawn on scrol
 searched hotel pinned. Counts vs agoda.com = TEST_PLAN «FULL SUPPLY step 1».
 GAPS (need Agoda, mail chat): Lite API gives no rate for ~28% of what agoda.com
 sells (Rotana Al Maskan…), and agoda.com prices carry an on-site coupon the API
-lacks. **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
+lacks. **3 Dec 02:40 — ONE LIST (c6f2cb6, d819b35, LIVE, checked on Lafif 3–7 Dec):**
+Agoda's priced hotels join HotelList (same card/filters/map, cheapest first,
+drawn on scroll; `useAgodaForList` in AgodaCatalog.tsx); AgodaCatalog only when
+Google's list is down. Card price = lowest of hotel figure / every offer /
+every room fitting the party (`cheapestStay`) = the hotel page's best price
+(Lafif card 1,464 = page 1,464). Searched hotel: its own every-site price
+(first Agoda's while that loads ~30–60 s), shown under the searched name; no
+price anywhere → no card. «لم يصلنا سعره» removed. Madinah named search: 305.
+OPEN: Google list takes 30–40 s (DataForSEO) — speed it up.
+**الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
