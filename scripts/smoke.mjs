@@ -218,6 +218,7 @@ for (const [name, path, mark] of [
   ["GetYourGuide", "/api/go/gyg?q=Hagia%20Sophia%20Istanbul", /partner_id=/],
   ["Klook (direct)", "/api/go/klook?q=Hagia%20Sophia", /^https:\/\/www\.klook\.com\/[^#]*[?&]aid=145685(&|$)/],
   ["Klook (Travelpayouts fallback)", "/api/go/tp?b=klook&q=Hagia%20Sophia", /tp\.media|tp\.st|marker=|aff_pid=/],
+  ["Kiwi.com flights", "/api/go/tp?b=kiwi&from=DMM&to=JED&d=2027-01-14&r=2027-01-21&a=2&c=1&i=0&cur=SAR&l=ar", /kiwi\.com|tp\.media|tp\.st/],
   ["Tiqets", "/api/go/tp?b=tiqets&q=Hagia%20Sophia", /tp\.media|tp\.st|marker=|partner=/],
   ["Airalo", "/api/go/tp?b=airalo&c=TR", /tp\.media|tp\.st|marker=|irclickid=/],
   ["Expedia", `/api/go/expedia?landing=${encodeURIComponent("https://www.expedia.com/Hotel-Search?destination=Istanbul")}`, /camref=/],

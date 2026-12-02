@@ -1443,6 +1443,7 @@ type Dict = Dictionary["results"];
 const OUR_FLIGHT_SELLERS: [string, string][] = [
   ["Trip.com", "trip-com-flights"],
   ["Expedia", "expedia-flights"],
+  ["Kiwi.com", "kiwi-flights"],
 ];
 
 /**

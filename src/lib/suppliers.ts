@@ -102,6 +102,29 @@ function kayakUrl(t: FlightTrip): string {
   return `https://www.kayak.com/flights/${t.origin}-${t.destination}/${t.departDate}${t.returnDate ? `/${t.returnDate}` : ""}/${p.adults}adults${kids}?sort=bestflight_a`;
 }
 
+/**
+ * Kiwi.com's search for the trip, through our Travelpayouts link (Kiwi.com
+ * programme, 3% of the ticket; owner joins it in the Travelpayouts dashboard —
+ * until then the same search opens without our tag). /api/go/tp builds
+ * Kiwi's own deep link (kiwi.com/deep, Travelpayouts help article).
+ */
+function kiwiUrl(t: FlightTrip): string {
+  const p = pax(t);
+  const q = new URLSearchParams({
+    b: "kiwi",
+    from: t.origin,
+    to: t.destination,
+    d: t.departDate,
+    a: String(p.adults),
+    c: String(p.kids),
+    i: String(p.infants),
+  });
+  if (t.returnDate) q.set("r", t.returnDate);
+  if (t.currency) q.set("cur", t.currency);
+  if (t.locale) q.set("l", t.locale);
+  return `/api/go/tp?${q.toString()}`;
+}
+
 function expediaFlightsUrl(t: FlightTrip): string {
   const p = pax(t);
   const us = (d: string) => `${d.slice(5, 7)}/${d.slice(8, 10)}/${d.slice(0, 4)}`;
@@ -138,6 +161,7 @@ export function flightSites(t: FlightTrip): SupplierLink[] {
     { id: "trip-com-flights", name: "Trip.com", href: tripComUrl(t) },
     { id: "kayak", name: "KAYAK", href: kayakUrl(t) },
     { id: "expedia-flights", name: "Expedia", href: expediaFlightsUrl(t) },
+    { id: "kiwi-flights", name: "Kiwi.com", href: kiwiUrl(t) },
     { id: "skyscanner", name: "Skyscanner", href: skyscannerUrl(t) },
   ];
 }

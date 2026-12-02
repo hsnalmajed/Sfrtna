@@ -67,7 +67,7 @@ const PAGE_AR = {
 const SOURCE_AR = { direct: "مباشر (كتب الرابط أو من المفضلة)", app: "التطبيق", "google.com": "جوجل", "bing.com": "بينغ", instagram: "إنستغرام", tiktok: "تيك توك", snapchat: "سناب شات", x: "X", "t.co": "X", youtube: "يوتيوب", facebook: "فيسبوك", whatsapp: "واتساب" };
 
 /** Flight sellers we already route through our own programme (FlightResultsGuide OUR_FLIGHT_SELLERS). */
-const OUR_SELLERS = ["Trip.com", "Expedia"];
+const OUR_SELLERS = ["Trip.com", "Expedia", "Kiwi.com"];
 
 function table(rows, prevMap, label, limit = 10, names = {}) {
   if (!rows.length) return `<p style="margin:0"><b>${esc(label)}:</b> <span style="color:#667085">لا توجد بيانات بعد.</span></p>`;

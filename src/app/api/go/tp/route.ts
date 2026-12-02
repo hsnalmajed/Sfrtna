@@ -79,6 +79,29 @@ export async function GET(req: NextRequest) {
     // app, where the widget does not run in our page (lib/iosClean.ts).
     const code = sp.get("s") || "";
     if (/^[A-Z]{3}\d{4}[A-Z]{3}(\d{4})?[wcf]?\d{1,3}$/.test(code)) plain = `https://www.aviasales.com/search/${code}`;
+  } else if (brand === "kiwi") {
+    // Kiwi.com's flight search for the trip (suppliers.ts kiwiUrl).
+    const code = (k: string) => (/^[A-Z]{3}$/.test(sp.get(k) || "") ? (sp.get(k) as string) : "");
+    const date = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(sp.get(k) || "") ? (sp.get(k) as string) : "");
+    const count = (k: string, max: number) => Math.min(max, Math.max(0, Number(sp.get(k)) || 0));
+    const from = code("from");
+    const to = code("to");
+    const d = date("d");
+    if (from && to && d && from !== to) {
+      const u = new URL("https://www.kiwi.com/deep");
+      u.searchParams.set("from", from);
+      u.searchParams.set("to", to);
+      u.searchParams.set("departure", d);
+      const r = date("r");
+      if (r) u.searchParams.set("return", r);
+      u.searchParams.set("adults", String(Math.max(1, count("a", 9))));
+      u.searchParams.set("children", String(count("c", 8)));
+      u.searchParams.set("infants", String(count("i", 4)));
+      const cur = sp.get("cur") || "";
+      if (/^[A-Z]{3}$/.test(cur)) u.searchParams.set("currency", cur.toLowerCase());
+      u.searchParams.set("lang", sp.get("l") === "en" ? "en" : "ar");
+      plain = u.toString();
+    }
   }
   if (!plain) return NextResponse.json({ error: "bad request" }, { status: 400 });
   // Without Travelpayouts' answer, the partner still gets our marker.
