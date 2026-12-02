@@ -191,7 +191,16 @@ export default function HotelList({
   }, [failed, onUnavailable, result]);
 
   const heldIds = useMemo(
-    () => (result && result.kind === "list" ? [...result.hotels, ...extra.hotels].map((h) => h.agodaId ?? 0).filter((n) => n > 0) : []),
+    // Only hotels this list really shows (named, with a price here): one it
+    // drops for having no price must stay in the list below (Agoda's own
+    // price) — bug 2 Dec: «لفيف الخالدية» (Madinah) vanished from both lists.
+    () =>
+      result && result.kind === "list"
+        ? [...result.hotels, ...extra.hotels]
+            .filter((h) => h.name && (h.total || h.perNight))
+            .map((h) => h.agodaId ?? 0)
+            .filter((n) => n > 0)
+        : [],
     [result, extra.hotels],
   );
   useEffect(() => {
