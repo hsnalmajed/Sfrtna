@@ -393,7 +393,28 @@ Then Pixabay API, Saudi Tourism media bank (ask permission).
 - Release gate: green again (26 Nov 01:30).
 
 PayPal LOCKED → never a payout method. Payouts: docs/PARTNERS.md «Payout identity».
-**الخطوة التالية: Opus 5.5** — owner's phone check of the hotel pages
+**OWNER 3 Dec 00:04 — ROOT PROBLEM (firm): «I would book on my partners'
+sites, not mine: fewer hotels, hotels with no price, few sellers, higher
+fares, partners' other products unused.» NEXT SECTION = «FULL SUPPLY», in
+this order, each to 100% with counts vs the partner's own site in TEST_PLAN:
+1. HOTELS = AGODA'S WHOLE CATALOGUE, PRICED: one merged list (Agoda every
+   hotel of the city + Google every-site), sorted by price; Agoda live rate
+   asked for EVERY hotel of the city (Lite API by hotel ids, in batches,
+   cached), not 30/page; a hotel with no price anywhere goes LAST, never
+   dropped; check: Madinah/Makkah/Riyadh/Dubai/Istanbul hotel counts =
+   agoda.com counts for the same dates. Bug fixed 3 Dec (2daf1f7): a hotel
+   the every-site list dropped vanished from both lists.
+2. EVERY PRODUCT OF EVERY PARTNER WE ALREADY HAVE: Agoda (flights,
+   activities, packages deep links), Trip.com (flights, trains, tours,
+   cars, transfers via Allianceid/SID), Klook, Travelpayouts brands — audit
+   each dashboard, list products in PARTNERS.md, wire each into its section.
+3. FLIGHTS = every seller for everyone: Skyscanner sellers merge for all
+   visitors (cap 28/day too low → owner decision: Scrapingdog paid plan or
+   another live source); fares + durations compared with Skyscanner/Wego.
+4. ACTIVITIES: Klook + GYG + Viator + Trip.com tours + Agoda activities in
+   one list, priced.
+**الخطوة التالية: Opus 5.5** — «FULL SUPPLY» step 1 (above), then the rest
+in order. Earlier items below wait. owner's phone check of the hotel pages
 (72481cc), then VERIFY the flight merge on a real results page (after 03:00
 Riyadh cap reset), then more sellers per hotel in the list. Owner's partner
 steps (Awin, Admitad, Scrapingdog key) = a separate Sonnet chat.
