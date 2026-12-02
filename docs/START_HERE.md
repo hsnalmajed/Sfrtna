@@ -438,6 +438,15 @@ every room fitting the party (`cheapestStay`) = the hotel page's best price
 (first Agoda's while that loads ~30–60 s), shown under the searched name; no
 price anywhere → no card. «لم يصلنا سعره» removed. Madinah named search: 305.
 OPEN: Google list takes 30–40 s (DataForSEO) — speed it up.
+**3 Dec 03:30 — ROOT CAUSE «59 hotels» (d157f0a):** suggestions send the area
+as «Medina, Saudi Arabia»; findHotelCity matched bare names only → no Agoda,
+no searched card on EVERY named search from the box. `findAreaCity` (whole,
+then each part). Lafif Al-Salam 3–7 Dec: now 310 hotels, it first.
+Google's name search answers OTHER hotels (Lafif Al-Salam → «أزار») →
+`src/lib/sameHotel.ts` (≤350 m of Agoda's listing, or a name word ≤2 km) in
+list + hotel page. GAP: Booking sells Lafif Al-Salam 17–20 Dec (997 SAR) while
+Agoda API + Google have nothing → card without price. FIX = Booking.com
+DIRECT data (Demand API via Booking Affiliate Partner) — owner applies.
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
