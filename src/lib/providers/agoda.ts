@@ -298,6 +298,43 @@ export async function agodaRatesMany(ids: number[], q: AgodaQuery): Promise<Agod
 }
 
 /**
+ * EVERY hotel Agoda sells in one of its cities for these dates, with its rate
+ * — including hotels missing from Agoda's monthly Hotel Data File (3 Dec:
+ * 17 of the 95 cheapest Madinah hotels on agoda.com, Rotana Al Maskan among
+ * them, were not in the file). City Search gives 30 at a time, so it is paged
+ * by price: sortBy PriceAsc inside a price band, the next call starting at
+ * the last price; bands run side by side. 30 min cache.
+ */
+export async function agodaCitySweep(cityId: number, q: AgodaQuery): Promise<AgodaRate[] | null> {
+  if (!(cityId > 0) || !agodaConfigured()) return null;
+  return cachedJson(cacheKey("sweep", String(cityId), q), 1800, async () => {
+    const EDGES = [0, 120, 180, 250, 350, 500, 750, 1200, 2500, 100000];
+    const found = new Map<number, AgodaRate>();
+    let calls = 0;
+    let failed = 0;
+    const band = async (lo: number, hi: number) => {
+      let min = lo;
+      while (calls < 240) {
+        calls++;
+        const got = await search({ cityId, additional: { sortBy: "PriceAsc", maxResult: 30, dailyRate: { minimum: min, maximum: hi } } }, q);
+        if (got === null) {
+          failed++;
+          return;
+        }
+        for (const r of got) if (!found.has(r.hotelId)) found.set(r.hotelId, r);
+        if (got.length < 30) return;
+        const last = Math.max(...got.map((r) => r.dailyRate));
+        // 30 hotels at one price: step past it (rare; Agoda prices have halalas).
+        min = last > min ? last : min + 0.01;
+        if (min >= hi) return;
+      }
+    };
+    await Promise.all(EDGES.slice(0, -1).map((lo, i) => band(lo, EDGES[i + 1])));
+    return failed === EDGES.length - 1 ? null : [...found.values()];
+  });
+}
+
+/**
  * One listing Agoda no longer sells (a twin, a closed hotel) can make the
  * whole batch answer «no result» (911): Lafif Al-Khaldia had its rate alone
  * and none beside two such ids (29 Nov). An empty batch is asked again in
