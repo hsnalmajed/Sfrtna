@@ -1,3 +1,5 @@
 /* App name on the home screen (Arabic). */
 "CFBundleDisplayName" = "سفرتنا";
 "CFBundleName" = "سفرتنا";
+/* Apple's tracking prompt (owner 2 Dec: short, clear, honest; no reward, nothing held back). */
+"NSUserTrackingUsageDescription" = "يتيح لنا ذلك أن تحتسب شركات الطيران والفنادق الحجوزات التي تتم عبر سفرتنا، فنحصل منها على عمولتنا دون أي تكلفة إضافية عليك، وأن نقيس استخدام التطبيق لنحسّنه. لا نعرض إعلانات ولا نبيع بياناتك.";

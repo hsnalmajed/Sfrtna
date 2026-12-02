@@ -1,3 +1,5 @@
 /* App name on the home screen (English). */
 "CFBundleDisplayName" = "Sfrtna";
 "CFBundleName" = "Sfrtna";
+/* Apple's tracking prompt (owner 2 Dec: short, clear, honest; no reward, nothing held back). */
+"NSUserTrackingUsageDescription" = "This lets airlines and hotels credit Sfrtna for bookings made through us, at no extra cost to you, and lets us measure app use to improve it. We show no ads and never sell your data.";
