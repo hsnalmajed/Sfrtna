@@ -472,7 +472,8 @@ export async function skyFlights(q: {
         countUse("skyscanner");
         if (merge) countUse("skyscanner-merge");
         if (!res.ok) {
-          lastError = skyWhy = `sky: http ${res.status}`;
+          const why = (await res.text().catch(() => "")).replace(/api_key=[^&\s"]+/g, "api_key=…").slice(0, 160);
+          lastError = skyWhy = `sky: http ${res.status} ${why}`;
           return null;
         }
         return (await res.json()) as SkyAnswer;
