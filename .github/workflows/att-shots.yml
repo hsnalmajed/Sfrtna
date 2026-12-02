@@ -23,6 +23,7 @@ jobs:
           npx playwright install --with-deps chromium 2>&1 | tail -n 3
       - env:
           SMOKE_TOKEN: ${{ secrets.SMOKE_TOKEN }}
+          ATT_SHOTS_VISITOR: "1"
         run: node scripts/ios/att-shots.mjs https://sfrtna.com shots "${{ inputs.query }}"
       - run: |
           cd shots && git init -q && git checkout -q -b att-shots && git add . \

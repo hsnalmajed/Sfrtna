@@ -18,7 +18,8 @@ for (const [name, att] of [["refused", "denied"], ["allowed", "authorized"]]) {
     isMobile: true,
     hasTouch: true,
     locale: "ar-SA",
-    extraHTTPHeaders: { "x-sfrtna-smoke": process.env.SMOKE_TOKEN || "" },
+    // As an ordinary visitor (ATT_SHOTS_VISITOR=1): page checks never spend on price sources.
+    extraHTTPHeaders: process.env.ATT_SHOTS_VISITOR ? {} : { "x-sfrtna-smoke": process.env.SMOKE_TOKEN || "" },
   });
   // What the app's shell sets at document start (AppDelegate.swift).
   await ctx.addInitScript((v) => {
@@ -32,6 +33,8 @@ for (const [name, att] of [["refused", "denied"], ["allowed", "authorized"]]) {
   await page.waitForTimeout(4_000);
   await page.getByText("تخطي", { exact: true }).first().click({ timeout: 5_000 }).catch(() => {});
   await page.waitForTimeout(35_000);
+  await page.getByText("فهمت", { exact: true }).first().click({ timeout: 3_000 }).catch(() => {});
+  await page.waitForTimeout(1_000);
   await page.screenshot({ path: `${out}/${name}-top.png` });
   await page.screenshot({ path: `${out}/${name}-full.png`, fullPage: true });
   console.log(name, "done");
