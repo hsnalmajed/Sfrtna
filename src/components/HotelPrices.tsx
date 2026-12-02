@@ -14,6 +14,7 @@ import PartnerLink from "@/components/PartnerLink";
 import ScrollRow from "@/components/ui/ScrollRow";
 import { useDictionary } from "@/lib/dict/context";
 import { TRANSPORT_AR, durationLabel, topicLabel } from "@/lib/hotelFacets";
+import { sameHotel } from "@/lib/sameHotel";
 import { CITY_COORDS } from "@/data/cityCoords";
 
 const HotelMap = dynamic(() => import("@/components/HotelMap"), {
@@ -1429,7 +1430,11 @@ export default function HotelPrices(
   }
 
   const result = state.result;
-  const found = result?.hotels.find((h) => h.name);
+  // Asked by name (no Google id): only that hotel, never another one Google
+  // answered instead (checked by place against the list's facts, else by name).
+  const first = result?.hotels.find((h) => h.name);
+  const at = snap?.lat != null && snap.lng != null ? { lat: snap.lat, lng: snap.lng } : null;
+  const found = first && (token || sameHotel(first, `${query} ${snap?.name ?? ""}`, at)) ? first : undefined;
   // No search left: the list's own facts and offers (checked minutes ago).
   if (!found && snap) return <HotelDetail hotel={snap} c={c} checkedAt={new Date().toISOString()} centre={centre} />;
   const hotel = found && snap ? { ...snap, ...found, lat: found.lat ?? snap.lat, lng: found.lng ?? snap.lng, nameAr: found.nameAr || snap.nameAr, images: found.images.length ? found.images : snap.images } : found;

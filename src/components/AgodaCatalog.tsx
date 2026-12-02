@@ -412,18 +412,21 @@ export function useAgodaCity({
 /** The city's Agoda hotels that have a live rate, for the main list (HotelList `agoda`). */
 export function useAgodaForList(
   opts: Parameters<typeof useAgodaCity>[0] & { minStars?: number; maxPerNight?: number },
-): { cards: AgodaCard[]; done: boolean; asked: number; total: number } {
+): { cards: AgodaCard[]; every: AgodaCard[]; done: boolean; asked: number; total: number } {
   const { minStars = 0, maxPerNight = 0, ...rest } = opts;
   const { all, r, swept, base, gone, done } = useAgodaCity(rest);
   const hotels = swept.hotels;
+  // Every hotel of the city, priced or not (the searched hotel is found here
+  // even when no site has a room for these dates).
+  const every = useMemo(() => agodaCityCards(all, r?.got, hotels), [all, r, hotels]);
   const cards = useMemo(
     () =>
-      agodaCityCards(all, r?.got, hotels).filter(
+      every.filter(
         (h) => h.perNight != null && (!minStars || (h.stars ?? 0) >= minStars) && (!maxPerNight || h.perNight <= maxPerNight),
       ),
-    [all, r, hotels, minStars, maxPerNight],
+    [every, minStars, maxPerNight],
   );
-  return { cards, done: !base || gone || done, asked: r?.asked ?? 0, total: all?.rows.length ?? 0 };
+  return { cards, every, done: !base || gone || done, asked: r?.asked ?? 0, total: all?.rows.length ?? 0 };
 }
 
 /** Every Agoda hotel of the city as cards (rate from the hotel-id ask, else Agoda's city search). */

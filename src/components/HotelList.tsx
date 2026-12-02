@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { AgodaCard } from "@/components/AgodaCatalog";
 import { normalizeSearch } from "@/lib/search";
+import { sameHotel } from "@/lib/sameHotel";
 import { usePriceMode } from "@/lib/priceMode";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { HotelResult, HotelSearch } from "@/lib/providers/serpapi";
@@ -87,8 +88,8 @@ function cheapestStay(h: HotelResult, nights: number, guests = 1): number | null
 }
 
 /** An Agoda hotel with Agoda's live rate, as one more card of the same list. */
-function fromAgoda(h: AgodaCard, nights: number): HotelResult | null {
-  if (h.perNight == null) return null;
+function fromAgoda(h: AgodaCard, nights: number, soldOut = false): HotelResult | null {
+  if (h.perNight == null && !soldOut) return null;
   return {
     name: h.name,
     nameAr: h.nameAr ?? undefined,
@@ -99,8 +100,8 @@ function fromAgoda(h: AgodaCard, nights: number): HotelResult | null {
     rating: h.rating ? Math.round((h.rating / 2) * 10) / 10 : null,
     reviews: h.reviews || null,
     perNight: h.perNight,
-    total: h.perNight * Math.max(1, nights),
-    offers: [{ source: "Agoda", perNight: null, total: null, perNightBeforeTax: Math.round(h.perNight), official: false, link: h.url }],
+    total: h.perNight != null ? h.perNight * Math.max(1, nights) : null,
+    offers: h.perNight != null ? [{ source: "Agoda", perNight: null, total: null, perNightBeforeTax: Math.round(h.perNight), official: false, link: h.url }] : [],
     images: h.photo ? [{ thumb: h.photo, full: h.photo.replace("?s=400x300", "?s=1024x768") }] : [],
     address: "",
     amenities: h.breakfast ? ["Free breakfast"] : [],
@@ -140,7 +141,7 @@ export default function HotelList({
    * list above lacks joins the SAME list, one card style, sorted together
    * (owner 3 Dec: one list, every hotel, its cheapest price).
    */
-  agoda?: { cards: AgodaCard[]; done: boolean; asked: number; total: number };
+  agoda?: { cards: AgodaCard[]; every?: AgodaCard[]; done: boolean; asked: number; total: number };
   /** The Agoda ids of the hotels this list holds (the list under it skips them). */
   onShown?: (ids: number[]) => void;
   /**
@@ -363,12 +364,22 @@ export default function HotelList({
   const pinWords = pinned ? searchWords(pinned.label || pinned.name) : [];
   const agodaIsPin = (h: HotelResult) =>
     pinWords.length > 0 && pinWords.every((w) => `${normalizeSearch(h.name)} ${normalizeSearch(h.nameAr ?? "")}`.includes(w));
-  const own = pinOwn?.url === pinUrl ? pinOwn.hotel : null;
+  // The searched hotel in Agoda's whole city (priced or not): its place checks Google's answer.
+  const agodaPin = pinned ? (agoda?.every ?? []).map((a) => ({ a, h: fromAgoda(a, c.nights) })).find(({ a }) => {
+    const hay = `${normalizeSearch(a.name)} ${normalizeSearch(a.nameAr ?? "")}`;
+    return pinWords.length > 0 && pinWords.every((w) => hay.includes(w));
+  }) : undefined;
+  const agodaAt = agodaPin && agodaPin.a.lat ? { lat: agodaPin.a.lat, lng: agodaPin.a.lng } : null;
+  const ownRaw = pinOwn?.url === pinUrl ? pinOwn.hotel : null;
+  const own = ownRaw && pinned && sameHotel(ownRaw, `${pinned.name} ${agodaPin?.a.name ?? ""}`, agodaAt) ? ownRaw : null;
   const pinHotel = pinned
     ? [...result.hotels, ...extra.hotels].find(isPinned) ??
       // Shown under the name searched for (Google may know it by another: «LVIV Hotel 7»).
       (own ? { ...own, nameAr: pinned.label || own.nameAr, token: own.token ?? pinned.token ?? null } : undefined) ??
-      agodaHotels.find(agodaIsPin)
+      agodaHotels.find(agodaIsPin) ??
+      // No site has a room for these dates (Booking says the same: «غير متاح
+      // خلال تواريخك»): the hotel is still shown, as Booking shows it.
+      (agodaPin && (!agoda || agoda.done) && (!pinUrl || pinOwn?.url === pinUrl) ? (fromAgoda(agodaPin.a, c.nights, true) ?? undefined) : undefined)
     : undefined;
   // One card for the searched hotel: its Agoda twin is not listed again.
   const pinAgoda = pinHotel?.agodaId ?? null;
@@ -905,6 +916,8 @@ function HotelCard({
                   </p>
                 )}
               </div>
+            ) : pinned ? (
+              <p className="mt-2 text-xs font-bold text-rose-700">{t.bkSoldOut}</p>
             ) : null}
             <a
               href={href}

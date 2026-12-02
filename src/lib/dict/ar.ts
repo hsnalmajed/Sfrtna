@@ -1161,6 +1161,7 @@ const ar = {
     bkSitesMany: "{count} موقعًا",
     bkBeforeTax: "قبل الضرائب والرسوم",
     listMoreLoading: "نضيف بقية فنادق المدينة بأسعارها… {d} من {n}",
+    bkSoldOut: "لا غرف متاحة في تواريخك لدى أي موقع — جرّب تواريخ أخرى",
     bkTaxes: "شامل الضرائب والرسوم",
     bkCheapestOf: "الأرخص من {sites}",
     bkSeePrices: "اعرض الأسعار",
