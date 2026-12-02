@@ -377,8 +377,10 @@ export default function HotelList({
       // Shown under the name searched for (Google may know it by another: «LVIV Hotel 7»).
       (own ? { ...own, nameAr: pinned.label || own.nameAr, token: own.token ?? pinned.token ?? null } : undefined) ??
       agodaHotels.find(agodaIsPin) ??
-      // No site has a room for these dates (Booking says the same: «غير متاح
-      // خلال تواريخك»): the hotel is still shown, as Booking shows it.
+      // No live price from our sources for these dates: the hotel is still
+      // shown (name, photo, rating, its page) — never hidden, never a claim
+      // that no site has it (Booking sold Lafif Al-Salam 17–20 Dec while
+      // Agoda and Google had nothing).
       (agodaPin && (!agoda || agoda.done) && (!pinUrl || pinOwn?.url === pinUrl) ? (fromAgoda(agodaPin.a, c.nights, true) ?? undefined) : undefined)
     : undefined;
   // One card for the searched hotel: its Agoda twin is not listed again.
@@ -916,8 +918,6 @@ function HotelCard({
                   </p>
                 )}
               </div>
-            ) : pinned ? (
-              <p className="mt-2 text-xs font-bold text-rose-700">{t.bkSoldOut}</p>
             ) : null}
             <a
               href={href}
