@@ -1905,6 +1905,7 @@ const en = {
   attractions: {
     ticketsAndTours: "Tickets & tours:",
     cityDaysChip: "About {n} to see its best",
+    factDays: "How many days?",
     servicesTitle: "Services for your trip to {city}",
     servicesSub: "Book directly on the partner's site — the price is shown there.",
     serviceActivity: "Tours & tickets",

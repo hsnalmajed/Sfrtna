@@ -1932,6 +1932,7 @@ const ar = {
   attractions: {
     ticketsAndTours: "تذاكر وجولات:",
     cityDaysChip: "تكفيها نحو {n} لترى أبرزها",
+    factDays: "كم يوماً تحتاج؟",
     servicesTitle: "خدمات رحلتك إلى {city}",
     servicesSub: "احجز من موقع الشريك مباشرة، والسعر يظهر عنده.",
     serviceActivity: "جولات وتذاكر",

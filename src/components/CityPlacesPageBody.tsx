@@ -266,6 +266,19 @@ export default async function CityPlacesPageBody({
   // What depends on the city rather than the country: when to go there, how
   // long the flight from Riyadh is, and how much there is to see.
   const facts: QuickFact[] = [];
+  // Days the city needs to see its best (owner's friend, 14 Nov), our advice
+  // from the guide. First fact, not a hero chip: among the hero's glass
+  // buttons visitors read past it (owner 2 Dec). Opens the ready plan.
+  if (guidePlanReady(guide)) {
+    const n = cityNeedsDays(guide);
+    const w = dict.smart.daysWord;
+    facts.push({
+      icon: "⏳",
+      label: dict.attractions.factDays,
+      value: dict.attractions.cityDaysChip.replace("{n}", (n === 1 ? w.one : n === 2 ? w.two : w.few).replace("{n}", String(n))),
+      href: "#trip-plan",
+    });
+  }
   const best = bestMonths(cityEntry.slug);
   if (best.length) {
     facts.push({
@@ -333,20 +346,6 @@ export default async function CityPlacesPageBody({
               <span aria-hidden="true">{loc === "ar" ? "→" : "←"}</span>
               {dict.itinerary.backToResults}
             </Link>
-          )}
-          {/* Days the city needs to see its best (owner's friend, 14 Nov), our advice from the guide. */}
-          {guidePlanReady(guide) && (
-            <a
-              href="#trip-plan"
-              className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-sm font-bold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/25"
-            >
-              🗓️{" "}
-              {(() => {
-                const n = cityNeedsDays(guide);
-                const w = dict.smart.daysWord;
-                return dict.attractions.cityDaysChip.replace("{n}", (n === 1 ? w.one : n === 2 ? w.two : w.few).replace("{n}", String(n)));
-              })()}
-            </a>
           )}
           <FavButton
             locale={loc}
