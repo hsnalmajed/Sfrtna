@@ -490,6 +490,11 @@ one=1 takes near=<Agoda lat,lng> + alt=<other names>: nearest hotel ≤120 m
 every-site prices. Lafif Al-Salam 15–16 Dec: Expedia 293, Tripening 293,
 Wego 294 = Google Maps. 17–20 Dec: Google has none (Booking only → Booking
 Demand API). Data APIs to apply for: INBOX «3 Dec 13:40».
+**3 Dec 16:40 — searched hotel's Google id by PLACE, kept 30 days:** first
+search ~50 s (learns it; sold-out dates → looks 3 weeks on), then cached:
+card = photos + rating + taxed price (Lafif Al-Salam 3–7 Dec: 1,244 SAR,
+4.6/524), hotel page opens in 0.3 s. Agoda's file has NO photos for some
+hotels (54310141) → Google's photos used.
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
