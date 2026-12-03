@@ -300,9 +300,10 @@ export default function TripPlanner({
     }
     if (combo) {
       if (mode === "known" && comboHotel.name.trim() && !comboHotel.picked) next.hotel = dict.hotelForm.errorPickHotel;
-      // Hotels we suggest need the hotel budget; a hotel they named does not.
-      const namedHotel = mode === "known" && comboHotel.picked;
-      if (!namedHotel && !(Number(comboHotel.budget) > 0)) next.hotelBudget = dict.combo.errorHotelBudget;
+      // The hotel budget, like the flight's, is required only when we choose
+      // the destination («اقترح لي وجهة»); a destination they chose shows every
+      // hotel with its live price, the budget only narrows (owner 3 Dec).
+      if (mode === "discover" && !(Number(comboHotel.budget) > 0)) next.hotelBudget = dict.combo.errorHotelBudget;
     }
     return next;
   }

@@ -306,7 +306,7 @@ const en = {
     productTitle: "Flight + hotel",
     productHint: "Your flight and hotel in one search, each with its own budget",
     hotelTitle: "Your hotel",
-    hotelHint: "Type a hotel's name, or leave it empty and we suggest hotels in your destination within the hotel budget.",
+    hotelHint: "Type a hotel's name, or leave it empty and we show every hotel in your destination with its price.",
     hotelHintDiscover: "We suggest hotels in each destination within your hotel budget and preferences.",
     hotelName: "Hotel (optional)",
     hotelBudget: "Hotel budget",
