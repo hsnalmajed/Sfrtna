@@ -507,6 +507,21 @@ on-demand (now) ≈ $0.08 per first-time hotel (then 30 d cache) → 15–20 s
 once per hotel. Break-even ≈ 375 new hotels/month. Weekly report row
 «فنادق جديدة بحث عنها العملاء» (stats kind `hotel_learn`): switch to pre-fill
 (top cities first) once it passes ~375/month.
+**PENDING LIST (owner 3 Dec 17:28: «record all, we return after an improvement
+he will describe»), in order:**
+Owner: (1) KAYAK Affiliate sign-up → Flights/Hotels/Cars Search API form;
+(2) Awin publisher → eDreams, Mytrip, Gotogate, Kiwi; (3) Booking.com Affiliate
+→ Managed Affiliate + Demand API (Lafif Al-Salam 17–20 Dec = Booking only);
+(4) data APIs: Airalo, DiscoverCars (via TP), Klook (aid 145685), GYG
+(INBOX «3 Dec 13:40»); (5) flights decision: Scrapingdog Lite $40/month
+(200k credits) — RECOMMENDED FIRST (Aviasales lacks RUH); (6) Agoda questions
+(mail chat, INBOX «For the mail chat 3 Dec»).
+Claude: (1) time a never-searched hotel live (Lafif Al-Aridh 12–14 Dec) once
+Chrome is back; (2) finish the traveller walk-through: city page, plan,
+account, every partner button keeps OUR tag; (3) FULL SUPPLY step 2: every
+product of partners we have (Agoda flights/activities, Trip.com trains/cars/
+transfers/tours); (4) step 4: one priced activities list (Klook+GYG+Viator+
+Trip.com); (5) phone check that sideways page movement is gone.
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
