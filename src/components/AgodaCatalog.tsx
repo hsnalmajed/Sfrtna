@@ -48,9 +48,9 @@ interface AllAnswer {
   rows: Row[];
   landing: string;
 }
-type Rate = [number, number, number, number, string];
+type Rate = [number, number, number, number, string, string?];
 /** Agoda's city search: [id, name, stars, score/10, reviews, photo URL, perNight, crossedOut|0, breakfast]. */
-type Swept = [number, string, number, number, number, string, number, number, number];
+type Swept = [number, string, number, number, number, string, number, number, number, string?];
 
 const fmt = (n: number, locale: "ar" | "en") => `⁨${Math.round(n).toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US")} SAR⁩`;
 const popular = (h: { rating: number | null; reviews: number }) => (h.reviews > 0 ? (h.rating || 6) * Math.log10(h.reviews + 1) : 0);
@@ -433,12 +433,15 @@ export function useAgodaForList(
 export function agodaCityCards(all: AllAnswer | null, got: Map<number, Rate> | undefined, swept: Swept[]): AgodaCard[] {
   if (!all) return [];
   const sw = new Map(swept.map((h) => [h[0], h]));
-  const landing = (id: number) => `/api/go/agoda?landing=${encodeURIComponent(all.landing.replace("hid=0", `hid=${id}`))}`;
+  // Agoda's own link for the hotel and dates when its rate came with one (its
+  // page), else our search link for it.
+  const landing = (id: number, own?: string) =>
+    `/api/go/agoda?landing=${encodeURIComponent(own && own.startsWith("https://www.agoda.com/") ? own : all.landing.replace("hid=0", `hid=${id}`))}`;
   const out: AgodaCard[] = [];
   for (const x of all.rows) {
     const s = sw.get(x[0]);
     sw.delete(x[0]);
-    const rate: Rate | undefined = got?.get(x[0]) ?? (s ? [s[0], s[6], s[7], s[8], ""] : undefined);
+    const rate: Rate | undefined = got?.get(x[0]) ?? (s ? [s[0], s[6], s[7], s[8], "", s[9]] : undefined);
     out.push({
       id: x[0],
       name: x[1],
@@ -455,7 +458,7 @@ export function agodaCityCards(all: AllAnswer | null, got: Map<number, Rate> | u
       crossedOut: rate && rate[2] ? rate[2] : null,
       breakfast: rate ? rate[3] === 1 : false,
       room: rate?.[4] || null,
-      url: landing(x[0]),
+      url: landing(x[0], rate?.[5]),
     });
   }
   for (const h of sw.values())
@@ -475,7 +478,7 @@ export function agodaCityCards(all: AllAnswer | null, got: Map<number, Rate> | u
       crossedOut: h[7] || null,
       breakfast: h[8] === 1,
       room: null,
-      url: landing(h[0]),
+      url: landing(h[0], h[9]),
     });
   return out;
 }

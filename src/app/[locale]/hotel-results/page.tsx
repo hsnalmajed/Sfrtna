@@ -99,7 +99,11 @@ function HotelResultsContent() {
   // Hotels the main list (every site's prices) already shows: the list under
   // it (more hotels of the city) does not repeat them.
   const [shownIds, setShownIds] = useState<ReadonlySet<number>>(new Set());
-  const onShown = useCallback((ids: number[]) => setShownIds(new Set(ids)), []);
+  // Same ids → same state (a new Set every call re-rendered the page in a loop).
+  const onShown = useCallback(
+    (ids: number[]) => setShownIds((prev) => (prev.size === ids.length && ids.every((i) => prev.has(i)) ? prev : new Set(ids))),
+    [],
+  );
   // An Agoda card's «compare on every site»: that hotel's own page (every
   // site's price for these dates and party), same as a hotel searched by name.
   const compareHref = useCallback(

@@ -15,6 +15,7 @@ Out (copied into public/data/agoda/ at release; read by our server only):
   gap.tsv / stats.txt  Agoda cities we do not cover, most hotels first
 """
 import csv, json, math, os, re, sys
+from urllib.parse import urlparse
 from collections import Counter, defaultdict
 
 en_csv, ar_csv, out = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -92,7 +93,9 @@ with open(en_csv, encoding="utf-8-sig", newline="") as f:
         d = {"p": photos[1:], "a": a[2] or (r.get("addressline1") or "").strip(), "o": a[1] or cut(r.get("overview"), OV),
              "oe": cut(r.get("overview"), OV) if a[1] else "", "i": (r.get("checkin") or "").strip(),
              "x": (r.get("checkout") or "").strip(), "r": int(num(r.get("numberrooms"), int)),
-             "c": (r.get("chain_name") or "").strip() if (r.get("chain_name") or "").strip() not in ("", "No chain") else ""}
+             "c": (r.get("chain_name") or "").strip() if (r.get("chain_name") or "").strip() not in ("", "No chain") else "",
+             # Agoda's own page for the hotel (path only): /api/go/agoda lands there, not on a city list.
+             "u": urlparse((r.get("url") or "").strip()).path if "agoda.com" in (r.get("url") or "") else ""}
         det[hid % 4096][hid] = {k: v for k, v in d.items() if v}
         c = city.get(cid)
         if not c:

@@ -43,6 +43,8 @@ export async function GET(req: NextRequest) {
       r.crossedOutRate && r.crossedOutRate > r.dailyRate ? Math.round(r.crossedOutRate * 100) / 100 : 0,
       r.includeBreakfast ? 1 : 0,
       r.roomtypeName || "",
+      // Agoda's own link to THIS hotel for these dates (its page, not a list).
+      r.landingURL,
     ]);
   return NextResponse.json({ ok: got !== null, rates }, { headers: { "Cache-Control": "no-store" } });
 }

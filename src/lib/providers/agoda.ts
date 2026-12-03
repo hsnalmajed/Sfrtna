@@ -448,6 +448,8 @@ export interface AgodaWorldDetails {
   x?: string;
   r?: number;
   c?: string;
+  /** Agoda's own page for the hotel (path, e.g. «/lafif-hotel/hotel/medina-sa.html»). */
+  u?: string;
 }
 export async function agodaWorldDetails(id: number): Promise<AgodaWorldDetails | null> {
   if (!(id > 0)) return null;

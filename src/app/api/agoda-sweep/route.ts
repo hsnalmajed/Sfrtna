@@ -48,6 +48,7 @@ export async function GET(req: NextRequest) {
       Math.round(r.dailyRate * 100) / 100,
       r.crossedOutRate && r.crossedOutRate > r.dailyRate ? Math.round(r.crossedOutRate * 100) / 100 : 0,
       r.includeBreakfast ? 1 : 0,
+      r.landingURL,
     ]);
   return NextResponse.json({ ok: lists.some((l) => l !== null), hotels }, { headers: { "Cache-Control": "no-store" } });
 }

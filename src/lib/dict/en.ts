@@ -1146,6 +1146,7 @@ const en = {
     bkBeforeTax: "Before taxes and fees",
     listMoreLoading: "Adding the city's other hotels with prices… {d} of {n}",
     bkSoldOut: "No site has a room for your dates — try other dates",
+    listMoreSites: "Adding more sites and hotels…",
     bkTaxes: "Includes taxes and fees",
     bkCheapestOf: "Cheapest of {sites}",
     bkSeePrices: "See prices",

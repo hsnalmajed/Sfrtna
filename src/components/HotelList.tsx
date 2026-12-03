@@ -17,6 +17,7 @@ import BudgetSlider from "@/components/ui/BudgetSlider";
 import ScrollRow from "@/components/ui/ScrollRow";
 import FavButton from "@/components/member/FavButton";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import type { MapHotel } from "@/components/HotelsMap";
 
 const HotelsMap = dynamic(() => import("@/components/HotelsMap"), {
@@ -63,6 +64,11 @@ function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
 
 // Google writes "Free breakfast" when it is included and "Breakfast ($)"
 // when it is paid: only the first counts.
+// One empty list for every render: a new [] each render made `heldIds` new,
+// `onShown` set the page's state, the page re-rendered this list… forever
+// (3 Dec: ~8 renders a second, the app frozen — back, tabs, taps dead).
+const NO_HOTELS: HotelResult[] = [];
+const EMPTY_LIST: HotelSearch = { kind: "list", currency: "SAR", hotels: NO_HOTELS, checkedAt: "" };
 const hasBreakfast = (h: HotelResult) => h.amenities.some((a) => /free breakfast/i.test(a));
 
 /**
@@ -188,7 +194,9 @@ export default function HotelList({
   const hp = useDictionary().hotelPrefs;
   type Sort = "best" | "cheapest" | "expensive" | "rating" | "stars" | "reviews" | "near";
   // Cheapest first (owner 3 Dec), unless the traveller chose a place to be near.
-  const [sort, setSort] = useState<Sort>(prefs.nearTo ? "near" : "cheapest");
+  // A hotel searched by name: «best» = the hotels most like it (Booking's
+  // «similar»: same stars, rating, price, nearby). A city: cheapest first.
+  const [sort, setSort] = useState<Sort>(prefs.nearTo ? "near" : pinned ? "best" : "cheapest");
   // Cards drawn so far: more as the traveller scrolls (no wall of hundreds at once).
   const [limit, setLimit] = useState(30);
   const [tail, setTail] = useState<HTMLDivElement | null>(null);
@@ -255,12 +263,18 @@ export default function HotelList({
     busy: false,
     ended: false,
   });
-  const extra = more.url === url ? more : { url, hotels: [] as HotelResult[], next: null, busy: false, ended: false };
+  const extra = more.url === url ? more : { url, hotels: NO_HOTELS, next: null, busy: false, ended: false };
 
-  const result = state?.url === url ? state.result : undefined;
-  const failed = result === null || (result && result.kind !== "list");
+  const googleResult = state?.url === url ? state.result : undefined;
+  // Google's every-site list takes 30–40 s; Agoda's city is in hand in a few
+  // seconds. The list (and the searched hotel) shows at once, Google's hotels
+  // join it when they arrive (owner 3 Dec: «it appeared after 30 s»).
+  const googlePending = googleResult === undefined;
+  const result = googleResult ?? ((agoda?.every?.length ?? 0) > 0 ? EMPTY_LIST : undefined);
+  const failed = googleResult === null || (googleResult && googleResult.kind !== "list");
   useEffect(() => {
     if (!failed) return;
+    // Google down: our partners' list leads instead (the page shows it).
     onUnavailable();
     track("service_failure", { service: "hotel_list", reason: result === null ? "no_answer" : "not_a_list" });
   }, [failed, onUnavailable, result]);
@@ -381,7 +395,7 @@ export default function HotelList({
       // shown (name, photo, rating, its page) — never hidden, never a claim
       // that no site has it (Booking sold Lafif Al-Salam 17–20 Dec while
       // Agoda and Google had nothing).
-      (agodaPin && (!agoda || agoda.done) && (!pinUrl || pinOwn?.url === pinUrl) ? (fromAgoda(agodaPin.a, c.nights, true) ?? undefined) : undefined)
+      (agodaPin ? (fromAgoda(agodaPin.a, c.nights, true) ?? undefined) : undefined)
     : undefined;
   // One card for the searched hotel: its Agoda twin is not listed again.
   const pinAgoda = pinHotel?.agodaId ?? null;
@@ -414,7 +428,20 @@ export default function HotelList({
       hotels = [...hotels].sort((a, b) => d(a) - d(b));
     }
   }
-  if (!hotels.length) {
+  if (!hotels.length && !pinHotel && googlePending) {
+    return (
+      <div className="space-y-3" aria-busy="true">
+        <p className="flex items-center gap-2 text-sm font-semibold text-navy-700">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-navy-200 border-t-sun-500" aria-hidden="true" />
+          {t.listChecking.replace("{city}", cityName)}
+        </p>
+        {[0, 1, 2].map((i) => (
+          <Shimmer key={i} className="h-40 w-full" />
+        ))}
+      </div>
+    );
+  }
+  if (!hotels.length && !pinHotel) {
     return <p className="rounded-2xl bg-white p-6 text-center text-sm font-semibold text-navy-700 shadow-sm ring-1 ring-black/5">{t.listEmpty}</p>;
   }
   const dist = (h: HotelResult) => (centre && h.lat != null && h.lng != null ? km(centre, { lat: h.lat, lon: h.lng }) : Infinity);
@@ -659,7 +686,15 @@ export default function HotelList({
   }
   // The most expensive first, hotels with no price at the end.
   const priceDown = (h: HotelResult) => (Number.isFinite(price(h)) ? price(h) : -1);
-  if (sort !== "best") {
+  if (sort === "best" && pinHotel) {
+    const p0 = price(pinHotel);
+    const like = (h: HotelResult) =>
+      Math.abs((h.stars ?? 3) - (pinHotel.stars ?? 3)) * 1.2 +
+      Math.abs((h.rating ?? 3.8) - (pinHotel.rating ?? 3.8)) * 1.6 +
+      (Number.isFinite(p0) && Number.isFinite(price(h)) ? Math.abs(Math.log(price(h) / p0)) * 2.5 : 1.5) +
+      (Number.isFinite(dist(h)) ? Math.min(dist(h), 15) / 4 : 1.5);
+    hotels = [...hotels].sort((a, b) => like(a) - like(b));
+  } else if (sort !== "best") {
     hotels = [...hotels].sort((a, b) =>
       sort === "cheapest"
         ? price(a) - price(b)
@@ -736,10 +771,10 @@ export default function HotelList({
       {quickRow}
       {chips}
       {note && <p className="text-sm font-semibold text-navy-700">{note}</p>}
-      {agoda && !agoda.done && (
+      {(googlePending || (agoda && !agoda.done)) && (
         <p className="flex items-center gap-2 text-xs font-semibold text-navy-600" aria-live="polite">
           <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-navy-200 border-t-sun-500" aria-hidden="true" />
-          {t.listMoreLoading.replace("{d}", agoda.asked.toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US")).replace("{n}", agoda.total.toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US"))}
+          {t.listMoreSites}
         </p>
       )}
       {(pinHotel ? [pinHotel, ...hotels] : hotels).slice(0, limit).map((h) => {
@@ -858,15 +893,15 @@ function HotelCard({
       }`}
     >
       {/* Booking: the whole card opens the hotel. */}
-      <a href={href} onClick={choose} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-0" />
+      <Link href={href} onClick={choose} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-0" />
       <div className="relative flex gap-3 p-2.5 sm:gap-4 sm:p-3">
         <CardPhotos hotel={hotel} href={href} onOpen={choose} t={t} locale={locale} />
         <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:gap-4">
           <div className="min-w-0 flex-1 space-y-1">
             <h3 className="font-display text-[15.5px] font-extrabold leading-snug text-navy-950 sm:text-lg sm:text-navy-600">
-              <a href={href} onClick={choose} className="relative z-[1] decoration-2 underline-offset-4 hover:underline">
+              <Link href={href} onClick={choose} className="relative z-[1] decoration-2 underline-offset-4 hover:underline">
                 <bdi>{name}</bdi>
-              </a>
+              </Link>
             </h3>
             <div className="flex flex-wrap items-center gap-1.5">
               <Stars count={hotel.stars} className="text-xs" />
@@ -919,14 +954,14 @@ function HotelCard({
                 )}
               </div>
             ) : null}
-            <a
+            <Link
               href={href}
               onClick={choose}
               className="relative z-[1] mt-2 hidden min-h-10 w-full items-center justify-center gap-1 rounded-lg bg-sun-500 px-4 text-sm font-extrabold text-white transition hover:bg-sun-600 sm:inline-flex"
             >
               {t.bkSeePrices}
               <span aria-hidden="true">{locale === "ar" ? "‹" : "›"}</span>
-            </a>
+            </Link>
           </div>
         </div>
       </div>
@@ -952,9 +987,9 @@ function CardPhotos({ hotel, href, onOpen, t, locale }: { hotel: HotelResult; hr
   const go = (d: number) => setI((v) => (v + d + n) % n);
   return (
     <div className={`group ${box}`}>
-      <a href={href} onClick={onOpen} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
+      <Link href={href} onClick={onOpen} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
         <Photo key={i} src={imgs[i].full || imgs[i].thumb} alt="" className="h-full w-full" />
-      </a>
+      </Link>
       {fav}
       {n > 1 && (
         <>

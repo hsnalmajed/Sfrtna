@@ -1032,6 +1032,27 @@ html,
 body {
   overflow-x: clip;
 }
+/* A long word or address never pushes a box wider than the screen. */
+body {
+  overflow-wrap: break-word;
+}
+/* Every box that scrolls DOWN (sheets, panels, lists) never scrolls SIDEWAYS
+   (owner 3 Dec, 6th report: the «اختر» sheet moved left/right). A box with
+   overflow-y: auto gets overflow-x: auto too unless told otherwise; boxes
+   meant to scroll sideways say overflow-x-auto and are left alone. */
+.overflow-y-auto:not(.overflow-x-auto),
+.overflow-y-scroll:not(.overflow-x-auto) {
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+/* «clip», not «hidden», on the sheet itself: it cuts sideways without
+   turning the sheet into a scroll box of its own. */
+[role="dialog"] {
+  overflow-x: clip;
+}
+[role="dialog"] :is(p, li, h2, h3, dd, dt) {
+  overflow-wrap: anywhere;
+}
 
 /* In the apps the page runs under the status bar / notch: every full-screen
    panel (photos, map, filters, sheets) starts below it, so its ✕ can be
