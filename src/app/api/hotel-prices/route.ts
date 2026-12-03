@@ -42,6 +42,10 @@ export async function GET(req: NextRequest) {
   }
   if (tokenRaw && !token) return NextResponse.json({ error: "bad request" }, { status: 400 });
   const one = sp.get("one") === "1";
+  // The searched hotel's known place (Agoda's file) + its other names.
+  const nm = /^(-?\d{1,2}\.\d{2,7}),(-?\d{1,3}\.\d{2,7})$/.exec(sp.get("near") || "");
+  const near = one && nm ? { lat: Number(nm[1]), lng: Number(nm[2]) } : undefined;
+  const alt = near ? sp.getAll("alt").map((a) => a.trim().slice(0, 120)).filter((a) => a.length >= 2).slice(0, 2) : undefined;
   const list = (name: string) =>
     (sp.get(name) || "")
       .split(",")
@@ -65,7 +69,7 @@ export async function GET(req: NextRequest) {
   const mkt = smoke && req.headers.get("x-sfrtna-smoke") === smoke && (mktRaw === "kw" || mktRaw === "both") ? mktRaw : undefined;
   const useDfs = dfsConfigured() && !probe && !types.length && !amenities.length && !serpToken;
   const dfs = useDfs
-    ? await dfsHotelPrices({ q, checkIn, checkOut, adults, childrenAges, token, minStars, maxPerNight, page, one, rating, freeCancel, rentals, mkt })
+    ? await dfsHotelPrices({ q, checkIn, checkOut, adults, childrenAges, token, minStars, maxPerNight, page, one, near, alt, rating, freeCancel, rentals, mkt })
     : null;
   const result =
     dfs ??

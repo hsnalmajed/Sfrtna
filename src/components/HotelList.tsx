@@ -305,16 +305,37 @@ export default function HotelList({
     const n = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
     return [...result.hotels, ...extra.hotels].some((h) => (pinned.token && h.token === pinned.token) || n(h.name) === n(pinned.name));
   }, [pinned, result, extra.hotels]);
+  // Where Agoda's file puts the searched hotel, and its other names: Google
+  // may know it by another name («Lafif Apartments Al-Salam» = «Lafif
+  // Compound»), so the answer is the hotel AT that place (server side).
+  const agodaListed = !agoda || agoda.total > 0 || agoda.done;
+  const agodaEvery = agoda?.every;
+  const pinPlace = useMemo(() => {
+    if (!pinned || !agodaEvery?.length) return null;
+    const words = searchWords(pinned.label || pinned.name);
+    if (!words.length) return null;
+    const a = agodaEvery.find((x) => {
+      const hay = `${normalizeSearch(x.name)} ${normalizeSearch(x.nameAr ?? "")}`;
+      return words.every((w) => hay.includes(w));
+    });
+    return a && a.lat ? { lat: a.lat, lng: a.lng, names: [a.nameAr, a.name].filter((n): n is string => Boolean(n)) } : null;
+  }, [pinned, agodaEvery]);
   const pinUrl = useMemo(() => {
-    if (!pinned || !result || listHasPin) return "";
+    if (!pinned || !result || listHasPin || !agodaListed) return "";
     const q = (pinned.priceQuery || pinned.name).slice(0, 120);
     const p = new URLSearchParams({ checkIn: c.checkIn, checkOut: c.checkOut, adults: String(c.adults), q });
     if (pinned.token) p.set("token", pinned.token);
-    else p.set("one", "1");
+    else {
+      p.set("one", "1");
+      if (pinPlace) {
+        p.set("near", `${pinPlace.lat.toFixed(6)},${pinPlace.lng.toFixed(6)}`);
+        for (const n of pinPlace.names.filter((n) => n !== pinned.name).slice(0, 2)) p.append("alt", n);
+      }
+    }
     if (c.childrenAges.length) p.set("childrenAges", c.childrenAges.join(","));
     if (locale === "ar") p.set("lang", "ar");
     return `/api/hotel-prices?${p.toString()}`;
-  }, [pinned, result, listHasPin, c.checkIn, c.checkOut, c.adults, c.childrenAges, locale]);
+  }, [pinned, result, listHasPin, agodaListed, pinPlace, c.checkIn, c.checkOut, c.adults, c.childrenAges, locale]);
   const [pinOwn, setPinOwn] = useState<{ url: string; hotel: HotelResult | null } | null>(null);
   useEffect(() => {
     if (!pinUrl) return;

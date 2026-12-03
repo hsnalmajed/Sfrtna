@@ -1402,17 +1402,22 @@ export default function HotelPrices(
   }
 ) {
   const { query, priceQuery, fallback, token, citySlug, snapKey, ...c } = props;
-  const url = useMemo(
-    // By its id: the same search (and cache) as the list's «قارن الأسعار».
-    () => apiUrl(c, token ? { q: (priceQuery || query).slice(0, 120), token } : { q: (priceQuery || query).slice(0, 120), one: "1" }),
-    // c is rebuilt each render; its fields are what matter.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [query, priceQuery, token, c.checkIn, c.checkOut, c.adults, c.childrenAges]
-  );
-  const centre = citySlug ? CITY_COORDS[citySlug] : undefined;
   // The list's facts for this hotel (same tab), shown while the answer loads.
   // (This page renders in the browser only: it reads the query string.)
   const snap = useMemo(() => (typeof window === "undefined" ? null : recallHotel(token ?? snapKey)), [token, snapKey]);
+  const url = useMemo(() => {
+    // By its id: the same search (and cache) as the list's «قارن الأسعار».
+    if (token) return apiUrl(c, { q: (priceQuery || query).slice(0, 120), token });
+    const p = apiUrl(c, { q: (priceQuery || query).slice(0, 120), one: "1" });
+    // By name: the hotel at its known place (Google may know it by another name).
+    if (snap?.lat == null || snap.lng == null) return p;
+    const more = new URLSearchParams({ near: `${snap.lat.toFixed(6)},${snap.lng.toFixed(6)}` });
+    for (const n of [snap.nameAr, snap.name].filter((n): n is string => Boolean(n) && n !== query).slice(0, 2)) more.append("alt", n);
+    return `${p}&${more.toString()}`;
+    // c is rebuilt each render; its fields are what matter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, priceQuery, token, snap, c.checkIn, c.checkOut, c.adults, c.childrenAges]);
+  const centre = citySlug ? CITY_COORDS[citySlug] : undefined;
 
   const [state, setState] = useState<{ url: string; result: HotelSearch | null } | null>(null);
   useEffect(() => {

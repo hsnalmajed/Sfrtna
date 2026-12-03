@@ -1,3 +1,4 @@
+import { kmApart } from "@/lib/sameHotel";
 import { headers } from "next/headers";
 import { cachedJson } from "@/lib/edgeCache";
 import { CITY_COORDS } from "@/data/cityCoords";
@@ -237,6 +238,10 @@ export async function dfsHotelPrices(q: {
   rentals?: boolean;
   page?: string;
   one?: boolean;
+  /** One hotel whose place we know (Agoda's file): the answer must be AT it. */
+  near?: { lat: number; lng: number };
+  /** Other names to try for that hotel (Arabic, Agoda's own). */
+  alt?: string[];
   /** Site check only: "kw" = market code + keyword instead of the point. */
   mkt?: "kw" | "both";
 }): Promise<HotelSearch | null> {
@@ -297,6 +302,34 @@ export async function dfsHotelPrices(q: {
   if (!list) return null;
   // "More" asks a deeper list: the page shows only the hotels it has not shown.
   const page = shown ? { ...list, hotels: list.hotels.slice(shown) } : list;
+  if (q.one && !point && q.near) {
+    // Google knows many hotels by another name («Lafif Apartments Al-Salam» =
+    // «كمباوند لفيف - Lafif Compound», 3 Dec): the hotel AT the known place,
+    // from this name, then each other name, then a search around the place.
+    const at = q.near;
+    const here = (s: HotelSearch | null) =>
+      s?.hotels
+        .filter((h) => h.token && h.lat != null && h.lng != null)
+        .map((h) => ({ h, d: kmApart(at, { lat: h.lat as number, lng: h.lng as number }) }))
+        .filter((x) => x.d <= 0.35)
+        .sort((a, b) => a.d - b.d)[0]?.h;
+    let hit = here(page);
+    for (const name of q.alt ?? []) {
+      if (hit) break;
+      hit = here(await dfsHotelPrices({ ...q, q: name, one: false, near: undefined, alt: undefined, page: undefined }));
+    }
+    if (!hit) {
+      const k = `dfs-near1:${at.lat.toFixed(4)},${at.lng.toFixed(4)}:${q.checkIn}:${q.checkOut}:${adults}:${ages.join(",")}:${currency}`;
+      const around = await cachedJson<HotelSearch>(k, 6 * 3600, async () => {
+        const r = await post("hotel_searches/live", { location_coordinate: `${at.lat},${at.lng}`, ...party, depth: FIRST_DEPTH });
+        const hs = ((r?.items as DfsHotel[] | undefined) ?? []).map((h) => hotelOf(h)).filter((h) => h.name && h.perNight !== null);
+        return hs.length ? { kind: "list", currency, hotels: hs, checkedAt: new Date().toISOString(), nextPage: null } : null;
+      });
+      hit = here(around);
+    }
+    if (hit?.token) return await dfsHotelPrices({ ...q, one: false, near: undefined, alt: undefined, page: undefined, token: hit.token });
+    return null;
+  }
   if (q.one && !point) {
     const top = page.hotels.find((h) => h.token);
     if (top?.token) return (await dfsHotelPrices({ ...q, one: false, page: undefined, token: top.token })) ?? page;
