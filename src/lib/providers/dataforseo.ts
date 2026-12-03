@@ -1,4 +1,4 @@
-import { kmApart } from "@/lib/sameHotel";
+import { kmApart, sameHotel } from "@/lib/sameHotel";
 import { headers } from "next/headers";
 import { cachedJson } from "@/lib/edgeCache";
 import { CITY_COORDS } from "@/data/cityCoords";
@@ -307,26 +307,34 @@ export async function dfsHotelPrices(q: {
     // «كمباوند لفيف - Lafif Compound», 3 Dec): the hotel AT the known place,
     // from this name, then each other name, then a search around the place.
     const at = q.near;
-    const here = (s: HotelSearch | null) =>
-      s?.hotels
-        .filter((h) => h.token && h.lat != null && h.lng != null)
-        .map((h) => ({ h, d: kmApart(at, { lat: h.lat as number, lng: h.lng as number }) }))
-        .filter((x) => x.d <= 0.35)
-        .sort((a, b) => a.d - b.d)[0]?.h;
-    let hit = here(page);
+    const names = [q.q, ...(q.alt ?? [])].join(" ");
+    // Nearest hotel; a neighbour 300 m away (AURION beside Lafif Al-Salam)
+    // only when it carries a distinctive word of the searched names.
+    let best: { h: HotelResult; d: number } | undefined;
+    const take = (s: HotelSearch | null) => {
+      for (const h of s?.hotels ?? []) {
+        if (!h.token || h.lat == null || h.lng == null) continue;
+        const d = kmApart(at, { lat: h.lat, lng: h.lng });
+        const ok = d <= 0.12 || (d <= 0.35 && sameHotel(h, names, null));
+        if (ok && (!best || d < best.d)) best = { h, d };
+      }
+      return Boolean(best && best.d <= 0.06);
+    };
+    let done = take(page);
     for (const name of q.alt ?? []) {
-      if (hit) break;
-      hit = here(await dfsHotelPrices({ ...q, q: name, one: false, near: undefined, alt: undefined, page: undefined }));
+      if (done) break;
+      done = take(await dfsHotelPrices({ ...q, q: name, one: false, near: undefined, alt: undefined, page: undefined }));
     }
-    if (!hit) {
+    if (!done) {
       const k = `dfs-near1:${at.lat.toFixed(4)},${at.lng.toFixed(4)}:${q.checkIn}:${q.checkOut}:${adults}:${ages.join(",")}:${currency}`;
       const around = await cachedJson<HotelSearch>(k, 6 * 3600, async () => {
         const r = await post("hotel_searches/live", { location_coordinate: `${at.lat},${at.lng}`, ...party, depth: FIRST_DEPTH });
         const hs = ((r?.items as DfsHotel[] | undefined) ?? []).map((h) => hotelOf(h)).filter((h) => h.name && h.perNight !== null);
         return hs.length ? { kind: "list", currency, hotels: hs, checkedAt: new Date().toISOString(), nextPage: null } : null;
       });
-      hit = here(around);
+      take(around);
     }
+    const hit = (best as { h: HotelResult; d: number } | undefined)?.h;
     if (hit?.token) return await dfsHotelPrices({ ...q, one: false, near: undefined, alt: undefined, page: undefined, token: hit.token });
     return null;
   }
