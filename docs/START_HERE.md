@@ -495,6 +495,11 @@ search ~50 s (learns it; sold-out dates → looks 3 weeks on), then cached:
 card = photos + rating + taxed price (Lafif Al-Salam 3–7 Dec: 1,244 SAR,
 4.6/524), hotel page opens in 0.3 s. Agoda's file has NO photos for some
 hotels (54310141) → Google's photos used.
+**3 Dec 17:10 — searched hotel FAST (deployed, NOT yet timed live: Chrome
+disconnected):** city list match by Agoda id (instant); every Google list
+stores agodaId→Google id (`dfs-ag2g:<id>`, 30 d); first-time search runs the
+dates + 3-weeks-on at once, point depth 18, list answer returned at once.
+VERIFY: a never-searched hotel (Lafif Al-Aridh 12–14 Dec) card time.
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
