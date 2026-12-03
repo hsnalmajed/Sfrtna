@@ -1,16 +1,15 @@
-2026-12-02T06:07:51.230Z
+2026-12-03T10:32:49.430Z
 model: gemini-3.8-flash (then gemini-3.5-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-2.5-flash-lite, gemma-4-31b-it, gemma-4-26b-a4b-it); cities: 679
-gemini-3.8-flash: daily quota reached after 0 calls — switching to gemini-3.5-flash
 konya: batch failed — Error: generate: gave up
 konya: done (0 written so far, 0 calls)
+gemini-3.8-flash: daily quota reached after 0 calls — switching to gemini-3.5-flash
 nakhon-pathom: batch failed — Error: generate: gave up
 nakhon-pathom: done (0 written so far, 0 calls)
 sukhothai: batch failed — Error: generate: gave up
 sukhothai: done (0 written so far, 0 calls)
 amphawa: batch failed — Error: generate: gave up
-gemini-3.5-flash: daily quota reached after 0 calls — switching to gemini-3.5-flash-lite
-amphawa: done (0 written so far, 1 calls)
-safranbolu: done (1 written so far, 2 calls)
-chachoengsao: done (1 written so far, 3 calls)
-suphan-buri: done (6 written so far, 4 calls)
-all done; 6 places written in 4 calls
+amphawa: batch failed — Error: generate: gave up
+amphawa: done (0 written so far, 0 calls)
+chachoengsao: batch failed — Error: generate: gave up
+chachoengsao: done (0 written so far, 0 calls)
+all done; 0 places written in 0 calls
