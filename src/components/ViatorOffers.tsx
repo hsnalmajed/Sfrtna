@@ -18,6 +18,7 @@ export default function ViatorOffers({
   q,
   n = 6,
   compact = false,
+  hideEmpty = false,
   onEmpty,
 }: {
   locale: Locale;
@@ -25,6 +26,8 @@ export default function ViatorOffers({
   q?: string;
   n?: number;
   compact?: boolean;
+  /** Nothing at all when Viator has nothing (no «no offers» line). */
+  hideEmpty?: boolean;
   /** Told when Viator has nothing, so the caller can say so or hide. */
   onEmpty?: () => void;
 }) {
@@ -63,7 +66,7 @@ export default function ViatorOffers({
       </div>
     );
   }
-  if (!offers.length) return compact ? <p className="text-xs text-navy-500">{t.noOffers}</p> : null;
+  if (!offers.length) return compact && !hideEmpty ? <p className="text-xs text-navy-500">{t.noOffers}</p> : null;
 
   const money = (o: ViatorTour) =>
     typeof o.priceFrom === "number"

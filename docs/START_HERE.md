@@ -474,6 +474,14 @@ cars, transfers, eSIM, trains, buses) → Docs artifact table: site, product,
 API/data, programme (own/network), rate, conditions, met?, status; wire each
 site we can price. Flights first source must change (Aviasales lacks RUH):
 owner decision Scrapingdog paid plan vs Wego/Kiwi Tequila/Duffel.
+**3 Dec 10:30 — walk-through (cont.):** Activities tab (attractions page)
+had Viator's top 12 only → every tour up to 500 (paged 50), drawn 24 at a time,
+1 h cache, pid P00315885 checked (e2e2687). Services page: 18 partner buttons,
+NO prices → Viator transfer + tour prices added under «التوصيل» / «الجولات»
+(TripServices). STILL UNPRICED: eSIM (Airalo/Yesim via TP), cars (Localrent/
+DiscoverCars…), luggage, Klook/GYG tours — need each partner's data API
+(owner applies: Airalo Partner API, Klook Affiliate API, GYG Partner API,
+DiscoverCars API). Flights: first source must change (Aviasales lacks RUH).
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.

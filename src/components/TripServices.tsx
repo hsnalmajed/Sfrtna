@@ -1,4 +1,5 @@
 import PartnerLink from "@/components/PartnerLink";
+import ViatorOffers from "@/components/ViatorOffers";
 import { COMPENSATION_LINK, servicesFor, type ServiceKind } from "@/lib/tripEssentials";
 import type { Locale } from "@/lib/types";
 import { CITY_AIRPORTS } from "@/data/cityAirports";
@@ -104,6 +105,13 @@ export default function TripServices({
                   </span>
                 </PartnerLink>
               ))}
+              {/* Live prices where our direct partner sells this need (owner 3 Dec:
+                  «everything priced»): airport transfers and tours from Viator. */}
+              {(r.key === "transfer" || r.key === "activity") && (
+                <div className="mt-2 w-full">
+                  <ViatorOffers locale={locale} city={citySlug} q={r.key === "transfer" ? "airport transfer" : undefined} n={4} compact hideEmpty />
+                </div>
+              )}
             </div>
           </div>
         ))}
