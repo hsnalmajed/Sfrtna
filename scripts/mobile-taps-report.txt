@@ -1,20 +1,19 @@
 
 ## Pixel 7 /ar
-  buttons 41, tapped 9
-  NO EFFECT: أفضل الوجهات في أكتوبر
+  buttons 42, tapped 8
+  NO EFFECT: الوجهات
 
 ## Pixel 7 /ar/attractions
   buttons 7, tapped 7
 
 ## Pixel 7 /ar/attractions/TR
-  buttons 7, tapped 7
+  buttons 8, tapped 7
 
 ## Pixel 7 /ar/attractions/TR/istanbul
-  buttons 65, tapped 29
-  COVERED: إسطنبول، تركيا ← - <img alt="" sizes="100vw" loading="eager" decoding="async" fetchpriority="high" class="absolute inset-0 -z-10 h-full w-full object-cover" src="https://images.
+  buttons 65, tapped 30
 
 ## Pixel 7 /ar/seasons
-  buttons 201, tapped 30
+  buttons 168, tapped 30
   NO EFFECT: 🗓 حسب الشهر
 
 ## Pixel 7 /ar/visa
@@ -39,28 +38,29 @@
 ## Pixel 7 /ar/account
   buttons 6, tapped 6
 
-## Pixel 7 /ar/results?tripType=flight&tripRoute=oneway&origin=RUH&destination=IST&departDate=2026-12-08&returnDate=&adults=1&childrenAges=&infants=0&budget=0&currency=SAR&directOnly=false&baggageIncluded=false&nights=0
-  buttons 10, tapped 7
+## Pixel 7 /ar/results?tripType=flight&tripRoute=oneway&origin=RUH&destination=IST&departDate=2027-01-12&returnDate=&adults=1&childrenAges=&infants=0&budget=0&currency=SAR&directOnly=false&baggageIncluded=false&nights=0
+  buttons 12, tapped 8
 
-## Pixel 7 /ar/hotel-results?hmode=discover&checkIn=2026-12-08&checkOut=2026-12-12&adults=2&childrenAges=&infants=0&city=Istanbul&label=%D8%A5%D8%B3%D8%B7%D9%86%D8%A8%D9%88%D9%84&budget=0&currency=SAR
-  buttons 11, tapped 8
-  NO EFFECT: مشاركة | ☰ قائمة الفنادق
+## Pixel 7 /ar/hotel-results?hmode=discover&checkIn=2027-01-12&checkOut=2027-01-16&adults=2&childrenAges=&infants=0&city=Istanbul&label=%D8%A5%D8%B3%D8%B7%D9%86%D8%A8%D9%88%D9%84&budget=0&currency=SAR
+  buttons 19, tapped 5
+  NO EFFECT: مشاركة | للإقامة كاملة
+  PAGE ERRORS: Cannot read properties of undefined (reading 'google')
 
 ## iPhone 13 /ar
-  buttons 41, tapped 9
-  NO EFFECT: أفضل الوجهات في أكتوبر
+  buttons 42, tapped 8
+  NO EFFECT: الوجهات
 
 ## iPhone 13 /ar/attractions
   buttons 7, tapped 7
 
 ## iPhone 13 /ar/attractions/TR
-  buttons 7, tapped 7
+  buttons 8, tapped 7
 
 ## iPhone 13 /ar/attractions/TR/istanbul
   buttons 65, tapped 30
 
 ## iPhone 13 /ar/seasons
-  buttons 201, tapped 30
+  buttons 168, tapped 30
   NO EFFECT: 🗓 حسب الشهر
 
 ## iPhone 13 /ar/visa
@@ -85,9 +85,10 @@
 ## iPhone 13 /ar/account
   buttons 6, tapped 6
 
-## iPhone 13 /ar/results?tripType=flight&tripRoute=oneway&origin=RUH&destination=IST&departDate=2026-12-08&returnDate=&adults=1&childrenAges=&infants=0&budget=0&currency=SAR&directOnly=false&baggageIncluded=false&nights=0
-  buttons 10, tapped 7
+## iPhone 13 /ar/results?tripType=flight&tripRoute=oneway&origin=RUH&destination=IST&departDate=2027-01-12&returnDate=&adults=1&childrenAges=&infants=0&budget=0&currency=SAR&directOnly=false&baggageIncluded=false&nights=0
+  buttons 12, tapped 8
 
-## iPhone 13 /ar/hotel-results?hmode=discover&checkIn=2026-12-08&checkOut=2026-12-12&adults=2&childrenAges=&infants=0&city=Istanbul&label=%D8%A5%D8%B3%D8%B7%D9%86%D8%A8%D9%88%D9%84&budget=0&currency=SAR
-  buttons 11, tapped 8
-  NO EFFECT: مشاركة | ☰ قائمة الفنادق
+## iPhone 13 /ar/hotel-results?hmode=discover&checkIn=2027-01-12&checkOut=2027-01-16&adults=2&childrenAges=&infants=0&city=Istanbul&label=%D8%A5%D8%B3%D8%B7%D9%86%D8%A8%D9%88%D9%84&budget=0&currency=SAR
+  buttons 20, tapped 4
+  NO EFFECT: مشاركة
+  PAGE ERRORS: Cannot read properties of undefined (reading 'google')
