@@ -482,6 +482,14 @@ NO prices → Viator transfer + tour prices added under «التوصيل» / «�
 DiscoverCars…), luggage, Klook/GYG tours — need each partner's data API
 (owner applies: Airalo Partner API, Klook Affiliate API, GYG Partner API,
 DiscoverCars API). Flights: first source must change (Aviasales lacks RUH).
+**3 Dec 14:30 — SEARCHED HOTEL BY PLACE (5e8c8a0+):** Google knows many
+hotels by other names (Agoda «Lafif Apartments Al-Salam» = Google «كمباوند
+لفيف - Lafif Compound»; «Lafif Al-Khaldia» = «LVIV Hotel 7»). hotel-prices
+one=1 takes near=<Agoda lat,lng> + alt=<other names>: nearest hotel ≤120 m
+(≤350 m with a name word) from name, alt names, then a point search → its
+every-site prices. Lafif Al-Salam 15–16 Dec: Expedia 293, Tripening 293,
+Wego 294 = Google Maps. 17–20 Dec: Google has none (Booking only → Booking
+Demand API). Data APIs to apply for: INBOX «3 Dec 13:40».
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
