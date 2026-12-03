@@ -476,7 +476,7 @@ export default async function CityPlacesPageBody({
                 <div>
                   {/* Viator's tours and tickets, asked for by the browser (never in the indexed HTML). */}
                   <div className="mb-6">
-                    <ViatorOffers locale={loc} city={cityEntry.slug} n={12} />
+                    <ViatorOffers locale={loc} city={cityEntry.slug} n={500} />
                   </div>
                   <TripServices
                     locale={loc}

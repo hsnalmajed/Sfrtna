@@ -17,7 +17,8 @@ export async function GET(request: Request) {
   const sp = new URL(request.url).searchParams;
   const slug = sp.get("city") ?? "";
   const q = (sp.get("q") ?? "").replace(/[<>]/g, "").trim().slice(0, 80) || undefined;
-  const n = Math.min(12, Math.max(1, Number(sp.get("n")) || 6));
+  // A city's whole list (no top N); one place: its own few.
+  const n = Math.min(q ? 12 : 500, Math.max(1, Number(sp.get("n")) || 6));
   const at = CITY_COORDS[slug];
   const name = NAME_EN[slug];
   if (!at || !name) return NextResponse.json({ ok: false, reason: "bad_request" }, { status: 400 });

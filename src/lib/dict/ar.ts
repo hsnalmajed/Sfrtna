@@ -2057,6 +2057,8 @@ const ar = {
     toursHeading: "الجولات والأنشطة",
     backToCities: "كل المدن",
     ticketOffers: "عروض التذاكر والجولات",
+    toursCount: "{n} جولة ونشاط بأسعارها",
+    toursMore: "عرض المزيد ({n})",
     noOffers: "لا توجد عروض متاحة الآن لهذا المكان.",
     fromPrice: "السعر الآن",
     perPerson: "للشخص",

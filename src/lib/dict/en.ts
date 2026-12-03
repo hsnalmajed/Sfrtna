@@ -2025,6 +2025,8 @@ const en = {
     toursHeading: "Tours & activities",
     backToCities: "All cities",
     ticketOffers: "Ticket and tour offers",
+    toursCount: "{n} tours and activities with prices",
+    toursMore: "Show more ({n})",
     noOffers: "No offers available for this place right now.",
     fromPrice: "Price now",
     perPerson: "per person",

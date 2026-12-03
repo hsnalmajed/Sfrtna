@@ -303,13 +303,13 @@ export async function viatorDestinationFor(slug: string, nameEn: string, lat: nu
 /**
  * The best-rated tours and tickets in a destination, or — with `q` — the
  * ones for one place in it ("Hagia Sophia"). Live prices from Viator, cached
- * six hours at the edge.
+ * one hour at the edge.
  */
 export async function viatorOffers(destinationId: number, q: string | undefined, count: number): Promise<ViatorTour[]> {
   const currency = "USD";
   const key = `viator-offers:v2:${destinationId}:${(q ?? "").toLowerCase()}:${count}`;
   return (
-    (await cachedJson<ViatorTour[]>(key, 6 * 3600, async () => {
+    (await cachedJson<ViatorTour[]>(key, 3600, async () => {
       // A refusal (rate limit, outage) is not "no offers": not cached.
       lastError = "";
       const keep = (list: ViatorTour[]) => (list.length || !lastError ? list : null);
@@ -327,17 +327,25 @@ export async function viatorOffers(destinationId: number, q: string | undefined,
         const list = (data?.products?.results ?? []).map((p) => toTour(p, currency)).filter((t): t is ViatorTour => t !== null);
         return keep(list);
       }
-      const data = await viatorFetch<{ products?: RawProduct[] }>("/products/search", {
-        method: "POST",
-        body: JSON.stringify({
-          filtering: { destination: String(destinationId) },
-          pagination: { start: 1, count },
-          currency,
-          // Viator's own ranking (bookings and reviews), not a 5.0 with few reviews.
-          sorting: { sort: "DEFAULT" },
-        }),
-      });
-      const list = (data?.products ?? []).map((p) => toTour(p, currency)).filter((t): t is ViatorTour => t !== null);
+      // EVERY tour of the city (owner 3 Dec «everything, no top N»): Viator
+      // gives 50 a page, so pages are asked until the city's total or `count`.
+      const raw: RawProduct[] = [];
+      for (let start = 1; start <= count; start += 50) {
+        const data = await viatorFetch<{ products?: RawProduct[]; totalCount?: number }>("/products/search", {
+          method: "POST",
+          body: JSON.stringify({
+            filtering: { destination: String(destinationId) },
+            pagination: { start, count: Math.min(50, count - start + 1) },
+            currency,
+            // Viator's own ranking (bookings and reviews), not a 5.0 with few reviews.
+            sorting: { sort: "DEFAULT" },
+          }),
+        });
+        const page = data?.products ?? [];
+        raw.push(...page);
+        if (page.length < 50 || (data?.totalCount ?? 0) <= start + 49) break;
+      }
+      const list = raw.map((p) => toTour(p, currency)).filter((t): t is ViatorTour => t !== null);
       return keep(list);
     })) ?? []
   );

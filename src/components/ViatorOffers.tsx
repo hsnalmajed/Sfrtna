@@ -116,11 +116,33 @@ export default function ViatorOffers({
     );
   }
 
+  return <AllTours offers={offers} locale={locale} dict={t} />;
+}
+
+/** The city's whole list, drawn 24 at a time as the traveller scrolls (no wall of hundreds). */
+function AllTours({ offers, locale, dict }: { offers: ViatorTour[]; locale: Locale; dict: ReturnType<typeof useDictionary>["attractions"] }) {
+  const [limit, setLimit] = useState(24);
+  const [tail, setTail] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!tail) return;
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setLimit((n) => n + 24), { rootMargin: "1200px 0px" });
+    io.observe(tail);
+    return () => io.disconnect();
+  }, [tail, limit]);
+  const nf = locale === "ar" ? "ar-SA-u-nu-latn" : "en-US";
   return (
     <div className="flex flex-col gap-4">
-      {offers.map((o) => (
-        <TourCard key={o.code} tour={o} locale={locale} dict={t} />
+      <p className="text-sm font-bold text-navy-700">{dict.toursCount.replace("{n}", offers.length.toLocaleString(nf))}</p>
+      {offers.slice(0, limit).map((o) => (
+        <TourCard key={o.code} tour={o} locale={locale} dict={dict} />
       ))}
+      {limit < offers.length && (
+        <div ref={setTail} className="flex justify-center">
+          <button type="button" onClick={() => setLimit((n) => n + 96)} className="min-h-11 rounded-xl bg-white px-5 text-sm font-extrabold text-navy-900 ring-1 ring-mist-200">
+            {dict.toursMore.replace("{n}", (offers.length - limit).toLocaleString(nf))}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
