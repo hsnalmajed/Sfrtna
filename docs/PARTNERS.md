@@ -235,3 +235,23 @@ any button change.
   - **21 Nov 04:55: orange «unvalidated» banner GONE** (owner's screenshot). Rejected cards have no Join button (no direct re-apply). Reasons: Trip.com = «advertiser not interested»; Flight Network = none given. **Mitgo support ticket #20102 (21 Nov 05:02)** asks to re-review Mytrip, Kiwi.com, Gotogate, Omio, Flight Network. Wait for the reply by mail.
   - **21 Nov 05:04 «Declined» filter = 13:** Trip.com, Flight Network, Kiwi.com, Infobus, Gotogate, Eurowings, Global YO, Mytrip, VisatoSingapore, Omio, KKday, QEEQ, Etihad. Approved = 5 (Flyfi, WoopDrive, Compensair, Lennuabi, Italiarail). Likely real cause beyond the 19 Nov validation: a new ad space with no traffic/sales history (advertisers screen new publishers). Ticket #20102 extended with the full list + ask for the concrete reason.
   - Applying works while the ad space shows «unvalidated» (Mitgo re-check drops it; build-chat fix in INBOX).
+
+## Google «Prices» sellers — register (3 Dec 2026, owner's list)
+PRICES: every seller below already reaches our hotel cards/pages with its
+live price + link through Google's hotel price data (DataForSEO); nothing to
+scrape. LINKING = only routing each seller's button through a programme that
+pays us. Researched 3 Dec:
+| Seller(s) | Programme / network | Status |
+|---|---|---|
+| Expedia, Hotels.com, Vrbo, Orbitz, Travelocity | Expedia Group Affiliate (Travel Creator, Partnerize), ~4% hotels; one account for all brands | Expedia routed via /api/go/expedia; add Hotels.com/Orbitz/Travelocity to the same account |
+| Booking.com | Booking Affiliate Partner (also on Awin, 4% hotels) | apply (INBOX 3 Dec 13:40); Demand API = Managed Affiliate |
+| Agoda, Trip.com | own, ACTIVE | routed |
+| eDreams, Mytrip, Gotogate, Kiwi.com | Awin | Awin publisher account (owner) |
+| Priceline | Priceline Partner Solutions / CJ, 3–5% | apply after Awin |
+| Stayforlong | Propelbon / Affilae (TradeTracker closed) | later |
+| ZenHotels | RateHawk/ZenHotels own | linked (see above) |
+| Flyin | Boostiny (Admitad closed) | apply via Boostiny |
+| Klook | own aid 145685 | routed |
+| Almosafer, Rehlat, Cleartrip, MakeMyTrip | none public / ask directly (mail chat) | link + price, no commission |
+| Vio, Bluepillow, Tripening, goseek, Etrip, dealbase, Wego, Kayak, Trivago, Tripadvisor, Super.com, Prestigia, Cozycozy, Lastminute, Destinia | comparison sites: no public programme found for most; Wego (asked 30 Nov), KAYAK (apply), Tripadvisor (own), Lastminute/Destinia (check Awin once open) | shown with price + link; route when a programme opens |
+| Hotel official sites | none (hotel's own) | shown with price + link |
