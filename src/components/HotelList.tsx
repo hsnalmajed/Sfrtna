@@ -389,7 +389,9 @@ export default function HotelList({
   const pinHotel = pinned
     ? [...result.hotels, ...extra.hotels].find(isPinned) ??
       // Shown under the name searched for (Google may know it by another: «LVIV Hotel 7»).
-      (own ? { ...own, nameAr: pinned.label || own.nameAr, token: own.token ?? pinned.token ?? null } : undefined) ??
+      // Its Agoda id too (Google's name «LVIV Hotel 7» matched none): Agoda's
+      // button is then our own link to its Agoda page, not Google's/Stay22's.
+      (own ? { ...own, nameAr: pinned.label || own.nameAr, token: own.token ?? pinned.token ?? null, agodaId: own.agodaId ?? agodaPin?.a.id ?? null } : undefined) ??
       agodaHotels.find(agodaIsPin) ??
       // No live price from our sources for these dates: the hotel is still
       // shown (name, photo, rating, its page) — never hidden, never a claim

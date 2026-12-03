@@ -1437,7 +1437,7 @@ export default function HotelPrices(
   const found = first && (token || sameHotel(first, `${query} ${snap?.name ?? ""}`, at)) ? first : undefined;
   // No search left: the list's own facts and offers (checked minutes ago).
   if (!found && snap) return <HotelDetail hotel={snap} c={c} checkedAt={new Date().toISOString()} centre={centre} />;
-  const hotel = found && snap ? { ...snap, ...found, lat: found.lat ?? snap.lat, lng: found.lng ?? snap.lng, nameAr: found.nameAr || snap.nameAr, images: found.images.length ? found.images : snap.images } : found;
+  const hotel = found && snap ? { ...snap, ...found, lat: found.lat ?? snap.lat, lng: found.lng ?? snap.lng, nameAr: found.nameAr || snap.nameAr, images: found.images.length ? found.images : snap.images, agodaId: found.agodaId ?? snap.agodaId } : found;
   if (!result || !hotel) {
     return (
       <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-black/5 sm:p-8">
