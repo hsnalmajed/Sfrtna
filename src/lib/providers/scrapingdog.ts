@@ -128,7 +128,7 @@ export async function sdFlights(q: {
       const url = new URL(BASE);
       for (const [k, v] of Object.entries({ ...base, ...form })) url.searchParams.set(k, v);
       try {
-        const res = await fetch(url.toString());
+        const res = await fetch(url.toString(), { signal: AbortSignal.timeout(18000) });
         countUse("scrapingdog");
         if (!res.ok) {
           // The reason, for the site check (never the key: it is not echoed).
@@ -147,6 +147,9 @@ export async function sdFlights(q: {
         break;
       } catch (e) {
         errors.push(`${form.country}/${form.language}: ${e instanceof Error ? e.message : "fetch failed"}`);
+        // Too slow: another form of the same question would be as slow, and
+        // the traveller is waiting (3 Dec: the fallback hung for minutes).
+        if (e instanceof Error && e.name === "TimeoutError") break;
       }
     }
     lastError = errors.join(" | ").slice(0, 400);
@@ -223,7 +226,7 @@ export async function sdSkyscannerProbe(q: {
     if (q.children) p.child_ages = Array(q.children).fill("8").join(",");
     for (const [k, v] of Object.entries(p)) url.searchParams.set(k, v);
     try {
-      const res = await fetch(url.toString());
+      const res = await fetch(url.toString(), { signal: AbortSignal.timeout(18000) });
       countUse("scrapingdog");
       const text = await res.text();
       if (!res.ok) {
@@ -472,7 +475,7 @@ export async function skyFlights(q: {
     for (const [k, v] of Object.entries(p)) url.searchParams.set(k, v);
     const ask = async (): Promise<SkyAnswer | null> => {
       try {
-        const res = await fetch(url.toString());
+        const res = await fetch(url.toString(), { signal: AbortSignal.timeout(18000) });
         countUse("scrapingdog");
         countUse("skyscanner");
         if (merge) countUse("skyscanner-merge");

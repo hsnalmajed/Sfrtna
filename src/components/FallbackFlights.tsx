@@ -99,7 +99,8 @@ export function useFallbackFares(
     // One more try before «none» (owner 2 Dec: a friend got links only while
     // the owner, beside him, got flights): a source can miss one answer.
     const ask = (): Promise<FallbackAnswer | "none"> =>
-      fetch(`/api/flight-fallback?${qs}`)
+      // Never wait for ever: after 45 s the page shows the sites' own links.
+      fetch(`/api/flight-fallback?${qs}`, { signal: AbortSignal.timeout(45_000) })
         .then(async (r): Promise<FallbackAnswer | "none"> => {
           if (r.status !== 200) return "none";
           const a = (await r.json()) as FallbackAnswer;

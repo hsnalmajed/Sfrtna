@@ -161,7 +161,7 @@ async function search(params: Record<string, string>, kind: "hotel" | "flight" |
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   url.searchParams.set("api_key", key());
   try {
-    const res = await fetch(url.toString());
+    const res = await fetch(url.toString(), { signal: AbortSignal.timeout(20000) });
     countUse("serpapi");
     if (!res.ok) return null;
     const body = (await res.json()) as Record<string, unknown>;
