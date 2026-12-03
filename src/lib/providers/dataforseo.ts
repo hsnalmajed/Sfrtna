@@ -242,6 +242,8 @@ export async function dfsHotelPrices(q: {
   near?: { lat: number; lng: number };
   /** Other names to try for that hotel (Arabic, Agoda's own). */
   alt?: string[];
+  /** By token: keep the hotel's facts and photos when no site prices it. */
+  facts?: boolean;
   /** Site check only: "kw" = market code + keyword instead of the point. */
   mkt?: "kw" | "both";
 }): Promise<HotelSearch | null> {
@@ -252,12 +254,12 @@ export async function dfsHotelPrices(q: {
 
   // One hotel: every site's price for it.
   if (q.token) {
-    const key = `dfs-hotel1:${q.token}:${q.checkIn}:${q.checkOut}:${adults}:${ages.join(",")}:${currency}`;
+    const key = `dfs-hotel1:${q.token}:${q.checkIn}:${q.checkOut}:${adults}:${ages.join(",")}:${currency}${q.facts ? ":f" : ""}`;
     return cachedJson<HotelSearch>(key, 6 * 3600, async () => {
       const r = await post("hotel_info/live/advanced", { hotel_identifier: q.token, location_code: MARKET, ...party });
       if (!r) return null;
       const h = hotelOf(r as DfsHotel);
-      if (!h.name || h.perNight === null) return null;
+      if (!h.name || (h.perNight === null && !q.facts)) return null;
       return { kind: "hotel", currency, hotels: [h], checkedAt: new Date().toISOString(), nextPage: null };
     });
   }
@@ -299,9 +301,9 @@ export async function dfsHotelPrices(q: {
     const more = items.length >= depth && depth < MAX_DEPTH ? `d${Math.min(MAX_DEPTH, depth * 2)}s${depth}` : null;
     return { kind: "list", currency, hotels, checkedAt: new Date().toISOString(), nextPage: more };
   });
-  if (!list) return null;
+  if (!list && !(q.one && q.near)) return null;
   // "More" asks a deeper list: the page shows only the hotels it has not shown.
-  const page = shown ? { ...list, hotels: list.hotels.slice(shown) } : list;
+  const page = list && shown ? { ...list, hotels: list.hotels.slice(shown) } : list;
   if (q.one && !point && q.near) {
     // Google knows many hotels by another name («Lafif Apartments Al-Salam» =
     // «كمباوند لفيف - Lafif Compound», 3 Dec): the hotel AT the known place,
@@ -311,7 +313,7 @@ export async function dfsHotelPrices(q: {
     // Nearest hotel; a neighbour 300 m away (AURION beside Lafif Al-Salam)
     // only when it carries a distinctive word of the searched names.
     let best: { h: HotelResult; d: number } | undefined;
-    const take = (s: HotelSearch | null) => {
+    const take = (s: HotelSearch | null | undefined) => {
       for (const h of s?.hotels ?? []) {
         if (!h.token || h.lat == null || h.lng == null) continue;
         const d = kmApart(at, { lat: h.lat, lng: h.lng });
@@ -320,24 +322,30 @@ export async function dfsHotelPrices(q: {
       }
       return Boolean(best && best.d <= 0.06);
     };
-    let done = take(page);
-    for (const name of q.alt ?? []) {
-      if (done) break;
-      done = take(await dfsHotelPrices({ ...q, q: name, one: false, near: undefined, alt: undefined, page: undefined }));
-    }
-    if (!done) {
-      const k = `dfs-near1:${at.lat.toFixed(4)},${at.lng.toFixed(4)}:${q.checkIn}:${q.checkOut}:${adults}:${ages.join(",")}:${currency}`;
-      const around = await cachedJson<HotelSearch>(k, 6 * 3600, async () => {
-        const r = await post("hotel_searches/live", { location_coordinate: `${at.lat},${at.lng}`, ...party, depth: FIRST_DEPTH });
-        const hs = ((r?.items as DfsHotel[] | undefined) ?? []).map((h) => hotelOf(h)).filter((h) => h.name && h.perNight !== null);
-        return hs.length ? { kind: "list", currency, hotels: hs, checkedAt: new Date().toISOString(), nextPage: null } : null;
-      });
-      take(around);
-    }
-    const hit = (best as { h: HotelResult; d: number } | undefined)?.h;
-    if (hit?.token) return await dfsHotelPrices({ ...q, one: false, near: undefined, alt: undefined, page: undefined, token: hit.token });
+    // Every way at once (was one after another: 43 s), and the match kept
+    // six hours (a miss too), so the hotel page reuses it at once.
+    const pickKey = `dfs-pick1:${at.lat.toFixed(4)},${at.lng.toFixed(4)}:${q.checkIn}:${q.checkOut}:${adults}:${ages.join(",")}:${currency}`;
+    const picked = await cachedJson<{ token: string }>(pickKey, 6 * 3600, async () => {
+      take(page);
+      if (!best || best.d > 0.06) {
+        const k = `dfs-near1:${at.lat.toFixed(4)},${at.lng.toFixed(4)}:${q.checkIn}:${q.checkOut}:${adults}:${ages.join(",")}:${currency}`;
+        const lists = await Promise.all([
+          ...(q.alt ?? []).map((name) => dfsHotelPrices({ ...q, q: name, one: false, near: undefined, alt: undefined, page: undefined }).catch(() => null)),
+          cachedJson<HotelSearch>(k, 6 * 3600, async () => {
+            const r = await post("hotel_searches/live", { location_coordinate: `${at.lat},${at.lng}`, ...party, depth: FIRST_DEPTH });
+            const hs = ((r?.items as DfsHotel[] | undefined) ?? []).map((h) => hotelOf(h)).filter((h) => h.name);
+            return hs.length ? { kind: "list", currency, hotels: hs, checkedAt: new Date().toISOString(), nextPage: null } : null;
+          }).catch(() => null),
+        ]);
+        for (const l of lists) take(l);
+      }
+      return { token: (best as { h: HotelResult } | undefined)?.h.token ?? "" };
+    });
+    // Its facts and photos even on dates no site prices it.
+    if (picked?.token) return await dfsHotelPrices({ ...q, one: false, near: undefined, alt: undefined, page: undefined, token: picked.token, facts: true });
     return null;
   }
+  if (!page) return null;
   if (q.one && !point) {
     const top = page.hotels.find((h) => h.token);
     if (top?.token) return (await dfsHotelPrices({ ...q, one: false, page: undefined, token: top.token })) ?? page;

@@ -121,6 +121,12 @@ function fromAgoda(h: AgodaCard, nights: number, soldOut = false): HotelResult |
     beforeTax: true,
   } as HotelResult;
 }
+/** An Agoda card given the photos of its details file. */
+function withPhotos(h: HotelResult | null, p: { id: number; photos: string[] }): HotelResult | undefined {
+  if (!h) return undefined;
+  if (h.images.length || !p.photos.length || p.id !== h.agodaId) return h;
+  return { ...h, images: p.photos.map((u) => ({ thumb: u.replace("1024x768", "400x300"), full: u })) };
+}
 const searchWords = (q: string) => {
   const skip = new Set(["فندق", "hotel", "هوتيل", "the"].map((w) => normalizeSearch(w)));
   const all = normalizeSearch(q).split(" ").filter(Boolean);
@@ -344,13 +350,33 @@ export default function HotelList({
       .then((r) => (r.ok ? r.json() : null))
       .then((b: { result?: HotelSearch | null } | null) => {
         const h = b?.result?.hotels?.[0] ?? null;
-        if (live) setPinOwn({ url: pinUrl, hotel: h && (h.total || h.perNight) ? h : null });
+        if (live) setPinOwn({ url: pinUrl, hotel: h });
       })
       .catch(() => live && setPinOwn({ url: pinUrl, hotel: null }));
     return () => {
       live = false;
     };
   }, [pinUrl]);
+
+  // The searched hotel's photos from Agoda's file when its list row has none.
+  const pinAgodaId = useMemo(() => {
+    if (!pinned || !agodaEvery?.length) return 0;
+    const words = searchWords(pinned.label || pinned.name);
+    const a = words.length ? agodaEvery.find((x) => words.every((w) => `${normalizeSearch(x.name)} ${normalizeSearch(x.nameAr ?? "")}`.includes(w))) : undefined;
+    return a && !a.photo ? a.id : 0;
+  }, [pinned, agodaEvery]);
+  const [pinPhotos, setPinPhotos] = useState<{ id: number; photos: string[] }>({ id: 0, photos: [] });
+  useEffect(() => {
+    if (!pinAgodaId) return;
+    let live = true;
+    fetch(`/api/agoda-hotel?id=${pinAgodaId}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b: { result?: { photos?: string[] } | null } | null) => live && setPinPhotos({ id: pinAgodaId, photos: (b?.result?.photos ?? []).slice(0, 8) }))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [pinAgodaId]);
 
   const nextToken = extra.hotels.length ? extra.next : result?.nextPage ?? null;
   const loadMore = () => {
@@ -407,18 +433,21 @@ export default function HotelList({
   const agodaAt = agodaPin && agodaPin.a.lat ? { lat: agodaPin.a.lat, lng: agodaPin.a.lng } : null;
   const ownRaw = pinOwn?.url === pinUrl ? pinOwn.hotel : null;
   const own = ownRaw && pinned && sameHotel(ownRaw, `${pinned.name} ${agodaPin?.a.name ?? ""}`, agodaAt) ? ownRaw : null;
+  const ownPriced = Boolean(own && (own.total || own.perNight || own.offers.some((o) => o.perNight || o.total || o.perNightBeforeTax)));
+  const ownCard = own && pinned ? { ...own, nameAr: pinned.label || own.nameAr, token: own.token ?? pinned.token ?? null, agodaId: own.agodaId ?? agodaPin?.a.id ?? null } : undefined;
   const pinHotel = pinned
     ? [...result.hotels, ...extra.hotels].find(isPinned) ??
       // Shown under the name searched for (Google may know it by another: «LVIV Hotel 7»).
       // Its Agoda id too (Google's name «LVIV Hotel 7» matched none): Agoda's
       // button is then our own link to its Agoda page, not Google's/Stay22's.
-      (own ? { ...own, nameAr: pinned.label || own.nameAr, token: own.token ?? pinned.token ?? null, agodaId: own.agodaId ?? agodaPin?.a.id ?? null } : undefined) ??
+      (ownCard && ownPriced ? ownCard : undefined) ??
       agodaHotels.find(agodaIsPin) ??
       // No live price from our sources for these dates: the hotel is still
-      // shown (name, photo, rating, its page) — never hidden, never a claim
-      // that no site has it (Booking sold Lafif Al-Salam 17–20 Dec while
-      // Agoda and Google had nothing).
-      (agodaPin ? (fromAgoda(agodaPin.a, c.nights, true) ?? undefined) : undefined)
+      // shown with its photos, rating and facts (Google's page of it, else
+      // Agoda's file) — never hidden (Booking sold Lafif Al-Salam 17–20 Dec
+      // while Agoda and Google had nothing).
+      ownCard ??
+      (agodaPin ? withPhotos(fromAgoda(agodaPin.a, c.nights, true), pinPhotos) : undefined)
     : undefined;
   // One card for the searched hotel: its Agoda twin is not listed again.
   const pinAgoda = pinHotel?.agodaId ?? null;
