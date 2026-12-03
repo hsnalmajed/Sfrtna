@@ -63,6 +63,12 @@ Write to Agoda Partners support (CID 1976542), English, owner sends:
 2. agoda.com shows coupon prices (hotel 2169240: site 84 SAR with «SAR 31»
    coupon; API dailyRate 119.53). Can affiliates get the coupon price/link?
 3. Is there a larger API (Content/Search API, 100 ids per call) for us?
+4. A partner link with hid (partnersearch.aspx?cid=1976542&hid=…&checkin…,
+   pcs=1 too) opens the city LIST with the hotel «selected», not the hotel's
+   page. What link format opens the HOTEL PAGE directly with our cid and the
+   dates? (The Hotel Data File «url» is the same partnersearch link.)
+5. If a visitor from our link installs the Agoda app and books there, is the
+   booking credited to us?
 Reply → build chat (TEST_PLAN «FULL SUPPLY step 1»).
 
 ## For the build chat (paste there)

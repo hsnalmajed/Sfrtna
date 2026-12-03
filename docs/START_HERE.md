@@ -447,6 +447,17 @@ Google's name search answers OTHER hotels (Lafif Al-Salam → «أزار») →
 list + hotel page. GAP: Booking sells Lafif Al-Salam 17–20 Dec (997 SAR) while
 Agoda API + Google have nothing → card without price. FIX = Booking.com
 DIRECT data (Demand API via Booking Affiliate Partner) — owner applies.
+**3 Dec 05:00 — APP FREEZE + PARTNER CLICKS FIXED (0c9df04, 58abf70, a680b60):**
+HotelList made a new [] each render → onShown → page state → loop (~8
+renders/s forever: back/tabs/taps dead) → NO_HOTELS + same-ids guard (0 long
+tasks after load). List shows Agoda + searched hotel in ~7 s, Google joins
+later; under a searched hotel «best» = similar (stars/rating/price/km); cards
+= next/link (hotel page in 0.5 s). LinkSwap (Stay22) was rewriting our
+/api/go/agoda?landing=…agoda.com… into Stay22's (cid 1951235) — every exit now
+`?l=<base64url>` (src/lib/goLanding.ts; agoda/trip/expedia); Agoda now lands with
+OUR cid 1976542 on the city list with the hotel selected first (Agoda's
+partner link can't open the hotel page; asked in INBOX). Sideways scroll:
+globals.css (vertical scrollers clip sideways). Map = 284 priced pins (works).
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
