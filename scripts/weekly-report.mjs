@@ -310,6 +310,9 @@ ${h2("بائعو تذاكر الطيران في نتائجنا")}
 <p style="margin:0 0 8px;color:#475467;font-size:13px">كم بحثاً ظهر فيه كل بائع (الأكثر ظهوراً أولاً). ابدأ الانضمام لبرامج الأكثر ظهوراً؛ القائمة والحالة في docs/PARTNERS.md «Flight sellers seen». لدينا برنامج الآن: ${esc(OUR_SELLERS.join("، "))}.</p>
 ${table(k("seller"), pk("seller"), "البائع", 25)}
 
+${h2("فنادق جديدة بحث عنها العملاء")}
+<p style="margin:0 0 8px;color:#475467;font-size:13px">كل فندق يُبحث عنه لأول مرة يكلّف ~0.08$ (ثم محفوظ 30 يوماً). هذا الأسبوع: <b>${total(k("hotel_learn"))}</b> (≈ ${Math.round(total(k("hotel_learn")) * 30 / DAYS)} شهرياً). عند تجاوز ~375 شهرياً شغّل التجهيز المسبق للفنادق (~30$ شهرياً) — قرار المالك 3 ديسمبر.</p>
+
 ${h2("الأرباح")}
 ${earningsHtml(e)}
 <p style="margin:8px 0 0;color:#667085;font-size:12px">الشركاء المباشرون (Stay22، Expedia، Viator، GetYourGuide، RateHawk) تُقرأ أرباحهم من لوحاتهم حتى نربطها آلياً.</p>

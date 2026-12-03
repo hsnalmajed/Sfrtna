@@ -324,6 +324,11 @@ export async function dfsHotelPrices(q: {
             p.then((x) => (x ? resolve(x) : --left === 0 && resolve(""))).catch(() => --left === 0 && resolve(""));
         });
         if (t) await cachedJson<{ token: string }>(`dfs-place1:${place}`, 30 * 86400, async () => ({ token: t }));
+        // Weekly report: first-time hotel lookups (owner 3 Dec: switch to the
+        // monthly pre-fill once they pass ~375 a month).
+        void import("@/lib/accounts")
+          .then(async ({ accounts }) => (await accounts())?.statsAdd([["hotel_learn", t ? "found" : "missing"]]))
+          .catch(() => undefined);
         return { token: t };
       });
       token = miss?.token ?? "";

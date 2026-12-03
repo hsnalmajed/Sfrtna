@@ -500,6 +500,13 @@ disconnected):** city list match by Agoda id (instant); every Google list
 stores agodaId→Google id (`dfs-ag2g:<id>`, 30 d); first-time search runs the
 dates + 3-weeks-on at once, point depth 18, list answer returned at once.
 VERIFY: a never-searched hotel (Lafif Al-Aridh 12–14 Dec) card time.
+**OWNER DECISION 3 Dec 17:25 — hotel PRE-FILL: NOT NOW.** Both ways spend
+the same prepaid DataForSEO balance. Pre-fill (monthly, standard queue
+$0.0008/SERP) ≈ $30/month whether used or not → searched hotel 5–10 s;
+on-demand (now) ≈ $0.08 per first-time hotel (then 30 d cache) → 15–20 s
+once per hotel. Break-even ≈ 375 new hotels/month. Weekly report row
+«فنادق جديدة بحث عنها العملاء» (stats kind `hotel_learn`): switch to pre-fill
+(top cities first) once it passes ~375/month.
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
