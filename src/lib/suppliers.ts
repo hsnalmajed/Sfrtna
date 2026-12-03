@@ -1,3 +1,4 @@
+import { goParam } from "@/lib/goLanding";
 import { findAirport } from "@/lib/airports";
 import { CITY_AIRPORTS } from "@/data/cityAirports";
 import { tripComGoUrl } from "@/lib/affiliateLinks";
@@ -138,7 +139,7 @@ function expediaFlightsUrl(t: FlightTrip): string {
   ];
   const landing = `https://www.expedia.com/Flights-Search?${parts.join("&")}`;
   // Through our redirect, which adds the affiliate tag (see /api/go/expedia).
-  return `/api/go/expedia?landing=${encodeURIComponent(landing)}`;
+  return `/api/go/expedia?l=${goParam(landing)}`;
 }
 
 function skyscannerUrl(t: FlightTrip): string {

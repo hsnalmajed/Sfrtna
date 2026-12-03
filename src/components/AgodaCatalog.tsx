@@ -6,6 +6,7 @@ import ScrollRow from "@/components/ui/ScrollRow";
 import { usePriceMode } from "@/lib/priceMode";
 import { rememberHotel } from "@/components/HotelPrices";
 import { normalizeSearch } from "@/lib/search";
+import { agodaGoUrl } from "@/lib/affiliateLinks";
 import type { HotelResult } from "@/lib/providers/serpapi";
 
 /**
@@ -436,7 +437,7 @@ export function agodaCityCards(all: AllAnswer | null, got: Map<number, Rate> | u
   // Agoda's own link for the hotel and dates when its rate came with one (its
   // page), else our search link for it.
   const landing = (id: number, own?: string) =>
-    `/api/go/agoda?landing=${encodeURIComponent(own && own.startsWith("https://www.agoda.com/") ? own : all.landing.replace("hid=0", `hid=${id}`))}`;
+    agodaGoUrl(own && own.startsWith("https://www.agoda.com/") ? own : all.landing.replace("hid=0", `hid=${id}`));
   const out: AgodaCard[] = [];
   for (const x of all.rows) {
     const s = sw.get(x[0]);

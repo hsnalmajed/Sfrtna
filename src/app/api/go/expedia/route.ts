@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { goLanding } from "@/lib/goLanding";
 import { expediaAffiliateUrl } from "@/lib/affiliateLinks";
 
 export const dynamic = "force-dynamic";
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
  * can never be used to send someone to another site.
  */
 export async function GET(req: NextRequest) {
-  const landing = req.nextUrl.searchParams.get("landing") || "";
+  const landing = goLanding(req.nextUrl.searchParams);
   let url: URL;
   try {
     url = new URL(landing);

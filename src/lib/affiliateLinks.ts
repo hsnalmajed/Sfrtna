@@ -1,3 +1,4 @@
+import { goParam } from "@/lib/goLanding";
 import { zenhotelsCityUrl } from "./zenhotels";
 
 /**
@@ -67,7 +68,8 @@ export function tripComAffiliateUrl(landingPage: string, sub = ""): string {
 
 /** A trip.com page through our redirect, which adds the tag (see /api/go/trip). */
 export function tripComGoUrl(landingPage: string, sub: string): string {
-  return `/api/go/trip?s=${encodeURIComponent(sub)}&landing=${encodeURIComponent(landingPage)}`;
+  // Address base64-encoded: LinkSwap rewrites any link that shows a partner's address.
+  return `/api/go/trip?s=${encodeURIComponent(sub)}&l=${goParam(landingPage)}`;
 }
 
 /**
@@ -81,6 +83,17 @@ export function agodaAffiliateUrl(landingPage: string): string {
   const u = new URL(landingPage);
   u.searchParams.set("cid", AGODA_CID);
   return u.toString();
+}
+
+/**
+ * Our way out to an Agoda page. The Agoda address rides base64-encoded (`l=`),
+ * never readable: Stay22's LinkSwap, loaded on our pages, rewrote any link
+ * whose address showed «www.agoda.com» — even inside our /api/go/agoda?landing=
+ * — into its own (another cid, Agoda's city list): the booking paid Stay22,
+ * and the traveller had to find the hotel again (3 Dec).
+ */
+export function agodaGoUrl(landing: string): string {
+  return `/api/go/agoda?l=${goParam(landing)}`;
 }
 
 /**
@@ -309,7 +322,7 @@ export function hotelPartnerLinks(q: HotelSearchQuery): BookingHandoff[] {
       {
         partner: "Agoda",
         url: q.agodaId
-          ? `/api/go/agoda?landing=${encodeURIComponent(agodaHotelLanding(q.agodaId, { ...q, rooms: rooms.r }))}`
+          ? agodaGoUrl(agodaHotelLanding(q.agodaId, { ...q, rooms: rooms.r }))
           : hotelAllezUrl("agoda", h),
       },
       { partner: "Hotels.com", url: hotelAllezUrl("hotelscom", h) },
@@ -341,9 +354,9 @@ export function hotelPartnerLinks(q: HotelSearchQuery): BookingHandoff[] {
     { partner: "Booking.com", url: bookingUrl },
     // Through our own redirect, which adds the affiliate tag: a direct
     // Expedia link would be rewritten by Stay22 (see /api/go/expedia).
-    { partner: "Expedia", url: `/api/go/expedia?landing=${encodeURIComponent(expedia.toString())}` },
+    { partner: "Expedia", url: `/api/go/expedia?l=${goParam(expedia.toString())}` },
     // Our own Agoda link (cid), through our redirect so LinkSwap leaves it.
-    { partner: "Agoda", url: `/api/go/agoda?landing=${encodeURIComponent(agoda.toString())}` },
+    { partner: "Agoda", url: agodaGoUrl(agoda.toString()) },
     { partner: "Hotels.com", url: hotelsComUrl },
     { partner: "Trip.com", url: tripComGoUrl(trip.toString(), "hotels") },
     ...(zen ? [{ partner: "ZenHotels", url: zen }] : []),

@@ -3,6 +3,7 @@ import { hotelPrices } from "@/lib/providers/serpapi";
 import { dfsConfigured, dfsHotelPrices, dfsLastError } from "@/lib/providers/dataforseo";
 import { parseChildrenAges } from "@/lib/searchParamsUtil";
 import { arabicNameFor } from "@/lib/providers/localHotels";
+import { agodaGoUrl } from "@/lib/affiliateLinks";
 import { agodaConfigured, agodaHotelRates, agodaIdsFor, agodaLastError, agodaKeyInUse, agodaKeyReport } from "@/lib/providers/agoda";
 
 export const dynamic = "force-dynamic";
@@ -96,7 +97,7 @@ export async function GET(req: NextRequest) {
       for (const h of want) {
         const r = live?.find((x) => x.hotelId === h.agodaId);
         if (!r || !(r.dailyRate > 0)) continue;
-        h.offers.push({ source: "Agoda", perNight: null, total: null, perNightBeforeTax: Math.round(r.dailyRate), official: false, link: r.landingURL || null });
+        h.offers.push({ source: "Agoda", perNight: null, total: null, perNightBeforeTax: Math.round(r.dailyRate), official: false, link: r.landingURL ? agodaGoUrl(r.landingURL) : null });
       }
     }
     // Site check only, for now: Agoda's live rate beside Google's Agoda price

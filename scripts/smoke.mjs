@@ -224,6 +224,9 @@ for (const [name, path, mark] of [
   ["Expedia", `/api/go/expedia?landing=${encodeURIComponent("https://www.expedia.com/Hotel-Search?destination=Istanbul")}`, /camref=/],
   ["Trip.com", `/api/go/trip?s=hotels&landing=${encodeURIComponent("https://www.trip.com/hotels/list?keyword=Istanbul")}`, /Allianceid=11517619&SID=337178549/],
   ["Agoda", `/api/go/agoda?landing=${encodeURIComponent("https://www.agoda.com/search?textToSearch=Istanbul")}`, /cid=1976542/],
+  // The links our pages write (address base64url in l=, so LinkSwap can't rewrite them).
+  ["Agoda (l=)", `/api/go/agoda?l=${Buffer.from("https://www.agoda.com/search?textToSearch=Istanbul").toString("base64url")}`, /cid=1976542/],
+  ["Trip.com (l=)", `/api/go/trip?s=hotels&l=${Buffer.from("https://www.trip.com/hotels/list?keyword=Istanbul").toString("base64url")}`, /Allianceid=11517619&SID=337178549/],
 ]) {
   await check(`partner link: ${name} carries our tag`, async () => {
     const loc = await goLocation(path);

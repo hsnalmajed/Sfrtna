@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { agodaAffiliateUrl } from "@/lib/affiliateLinks";
 import { agodaWorldDetails } from "@/lib/providers/agoda";
+import { goLanding } from "@/lib/goLanding";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export const dynamic = "force-dynamic";
  * never be used to send someone to another site.
  */
 export async function GET(req: NextRequest) {
-  const landing = req.nextUrl.searchParams.get("landing") || "";
+  const landing = goLanding(req.nextUrl.searchParams);
   let url: URL;
   try {
     url = new URL(landing);

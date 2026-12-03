@@ -11,7 +11,7 @@ import {
   agodaIdsOfOurCity,
   agodaPhoto,
 } from "@/lib/providers/agoda";
-import { agodaHotelLanding } from "@/lib/affiliateLinks";
+import { agodaGoUrl, agodaHotelLanding } from "@/lib/affiliateLinks";
 
 export const dynamic = "force-dynamic";
 
@@ -177,7 +177,7 @@ export async function GET(req: NextRequest) {
       crossedOut: rate?.crossedOutRate && rate.crossedOutRate > rate.dailyRate ? rate.crossedOutRate : null,
       breakfast: rate?.includeBreakfast ?? false,
       room: rate?.roomtypeName || null,
-      url: `/api/go/agoda?landing=${encodeURIComponent(landing)}`,
+      url: agodaGoUrl(landing),
     };
   });
   return NextResponse.json(
