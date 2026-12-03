@@ -8,13 +8,13 @@ export const dynamic = "force-dynamic";
  * Agoda's live rate for a part of a city's hotels (owner 3 Dec «everything,
  * priced»: every hotel of the city is asked, not only the page shown):
  *
- *   /api/agoda-rates?ids=1,2,3…(≤150)&checkIn=…&checkOut=…&adults=2[&childrenAges=7]
+ *   /api/agoda-rates?ids=1,2,3…(≤300)&checkIn=…&checkOut=…&adults=2[&childrenAges=7]
  *
  * → { rates: [[id, perNight, crossedOut|0, breakfast 0|1, room], …], ok }
  * Per night BEFORE taxes and fees, as agoda.com shows it. A hotel missing from
  * `rates` has no room at Agoda for these dates.
  */
-const MAX = 150;
+const MAX = 300;
 
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;

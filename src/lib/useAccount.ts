@@ -34,9 +34,17 @@ function set(next: AccountState) {
 export async function refreshAccount(): Promise<AccountState> {
   asked = true;
   try {
-    const res = await fetch("/api/auth/me", { cache: "no-store" });
-    const json = (await res.json()) as { user: AccountUser | null; methods: AccountState["methods"] };
-    set({ status: "ready", user: json.user, methods: json.methods });
+    let res = await fetch("/api/auth/me", { cache: "no-store" });
+    // A busy page (hotel prices) can meet the per-visitor limit: ask once more.
+    if (res.status === 429) {
+      await new Promise((r) => setTimeout(r, 3000));
+      res = await fetch("/api/auth/me", { cache: "no-store" });
+    }
+    if (!res.ok) throw new Error(String(res.status));
+    const json = (await res.json()) as { user?: AccountUser | null; methods?: AccountState["methods"] };
+    // A refusal's body ({error}) has no methods: it crashed every page reading
+    // `methods.google` («Cannot read properties of undefined», 3 Dec audit).
+    set({ status: "ready", user: json.user ?? null, methods: json.methods ?? { google: null, email: false } });
   } catch {
     set({ status: "ready", user: null, methods: { google: null, email: false } });
   }

@@ -55,7 +55,8 @@ type Swept = [number, string, number, number, number, string, number, number, nu
 
 const fmt = (n: number, locale: "ar" | "en") => `⁨${Math.round(n).toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US")} SAR⁩`;
 const popular = (h: { rating: number | null; reviews: number }) => (h.reviews > 0 ? (h.rating || 6) * Math.log10(h.reviews + 1) : 0);
-const PART = 150;
+// Hotels per rate call: fewer calls keep a busy page under the per-visitor limit.
+const PART = 300;
 const NO_SWEEP: { base: string; hotels: Swept[]; done: boolean } = { base: "", hotels: [], done: false };
 const STEP = 40;
 const GENERIC = new Set(["فندق", "hotel", "هوتيل", "the"].map((w) => normalizeSearch(w)));
