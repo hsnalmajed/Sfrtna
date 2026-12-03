@@ -458,6 +458,22 @@ later; under a searched hotel «best» = similar (stars/rating/price/km); cards
 OUR cid 1976542 on the city list with the hotel selected first (Agoda's
 partner link can't open the hotel page; asked in INBOX). Sideways scroll:
 globals.css (vertical scrollers clip sideways). Map = 284 priced pins (works).
+**3 Dec 06:30 — FULL AUDIT started (owner: «every tab, button, partner, site;
+add more booking sites + commission list; find and fix»):** ux-audit (no
+sideways page on 108 shots), mobile-taps (1 page error fixed: /api/auth/me 429
+→ methods.google crash, f3c61de), traveller walk-through: FLIGHTS RUH→IST
+showed NOTHING for ever (TP widget polls, draws 0, never settles; fallback only
+when widget missing) → fallback after 10 s (34b09bb+); /api/flight-fallback
+hung (no timeouts) → 18/20/45 s limits (c95024e). Prices now ~38–48 s (slow:
+Scrapingdog/Google). WHY TP finds 0 for RUH: Aviasales lacks Riyadh (known).
+**NEXT (new chat, Opus):** continue the walk-through: attractions/activities,
+services (eSIM, transfers, cars, insurance), itinerary, city pages, account;
+tap every partner button (exit lands on the right item with OUR tag); then
+the SITES STUDY: every booking site per product (flights, hotels, activities,
+cars, transfers, eSIM, trains, buses) → Docs artifact table: site, product,
+API/data, programme (own/network), rate, conditions, met?, status; wire each
+site we can price. Flights first source must change (Aviasales lacks RUH):
+owner decision Scrapingdog paid plan vs Wego/Kiwi Tequila/Duffel.
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.

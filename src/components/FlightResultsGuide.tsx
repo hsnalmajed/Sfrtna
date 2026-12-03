@@ -787,14 +787,14 @@ export default function FlightResultsGuide({
   // stays first: should it find flights later, its own are shown.
   // The widget loaded but found NO flight and never settles (3 Dec, RUH→IST:
   // it polled for minutes, the page said «نبحث…» for ever and the fallback
-  // never started): after 20 s with no fare, the other sources are asked too.
+  // never started): after 10 s with no fare, the other sources are asked too.
   const noFaresYet = !noPartner && state.total === 0 && !state.settled;
   useEffect(() => {
     if (!noFaresYet) return;
     const id = window.setTimeout(() => {
       setStalled(true);
-      track("service_failure", { service: "flight_search", reason: "no_fares_20s" });
-    }, 20_000);
+      track("service_failure", { service: "flight_search", reason: "no_fares_10s" });
+    }, 10_000);
     return () => window.clearTimeout(id);
   }, [noFaresYet]);
   const [fbWanted, setFbWanted] = useState(false);
