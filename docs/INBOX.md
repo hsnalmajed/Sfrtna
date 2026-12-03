@@ -54,6 +54,23 @@ task under «For the build chat» below instead of coding here.
 
 Closed: Stay22 (4 Nov, payout threshold $500 never met).
 
+## For the mail chat 3 Dec 13:40 — DATA APIs to apply for (owner: «start all»)
+Goal: a live price for every flight, hotel, activity, eSIM, car. Order:
+1. **KAYAK Affiliate Network** — affiliates.kayak.com → sign up, then the API
+   form (affiliates.kayak.com/apis): Flights + Hotels + Cars Search APIs (KAYAK
+   covers Riyadh; all sellers). Manual approval.
+2. **Booking.com** — join the Affiliate Partner Programme, then ask for
+   «Managed Affiliate Partner» status + Demand API (needs account manager +
+   contract). Fills hotels Agoda's API lacks (Lafif Al-Salam).
+3. **Airalo Partner API** — airalo.com/partner-with-us/api-partners (eSIM
+   packages with prices for 200+ countries).
+4. **Klook** — we are affiliate aid 145685: ask the account manager for the
+   Klook API (product search + prices).
+5. **DiscoverCars API** — via Travelpayouts support (username/password/token;
+   docs api-partner.discovercars.com/help). Car prices.
+6. **GetYourGuide Partner API** — partner_id NNJW64J: ask for API access.
+Each reply → build chat wires it (keys = Cloudflare Runtime secrets).
+
 ## For the mail chat 3 Dec (from the build chat)
 Write to Agoda Partners support (CID 1976542), English, owner sends:
 1. Lite API (lt_v1) returns no rate — by hotelId or city search — for hotels
