@@ -242,6 +242,8 @@ export async function dfsHotelPrices(q: {
   near?: { lat: number; lng: number };
   /** Other names to try for that hotel (Arabic, Agoda's own). */
   alt?: string[];
+  /** Agoda's id of that hotel: Google's id learnt from any earlier list. */
+  agodaId?: number;
   /** By token: keep the hotel's facts and photos when no site prices it. */
   facts?: boolean;
   /** Site check only: "kw" = market code + keyword instead of the point. */
@@ -273,46 +275,61 @@ export async function dfsHotelPrices(q: {
     const at = q.near;
     const names = [q.q, ...(q.alt ?? [])].join(" ");
     const place = `${at.lat.toFixed(4)},${at.lng.toFixed(4)}`;
-    const nearest = (lists: (HotelSearch | null)[]) => {
-      let best: { token: string; d: number } | undefined;
-      for (const l of lists)
+    // The list answer for the dates asked (prices with taxes: keyword
+    // searches only), shown at once instead of a second request.
+    let quick: HotelResult | undefined;
+    const nearest = (lists: (HotelSearch | null)[], dated: boolean) => {
+      let best: { h: HotelResult; d: number; i: number } | undefined;
+      lists.forEach((l, i) => {
         for (const h of l?.hotels ?? []) {
           if (!h.token || h.lat == null || h.lng == null) continue;
           const d = kmApart(at, { lat: h.lat, lng: h.lng });
-          if ((d <= 0.12 || (d <= 0.35 && sameHotel(h, names, null))) && (!best || d < best.d)) best = { token: h.token, d };
+          if ((d <= 0.12 || (d <= 0.35 && sameHotel(h, names, null))) && (!best || d < best.d)) best = { h, d, i };
         }
-      return best?.token ?? "";
+      });
+      if (best && dated && best.i < lists.length - 1 && best.h.perNight !== null) quick = best.h;
+      return best?.h.token ?? "";
     };
     const findBy = async (checkIn: string, checkOut: string) => {
       const d = { ...q, checkIn, checkOut, one: false, near: undefined, alt: undefined, page: undefined, token: undefined };
       const pt = { check_in: checkIn, check_out: checkOut, adults, ...(ages.length ? { children: ages } : {}), currency, language_code: "en" };
       const lists = await Promise.all([
         ...[q.q, ...(q.alt ?? [])].map((name) => dfsHotelPrices({ ...d, q: name }).catch(() => null)),
-        cachedJson<HotelSearch>(`dfs-near1:${place}:${checkIn}:${checkOut}:${adults}:${ages.join(",")}:${currency}`, 6 * 3600, async () => {
-          const r = await post("hotel_searches/live", { location_coordinate: `${at.lat},${at.lng}`, ...pt, depth: FIRST_DEPTH });
+        cachedJson<HotelSearch>(`dfs-near2:${place}:${checkIn}:${checkOut}:${adults}:${ages.join(",")}:${currency}`, 6 * 3600, async () => {
+          const r = await post("hotel_searches/live", { location_coordinate: `${at.lat},${at.lng}`, ...pt, depth: 18 });
           const hs = ((r?.items as DfsHotel[] | undefined) ?? []).map((h) => hotelOf(h)).filter((h) => h.name);
           return hs.length ? { kind: "list", currency, hotels: hs, checkedAt: new Date().toISOString(), nextPage: null } : null;
         }).catch(() => null),
       ]);
-      return nearest(lists);
+      return nearest(lists, checkIn === q.checkIn);
     };
-    let token = (await cachedJson<{ token: string }>(`dfs-place1:${place}`, 30 * 86400, async () => null))?.token ?? "";
+    // Known already: from any Google list that held it (its Agoda id), or
+    // an earlier search of this place. Then one request, not a search.
+    const known = await Promise.all([
+      q.agodaId ? cachedJson<{ token: string }>(`dfs-ag2g:${q.agodaId}`, 30 * 86400, async () => null) : null,
+      cachedJson<{ token: string }>(`dfs-place1:${place}`, 30 * 86400, async () => null),
+    ]);
+    let token = known[0]?.token || known[1]?.token || "";
     if (!token) {
       const miss = await cachedJson<{ token: string }>(`dfs-place0:${place}:${q.checkIn}`, 86400, async () => {
-        let t = await findBy(q.checkIn, q.checkOut);
-        // Sold out these dates: Google lists only hotels it can sell, so
-        // look three weeks on (one night) just to learn its id.
-        if (!t) {
-          const later = new Date(Date.parse(q.checkIn) + 21 * 86_400_000).toISOString().slice(0, 10);
-          const next = new Date(Date.parse(later) + 86_400_000).toISOString().slice(0, 10);
-          t = await findBy(later, next);
-        }
+        // These dates and three weeks on (Google lists only hotels it can
+        // sell) at the same time: the first that finds it wins (was one
+        // after the other: ~50 s).
+        const later = new Date(Date.parse(q.checkIn) + 21 * 86_400_000).toISOString().slice(0, 10);
+        const next = new Date(Date.parse(later) + 86_400_000).toISOString().slice(0, 10);
+        const tries = [findBy(q.checkIn, q.checkOut), findBy(later, next)];
+        const t = await new Promise<string>((resolve) => {
+          let left = tries.length;
+          for (const p of tries)
+            p.then((x) => (x ? resolve(x) : --left === 0 && resolve(""))).catch(() => --left === 0 && resolve(""));
+        });
         if (t) await cachedJson<{ token: string }>(`dfs-place1:${place}`, 30 * 86400, async () => ({ token: t }));
         return { token: t };
       });
       token = miss?.token ?? "";
     }
     if (!token) return null;
+    if (quick && quick.token === token) return { kind: "hotel", currency, hotels: [quick], checkedAt: new Date().toISOString(), nextPage: null };
     return await dfsHotelPrices({ ...q, one: false, near: undefined, alt: undefined, page: undefined, token, facts: true });
   }
 

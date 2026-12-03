@@ -1,3 +1,4 @@
+import { cachedJson } from "@/lib/edgeCache";
 import { NextRequest, NextResponse } from "next/server";
 import { hotelPrices } from "@/lib/providers/serpapi";
 import { dfsConfigured, dfsHotelPrices, dfsLastError } from "@/lib/providers/dataforseo";
@@ -45,6 +46,8 @@ export async function GET(req: NextRequest) {
   // The searched hotel's known place (Agoda's file) + its other names.
   const nm = /^(-?\d{1,2}\.\d{2,7}),(-?\d{1,3}\.\d{2,7})$/.exec(sp.get("near") || "");
   const near = one && nm ? { lat: Number(nm[1]), lng: Number(nm[2]) } : undefined;
+  const agRaw = Number(sp.get("ag"));
+  const agodaIdQ = near && Number.isInteger(agRaw) && agRaw > 0 ? agRaw : undefined;
   const alt = near ? sp.getAll("alt").map((a) => a.trim().slice(0, 120)).filter((a) => a.length >= 2).slice(0, 2) : undefined;
   const list = (name: string) =>
     (sp.get(name) || "")
@@ -69,7 +72,7 @@ export async function GET(req: NextRequest) {
   const mkt = smoke && req.headers.get("x-sfrtna-smoke") === smoke && (mktRaw === "kw" || mktRaw === "both") ? mktRaw : undefined;
   const useDfs = dfsConfigured() && !probe && !types.length && !amenities.length && !serpToken;
   const dfs = useDfs
-    ? await dfsHotelPrices({ q, checkIn, checkOut, adults, childrenAges, token, minStars, maxPerNight, page, one, near, alt, rating, freeCancel, rentals, mkt })
+    ? await dfsHotelPrices({ q, checkIn, checkOut, adults, childrenAges, token, minStars, maxPerNight, page, one, near, alt, agodaId: agodaIdQ, rating, freeCancel, rentals, mkt })
     : null;
   const result =
     dfs ??
@@ -88,6 +91,16 @@ export async function GET(req: NextRequest) {
   if (result?.hotels.length) {
     const ids = await agodaIdsFor(result.hotels);
     result.hotels.forEach((h, i) => (h.agodaId = ids[i]?.hotelId ?? null));
+    // Remember each Agoda id's Google id (30 days): a later search of that
+    // hotel by name (Google often calls it otherwise) opens in one request.
+    if (dfs) {
+      await Promise.all(
+        result.hotels
+          .filter((h) => h.agodaId && h.token && /^Ch/.test(h.token))
+          .slice(0, 60)
+          .map((h) => cachedJson(`dfs-ag2g:${h.agodaId}`, 30 * 86400, async () => ({ token: h.token as string })).catch(() => null)),
+      );
+    }
     // Agoda direct as one more seller of each hotel (owner 2 Dec: every
     // supplier's price, not one): its live rate where Google's list has no
     // Agoda offer. Agoda's rate is per night BEFORE taxes, so it goes in

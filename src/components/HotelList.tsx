@@ -306,11 +306,6 @@ export default function HotelList({
   // Al-Khaldia «LVIV Hotel 7»): its own prices on every site — the same
   // answer its page uses — so its card shows the cheapest price. No price
   // anywhere → no card (owner 3 Dec: a price or nothing, never «no price yet»).
-  const listHasPin = useMemo(() => {
-    if (!pinned || !result || result.kind !== "list") return false;
-    const n = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-    return [...result.hotels, ...extra.hotels].some((h) => (pinned.token && h.token === pinned.token) || n(h.name) === n(pinned.name));
-  }, [pinned, result, extra.hotels]);
   // Where Agoda's file puts the searched hotel, and its other names: Google
   // may know it by another name («Lafif Apartments Al-Salam» = «Lafif
   // Compound»), so the answer is the hotel AT that place (server side).
@@ -324,8 +319,18 @@ export default function HotelList({
       const hay = `${normalizeSearch(x.name)} ${normalizeSearch(x.nameAr ?? "")}`;
       return words.every((w) => hay.includes(w));
     });
-    return a && a.lat ? { lat: a.lat, lng: a.lng, names: [a.nameAr, a.name].filter((n): n is string => Boolean(n)) } : null;
+    return a && a.lat ? { id: a.id, lat: a.lat, lng: a.lng, names: [a.nameAr, a.name].filter((n): n is string => Boolean(n)) } : null;
   }, [pinned, agodaEvery]);
+  // The city's list already holds it (Google's name differs, Agoda's id is
+  // the same): shown from there at once, no search of its own.
+  const pinAgId = pinPlace?.id ?? 0;
+  const listHasPin = useMemo(() => {
+    if (!pinned || !result || result.kind !== "list") return false;
+    const n = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    return [...result.hotels, ...extra.hotels].some(
+      (h) => (pinned.token && h.token === pinned.token) || n(h.name) === n(pinned.name) || (pinAgId > 0 && h.agodaId === pinAgId && Boolean(h.total || h.perNight)),
+    );
+  }, [pinned, result, extra.hotels, pinAgId]);
   const pinUrl = useMemo(() => {
     if (!pinned || !result || listHasPin || !agodaListed) return "";
     const q = (pinned.priceQuery || pinned.name).slice(0, 120);
@@ -334,6 +339,7 @@ export default function HotelList({
     else {
       p.set("one", "1");
       if (pinPlace) {
+        p.set("ag", String(pinPlace.id));
         p.set("near", `${pinPlace.lat.toFixed(6)},${pinPlace.lng.toFixed(6)}`);
         for (const n of pinPlace.names.filter((n) => n !== pinned.name).slice(0, 2)) p.append("alt", n);
       }
@@ -415,7 +421,8 @@ export default function HotelList({
   // Distances from the place the traveller chose («قريب من»), else the centre.
   const norm = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const isPinned = (h: HotelResult) =>
-    Boolean(pinned) && ((pinned?.token && h.token === pinned.token) || norm(h.name) === norm(pinned?.name ?? ""));
+    Boolean(pinned) &&
+    ((pinned?.token && h.token === pinned.token) || norm(h.name) === norm(pinned?.name ?? "") || (pinAgId > 0 && h.agodaId === pinAgId && Boolean(h.total || h.perNight)));
   // Agoda's priced hotels that Google's list lacks: the same list, same cards.
   const held = new Set(heldIds);
   const agodaHotels = (agoda?.cards ?? [])
@@ -433,10 +440,13 @@ export default function HotelList({
   const agodaAt = agodaPin && agodaPin.a.lat ? { lat: agodaPin.a.lat, lng: agodaPin.a.lng } : null;
   const ownRaw = pinOwn?.url === pinUrl ? pinOwn.hotel : null;
   const own = ownRaw && pinned && sameHotel(ownRaw, `${pinned.name} ${agodaPin?.a.name ?? ""}`, agodaAt) ? ownRaw : null;
+  const listRaw = pinned ? [...result.hotels, ...extra.hotels].find(isPinned) : undefined;
+  // Under the name searched for (Google may call it «Lafif Compound»).
+  const listPin = listRaw && pinned ? { ...listRaw, nameAr: pinned.label || listRaw.nameAr } : undefined;
   const ownPriced = Boolean(own && (own.total || own.perNight || own.offers.some((o) => o.perNight || o.total || o.perNightBeforeTax)));
   const ownCard = own && pinned ? { ...own, nameAr: pinned.label || own.nameAr, token: own.token ?? pinned.token ?? null, agodaId: own.agodaId ?? agodaPin?.a.id ?? null } : undefined;
   const pinHotel = pinned
-    ? [...result.hotels, ...extra.hotels].find(isPinned) ??
+    ? listPin ??
       // Shown under the name searched for (Google may know it by another: «LVIV Hotel 7»).
       // Its Agoda id too (Google's name «LVIV Hotel 7» matched none): Agoda's
       // button is then our own link to its Agoda page, not Google's/Stay22's.
