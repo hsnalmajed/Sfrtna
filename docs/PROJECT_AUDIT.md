@@ -1,0 +1,230 @@
+# Sfrtna — Professional audit (baseline 4 Dec 2026)
+
+Persistent audit record. Next sessions: read **§9 Roadmap** and **§10 Resume**
+only; do not redo §2–§3 unless code changed in that area.
+
+Evidence labels: **Verified** (observed this session: command, file:line,
+live URL), **Inferred** (reasoned from verified facts), **Unverified**
+(could not be confirmed), **Recorded** (from project notes, not re-checked).
+
+## 1. Scope and environment
+
+- Branch `claude/professional-audit` (base `a75cbdc`, = `origin/main` `c9bf7c9`
+  + 2 doc commits). Nothing pushed, nothing deployed.
+- Live target: `https://sfrtna.com` (production), checked 4 Dec 2026 ~14:00–15:30
+  Riyadh, mobile viewport 375×812 (also 320 and EN).
+- Local: `next dev` on Windows (Node 24.21), no partner keys (prices empty locally).
+- Tools: Playwright MCP (live + local), tsc, ESLint, node:test, custom
+  git-history secret scanner, GitHub public REST API, WebSearch.
+- Not available: `gh` CLI (not installed → workflow logs need auth, read job
+  steps via public API only), gitleaks/trufflehog, Lighthouse, analytics.
+
+## 2. Baseline vs final checks
+
+| Gate | Baseline (a75cbdc) | Final (this branch) |
+|---|---|---|
+| `npx tsc --noEmit` | ✅ 0 errors (14 s) | ✅ 0 errors |
+| `npx eslint . --max-warnings=0` | ❌ 1 error (`AccountLink.tsx:68` rules-of-hooks) + 1 warning (`scripts/world/build-world.mjs:23`) | ✅ 0 / 0 |
+| Unit tests | ✅ 26/26 (`test:seasons`, only 2 test files in repo) | ✅ 30/30 (`npm run test:unit`, + `src/data/visaStatus.test.ts`) |
+| prebuild gates (guard 55 routes, client-words, bundle-json 713 KB, rails) | ✅ | ✅ |
+| Secret scan, full history (1,878 commits, all refs, 12 rule types) | ✅ 0 findings | — |
+| Internal links (274 unique from 10 seed pages, live) | ❌ 1 broken (`/ar/destinations` 404) | ✅ fixed in code |
+| Live journeys | see §3 | local re-test §4 |
+
+New one-command gate: `npm run check` (typecheck + unit tests + 4 prebuild gates).
+
+## 3. Findings
+
+### P0 — legal / accuracy / core flow
+
+**F1 — Visa status kept "visa-free" after its source's end date. FIXED.**
+Verified: `src/data/visaStatus.ts` `visaStatusFor` applied `then` but ignored
+`until`. CN and AL carry `until: "2026-12-31"` with no successor → from
+1 Jan 2027 the site would still say «بدون تأشيرة» with no backing source.
+Also a `then` entry lost the parent's `checked` date (Montenegro shows
+«تحقّقنا منه في 2026-09-26» instead of 13 Oct). Root cause: expiry field
+never read. Fix: expired `until` → `undefined` (pages fall back to official
+links); `then` inherits `checked`. Regression tests: `visaStatus.test.ts`.
+Live check: `/ar/visa/ME` correctly shows «تأشيرة مسبقة» (then-entry, from 1 Nov).
+
+**F2 — Policy conflict: visa outcome shown site-wide. NEEDS OWNER DECISION.**
+Verified live: home cards («✅ بدون تأشيرة» Dubai, Doha…), flight results
+(«✅ بدون تأشيرة» for Turkey), seasons, visa directory; 10 code sites use
+`dict.visa.statusFree`/`cardVisaFree`. Repo `CLAUDE.md` (4 Dec) says «Never
+state a visa outcome… Visa pages only link to official sources». The data is
+sourced and dated (`visaStatus.ts`, 100 entries, each with official URL +
+quote), and pages warn «تأكّد قبل الحجز». Either the rule or the feature must
+change; Claude did not change an approved feature.
+
+**F3 — Flight supply is thin and slow (commercial core). NEEDS OWNER DECISION.**
+Verified live, RUH→IST 17–24 Dec, 2 adults + child (7), Business:
+form → URL carries `adults=2&childrenAges=7&cabin=business` ✅; fallback
+request carries `cabin=business&ages=7` ✅; fares are business-level
+(14,399 SAR for 3, round trip) ✅. But: **9 itineraries in total**, **0
+«كل الأسعار» seller lists**, first prices ≈ 20 s, partner widget logs
+«Request timed out». Root cause (Recorded, consistent with this run):
+Aviasales lacks RUH; Skyscanner-via-Scrapingdog capped (28/day) → Google
+Flights fallback. This is the owner's own benchmark («I would book on my
+partners' sites») and remains unmet for Riyadh departures.
+
+### P1 — UX / reliability / security
+
+**F4 — Mobile search form hid key values. FIXED.** Verified live at 375 px:
+date halves showed «الخميس، …» (day number cut), travellers «بالغان · اقت…»
+(cabin cut), hotels «… · غر…» (rooms cut), budget caption «الـ…». Root
+cause: `truncate` on weekday-first dates (`DateRangeInput.tsx`), one-line
+summary (`TravelersPicker.tsx`), fixed 51 px currency box beside the caption
+(`PlannerFields.tsx`). Fix: «17 ديسمبر · الخميس» (weekday is what gets cut),
+people on line 1 + cabin/rooms on line 2, compact currency select with icon.
+Verified locally at 375/320 px AR and 375 px EN: no clipped amount, caption,
+travellers; currency change works (SAR→USD). One regression introduced and
+caught during the work (amount «5,0») and removed before commit.
+
+**F5 — Broken link on the plan page. FIXED.** Verified: «أنشئ خطة من
+اختياري» → `/${locale}/destinations` (route never existed; live 404 + RSC
+prefetch errors on `/ar/itinerary`, `/ar/budget`). Now → `/attractions`
+(pick a city; its page holds the pick mode). Click verified locally.
+
+**F6 — «Agoda data» monthly workflow broken since 29 Nov. FIXED (needs merge
++ manual run).** Verified: run 47257723092 (4 Dec 03:14, schedule) failed in
+«Build bundle» after 85 s; last success 28 Nov. Root cause (Verified by code):
+`434867d` rewrote `scripts/agoda/build-words.ts` to read the world layout
+(`out/c/`, `out/g/`), but `agoda-data.yml` still ran it after
+`build-bundle.py`, which writes `tiles/ city/ hotel/`. `words/`+`cityidx/`
+already ship in `agoda-world.tar.zst`, unpacked after it by `release.yml` into
+the same folder → step removed. Impact until fixed: Agoda city bundle frozen
+at 28 Nov data.
+
+**F7 — No security headers on the live site. FIXED (no CSP).** Verified:
+response headers had no HSTS, X-Content-Type-Options, X-Frame-Options,
+Referrer-Policy; `X-Powered-By` exposed. Added in `next.config.ts`
+(`poweredByHeader:false` + 5 headers); verified locally; flights widget still
+mounts. CSP deliberately not added (partner scripts from many hosts → needs a
+report-only round).
+
+**F8 — «نصيحة سريعة» sheet covers the primary action. OPEN.** Verified live:
+it appeared over «ابحث» while filling the hotel form and over the first hotel
+results. Proposal: show tips inline (dismissible strip) or only on first
+visit before any interaction; never over a CTA.
+
+### P2 — quality / accessibility / maintainability
+
+- **F9 Test coverage very low (Verified):** 2 unit-test files for a large app;
+  journeys rely on CI workflows against production. Added `test:unit`,
+  `typecheck`, `check` scripts + visa tests. Next: unit tests for
+  `flightSearchCode.ts`, `priceMode.ts`, `sameHotel.ts`, `goLanding.ts`,
+  `routeSuggest` hop limits; a local Playwright mobile journey spec.
+- **F10 ESLint error (Verified, FIXED):** `AccountLink.tsx` called
+  `useDictionary()` after early returns (rules-of-hooks).
+- **F11 Airport/city autocomplete a11y (Verified):** suggestions are plain
+  buttons — no `role=combobox/listbox/option`, no `aria-activedescendant`;
+  no «all airports» city option (Istanbul = IST + SAW listed separately,
+  competitors offer «Istanbul (any)»).
+- **F12 `/api/auth/me` requested 3× per page load (Verified, network log
+  on results page)** — dedupe in `useAccount` (shared promise).
+- **F13 `.dev.vars` not git-ignored (Verified, FIXED).**
+- **F14 `/ar/my-map` has no `<h1>` (Verified).**
+- **F15 Results/hotel-results pages keep the home `<title>` (Verified)** —
+  title should name the route/city (sharing, history, accessibility).
+- **F16 Home marquee duplicates cards in an `aria-hidden` group that still
+  contains buttons (Verified in snapshot; focusability Inferred)** — add
+  `inert` or `tabIndex=-1` to the clone.
+- **F17 320 px (Verified):** route tabs row overflows («تعدد وجهات» cut);
+  date placeholder «اختر الـ…».
+- **F18 Some Arabic hotel lists show English names (Verified, e.g. «Al Eairy
+  Furnished Apt»)** — use Agoda AR name when present (176k exist).
+- **F19 GitHub Actions on Node 20 deprecation (Verified annotation)** —
+  bump `actions/checkout`/`setup-node` majors.
+
+### P3 — later
+CSP report-only → enforce; HSTS `includeSubDomains`/preload after subdomain
+review; gitleaks in CI (custom scan only today); HTML payload 300–550 KB per
+page (Verified) — trim RSC payload of home/attractions.
+
+## 4. Improvements implemented (this branch)
+
+| # | Change | Files | Verification |
+|---|---|---|---|
+| F1 | Visa expiry enforced, `checked` inherited | `src/data/visaStatus.ts`, `src/data/visaStatus.test.ts` | 4 new tests pass; tsc |
+| F4 | Mobile form values readable | `DateRangeInput.tsx`, `TravelersPicker.tsx`, `PlannerFields.tsx` | Playwright local 375/320 AR + 375 EN, clip checks + screenshots |
+| F5 | Plan link → `/attractions` | `ItineraryStart.tsx` | local click → 200 |
+| F6 | Agoda data workflow step removed | `.github/workflows/agoda-data.yml` | code trace; **run after merge** |
+| F7 | Security headers, no X-Powered-By | `next.config.ts` | local response headers; widget mounts |
+| F10 | Hook order | `AccountLink.tsx` | eslint 0 |
+| F13 | `.dev.vars*` ignored | `.gitignore` | — |
+| gates | `test:unit`, `typecheck`, `check` | `package.json` | `npm run test:unit` 30/30 |
+| lint | unused import | `scripts/world/build-world.mjs` | eslint 0 |
+
+Not yet verified live (needs owner-approved deploy): F4, F5, F7 on sfrtna.com
+and in the iOS/Android shells.
+
+Apple check (owner rule): all changes are layout/text/headers — **يوافق**
+(no booking, payment, tracking or metadata change).
+
+## 5. Research results (primary sources unless noted, read 4 Dec 2026)
+
+| Topic | Finding | Status |
+|---|---|---|
+| Amadeus Self-Service APIs | Self-service portal decommissioned; only Enterprise APIs remain ([Amadeus statement](https://amadeus.com/en/industry-messaging/statement-regarding-amadeus-for-developers-portal); date 17 Jul 2026 per [PhocusWire](https://www.phocuswire.com/amadeus-shut-down-self-service-apis-portal-developers)) | Verified (primary: closure; date: trade press). Do not pursue. |
+| Wego | API partners via affiliates@wego.com, keys on request ([Wego](https://company.wego.com/wego-shares-innovative-technology-with-new-apis/)); commission/API fee figures conflict across directories | Fees Unverified — ask in the existing Wego thread |
+| Travel insurance (KSA) | Comparing coverage + prices and completing purchase = «Insurance Aggregation», needs licence, min. capital 500,000 SAR ([SAMA Rulebook](https://rulebook.sama.gov.sa/en/entiresection/7902)); IA now publishes the licence form ([IA](https://www.ia.gov.sa/en/regulations-and-licenses/apply-for-licenses)) | Verified. Current rule (link only, no comparison) is correct. Site today shows insurance only as a Schengen visa document (`src/lib/visaDocuments.ts`). |
+| Competitor benchmark (Wego, Skyscanner, Almosafer, Google Flights) | Not run live this session | Unverified — roadmap R2 |
+
+## 6. Production-readiness checklist
+
+| Item | Result |
+|---|---|
+| Build passes | Not checked locally (`next build`/opennext not run; release.yml green 4 Dec — Recorded) |
+| Type-check | Pass |
+| Lint | Pass (whole repo, 0 warnings) |
+| Unit tests | Pass (30) — coverage low |
+| No secrets in repo/history | Pass (custom scan, 1,878 commits) |
+| Env/secrets documented | Pass (names in PROJECT_HANDOVER §6) |
+| Error monitoring | Partial (monitor/health workflows; no client error tracking) |
+| SEO basics | Pass on 19 pages (title, description, canonical, 3 hreflang) · Fail: results titles, my-map h1 |
+| Accessibility AA basics | Partial (no unnamed controls/images on 19 pages; combobox ARIA missing; aria-hidden clones) |
+| Security headers | Fail live → fixed on branch |
+| Performance budget | Not defined; live load 0.44–0.98 s HTML, 300–550 KB |
+| Rollback path | Pass (git + release.yml redeploy) |
+| Deploy pipeline | Recorded green; Agoda data workflow failing → fixed on branch |
+
+## 7. Unresolved limitations
+
+- Not tested: sign-in/accounts, «رحلتي» save, combo flight+hotel and
+  multi-city submits (tested locally on 4 Dec by the previous session —
+  Recorded), every partner exit tag, hotel page details, the apps.
+- Fare/count comparison against Skyscanner/Wego not done (bot checks;
+  needs owner's browser or partner data).
+- Workflow log text unavailable (no `gh` auth); F6 root cause is from code.
+
+## 8. Required owner actions
+
+1. **Decide F2:** keep visa badges (then amend the CLAUDE.md rule) or remove
+   them (show only «تحقّق من المصادر الرسمية»).
+2. **Approve merge/deploy** of this branch; then run «Agoda data» by hand.
+3. **Decide F3 flights source** (recorded recommendation: Scrapingdog Lite
+   $40/month), and chase Wego API fees in the mail chat.
+4. Phone check after deploy: flight form dates/travellers/budget at your size.
+
+## 9. Roadmap (priority order; keep full scope)
+
+- **R1 (P0/P1, next session):** F8 tips sheet; F12 auth/me dedupe; F15
+  titles; F14 h1; F16 inert clone; F11 combobox ARIA + «all airports»;
+  live verification of this branch after deploy.
+- **R2 Supply & benchmark:** flights seller coverage vs Skyscanner/Wego for
+  10 routes from RUH/JED/DMM (counts, cheapest, time-to-first-price) into
+  TEST_PLAN; hotels counts vs agoda.com/booking.com for 5 cities.
+- **R3 Tests:** unit tests for pure libs (F9 list); a Playwright mobile
+  journey spec in the repo (flights, hotels, combo, suggest) runnable
+  locally and in CI; gitleaks job.
+- **R4 Performance:** HTML/RSC payload budget (< 200 KB home), image sizes,
+  results time-to-first-price telemetry.
+- **R5 Security:** CSP report-only → enforce; Node 20 actions bump.
+- **R6 Commercial (owner order, START_HERE):** FULL SUPPLY steps 2–4
+  (partner products, flight sellers for all, one priced activities list).
+
+## 10. Resume
+
+`git switch claude/professional-audit` → `npm run check` → continue at §9 R1.
+Live audit scripts used: Playwright snippets (crawl, link check, journeys) —
+re-create from §3 descriptions; screenshots in `.playwright-mcp/` (ignored).
