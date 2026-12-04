@@ -354,6 +354,17 @@ parallel, merged (`flightMerge.ts`, sellers kept); SerpApi last. Open: visual
 regression (budget label alignment), Cloudflare Workers Builds settings
 (owner: confirm branch builds never deploy production).
 
+**Owner 5 Dec (start the next session HERE, before the gates):**
+(a) a named hotel search takes >40 s — measure live (Server-Timing on
+/api/hotel-prices one=1, agoda-hotels) and make the Agoda card + price
+appear in <5 s, Google prices joining later; (b) Agoda's 1.27M hotels are
+in the data but many show no price (Lite API no rate ~28%) — find why per
+city and close it; (c) every product of partners we already have, PRICED
+only (Agoda flights/activities, Trip.com trains/cars/transfers/tours):
+check each programme for a price API/feed, wire the priced ones; (d) look
+wide — every site that allows its prices to be shown (with or without
+commission), not only the known list; add rows to SUPPLIER_RESEARCH §0.
+
 **Working method (owner, 5 Dec, firm):** every session starts with the
 automated gates below; a defect class found once gets a gate, never a
 one-off fix. Order of the next sessions:
