@@ -105,7 +105,10 @@ export default function TravelersPicker({
   tone = "light",
   rooms,
   cabin,
+  flat,
 }: {
+  /** The short forms (Wego's look): an icon, a caption and the party, no box. */
+  flat?: string;
   /** Flights: the cabin lives with the party, as on Wego («1 adult · Economy»). */
   cabin?: { value: string; label: string; options: { value: string; label: string }[]; onChange: (v: string) => void };
   /**
@@ -141,6 +144,19 @@ export default function TravelersPicker({
 
   return (
     <div className="relative" ref={containerRef}>
+      {flat ? (
+        <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full min-w-0 items-center gap-2.5 px-3.5 py-2.5 text-start focus-visible:outline-none">
+          <Icon name="users" className={`h-5 w-5 shrink-0 ${tone === "dark" ? "text-sun-400" : "text-sun-600"}`} />
+          <span className="min-w-0">
+            <span className={`block text-[11px] font-semibold ${tone === "dark" ? "text-white/55" : "text-navy-500"}`}>{flat}</span>
+            <span className={`block truncate text-[14px] font-bold ${tone === "dark" ? "text-white" : "text-navy-950"}`}>
+              {summarize(value, dict)}
+              {rooms && ` · ${countLabel(rooms.value, { one: dict.travelers.roomOne, two: dict.travelers.roomTwo, few: dict.travelers.roomFew, many: dict.travelers.roomMany })}`}
+              {cabin && ` · ${cabin.options.find((o) => o.value === cabin.value)?.label ?? ""}`}
+            </span>
+          </span>
+        </button>
+      ) : (
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -157,6 +173,7 @@ export default function TravelersPicker({
           className={`h-4 w-4 transition ${open ? "rotate-180" : ""} ${tone === "dark" ? "text-white/55" : "text-navy-400"}`}
         />
       </button>
+      )}
 
       {open && (
         <div

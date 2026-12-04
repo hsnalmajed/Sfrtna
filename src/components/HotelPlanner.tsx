@@ -34,7 +34,7 @@ import { MAX_ROOMS, cleanRooms } from "@/lib/rooms";
 import { trackSearchUrl } from "@/lib/analytics";
 import { useProfileOnce } from "@/lib/useMember";
 import { useFormV2 } from "@/lib/formV2";
-import { Caption, Chips, GoButton, Lead, MoreFold, RouteSwitch } from "@/components/SearchV2";
+import { Caption, Card, Chips, GoButton, Halves, MoreFold, Row, RouteSwitch, flatInput } from "@/components/SearchV2";
 import type { Profile } from "@/lib/memberItems";
 
 /**
@@ -216,9 +216,9 @@ export default function HotelPlanner({
   const hotelNameField = (
     <HotelNameInput
       id="hotel-name"
-      className={inputClass}
+      className={v2 ? flatInput(dark) : inputClass}
       value={hotelLabel || hotel}
-      placeholder={dict.hotelForm.hotelNamePlaceholder}
+      placeholder={v2 ? dict.form.v2HotelPh : dict.hotelForm.hotelNamePlaceholder}
       invalid={Boolean(errors.hotel)}
       loadingText={dict.hotelForm.searchingHotels}
       arabic={locale === "ar"}
@@ -280,9 +280,9 @@ export default function HotelPlanner({
     <HotelCityInput
       id="hotel-city"
       locale={locale}
-      className={inputClass}
+      className={v2 ? flatInput(dark) : inputClass}
       value={city}
-      placeholder={dict.hotelForm.cityPlaceholder}
+      placeholder={v2 ? dict.form.v2CityPh : dict.hotelForm.cityPlaceholder}
       invalid={Boolean(errors.city)}
       emptyText={dict.hotelForm.noCityMatch}
       onType={(text) => {
@@ -309,9 +309,10 @@ export default function HotelPlanner({
   if (v2) {
     const f = dict.form;
     const moreCount = (prefs.nearTo ? 1 : 0) + (prefs.place ? 1 : 0) + (prefs.freeCancel ? 1 : 0);
+    const formErrors = [errors.hotel, errors.city, errors.departDate || errors.returnDate, errors.budget].filter(Boolean);
     return (
       <form noValidate onSubmit={handleSubmit} className={st.surface}>
-        <div className="mb-3 flex justify-center">
+        <div className="mb-2.5 flex justify-center">
           <RouteSwitch<HotelMode>
             dark={dark}
             label={dict.productSelect.hotelsTitle}
@@ -326,75 +327,80 @@ export default function HotelPlanner({
             ]}
           />
         </div>
-        <div className="space-y-2.5">
+        <Card dark={dark}>
           {mode === "known" ? (
-            <div data-field="hotel" className="min-w-0">
-              <Lead icon="hotel" dark={dark}>{hotelNameField}</Lead>
-              {errors.hotel && <p role="alert" className={errorClass}>{errors.hotel}</p>}
+            <div data-field="hotel">
+              <Row dark={dark} icon="hotel" caption={f.v2Hotel} error={Boolean(errors.hotel)}>
+                {hotelNameField}
+              </Row>
             </div>
           ) : (
-            <div data-field="city" className="min-w-0">
-              <Lead icon="pin" dark={dark}>{cityField}</Lead>
-              {errors.city && <p role="alert" className={errorClass}>{errors.city}</p>}
+            <div data-field="city">
+              <Row dark={dark} icon="pin" caption={f.v2Where} error={Boolean(errors.city)}>
+                {cityField}
+              </Row>
             </div>
           )}
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            <div data-field="departDate" className="min-w-0 sm:col-span-2 lg:col-span-1">
-              <DateRangeInput
-                purpose="hotel"
-                locale={locale}
-                departDate={checkIn}
-                returnDate={checkOut}
-                withReturn
-                required
-                tone={tone}
-                error={errors.departDate || errors.returnDate}
-                onChange={({ departDate: d, returnDate: r }) => {
-                  setCheckIn(d);
-                  setCheckOut(r);
-                  setErrors((prev) => ({ ...prev, departDate: "", returnDate: "" }));
-                }}
-              />
-            </div>
-            <div className="min-w-0">
-              <Lead icon="users" dark={dark}>
-                <TravelersPicker
-                  locale={locale}
-                  value={travelers}
-                  onChange={setTravelers}
-                  tone={tone}
-                  rooms={{ value: rooms, max: Math.min(MAX_ROOMS, Math.max(1, travelers.adults)), onChange: setRooms }}
-                />
-              </Lead>
-            </div>
-            <div className="min-w-0">
-              <BudgetInput
-                id="hotel-budget"
-                bare
-                locale={locale}
-                dark={dark}
-                label={dict.hotelForm.budgetOptional}
-                placeholder={`${f.v2BudgetHotel} (${f.v2Optional})`}
-                currencyLabel={f.currency}
-                value={budget}
-                onChange={(v) => {
-                  setBudget(v);
-                  setErrors((prev) => ({ ...prev, budget: "" }));
-                }}
-                currency={currency}
-                onCurrencyChange={setCurrency}
-                error={errors.budget}
-              />
-            </div>
+          <div data-field="departDate">
+            <DateRangeInput
+              purpose="hotel"
+              locale={locale}
+              departDate={checkIn}
+              returnDate={checkOut}
+              withReturn
+              required
+              tone={tone}
+              flat={{ depart: f.v2CheckIn, ret: f.v2CheckOut }}
+              error={errors.departDate || errors.returnDate}
+              onChange={({ departDate: d, returnDate: r }) => {
+                setCheckIn(d);
+                setCheckOut(r);
+                setErrors((prev) => ({ ...prev, departDate: "", returnDate: "" }));
+              }}
+            />
           </div>
-        </div>
+          <Halves dark={dark}>
+            <TravelersPicker
+              locale={locale}
+              value={travelers}
+              onChange={setTravelers}
+              tone={tone}
+              flat={f.v2Guests}
+              rooms={{ value: rooms, max: Math.min(MAX_ROOMS, Math.max(1, travelers.adults)), onChange: setRooms }}
+            />
+            <BudgetInput
+              id="hotel-budget"
+              flat={f.v2CapBudget}
+              locale={locale}
+              dark={dark}
+              label={dict.hotelForm.budgetOptional}
+              placeholder={f.v2Optional}
+              currencyLabel={f.currency}
+              value={budget}
+              onChange={(v) => {
+                setBudget(v);
+                setErrors((prev) => ({ ...prev, budget: "" }));
+              }}
+              currency={currency}
+              onCurrencyChange={setCurrency}
+              error={errors.budget}
+            />
+          </Halves>
+        </Card>
+        {formErrors.length > 0 && (
+          <div role="alert" className="mt-2 space-y-0.5">
+            {formErrors.map((e) => (
+              <p key={e} className={errorClass}>{e}</p>
+            ))}
+          </div>
+        )}
 
-        {/* Before the search only what changes WHICH hotels are asked for:
-            near a place (the Haram), the kind of stay, free cancellation.
-            Stars, guest rating, distance, breakfast and facilities are the
-            results page's filters. */}
+        {/* Every preference that shapes WHICH hotels are asked for, in one
+            place: near a place (the Haram), the kind of stay, free
+            cancellation. Stars, rating, distance, breakfast and facilities
+            are the results page's filters. */}
         {mode === "discover" && (
-          <MoreFold dark={dark} title={f.v2More} count={moreCount}>
+          <MoreFold dark={dark} title={f.v2Prefs} count={moreCount}>
             <NearToPicker
               dark={dark}
               citySlug={cityEntry?.slug}

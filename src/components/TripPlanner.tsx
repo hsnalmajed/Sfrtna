@@ -28,7 +28,7 @@ import ComboHotelFields from "@/components/ComboHotelFields";
 import { readCombo, writeCombo, type ComboHotel } from "@/lib/combo";
 import { useFormV2 } from "@/lib/formV2";
 import HotelNameInput from "@/components/HotelNameInput";
-import { Caption, Chips, GoButton, Lead, MoreFold, RouteSwitch, SuggestSwitch } from "@/components/SearchV2";
+import { Caption, Card, Chips, GoButton, Halves, MoreFold, Row, RouteSwitch, SuggestSwitch, flatInput } from "@/components/SearchV2";
 import { MAX_ROOMS } from "@/lib/rooms";
 
 /**
@@ -425,36 +425,77 @@ export default function TripPlanner({
   if (v2) {
     const f = dict.form;
     const discover = mode === "discover";
-    const swapClass = `absolute z-10 grid h-8 w-8 place-items-center rounded-full ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 end-3 top-[2.15rem] rotate-90 lg:end-auto lg:left-1/2 lg:top-[0.375rem] lg:-translate-x-1/2 lg:rotate-0 ${
-      dark ? "bg-navy-990 text-white/85 ring-white/25 hover:text-sun-400 hover:ring-sun-400" : "bg-white text-navy-700 ring-mist-300 hover:ring-navy-400"
-    }`;
-    const suggest = (
-      <SuggestSwitch
-        dark={dark}
-        on={discover}
-        onChange={(on) => {
-          setMode(on ? "discover" : "known");
-          setErrors({});
-        }}
-        t={{ cta: f.v2Suggest, sub: f.v2SuggestSub, on: f.v2SuggestOn, off: f.v2SuggestOff }}
+    const line = dark ? "border-white/10" : "border-mist-200";
+    const flat = flatInput(dark);
+    const formErrors = [errors.origin, errors.destination, errors.legs, errors.departDate || errors.returnDate, errors.budget].filter(Boolean);
+    const travellersField = (
+      <TravelersPicker
+        locale={locale}
+        value={travelers}
+        onChange={setTravelers}
+        tone={tone}
+        flat={f.v2CapPax}
+        cabin={discover ? undefined : { value: cabin, label: f.v2Cabin, options: CABINS.map((c) => ({ value: c, label: f.cabins[c] })), onChange: (v) => setCabin(v as Cabin) }}
+        rooms={
+          combo
+            ? {
+                value: Math.min(comboHotel.rooms, Math.max(1, travelers.adults)),
+                max: Math.min(MAX_ROOMS, Math.max(1, travelers.adults)),
+                onChange: (n) => setComboHotel((h) => ({ ...h, rooms: n })),
+              }
+            : undefined
+        }
       />
     );
-    const tasteCount = continents.length + seasonKinds.length;
+    const budgetField = (
+      <BudgetInput
+        id="plan-budget"
+        flat={f.v2CapBudget}
+        locale={locale}
+        dark={dark}
+        label={discover ? f.budgetFlightShort : f.budgetFlightOptional}
+        placeholder={discover ? f.v2Required : f.v2Optional}
+        currencyLabel={f.currency}
+        value={budget}
+        onChange={(v) => {
+          setBudget(v);
+          setErrors((prev) => ({ ...prev, budget: "" }));
+        }}
+        currency={effectiveCurrency}
+        onCurrencyChange={(c) => {
+          setCurrency(c);
+          setCurrencyTouched(true);
+        }}
+        error={errors.budget}
+      />
+    );
     return (
       <form noValidate onSubmit={handleSubmit} className={st.surface}>
         {combo ? (
-          <p className={`mb-3 text-center ${muted}`}>{dict.combo.roundTripNote}</p>
+          <p className={`mb-2.5 text-center ${muted}`}>{dict.combo.roundTripNote}</p>
         ) : (
-          <div className="mb-3 flex justify-center">
+          <div className="mb-2.5 flex justify-center">
             <RouteSwitch<FlightRoute> dark={dark} label={f.tripRouteRoundtrip} value={tripRoute} onChange={setTripRoute} options={routes} />
           </div>
         )}
 
-        <div className="space-y-2.5">
-          {!listsLegs && (
-            <div className={`relative grid gap-2.5 ${discover ? "" : "lg:grid-cols-2"}`}>
-              <div data-field="origin" className="min-w-0">
-                <Lead icon="takeoff" dark={dark}>
+        <div className="mb-2.5">
+          <SuggestSwitch
+            dark={dark}
+            on={discover}
+            onChange={(on) => {
+              setMode(on ? "discover" : "known");
+              setErrors({});
+            }}
+            t={{ cta: f.v2Suggest, sub: f.v2SuggestSub }}
+          />
+        </div>
+
+        {!listsLegs ? (
+          <Card dark={dark}>
+            <div className="relative">
+              <div data-field="origin">
+                <Row dark={dark} icon="takeoff" caption={f.v2CapFrom} error={Boolean(errors.origin)}>
                   <AirportInput
                     locale={locale}
                     value={origin}
@@ -462,19 +503,20 @@ export default function TripPlanner({
                       setOrigin(v);
                       setErrors((prev) => ({ ...prev, origin: "" }));
                     }}
-                    placeholder={f.v2From}
-                    className={inputClass}
+                    placeholder={f.v2PlacePh}
+                    className={flat}
                     ariaLabel={f.origin}
                     required
                   />
-                </Lead>
-                {errors.origin && <p role="alert" className={errorClass}>{errors.origin}</p>}
+                </Row>
               </div>
-              {discover ? (
-                suggest
-              ) : (
-                <div data-field="destination" className="min-w-0">
-                  <Lead icon="pin" dark={dark}>
+              <div data-field="destination" className={`border-t ${line}`}>
+                <Row dark={dark} icon="pin" caption={f.v2CapTo} error={Boolean(errors.destination)}>
+                  {discover ? (
+                    <button type="button" onClick={() => setMode("known")} className={`block w-full truncate text-start text-[14px] font-bold ${dark ? "text-sun-300" : "text-sun-700"}`}>
+                      ✨ {f.v2Anywhere}
+                    </button>
+                  ) : (
                     <AirportInput
                       locale={locale}
                       value={destination}
@@ -482,117 +524,60 @@ export default function TripPlanner({
                         setDestination(v);
                         setErrors((prev) => ({ ...prev, destination: "" }));
                       }}
-                      placeholder={f.v2To}
-                      className={inputClass}
+                      placeholder={f.v2PlacePh}
+                      className={flat}
                       ariaLabel={f.destination}
                       required
                     />
-                  </Lead>
-                  {errors.destination && <p role="alert" className={errorClass}>{errors.destination}</p>}
-                </div>
-              )}
+                  )}
+                </Row>
+              </div>
               {!discover && (
-                <button type="button" onClick={swapPlaces} aria-label={f.swapPlaces} title={f.swapPlaces} className={swapClass}>
-                  <Icon name="swap" className="h-3.5 w-3.5" />
+                <button
+                  type="button"
+                  onClick={swapPlaces}
+                  aria-label={f.swapPlaces}
+                  title={f.swapPlaces}
+                  className={`absolute end-3 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 ${
+                    dark ? "bg-navy-950 text-white/85 ring-white/25 hover:text-sun-400 hover:ring-sun-400" : "bg-white text-navy-700 ring-mist-300 hover:ring-navy-400"
+                  }`}
+                >
+                  <Icon name="swap" className="h-4 w-4 rotate-90" />
                 </button>
               )}
             </div>
-          )}
-          {!discover && suggest}
-
-          {discover && tripRoute === "multicity" && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Caption dark={dark} icon="globe">{dict.discoverForm.stopsLabel}</Caption>
-              <Chips<2 | 3>
-                dark={dark}
-                options={[
-                  { value: 2, label: dict.discoverForm.stopsTwo },
-                  { value: 3, label: dict.discoverForm.stopsThree },
-                ]}
-                isOn={(v) => v === stopCount}
-                onPick={setStopCount}
-              />
-            </div>
-          )}
-
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {!listsLegs && (
-              <div data-field="departDate" className="min-w-0 sm:col-span-2 lg:col-span-1">
-                <DateRangeInput
-                  locale={locale}
-                  departDate={departDate}
-                  returnDate={returnDate}
-                  withReturn={showReturnDate}
-                  required
-                  tone={tone}
-                  fareRoute={showDestination ? { origin, destination, currency: effectiveCurrency, seats: travelers.adults + travelers.childrenAges.length } : undefined}
-                  error={errors.departDate || errors.returnDate}
-                  onChange={({ departDate: d, returnDate: r }) => {
-                    setDepartDate(d);
-                    setReturnDate(r);
-                    setErrors((prev) => ({ ...prev, departDate: "", returnDate: "" }));
-                  }}
-                />
-              </div>
-            )}
-            <div className="min-w-0">
-              <Lead icon="users" dark={dark}>
-                <TravelersPicker
-                  locale={locale}
-                  value={travelers}
-                  onChange={setTravelers}
-                  tone={tone}
-                  cabin={
-                    discover
-                      ? undefined
-                      : { value: cabin, label: f.v2Cabin, options: CABINS.map((c) => ({ value: c, label: f.cabins[c] })), onChange: (v) => setCabin(v as Cabin) }
-                  }
-                  rooms={
-                    combo
-                      ? {
-                          value: Math.min(comboHotel.rooms, Math.max(1, travelers.adults)),
-                          max: Math.min(MAX_ROOMS, Math.max(1, travelers.adults)),
-                          onChange: (n) => setComboHotel((h) => ({ ...h, rooms: n })),
-                        }
-                      : undefined
-                  }
-                />
-              </Lead>
-            </div>
-            <div className="min-w-0">
-              <BudgetInput
-                id="plan-budget"
-                bare
+            <div data-field="departDate">
+              <DateRangeInput
                 locale={locale}
-                dark={dark}
-                label={discover ? f.budgetFlightShort : f.budgetFlightOptional}
-                placeholder={discover ? f.v2BudgetFlight : `${f.v2BudgetFlight} (${f.v2Optional})`}
-                currencyLabel={f.currency}
-                value={budget}
-                onChange={(v) => {
-                  setBudget(v);
-                  setErrors((prev) => ({ ...prev, budget: "" }));
+                departDate={departDate}
+                returnDate={returnDate}
+                withReturn={showReturnDate}
+                required
+                tone={tone}
+                flat={{ depart: f.v2CapDepart, ret: f.v2CapReturn }}
+                fareRoute={showDestination ? { origin, destination, currency: effectiveCurrency, seats: travelers.adults + travelers.childrenAges.length } : undefined}
+                error={errors.departDate || errors.returnDate}
+                onChange={({ departDate: d, returnDate: r }) => {
+                  setDepartDate(d);
+                  setReturnDate(r);
+                  setErrors((prev) => ({ ...prev, departDate: "", returnDate: "" }));
                 }}
-                currency={effectiveCurrency}
-                onCurrencyChange={(c) => {
-                  setCurrency(c);
-                  setCurrencyTouched(true);
-                }}
-                error={errors.budget}
               />
             </div>
-          </div>
-        </div>
-
-        {listsLegs && (
-          <div className={`mt-4 space-y-2.5`} data-field="legs">
+            <Halves dark={dark}>
+              {travellersField}
+              {budgetField}
+            </Halves>
+          </Card>
+        ) : (
+          <div className="space-y-2.5" data-field="legs">
             {legs.map((leg, i) => {
               const legOrigin = i === 0 ? origin : leg.origin;
               const legDate = i === 0 ? departDate : leg.date;
               const prevDate = i === 0 ? "" : i === 1 ? departDate : legs[i - 1].date;
               return (
-                <div key={i} className={`rounded-xl p-2.5 ring-1 ${dark ? "ring-white/12 bg-white/[0.03]" : "ring-mist-200"}`}>
-                  <div className="mb-2 flex items-center justify-between">
+                <Card key={i} dark={dark}>
+                  <div className="flex items-center justify-between px-3.5 py-1.5">
                     <p className={`flex items-center gap-2 text-xs font-bold ${dark ? "text-white" : "text-navy-900"}`}>
                       <span className="grid h-5 w-5 place-items-center rounded-full bg-sun-400 text-[11px] font-black text-navy-950">{i + 1}</span>
                       {dict.multicity.legFlight.replace("{n}", String(i + 1))}
@@ -603,8 +588,8 @@ export default function TripPlanner({
                       </button>
                     )}
                   </div>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    <Lead icon="takeoff" dark={dark}>
+                  <Halves dark={dark}>
+                    <Row dark={dark} icon="takeoff" caption={f.v2CapFrom}>
                       <AirportInput
                         locale={locale}
                         value={legOrigin}
@@ -614,42 +599,43 @@ export default function TripPlanner({
                             setErrors((prev) => ({ ...prev, origin: "", legs: "" }));
                           } else updateLeg(i, { origin: v, autoOrigin: false });
                         }}
-                        placeholder={f.v2From}
-                        className={inputClass}
+                        placeholder={f.v2PlacePh}
+                        className={flat}
                         ariaLabel={`${dict.multicity.legFrom} ${i + 1}`}
                         required
                       />
-                    </Lead>
-                    <Lead icon="pin" dark={dark}>
+                    </Row>
+                    <Row dark={dark} icon="pin" caption={f.v2CapTo}>
                       <AirportInput
                         locale={locale}
                         value={leg.destination}
                         onChange={(v) => updateLeg(i, { destination: v })}
-                        placeholder={f.v2To}
-                        className={inputClass}
+                        placeholder={f.v2PlacePh}
+                        className={flat}
                         ariaLabel={`${dict.multicity.legTo} ${i + 1}`}
                         required
                       />
-                    </Lead>
-                    <DateRangeInput
-                      locale={locale}
-                      departDate={legDate}
-                      returnDate=""
-                      withReturn={false}
-                      required
-                      tone={tone}
-                      minDate={prevDate || undefined}
-                      title={`${dict.multicity.legFlight.replace("{n}", String(i + 1))} · ${dict.multicity.legDate}`}
-                      onChange={({ departDate: d }) => {
-                        if (i === 0) {
-                          setDepartDate(d);
-                          setErrors((prev) => ({ ...prev, departDate: "", legs: "" }));
-                        } else updateLeg(i, { date: d });
-                        setLegs((prev) => prev.map((l, j) => (j > Math.max(i, 0) && l.date && l.date < d ? { ...l, date: "" } : l)));
-                      }}
-                    />
-                  </div>
-                </div>
+                    </Row>
+                  </Halves>
+                  <DateRangeInput
+                    locale={locale}
+                    departDate={legDate}
+                    returnDate=""
+                    withReturn={false}
+                    required
+                    tone={tone}
+                    flat={{ depart: f.v2CapDepart, ret: f.v2CapReturn }}
+                    minDate={prevDate || undefined}
+                    title={`${dict.multicity.legFlight.replace("{n}", String(i + 1))} · ${dict.multicity.legDate}`}
+                    onChange={({ departDate: d }) => {
+                      if (i === 0) {
+                        setDepartDate(d);
+                        setErrors((prev) => ({ ...prev, departDate: "", legs: "" }));
+                      } else updateLeg(i, { date: d });
+                      setLegs((prev) => prev.map((l, j) => (j > Math.max(i, 0) && l.date && l.date < d ? { ...l, date: "" } : l)));
+                    }}
+                  />
+                </Card>
               );
             })}
             {legs.length < MAX_LEGS && (
@@ -657,70 +643,38 @@ export default function TripPlanner({
                 + {dict.multicity.addFlight}
               </button>
             )}
-            {errors.legs && <p role="alert" className={errorClass}>{errors.legs}</p>}
+            <Card dark={dark}>
+              <Halves dark={dark}>
+                {travellersField}
+                {budgetField}
+              </Halves>
+            </Card>
           </div>
         )}
 
-        {/* Before the search, only what changes WHAT is searched: a direct
-            flight; for a suggestion, the kind of trip (and, folded, where in
-            the world and the season). Departure time, bags and the rest are
-            filters on the results page. */}
-        {!discover ? (
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <Chips<"direct">
-              dark={dark}
-              options={[{ value: "direct", label: `✈ ${f.directShort}` }]}
-              isOn={() => directOnly}
-              onPick={() => setDirectOnly(!directOnly)}
-            />
-          </div>
-        ) : (
-          <div className="mt-3">
-            <Caption dark={dark} icon="compass">{f.v2Taste}</Caption>
-            <Chips<DestinationCategory | "">
-              dark={dark}
-              options={[{ value: "" as const, label: dict.categories.any }, ...CATEGORY_OPTIONS.map((c) => ({ value: c, label: dict.categories[c] }))]}
-              isOn={(c) => (c ? preferenceCategories.includes(c) : preferenceCategories.length === 0)}
-              onPick={(c) => setPreferenceCategories((prev) => (!c ? [] : prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
-            />
-            <MoreFold dark={dark} title={f.v2More} count={tasteCount}>
-              <div>
-                <Caption dark={dark} icon="globe">{dict.discoverForm.continentLabel}</Caption>
-                <Chips<Continent | "">
-                  dark={dark}
-                  options={[{ value: "" as const, label: dict.categories.any }, ...CONTINENTS.map((c) => ({ value: c, label: dict.attractions.continents[c] }))]}
-                  isOn={(c) => (c ? continents.includes(c) : continents.length === 0)}
-                  onPick={(c) => setContinents((prev) => (!c ? [] : prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
-                />
-              </div>
-              <div>
-                <Caption dark={dark} icon="calendar">{dict.discoverForm.seasonKindLabel}</Caption>
-                <Chips<SeasonKind | "">
-                  dark={dark}
-                  options={[{ value: "" as const, label: dict.categories.any }, ...SEASON_KINDS.map((k) => ({ value: k, label: `${SEASON_KIND_ICON[k]} ${dict.filters.seasonKinds[k]}` }))]}
-                  isOn={(k) => (k ? seasonKinds.includes(k) : seasonKinds.length === 0)}
-                  onPick={(k) => setSeasonKinds((prev) => (!k ? [] : prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]))}
-                />
-              </div>
-            </MoreFold>
+        {formErrors.length > 0 && (
+          <div role="alert" className="mt-2 space-y-0.5">
+            {formErrors.map((e) => (
+              <p key={e} className={errorClass}>{e}</p>
+            ))}
           </div>
         )}
 
         {combo && (
-          <section className={`mt-4 rounded-2xl p-3 ring-1 ${dark ? "bg-white/[0.04] ring-white/15" : "bg-mist-50 ring-mist-200"}`} aria-label={dict.combo.hotelTitle}>
-            <p className={`mb-2.5 flex items-center gap-2 text-sm font-extrabold ${dark ? "text-white" : "text-navy-950"}`}>
+          <div className="mt-4">
+            <p className={`mb-2 flex items-center gap-2 text-sm font-extrabold ${dark ? "text-white" : "text-navy-950"}`}>
               <Icon name="hotel" className={`h-4 w-4 ${dark ? "text-sun-400" : "text-sun-600"}`} />
               {dict.combo.hotelTitle}
             </p>
-            <div className="grid gap-2.5 sm:grid-cols-2">
+            <Card dark={dark}>
               {!discover && (
-                <div data-field="hotel" className="min-w-0">
-                  <Lead icon="hotel" dark={dark}>
+                <div data-field="hotel">
+                  <Row dark={dark} icon="hotel" caption={`${f.v2Hotel} (${f.v2Optional})`} error={Boolean(errors.hotel)}>
                     <HotelNameInput
                       id="combo-hotel"
-                      className={inputClass}
+                      className={flat}
                       value={comboHotel.label || comboHotel.name}
-                      placeholder={`${f.v2Hotel} (${f.v2Optional})`}
+                      placeholder={f.v2HotelPh}
                       invalid={Boolean(errors.hotel)}
                       loadingText={dict.hotelForm.searchingHotels}
                       arabic={locale === "ar"}
@@ -740,18 +694,17 @@ export default function TripPlanner({
                         setErrors((prev) => ({ ...prev, hotel: "" }));
                       }}
                     />
-                  </Lead>
-                  {errors.hotel && <p role="alert" className={errorClass}>{errors.hotel}</p>}
+                  </Row>
                 </div>
               )}
-              <div data-field="hotelBudget" className={`min-w-0 ${discover ? "sm:col-span-2" : ""}`}>
+              <div data-field="hotelBudget">
                 <BudgetInput
                   id="combo-hotel-budget"
-                  bare
+                  flat={f.v2BudgetHotel}
                   locale={locale}
                   dark={dark}
                   label={discover ? dict.combo.hotelBudget : dict.hotelForm.budgetOptional}
-                  placeholder={discover ? f.v2BudgetHotel : `${f.v2BudgetHotel} (${f.v2Optional})`}
+                  placeholder={discover ? f.v2Required : f.v2Optional}
                   currencyLabel={f.currency}
                   value={comboHotel.budget}
                   onChange={(v) => {
@@ -766,20 +719,92 @@ export default function TripPlanner({
                   error={errors.hotelBudget}
                 />
               </div>
-            </div>
-            {discover && (
-              <div className="mt-3">
-                <Caption dark={dark} icon="star">{f.minStars}</Caption>
-                <Chips<number>
+            </Card>
+            {(errors.hotel || errors.hotelBudget) && <p role="alert" className={errorClass}>{errors.hotel || errors.hotelBudget}</p>}
+          </div>
+        )}
+
+        {/* Every preference that shapes the search, in ONE place (owner,
+            4 Dec): a direct flight; for a suggestion the kind of trip, how
+            many countries, where in the world, the season, the hotel's
+            level. Departure time, bags, stars of a chosen city and the rest
+            are filters on the results page. */}
+        <MoreFold
+          dark={dark}
+          title={f.v2Prefs}
+          count={
+            discover
+              ? preferenceCategories.length + continents.length + seasonKinds.length + (tripRoute === "multicity" ? 1 : 0) + (combo && comboHotel.minStars ? 1 : 0)
+              : directOnly
+                ? 1
+                : 0
+          }
+        >
+          {!discover && (
+            <Chips<"direct">
+              dark={dark}
+              options={[{ value: "direct", label: `✈ ${f.directShort}` }]}
+              isOn={() => directOnly}
+              onPick={() => setDirectOnly(!directOnly)}
+            />
+          )}
+          {discover && (
+            <>
+              <div>
+                <Caption dark={dark} icon="compass">{dict.categories.label}</Caption>
+                <Chips<DestinationCategory | "">
                   dark={dark}
-                  options={[{ value: 0, label: f.anyStars }, ...[3, 4, 5].map((n) => ({ value: n, label: "★".repeat(n) }))]}
-                  isOn={(v) => v === comboHotel.minStars}
-                  onPick={(v) => setComboHotel((h) => ({ ...h, minStars: v }))}
+                  options={[{ value: "" as const, label: dict.categories.any }, ...CATEGORY_OPTIONS.map((c) => ({ value: c, label: dict.categories[c] }))]}
+                  isOn={(c) => (c ? preferenceCategories.includes(c) : preferenceCategories.length === 0)}
+                  onPick={(c) => setPreferenceCategories((prev) => (!c ? [] : prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
                 />
               </div>
-            )}
-          </section>
-        )}
+              {tripRoute === "multicity" && (
+                <div>
+                  <Caption dark={dark} icon="globe">{dict.discoverForm.stopsLabel}</Caption>
+                  <Chips<2 | 3>
+                    dark={dark}
+                    options={[
+                      { value: 2, label: dict.discoverForm.stopsTwo },
+                      { value: 3, label: dict.discoverForm.stopsThree },
+                    ]}
+                    isOn={(v) => v === stopCount}
+                    onPick={setStopCount}
+                  />
+                </div>
+              )}
+              <div>
+                <Caption dark={dark} icon="globe">{dict.discoverForm.continentLabel}</Caption>
+                <Chips<Continent | "">
+                  dark={dark}
+                  options={[{ value: "" as const, label: dict.categories.any }, ...CONTINENTS.map((c) => ({ value: c, label: dict.attractions.continents[c] }))]}
+                  isOn={(c) => (c ? continents.includes(c) : continents.length === 0)}
+                  onPick={(c) => setContinents((prev) => (!c ? [] : prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
+                />
+              </div>
+              <div>
+                <Caption dark={dark} icon="calendar">{dict.discoverForm.seasonKindLabel}</Caption>
+                <Chips<SeasonKind | "">
+                  dark={dark}
+                  options={[{ value: "" as const, label: dict.categories.any }, ...SEASON_KINDS.map((k) => ({ value: k, label: `${SEASON_KIND_ICON[k]} ${dict.filters.seasonKinds[k]}` }))]}
+                  isOn={(k) => (k ? seasonKinds.includes(k) : seasonKinds.length === 0)}
+                  onPick={(k) => setSeasonKinds((prev) => (!k ? [] : prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]))}
+                />
+              </div>
+              {combo && (
+                <div>
+                  <Caption dark={dark} icon="star">{f.minStars}</Caption>
+                  <Chips<number>
+                    dark={dark}
+                    options={[{ value: 0, label: f.anyStars }, ...[3, 4, 5].map((n) => ({ value: n, label: "★".repeat(n) }))]}
+                    isOn={(v) => v === comboHotel.minStars}
+                    onPick={(v) => setComboHotel((h) => ({ ...h, minStars: v }))}
+                  />
+                </div>
+              )}
+            </>
+          )}
+        </MoreFold>
 
         <GoButton dark={dark}>{discover ? f.submitDiscover : listsLegs ? dict.multicity.submit : f.submitKnown}</GoButton>
         <p className={`mt-3 text-balance text-center ${muted}`}>

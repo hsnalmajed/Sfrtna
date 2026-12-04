@@ -66,9 +66,8 @@ export function RouteSwitch<T extends string>({
 }
 
 /**
- * «اقترح لي وجهة»: off, a bright pill beside the destination that catches
- * the eye; on, it takes the destination's place and says what we will do,
- * with one tap back. Everything else the traveller filled stays.
+ * «اقترح لي وجهة» as a switch the traveller turns on (owner, 4 Dec), with a
+ * line that says what it does. On, the destination row reads «أي مكان».
  */
 export function SuggestSwitch({
   dark,
@@ -79,46 +78,76 @@ export function SuggestSwitch({
   dark: boolean;
   on: boolean;
   onChange: (on: boolean) => void;
-  t: { cta: string; sub: string; on: string; off: string };
+  t: { cta: string; sub: string };
 }) {
-  if (on)
-    return (
-      <div
-        className={`flex min-h-[2.8rem] items-center gap-2.5 rounded-xl px-3.5 py-2 ring-1 ${
-          dark ? "bg-sun-400/15 ring-sun-400/60" : "bg-sun-50 ring-sun-300"
-        }`}
-      >
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sun-400 text-navy-950">
-          <Icon name="compass" className="h-4 w-4" strokeWidth={2.4} />
-        </span>
-        <p className={`min-w-0 flex-1 text-[13px] font-bold leading-snug ${dark ? "text-white" : "text-navy-950"}`}>{t.on}</p>
-        <button
-          type="button"
-          onClick={() => onChange(false)}
-          className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-bold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 ${
-            dark ? "text-white/85 ring-white/25 hover:bg-white/10" : "text-navy-700 ring-mist-300 hover:bg-white"
-          }`}
-        >
-          ✕ {t.off}
-        </button>
-      </div>
-    );
   return (
     <button
       type="button"
-      onClick={() => onChange(true)}
-      className="group flex w-full items-center gap-2.5 rounded-xl bg-gradient-to-l from-sun-300 to-sun-500 px-3.5 py-2.5 text-start text-navy-950 shadow-[var(--shadow-sun)] transition hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-300 focus-visible:ring-offset-2 focus-visible:ring-offset-navy-990"
+      role="switch"
+      aria-checked={on}
+      onClick={() => onChange(!on)}
+      className={`flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-start ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 ${
+        on
+          ? dark
+            ? "bg-sun-400/15 ring-sun-400/70"
+            : "bg-sun-50 ring-sun-400"
+          : dark
+            ? "bg-white/[0.04] ring-white/15 hover:ring-sun-400/50"
+            : "bg-white ring-mist-200 hover:ring-sun-300"
+      }`}
     >
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-navy-950/90 text-sun-300">
-        <Icon name="compass" className="h-4 w-4" strokeWidth={2.4} />
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-sun-300 to-sun-500 text-navy-950 shadow-[var(--shadow-sun)]">
+        <Icon name="compass" className="h-[18px] w-[18px]" strokeWidth={2.4} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-extrabold leading-tight">✨ {t.cta}</span>
-        <span className="block text-[11.5px] font-semibold leading-tight text-navy-950/70">{t.sub}</span>
+        <span className={`block text-[14px] font-extrabold leading-tight ${dark ? "text-white" : "text-navy-950"}`}>{t.cta}</span>
+        <span className={`mt-0.5 block text-[11.5px] leading-snug ${dark ? "text-white/60" : "text-navy-500"}`}>{t.sub}</span>
       </span>
-      <Icon name="chevron" className="h-4 w-4 -rotate-90 rtl:rotate-90" />
+      <span
+        aria-hidden
+        className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? "bg-sun-400" : dark ? "bg-white/20" : "bg-mist-300"}`}
+      >
+        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "end-0.5" : "end-[1.375rem]"}`} />
+      </span>
     </button>
   );
+}
+
+/** Wego's box: one rounded card, rows parted by hairlines. */
+export function Card({ dark, children }: { dark: boolean; children: React.ReactNode }) {
+  return (
+    <div className={`relative rounded-2xl ring-1 ${dark ? "bg-white/[0.06] ring-white/15 divide-y divide-white/10" : "bg-white ring-mist-200 divide-y divide-mist-200 shadow-sm"}`}>
+      {children}
+    </div>
+  );
+}
+
+/** One row: icon, small caption, then the field itself, borderless. */
+export function Row({ dark, icon, caption, children, error }: { dark: boolean; icon: IconName; caption: string; children: React.ReactNode; error?: boolean }) {
+  return (
+    <div className={`flex min-w-0 items-center gap-2.5 px-3.5 py-2.5 ${error ? "rounded-lg ring-1 ring-rose-400" : ""}`}>
+      <Icon name={icon} className={`h-5 w-5 shrink-0 ${dark ? "text-sun-400" : "text-sun-600"}`} />
+      <div className="min-w-0 flex-1">
+        <p className={`text-[11px] font-semibold ${dark ? "text-white/55" : "text-navy-500"}`}>{caption}</p>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Two fields side by side in one row, with a hairline between. */
+export function Halves({ dark, children }: { dark: boolean; children: [React.ReactNode, React.ReactNode] }) {
+  return (
+    <div className="grid grid-cols-2 items-stretch">
+      <div className="min-w-0">{children[0]}</div>
+      <div className={`min-w-0 border-s ${dark ? "border-white/10" : "border-mist-200"}`}>{children[1]}</div>
+    </div>
+  );
+}
+
+/** The class for a text field inside a Row: no box of its own. */
+export function flatInput(dark: boolean) {
+  return `w-full bg-transparent p-0 text-[14px] font-bold outline-none ${dark ? "text-white placeholder:text-white/40" : "text-navy-950 placeholder:text-navy-400"} placeholder:font-semibold`;
 }
 
 /** The less-asked choices, folded under one line that says how many are set. */

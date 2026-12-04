@@ -122,6 +122,7 @@ export default function DateRangeInput({
   minDate,
   title,
   purpose = "flight",
+  flat,
 }: {
   locale: Locale;
   departDate: string;
@@ -151,6 +152,8 @@ export default function DateRangeInput({
    * calendar's wording changes.
    */
   purpose?: "flight" | "hotel" | "trip";
+  /** The short forms (Wego's look): two halves, each its caption and day. */
+  flat?: { depart: string; ret: string };
 }) {
   const dict = useDictionary();
   const isAr = locale === "ar";
@@ -340,8 +343,36 @@ export default function DateRangeInput({
     return "text-navy-700 hover:bg-mist-100";
   };
 
+  const dim = tone === "dark" ? "text-white/55" : "text-navy-500";
+  const strong = tone === "dark" ? "text-white" : "text-navy-950";
+  const flatHalf = (cap: string, day: string, which: "depart" | "return", ph: string) => (
+    <button
+      type="button"
+      onClick={() => {
+        setPicking(which === "return" && departDate ? "return" : "depart");
+        setOpen(true);
+      }}
+      aria-expanded={open}
+      aria-controls={panelId}
+      className="flex min-w-0 flex-1 items-center gap-2.5 px-3.5 py-2.5 text-start focus-visible:outline-none"
+    >
+      <Icon name="calendar" className={`h-5 w-5 shrink-0 ${tone === "dark" ? "text-sun-400" : "text-sun-600"}`} />
+      <span className="min-w-0">
+        <span className={`block text-[11px] font-semibold ${dim}`}>{cap}</span>
+        <span className={`block truncate text-[14px] font-bold ${day ? strong : dim}`}>{day ? longDate(day, locale) : ph}</span>
+      </span>
+    </button>
+  );
+
   return (
     <div ref={rootRef} className="relative">
+      {flat ? (
+        <div className={`flex items-stretch ${error ? "rounded-lg ring-1 ring-rose-400" : ""}`}>
+          {flatHalf(flat.depart, departDate, "depart", dict.form.pickDate)}
+          {withReturn && <span aria-hidden className={`my-2 w-px ${tone === "dark" ? "bg-white/15" : "bg-mist-200"}`} />}
+          {withReturn && flatHalf(flat.ret, returnDate, "return", dict.form.pickDate)}
+        </div>
+      ) : (
       <button
         type="button"
         onClick={() => {
@@ -369,6 +400,7 @@ export default function DateRangeInput({
         </span>
         <Icon name="calendar" className={`h-4 w-4 ${tone === "dark" ? "text-white/55" : "text-navy-400"}`} />
       </button>
+      )}
 
       {/* A hidden required field, so the browser's own form validation still
           blocks an empty submit even though there is no text input. */}

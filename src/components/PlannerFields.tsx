@@ -133,7 +133,10 @@ export function BudgetInput({
   error,
   hint,
   bare = false,
+  flat,
 }: {
+  /** The short forms (Wego's look): an icon, this caption, the amount — no box. */
+  flat?: string;
   /** No caption above: the box's own hint names it (the short forms). */
   bare?: boolean;
   /** Under an optional budget: why it is worth filling in. */
@@ -151,6 +154,39 @@ export function BudgetInput({
   error?: string;
 }) {
   return (
+    flat !== undefined ? (
+      <div data-field="budget" className={`flex min-w-0 items-center gap-2.5 px-3.5 py-2.5 ${error ? "rounded-lg ring-1 ring-rose-400" : ""}`}>
+        <Icon name="wallet" className={`h-5 w-5 shrink-0 ${dark ? "text-sun-400" : "text-sun-600"}`} />
+        <div className="min-w-0 flex-1">
+          {/* The currency sits beside the caption, so the amount has the
+              whole width (a phone's half row is ~150 px). */}
+          <div className="flex items-center justify-between gap-1">
+            <label htmlFor={id} className={`truncate text-[11px] font-semibold ${dark ? "text-white/55" : "text-navy-500"}`}>
+              {flat}
+            </label>
+            <CurrencySelect
+              className={`w-[3.2rem] shrink-0 cursor-pointer bg-transparent text-[11px] font-bold outline-none ${dark ? "text-white/80" : "text-navy-700"}`}
+              value={currency}
+              onChange={onCurrencyChange}
+              label={currencyLabel}
+            />
+          </div>
+          <input
+            id={id}
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            dir="ltr"
+            placeholder={placeholder}
+            className={`block w-full min-w-0 bg-transparent text-[14px] font-bold tabular-nums outline-none ${dark ? "text-white placeholder:text-white/40" : "text-navy-950 placeholder:text-navy-400"} ${locale === "ar" ? "text-right placeholder:text-right" : "text-left"} placeholder:font-semibold`}
+            value={value ? Number(value).toLocaleString("en-US") : ""}
+            aria-label={label}
+            aria-invalid={Boolean(error)}
+            onChange={(e) => onChange(toDigits(e.target.value))}
+          />
+        </div>
+      </div>
+    ) : (
     <div data-field="budget">
       {!bare && (
         <FieldLabel dark={dark} icon="wallet" htmlFor={id}>
@@ -212,6 +248,7 @@ export function BudgetInput({
         hint && <p className={`mt-1.5 text-xs ${dark ? "text-white/60" : "text-navy-500"}`}>{hint}</p>
       )}
     </div>
+    )
   );
 }
 
