@@ -554,6 +554,12 @@ search gave 0 (no RUH fare from home nor back: partner lacks RUH; SerpApi
 explore -1) → those two flights now «unpriced» (live search on tap).
 route-probe «hotels3»: 24 routes in every case (2/3/4 stops, every
 continent, flight+hotel 3 stops: hotels 6,792 SAR fit).
+**4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
+(NOT merged, NOT deployed):** record + roadmap = `docs/PROJECT_AUDIT.md`
+(read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,
+404 plan link, Agoda data workflow (failing since 29 Nov), security headers,
+tips card mid-task, results titles. Owner decisions waiting: visa badges vs
+the «never state a visa outcome» rule (F2), flights source (F3), merge.
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.

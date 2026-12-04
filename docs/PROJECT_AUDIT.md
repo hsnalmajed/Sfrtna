@@ -102,10 +102,14 @@ Referrer-Policy; `X-Powered-By` exposed. Added in `next.config.ts`
 mounts. CSP deliberately not added (partner scripts from many hosts → needs a
 report-only round).
 
-**F8 — «نصيحة سريعة» sheet covers the primary action. OPEN.** Verified live:
-it appeared over «ابحث» while filling the hotel form and over the first hotel
-results. Proposal: show tips inline (dismissible strip) or only on first
-visit before any interaction; never over a CTA.
+**F8 — «نصيحة سريعة» sheet covers the primary action. FIXED (timing).**
+Verified live: it appeared over «ابحث» while filling the hotel form and over
+the first hotel results. Root cause: `FirstTips.tsx` fired on a 1.5 s timer
+regardless of activity. Now it waits until no field is focused and 4 s pass
+with no tap/key/input. Verified locally (replay event): 0/8 checks while
+typing, shown 5.6 s after the last keystroke. The card itself (owner's
+feature, 23 Oct) is unchanged; it can still appear over results when the
+visitor is idle — moving it inline is a design choice for the owner.
 
 ### P2 — quality / accessibility / maintainability
 
@@ -120,12 +124,17 @@ visit before any interaction; never over a CTA.
   buttons — no `role=combobox/listbox/option`, no `aria-activedescendant`;
   no «all airports» city option (Istanbul = IST + SAW listed separately,
   competitors offer «Istanbul (any)»).
-- **F12 `/api/auth/me` requested 3× per page load (Verified, network log
-  on results page)** — dedupe in `useAccount` (shared promise).
+- **F12 WITHDRAWN (false positive):** the 3 `/api/auth/me` calls came from 3
+  page loads; a clean load makes exactly 1 (Verified live on `/ar` and
+  `/ar/hotel-results`; `useAccount.ts` already shares one request).
 - **F13 `.dev.vars` not git-ignored (Verified, FIXED).**
-- **F14 `/ar/my-map` has no `<h1>` (Verified).**
-- **F15 Results/hotel-results pages keep the home `<title>` (Verified)** —
-  title should name the route/city (sharing, history, accessibility).
+- **F14 `/ar/my-map` had no `<h1>` for signed-out visitors (Verified, FIXED):**
+  `MapGate.tsx` heading promoted to `h1`; verified locally.
+- **F15 Results pages kept the home `<title>` (Verified, FIXED):** client
+  pages can't export metadata → `layout.tsx` per results folder +
+  `src/lib/resultsMetadata.ts`: «نتائج الطيران / الفنادق / …» + `noindex,
+  follow`. Verified locally (AR + EN). Route-specific titles would need the
+  pages to set `document.title` from their params (later).
 - **F16 Home marquee duplicates cards in an `aria-hidden` group that still
   contains buttons (Verified in snapshot; focusability Inferred)** — add
   `inert` or `tabIndex=-1` to the clone.
@@ -154,6 +163,14 @@ page (Verified) — trim RSC payload of home/attractions.
 | F13 | `.dev.vars*` ignored | `.gitignore` | — |
 | gates | `test:unit`, `typecheck`, `check` | `package.json` | `npm run test:unit` 30/30 |
 | lint | unused import | `scripts/world/build-world.mjs` | eslint 0 |
+| F8 | Tips card waits for a pause | `FirstTips.tsx` | Playwright: 0/8 while typing, shown after 5.6 s idle |
+| F14 | `h1` on «خريطتي» (signed out) | `visited/MapGate.tsx` | local DOM check |
+| F15 | Results titles + noindex | `[locale]/{results,hotel-results,discover-results,multicity-results}/layout.tsx`, `lib/resultsMetadata.ts`, dict `results.meta*` | local AR/EN titles |
+
+Final gates (this branch, after all fixes): `npm run check` ✅ (tsc 0,
+30/30 tests, 4 prebuild gates) · `npx eslint . --max-warnings=0` ✅ 0/0.
+Independent code review: not run (changes small, low-risk, each verified in
+the browser); run `/code-review` before merging if wanted.
 
 Not yet verified live (needs owner-approved deploy): F4, F5, F7 on sfrtna.com
 and in the iOS/Android shells.
@@ -208,9 +225,9 @@ Apple check (owner rule): all changes are layout/text/headers — **يوافق**
 
 ## 9. Roadmap (priority order; keep full scope)
 
-- **R1 (P0/P1, next session):** F8 tips sheet; F12 auth/me dedupe; F15
-  titles; F14 h1; F16 inert clone; F11 combobox ARIA + «all airports»;
-  live verification of this branch after deploy.
+- **R1 (P0/P1, next session):** F16 inert clone; F11 combobox ARIA + «all
+  airports»; F17 320 px route tabs; F18 Arabic hotel names; live
+  verification of this branch after deploy (F4, F5, F7, F8, F14, F15).
 - **R2 Supply & benchmark:** flights seller coverage vs Skyscanner/Wego for
   10 routes from RUH/JED/DMM (counts, cheapest, time-to-first-price) into
   TEST_PLAN; hotels counts vs agoda.com/booking.com for 5 cities.
