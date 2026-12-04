@@ -536,6 +536,15 @@ switch for «اقترح لي وجهة», ONE «التفضيلات» fold). **APP
 4 Dec 07:25 (5120ed5, release + search-pages gate green).** Old layout
 still in code behind ?form=1 — delete once the owner rates it. Agoda data
 workflow failed 4 Dec (017014f) — look.
+**4 Dec 14:30 — suggest + several countries (cd9d3bd, release green):**
+form row «عدد الدول» (− n +): ours = floor(nights/3) in 2..4, never above,
+fewer allowed, <4 nights refused; engine 4 stops (MAX_CITIES 18) and every
+hop ≤ 2,500 km (discoverPool lat/lng from CITY_COORDS). Also live 4 Dec:
+travellers/cabin SHEET (Wego), «اقترح لي فندق» switch (budget required,
+hsug=1), flight+hotel every route (hco = hotel check-out; multi-city hotel
+per city until next flight). NEXT for routes: hotel price per city in the
+route total (flight+hotel), nights weighted by city (min 2), live fare per
+shown route instead of the month's cheapest.
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
