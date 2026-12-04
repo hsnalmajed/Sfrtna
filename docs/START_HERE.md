@@ -560,6 +560,9 @@ continent, flight+hotel 3 stops: hotels 6,792 SAR fit).
 404 plan link, Agoda data workflow (failing since 29 Nov), security headers,
 tips card mid-task, results titles. Owner decisions waiting: visa badges vs
 the «never state a visa outcome» rule (F2), flights source (F3), merge.
+Phase 2 (5 Dec, same branch, §10): RUH skips the widget wait, cabin kept on
+every site link, Travelpayouts sub_id per section; supplier study =
+`docs/SUPPLIER_RESEARCH.md` (Wego API first; drafts unsent).
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.

@@ -219,8 +219,9 @@ Apple check (owner rule): all changes are layout/text/headers — **يوافق**
 1. **Decide F2:** keep visa badges (then amend the CLAUDE.md rule) or remove
    them (show only «تحقّق من المصادر الرسمية»).
 2. **Approve merge/deploy** of this branch; then run «Agoda data» by hand.
-3. **Decide F3 flights source** (recorded recommendation: Scrapingdog Lite
-   $40/month), and chase Wego API fees in the mail chat.
+3. **Decide F3 flights source.** Phase 2 changes the advice: send the Wego
+   API request and the KAYAK sandbox follow-up first (drafts in
+   SUPPLIER_RESEARCH.md); Scrapingdog Lite ($40/month) only as a stop-gap.
 4. Phone check after deploy: flight form dates/travellers/budget at your size.
 
 ## 9. Roadmap (priority order; keep full scope)
@@ -240,7 +241,93 @@ Apple check (owner rule): all changes are layout/text/headers — **يوافق**
 - **R6 Commercial (owner order, START_HERE):** FULL SUPPLY steps 2–4
   (partner products, flight sellers for all, one priced activities list).
 
-## 10. Resume
+## 10. Phase 2 — core product and commercial value (4–5 Dec 2026)
+
+All fixes below are **local, on this branch, not deployed**. "Live" = read
+on sfrtna.com (production, old code); "local" = `next dev` on this branch.
+
+### 10.1 Flights — why results are few, and latency
+
+| Check (RUH→IST 17–24 Dec) | Google Flights (browser) | Sfrtna live | Cause |
+|---|---|---|---|
+| Economy, 1 adult: itineraries | ~84, cheapest SAR 1,168 | 9 (3 + «عرض باقي (6)»), cheapest 1,168 | Scrapingdog's Google Flights endpoint returns best 3 + other 6; it documents no `show_hidden` (Verified, its docs) |
+| Business, 3 adults | 9, cheapest 14,375 | 9, cheapest 14,399 | same |
+| Time to first price | — | 30.4 s | 10 s wait for the partner widget (no RUH fares) + source time |
+
+Fixed (local): `widgetGaps.ts` — RUH searches ask the live sources at once
+(fallback request at 3.1 s locally vs ~10 s); SerpApi `show_hidden=true`
+(documented; cache v3); `Server-Timing: s1/s2/s3;dur=` on
+/api/flight-fallback to measure each source live after deploy.
+**Not fixable without the owner:** the 9-itinerary ceiling (paid source or a
+flights API — see 10.4). Prices were never padded or duplicated.
+
+### 10.2 Functional journeys (mobile 390 px unless noted)
+
+| Journey | Where | Result |
+|---|---|---|
+| Flight+hotel (combo) RUH→IST, 2 adults | local | Pass: form → /results `combo=1`, flight + «فندقك في إسطنبول» sections, links when no keys |
+| Multi-city RUH→IST→DXB | local | Pass: «من 2» auto-filled from leg 1, legs list, «الرحلة التالية» → leg=1 |
+| «رحلتي» | local | Pass: last search kept (5 steps, 0/5), AR + EN |
+| Account sign-in | live | Pass: email-code form; invalid email blocked in the browser, no request sent. Google button not seen in the test browser (Unverified) |
+| Pages: account, my-trip (AR/EN), attractions, itinerary, budget, currency, visa, maps | local | 200, no page errors, no sideways scroll |
+| Partner exits (19 kinds) | live | 302 with our ids; **defect: every Travelpayouts link sub_id=activities** → fixed (local): sub_id per section (flights, esim, transfer, car, luggage, activity…) + test |
+| **Cabin on site links** | local | **Defect: every booking-site link opened economy.** Fixed: Google Flights, Trip.com, KAYAK, Expedia and airline buttons keep the cabin; each word checked in a browser (Google business/first; Trip.com c/f/s; KAYAK business/premium; Expedia business/first/premium). Unchecked pairs keep the site default |
+| Hotel exits agoda/trip/expedia `?l=` | code | `goParam` builds from `URL.toString()` (ASCII) — no live tap (would spend a paid hotel search) |
+
+Not tested: Google sign-in, a signed-in save, hotel page room list (needs
+paid data), apps.
+
+### 10.3 Findings added in Phase 2
+
+- **P1 Popunder:** a Booking.com tab (affiliate_id 1607597, not ours) opened
+  by itself once during a JED results test; not in our code, not reproduced
+  (0 `window.open`). Likely the partner widget's hotel popunder. Conflicts
+  with «no ads». Owner: check the White Label settings for pop-ups.
+- **P1 Licence:** `src/lib/rates.ts` uses open.er-api.com, whose free terms
+  require a visible link to exchangerate-api.com; none in `src/` (Verified by
+  grep). Options: switch to Frankfurter (free, commercial, no attribution —
+  research, not yet tried) or add the link. Owner decision (sources are not
+  named to visitors).
+- **P2 Copy:** results header says «المطابقة لميزانيتك» when no budget was set.
+- **P2 Home (mobile):** the search form is below the fold — default tab is
+  «الوجهات», and «احجز» shows recent searches first. Wego, Skyscanner and
+  Almosafer open on the form. Recommendation only (owner decisions of
+  13 Oct–21 Nov shape this page).
+- **Visa (F2) recommendation:** keep the feature, change the wording from an
+  outcome («✅ بدون تأشيرة») to a dated, sourced line, e.g. «لا تأشيرة مسبقة
+  حسب IATA — آخر مراجعة 4 ديسمبر · تأكّد من المصدر الرسمي», linking IATA /
+  MOFA. Owner decides; the CLAUDE.md rule is not overridden here.
+- **Agoda data (F6) evidence:** `build-words.ts` reads `<out>/c` and
+  `<out>/g` (lines 20, 55); `build-bundle.py` writes only `tiles/`, `city/`,
+  `hotel/` → ENOENT. Running it needs `tsx` (not installed locally; not
+  downloaded). A real run needs merge + manual dispatch.
+- **CSP inventory** (requests seen on home, services live; results, hotels
+  local): scripts `www.googletagmanager.com`, `tpwgt.com`,
+  `scripts.stay22.com`, blob:; connect `*.google-analytics.com`,
+  `*.apistp.com`, `avsplow.com`, `www.stay22.com`; img `images.pexels.com`,
+  `*.tripadvisor.com`, `flagcdn.com`, `img.avs.io` (+ our image hosts); fonts
+  `fonts.googleapis.com`, `fonts.gstatic.com`. Draft (report-only first):
+  `default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://tpwgt.com https://scripts.stay22.com blob:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.apistp.com https://avsplow.com https://*.stay22.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; frame-ancestors 'self'; base-uri 'self'; object-src 'none'`.
+  Not added: needs a report endpoint and a crawl of every page type first.
+
+### 10.4 Suppliers (full table + 3 unsent drafts: `docs/SUPPLIER_RESEARCH.md`)
+
+Ranked: (1) **Wego Affiliate API**: live multi-seller flights, no traffic
+minimum, 500 searches/h; terms on request. (2) **KAYAK** Flights Search API:
+free sandbox on the form (already applied). (3) **Almosafer** direct (network
+listings closed). (4) **Expedia Group affiliate**: free, up to 4%, adds
+Hotels.com + Vrbo. (5) Airline programmes: Emirates 1.25–2.5% base fare,
+Etihad 1.2% (Partnerize), Qatar, Oman Air (Awin), flynas/Jazeera (Admitad).
+(6) Trip.com feed. (7) RateHawk affiliate API. (8) Headout + Civitatis for
+activities.
+Excluded by their own terms: Duffel (no metasearch, cl. 2.5(d)), Kiwi
+Tequila (invite only), Skyscanner (>100k/month), Aviasales live (≥50k MAU),
+Amadeus self-service (closed), GDS/consolidators (booking model).
+Unchecked risk: Scrapingdog scrapes Google/Skyscanner pages; their terms were
+not reviewed. Ask Wego/KAYAK before buying the paid plan.
+Insurance: unchanged (no comparison; Schengen document link only).
+
+## 11. Resume
 
 `git switch claude/professional-audit` → `npm run check` → continue at §9 R1.
 Live audit scripts used: Playwright snippets (crawl, link check, journeys) —
