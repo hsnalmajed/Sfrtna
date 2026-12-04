@@ -343,6 +343,17 @@ Insurance: unchanged (no comparison; Schengen document link only).
 
 ## 11. Next steps (exact order)
 
+**Fixed 5 Dec (local):** (a) release #680 (dispatch on this branch, input
+`production` default true, no branch condition) deployed an unmerged branch →
+default false + production steps only on `refs/heads/main`. (b) e2e: no
+priced flight / no answer / first answer > 90 s now FAIL (were notes); the
+discover waiver removed — the gate stays shut while staging lacks provider
+keys (owner: check sfrtna-staging Runtime secrets SCRAPINGDOG_KEY,
+SERPAPI_KEY, DataForSEO, Agoda). (c) flight-fallback: Skyscanner + Google in
+parallel, merged (`flightMerge.ts`, sellers kept); SerpApi last. Open: visual
+regression (budget label alignment), Cloudflare Workers Builds settings
+(owner: confirm branch builds never deploy production).
+
 **Priority 0 (owner, 5 Dec — permanent, CLAUDE.md «Core product
 requirement»): a real price comparison, not a directory.** Known gaps against
 it, for the next session (Opus), in this order:

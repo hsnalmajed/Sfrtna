@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { googleFlights } from "@/lib/providers/serpapi";
+import { mergeFlights } from "@/lib/flightMerge";
 import { sdConfigured, sdFlights, sdLastError, sdSkyscannerProbe, skyFlights, skyLastWhy } from "@/lib/providers/scrapingdog";
 
 export const dynamic = "force-dynamic";
@@ -82,16 +83,27 @@ export async function GET(request: Request) {
       timing.push(`${name};dur=${Date.now() - t0}`);
     }
   };
-  const sky = q.get("sky") === "1" ? await timed("s1", () => skyFlights(ask)) : null;
-  const first = sky && sky.flights.length > 0 ? sky : await timed("s2", () => sdFlights(ask));
-  const result = first && first.flights.length > 0 ? first : await timed("s3", () => googleFlights(ask));
+  // Every authorised source asked for this visitor answers together, in
+  // parallel, and the answers are merged (audit 5 Dec 2026: the first source
+  // with any flight used to end the search, so cheaper fares and other
+  // sellers from the next source were never seen). Same itinerary once, at
+  // its lowest price, every seller kept (lib/flightMerge.ts). SerpApi stays
+  // last, only when both are empty: its small free allowance also serves the
+  // destination explorer.
+  const [sky, sd] = await Promise.all([
+    q.get("sky") === "1" ? timed("s1", () => skyFlights(ask)) : Promise.resolve(null),
+    timed("s2", () => sdFlights(ask)),
+  ]);
+  const answers = [sky, sd].filter((a): a is NonNullable<typeof a> => Boolean(a && a.flights.length > 0));
+  const first = answers.length === 0 ? null : answers.length === 1 ? answers[0] : { ...answers[0], flights: mergeFlights(...answers.map((a) => a.flights)) };
+  const result = first ?? (await timed("s3", () => googleFlights(ask)));
   // Which source answered: for our own site check only, never for visitors.
   // (Only the source check that spends on purpose: page checks keep the 204.)
   const own =
     Boolean(process.env.SMOKE_TOKEN) &&
     request.headers.get("x-sfrtna-smoke") === process.env.SMOKE_TOKEN &&
     request.headers.get("x-sfrtna-spend") === "1";
-  const check = own ? { via: result === sky ? "sky" : result === first ? "sd" : result ? "serp" : "none", sdOn: sdConfigured(), sdError: `${sdLastError()} | sky: ${skyLastWhy() || "ok"}` } : undefined;
+  const check = own ? { via: first ? [answers.includes(sky as never) && "sky", answers.includes(sd as never) && "sd"].filter(Boolean).join("+") : result ? "serp" : "none", sdOn: sdConfigured(), sdError: `${sdLastError()} | sky: ${skyLastWhy() || "ok"}` } : undefined;
   const st = timing.join(", ");
   if (!result || result.flights.length === 0) {
     return own ? NextResponse.json({ check }, { status: 200, headers: { "Server-Timing": st } }) : new NextResponse(null, { status: 204, headers: { "Server-Timing": st } });
