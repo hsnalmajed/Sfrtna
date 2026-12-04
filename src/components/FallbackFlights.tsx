@@ -15,6 +15,8 @@ export interface FallbackRoute {
   /** The children's ages, for sites that ask for them (KAYAK, Expedia). */
   childrenAges?: number[];
   infants: number;
+  /** economy | comfort | business | first (the form's choice). */
+  cabin?: string;
 }
 
 export interface FallbackLeg {
@@ -76,7 +78,7 @@ export function useFallbackFares(
 ): FallbackAnswer | null | "none" {
   const [answer, setAnswer] = useState<FallbackAnswer | null | "none">(null);
   const key = route
-    ? [route.origin, route.destination, route.departDate, route.returnDate, route.adults, route.children, route.infants].join("|")
+    ? [route.origin, route.destination, route.departDate, route.returnDate, route.adults, route.children, route.infants, route.cabin ?? ""].join("|")
     : "";
   useEffect(() => {
     if (!enabled || !route) return;
@@ -93,6 +95,7 @@ export function useFallbackFares(
       locale,
       directOnly: String(directOnly),
     });
+    if (route.cabin && route.cabin !== "economy") qs.set("cabin", route.cabin);
     if (sky) qs.set("sky", "1");
     if (merge) qs.set("merge", "1");
     if (route.childrenAges?.length) qs.set("ages", route.childrenAges.join(","));

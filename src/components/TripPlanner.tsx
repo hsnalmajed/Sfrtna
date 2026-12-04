@@ -787,7 +787,7 @@ export default function TripPlanner({
                 />
               </div>
             </Card>
-            {(errors.hotel || errors.hotelBudget || errors.hotelOut) && <p role="alert" className={errorClass}>{errors.hotel || errors.hotelBudget || errors.hotelOut}</p>}
+            {(errors.hotel || errors.hotelBudget) && <p role="alert" className={errorClass}>{errors.hotel || errors.hotelBudget}</p>}
           </div>
         )}
 

@@ -384,6 +384,7 @@ function ResultsContent() {
                 children: search.childrenAges?.length ?? 0,
                 childrenAges: search.childrenAges ?? [],
                 infants: search.infants ?? 0,
+                cabin: search.cabin ?? "economy",
               }
             : undefined;
 

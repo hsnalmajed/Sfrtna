@@ -673,6 +673,8 @@ export async function googleFlights(q: {
   currency: string;
   locale: "ar" | "en";
   directOnly: boolean;
+  /** economy | comfort | business | first. */
+  cabin?: "economy" | "comfort" | "business" | "first";
   /**
    * "explore" for asks that are not the traveller's only source of fares
    * (budget advisor): they leave the flight reserve untouched.
@@ -680,7 +682,7 @@ export async function googleFlights(q: {
   pace?: "flight" | "explore";
 }): Promise<FallbackFlights | null> {
   const round = Boolean(q.returnDate);
-  const cacheKey = `serp-flights2:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${q.children}:${q.infants}:${q.currency}:${q.locale}:${q.directOnly ? 1 : 0}`;
+  const cacheKey = `serp-flights2:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${q.children}:${q.infants}:${q.currency}:${q.locale}:${q.directOnly ? 1 : 0}${q.cabin && q.cabin !== "economy" ? `:${q.cabin}` : ""}`;
   return cachedJson<FallbackFlights>(cacheKey, 20 * 60, async () => {
     const params: Record<string, string> = {
       engine: "google_flights",
@@ -697,6 +699,7 @@ export async function googleFlights(q: {
     if (q.children) params.children = String(q.children);
     if (q.infants) params.infants_on_lap = String(q.infants);
     if (q.directOnly) params.stops = "1";
+    if (q.cabin && q.cabin !== "economy") params.travel_class = { comfort: "2", business: "3", first: "4" }[q.cabin];
     const body = await search(params, q.pace ?? "flight");
     if (!body) return null;
     const best = (body.best_flights as GfOption[] | undefined) ?? [];

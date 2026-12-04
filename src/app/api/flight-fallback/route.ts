@@ -34,6 +34,9 @@ export async function GET(request: Request) {
     currency,
     locale: (q.get("locale") === "en" ? "en" : "ar") as "ar" | "en",
     directOnly: q.get("directOnly") === "true",
+    // The cabin chosen in the form (was always economy here: a Business
+    // search from Riyadh showed Economy fares).
+    cabin: (["comfort", "business", "first"].includes(q.get("cabin") || "") ? q.get("cabin") : "economy") as "economy" | "comfort" | "business" | "first",
     childrenAges: (q.get("ages") || "")
       .split(",")
       .filter((x) => x.trim() !== "")

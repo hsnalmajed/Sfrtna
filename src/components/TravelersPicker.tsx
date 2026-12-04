@@ -133,6 +133,11 @@ export default function TravelersPicker({
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
+      // The sheet is drawn at the end of the page (a portal), outside this
+      // box: a tap inside it is not «outside» (owner 4 Dec: every + / −
+      // and cabin tap closed the sheet).
+      const t = e.target as Element | null;
+      if (t?.closest?.("[data-party-sheet]")) return;
       if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
@@ -369,7 +374,7 @@ function PartySheet({
   );
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
+    <div data-party-sheet className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label={t.done} onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-[2px]" />
       <div className="relative max-h-[88vh] w-full overflow-y-auto rounded-t-3xl bg-navy-950 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 text-white shadow-2xl ring-1 ring-white/10 sm:max-w-md sm:rounded-3xl sm:pt-4">
         <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/25 sm:hidden" />

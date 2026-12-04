@@ -82,6 +82,12 @@ export function googleFlightsUrl(q: { origin: string; destination: string; depar
   return u.toString();
 }
 
+type Cabin4 = "economy" | "comfort" | "business" | "first";
+/** Google Flights' travel_class: 1 economy, 2 premium economy, 3 business, 4 first. */
+const GOOGLE_CLASS: Record<Cabin4, string> = { economy: "1", comfort: "2", business: "3", first: "4" };
+/** Skyscanner's cabinclass. */
+const SKY_CLASS: Record<Cabin4, string> = { economy: "economy", comfort: "premiumeconomy", business: "business", first: "first" };
+
 export async function sdFlights(q: {
   origin: string;
   destination: string;
@@ -93,10 +99,11 @@ export async function sdFlights(q: {
   currency: string;
   locale: "ar" | "en";
   directOnly: boolean;
+  cabin?: Cabin4;
 }): Promise<FallbackFlights | null> {
   if (!key()) return null;
   const round = Boolean(q.returnDate);
-  const cacheKey = `sd-flights1:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${q.children}:${q.infants}:${q.currency}:${q.locale}:${q.directOnly ? 1 : 0}`;
+  const cacheKey = `sd-flights1:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${q.children}:${q.infants}:${q.currency}:${q.locale}:${q.directOnly ? 1 : 0}${q.cabin && q.cabin !== "economy" ? `:${q.cabin}` : ""}`;
   return cachedJson<FallbackFlights>(cacheKey, 20 * 60, async () => {
     // Our own checks read the cache only.
     if (await isOwnCheck()) return null;
@@ -113,6 +120,7 @@ export async function sdFlights(q: {
     if (q.children) base.children = String(q.children);
     if (q.infants) base.infants_on_lap = String(q.infants);
     if (q.directOnly) base.stops = "1";
+    if (q.cabin && q.cabin !== "economy") base.travel_class = GOOGLE_CLASS[q.cabin];
     // The docs list market/language examples only (us/uk/fr, en/es/fr/de):
     // the Saudi market in Arabic is asked first, then plainer forms. The one
     // that answered is kept for the next searches (and shown to the check).
@@ -441,6 +449,7 @@ export async function skyFlights(q: {
   currency: string;
   locale: string;
   directOnly?: boolean;
+  cabin?: Cabin4;
 }, merge = false): Promise<FallbackFlights | null> {
   if (!key()) return null;
   const round = Boolean(q.returnDate);
@@ -450,7 +459,7 @@ export async function skyFlights(q: {
   const given = (q.childrenAges ?? []).slice(0, q.children);
   if (q.infants > 0 || given.some((x) => x < 2)) return null;
   const ages = [...given, ...Array(Math.max(0, q.children - given.length)).fill(8)];
-  const cacheKey = `sky-flights1:${q.locale}:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${ages.join(".")}:${q.currency}:${q.directOnly ? 1 : 0}`;
+  const cacheKey = `sky-flights1:${q.locale}:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${ages.join(".")}:${q.currency}:${q.directOnly ? 1 : 0}${q.cabin && q.cabin !== "economy" ? `:${q.cabin}` : ""}`;
   return cachedJson<FallbackFlights>(cacheKey, 20 * 60, async () => {
     if (await isOwnCheck()) return null;
     if (!(await skyBudgetLeft(merge))) {
@@ -466,7 +475,7 @@ export async function skyFlights(q: {
       date1: q.departDate,
       adults: String(q.adults),
       children: String(ages.length),
-      cabinclass: "economy",
+      cabinclass: SKY_CLASS[q.cabin ?? "economy"],
       region: "SA",
       currency: q.currency,
     };
