@@ -354,6 +354,25 @@ parallel, merged (`flightMerge.ts`, sellers kept); SerpApi last. Open: visual
 regression (budget label alignment), Cloudflare Workers Builds settings
 (owner: confirm branch builds never deploy production).
 
+**Working method (owner, 5 Dec, firm):** every session starts with the
+automated gates below; a defect class found once gets a gate, never a
+one-off fix. Order of the next sessions:
+1. **Gate «no unpriced exit»** in e2e: on results, hotel, services, city
+   and activities pages, every `/api/go/*` or partner link must sit in a
+   card with a live price; else FAIL. Remaining offenders (5 Dec grep):
+   `TripServices.tsx` (services, 18 buttons), `CityPlacesExplorer.tsx`,
+   `HotelPrices.tsx` (check its «other sites» row), `Stay22HotelMap.tsx`.
+   Remove each unpriced exit; a product with no priced source is hidden,
+   not linked.
+2. **Gate «layout»** (mobile 360/390 + desktop, AR/EN): no sideways scroll,
+   no overlapping boxes, labels of one form row on one baseline, no layout
+   shift after load (CLS), every button/field reachable; screenshots kept
+   per release for comparison.
+3. **Supply** (needs owner approvals — the real ceiling on options): Wego
+   API, KAYAK sandbox, Booking Demand API, Expedia affiliate, Klook/GYG
+   APIs; each new source joins the parallel merge (`flightMerge.ts`) /
+   hotel list with counts vs the partner site in TEST_PLAN.
+
 **Priority 0 (owner, 5 Dec — permanent, CLAUDE.md «Core product
 requirement»): a real price comparison, not a directory.** Known gaps against
 it, for the next session (Opus), in this order:
