@@ -33,6 +33,8 @@ import { BudgetInput, ChoiceChips, EdgeTabs, FieldLabel, PreferencesPanel, Toggl
 import { MAX_ROOMS, cleanRooms } from "@/lib/rooms";
 import { trackSearchUrl } from "@/lib/analytics";
 import { useProfileOnce } from "@/lib/useMember";
+import { useFormV2 } from "@/lib/formV2";
+import { Caption, Chips, GoButton, Lead, MoreFold, RouteSwitch } from "@/components/SearchV2";
 import type { Profile } from "@/lib/memberItems";
 
 /**
@@ -80,6 +82,7 @@ export default function HotelPlanner({
   // for the life of the form.
   const sp = preset !== undefined ? new URLSearchParams(preset) : urlParams;
   const dark = tone === "dark";
+  const v2 = useFormV2();
 
   // Arriving with a city and no hotel (from a city's "Book your trip") means
   // hotels in that city: the discover search, with the city filled in.
@@ -151,10 +154,8 @@ export default function HotelPlanner({
     }
     if (!checkIn) next.departDate = dict.hotelForm.errorCheckIn;
     if (!checkOut) next.returnDate = dict.hotelForm.errorCheckOut;
-    if (mode === "discover") {
-      if (!budget) next.budget = dict.form.errorBudget;
-      else if (Number(budget) <= 0) next.budget = dict.form.errorBudgetPositive;
-    }
+    // A city's hotels: the traveller chose the destination, so the budget
+    // only narrows (owner, 3–4 Dec: required only for «اقترح لي وجهة»).
     return next;
   }
 
@@ -212,6 +213,224 @@ export default function HotelPlanner({
   const errorClass = `mt-1.5 text-xs font-semibold ${dark ? "text-rose-300" : "text-red-600"}`;
   const muted = `text-xs ${dark ? "text-white/55" : "text-navy-500"}`;
 
+  const hotelNameField = (
+    <HotelNameInput
+      id="hotel-name"
+      className={inputClass}
+      value={hotelLabel || hotel}
+      placeholder={dict.hotelForm.hotelNamePlaceholder}
+      invalid={Boolean(errors.hotel)}
+      loadingText={dict.hotelForm.searchingHotels}
+      arabic={locale === "ar"}
+      onCityGuess={setCityGuess}
+      cityOption={{ title: dict.hotelForm.cityOptionTitle, subtitle: dict.hotelForm.cityOptionSub }}
+      onPickCity={(g) => {
+        const entry = findHotelCity(g.nameEn);
+        if (entry) {
+          setCity(locale === "ar" ? entry.nameAr : entry.nameEn);
+          setCityEntry(entry);
+        }
+        setMode("discover");
+        setErrors({});
+      }}
+      emptyText={
+        <span>
+          {dict.hotelForm.noHotelMatch}{" "}
+          <button
+            type="button"
+            className="font-bold text-sea-700 underline underline-offset-2"
+            onClick={() => {
+              const entry = cityGuess ? findHotelCity(cityGuess.nameEn) : undefined;
+              if (entry) {
+                setCity(locale === "ar" ? entry.nameAr : entry.nameEn);
+                setCityEntry(entry);
+              }
+              setMode("discover");
+              setErrors({});
+            }}
+          >
+            {cityGuess
+              ? dict.hotelForm.searchCityHotels.replace(
+                  "{city}",
+                  locale === "ar" ? cityGuess.nameAr : cityGuess.nameEn
+                )
+              : dict.hotelForm.searchByCity}
+          </button>
+        </span>
+      }
+      onType={(text) => {
+        setHotel(text);
+        setHotelLabel("");
+        setAreaLabel("");
+        setHotelArea("");
+        setHotelPicked(false);
+        setErrors((prev) => ({ ...prev, hotel: "" }));
+      }}
+      onPick={(h) => {
+        setHotel(h.name);
+        setHotelLabel(locale === "ar" && h.nameAr ? h.nameAr : "");
+        setAreaLabel(locale === "ar" && h.areaAr ? h.areaAr : "");
+        setHotelArea(h.area);
+        setHotelPicked(true);
+        setErrors((prev) => ({ ...prev, hotel: "" }));
+      }}
+    />
+  );
+  const cityField = (
+    <HotelCityInput
+      id="hotel-city"
+      locale={locale}
+      className={inputClass}
+      value={city}
+      placeholder={dict.hotelForm.cityPlaceholder}
+      invalid={Boolean(errors.city)}
+      emptyText={dict.hotelForm.noCityMatch}
+      onType={(text) => {
+        setCity(text);
+        setCityEntry(undefined);
+        setAgodaCity(undefined);
+        setErrors((prev) => ({ ...prev, city: "" }));
+      }}
+      onPick={(c) => {
+        setCity(locale === "ar" ? c.nameAr : c.nameEn);
+        setCityEntry(c);
+        setAgodaCity(undefined);
+        setErrors((prev) => ({ ...prev, city: "" }));
+      }}
+      onPickAgoda={(c) => {
+        setCity(locale === "ar" && c.nameAr ? c.nameAr : c.name);
+        setCityEntry(undefined);
+        setAgodaCity(c);
+        setErrors((prev) => ({ ...prev, city: "" }));
+      }}
+    />
+  );
+
+  if (v2) {
+    const f = dict.form;
+    const moreCount = (prefs.nearTo ? 1 : 0) + (prefs.place ? 1 : 0) + (prefs.freeCancel ? 1 : 0);
+    return (
+      <form noValidate onSubmit={handleSubmit} className={st.surface}>
+        <div className="mb-3 flex justify-center">
+          <RouteSwitch<HotelMode>
+            dark={dark}
+            label={dict.productSelect.hotelsTitle}
+            value={mode}
+            onChange={(m) => {
+              setMode(m);
+              setErrors({});
+            }}
+            options={[
+              { value: "discover", label: f.v2HotelModeCity, icon: "pin" },
+              { value: "known", label: f.v2HotelModeHotel, icon: "hotel" },
+            ]}
+          />
+        </div>
+        <div className="space-y-2.5">
+          {mode === "known" ? (
+            <div data-field="hotel" className="min-w-0">
+              <Lead icon="hotel" dark={dark}>{hotelNameField}</Lead>
+              {errors.hotel && <p role="alert" className={errorClass}>{errors.hotel}</p>}
+            </div>
+          ) : (
+            <div data-field="city" className="min-w-0">
+              <Lead icon="pin" dark={dark}>{cityField}</Lead>
+              {errors.city && <p role="alert" className={errorClass}>{errors.city}</p>}
+            </div>
+          )}
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div data-field="departDate" className="min-w-0 sm:col-span-2 lg:col-span-1">
+              <DateRangeInput
+                purpose="hotel"
+                locale={locale}
+                departDate={checkIn}
+                returnDate={checkOut}
+                withReturn
+                required
+                tone={tone}
+                error={errors.departDate || errors.returnDate}
+                onChange={({ departDate: d, returnDate: r }) => {
+                  setCheckIn(d);
+                  setCheckOut(r);
+                  setErrors((prev) => ({ ...prev, departDate: "", returnDate: "" }));
+                }}
+              />
+            </div>
+            <div className="min-w-0">
+              <Lead icon="users" dark={dark}>
+                <TravelersPicker
+                  locale={locale}
+                  value={travelers}
+                  onChange={setTravelers}
+                  tone={tone}
+                  rooms={{ value: rooms, max: Math.min(MAX_ROOMS, Math.max(1, travelers.adults)), onChange: setRooms }}
+                />
+              </Lead>
+            </div>
+            <div className="min-w-0">
+              <BudgetInput
+                id="hotel-budget"
+                bare
+                locale={locale}
+                dark={dark}
+                label={dict.hotelForm.budgetOptional}
+                placeholder={`${f.v2BudgetHotel} (${f.v2Optional})`}
+                currencyLabel={f.currency}
+                value={budget}
+                onChange={(v) => {
+                  setBudget(v);
+                  setErrors((prev) => ({ ...prev, budget: "" }));
+                }}
+                currency={currency}
+                onCurrencyChange={setCurrency}
+                error={errors.budget}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Before the search only what changes WHICH hotels are asked for:
+            near a place (the Haram), the kind of stay, free cancellation.
+            Stars, guest rating, distance, breakfast and facilities are the
+            results page's filters. */}
+        {mode === "discover" && (
+          <MoreFold dark={dark} title={f.v2More} count={moreCount}>
+            <NearToPicker
+              dark={dark}
+              citySlug={cityEntry?.slug}
+              arabic={locale === "ar"}
+              value={prefs.nearTo}
+              onChange={(v) => setPref("nearTo", v)}
+              t={{ label: hp.nearToLabel, centre: hp.nearToCentre }}
+            />
+            <div>
+              <Caption dark={dark} icon="bed">{hp.placeLabel}</Caption>
+              <Chips<PlaceKind> dark={dark} options={PLACE_KINDS.map((k) => ({ value: k, label: hp.place[k] }))} isOn={(v) => v === prefs.place} onPick={(v) => setPref("place", v)} />
+              {!roomPossible && (
+                <p className={`mt-2 ${muted}`}>
+                  {hp.bigParty.replace("{count}", String(guests))}{" "}
+                  <span className="opacity-70">({dict.stayType.roomFitsHint.replace("{max}", String(MAX_GUESTS_PER_ROOM))})</span>
+                </p>
+              )}
+            </div>
+            <Chips<"fc">
+              dark={dark}
+              options={[{ value: "fc", label: `🛡 ${hp.freeCancel}` }]}
+              isOn={() => prefs.freeCancel}
+              onPick={() => setPref("freeCancel", !prefs.freeCancel)}
+            />
+          </MoreFold>
+        )}
+
+        <GoButton dark={dark}>{mode === "known" ? dict.hotelForm.submitKnown : dict.hotelForm.submitDiscover}</GoButton>
+        <p className={`mt-3 text-balance text-center ${muted}`}>
+          <Icon name="shield" className={`me-1.5 inline-block h-3.5 w-3.5 -translate-y-px align-middle ${dark ? "text-sun-400" : "text-sun-600"}`} />
+          {f.trustLine}
+        </p>
+      </form>
+    );
+  }
+
   return (
     <form noValidate onSubmit={handleSubmit} className={st.surface}>
       <EdgeTabs<HotelMode>
@@ -234,67 +453,7 @@ export default function HotelPlanner({
             <FieldLabel dark={dark} icon="hotel" htmlFor="hotel-name">
               {dict.hotelForm.hotelName}
             </FieldLabel>
-            <HotelNameInput
-              id="hotel-name"
-              className={inputClass}
-              value={hotelLabel || hotel}
-              placeholder={dict.hotelForm.hotelNamePlaceholder}
-              invalid={Boolean(errors.hotel)}
-              loadingText={dict.hotelForm.searchingHotels}
-              arabic={locale === "ar"}
-              onCityGuess={setCityGuess}
-              cityOption={{ title: dict.hotelForm.cityOptionTitle, subtitle: dict.hotelForm.cityOptionSub }}
-              onPickCity={(g) => {
-                const entry = findHotelCity(g.nameEn);
-                if (entry) {
-                  setCity(locale === "ar" ? entry.nameAr : entry.nameEn);
-                  setCityEntry(entry);
-                }
-                setMode("discover");
-                setErrors({});
-              }}
-              emptyText={
-                <span>
-                  {dict.hotelForm.noHotelMatch}{" "}
-                  <button
-                    type="button"
-                    className="font-bold text-sea-700 underline underline-offset-2"
-                    onClick={() => {
-                      const entry = cityGuess ? findHotelCity(cityGuess.nameEn) : undefined;
-                      if (entry) {
-                        setCity(locale === "ar" ? entry.nameAr : entry.nameEn);
-                        setCityEntry(entry);
-                      }
-                      setMode("discover");
-                      setErrors({});
-                    }}
-                  >
-                    {cityGuess
-                      ? dict.hotelForm.searchCityHotels.replace(
-                          "{city}",
-                          locale === "ar" ? cityGuess.nameAr : cityGuess.nameEn
-                        )
-                      : dict.hotelForm.searchByCity}
-                  </button>
-                </span>
-              }
-              onType={(text) => {
-                setHotel(text);
-                setHotelLabel("");
-                setAreaLabel("");
-                setHotelArea("");
-                setHotelPicked(false);
-                setErrors((prev) => ({ ...prev, hotel: "" }));
-              }}
-              onPick={(h) => {
-                setHotel(h.name);
-                setHotelLabel(locale === "ar" && h.nameAr ? h.nameAr : "");
-                setAreaLabel(locale === "ar" && h.areaAr ? h.areaAr : "");
-                setHotelArea(h.area);
-                setHotelPicked(true);
-                setErrors((prev) => ({ ...prev, hotel: "" }));
-              }}
-            />
+            {hotelNameField}
             {errors.hotel && (
               <p role="alert" className={errorClass}>
                 {errors.hotel}
@@ -306,33 +465,7 @@ export default function HotelPlanner({
             <FieldLabel dark={dark} icon="pin" htmlFor="hotel-city">
               {dict.hotelForm.city}
             </FieldLabel>
-            <HotelCityInput
-              id="hotel-city"
-              locale={locale}
-              className={inputClass}
-              value={city}
-              placeholder={dict.hotelForm.cityPlaceholder}
-              invalid={Boolean(errors.city)}
-              emptyText={dict.hotelForm.noCityMatch}
-              onType={(text) => {
-                setCity(text);
-                setCityEntry(undefined);
-                setAgodaCity(undefined);
-                setErrors((prev) => ({ ...prev, city: "" }));
-              }}
-              onPick={(c) => {
-                setCity(locale === "ar" ? c.nameAr : c.nameEn);
-                setCityEntry(c);
-                setAgodaCity(undefined);
-                setErrors((prev) => ({ ...prev, city: "" }));
-              }}
-              onPickAgoda={(c) => {
-                setCity(locale === "ar" && c.nameAr ? c.nameAr : c.name);
-                setCityEntry(undefined);
-                setAgodaCity(c);
-                setErrors((prev) => ({ ...prev, city: "" }));
-              }}
-            />
+            {cityField}
             {errors.city && (
               <p role="alert" className={errorClass}>
                 {errors.city}
@@ -381,8 +514,8 @@ export default function HotelPlanner({
             id="hotel-budget"
             locale={locale}
             dark={dark}
-            label={mode === "known" ? dict.hotelForm.budgetOptional : dict.hotelForm.budget}
-            hint={mode === "known" ? dict.form.budgetOptionalHint : undefined}
+            label={dict.hotelForm.budgetOptional}
+            hint={dict.form.budgetOptionalHint}
             placeholder={dict.hotelForm.budgetPlaceholder}
             currencyLabel={dict.form.currency}
             value={budget}

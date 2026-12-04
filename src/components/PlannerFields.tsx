@@ -132,7 +132,10 @@ export function BudgetInput({
   onCurrencyChange,
   error,
   hint,
+  bare = false,
 }: {
+  /** No caption above: the box's own hint names it (the short forms). */
+  bare?: boolean;
   /** Under an optional budget: why it is worth filling in. */
   hint?: string;
   id: string;
@@ -149,9 +152,11 @@ export function BudgetInput({
 }) {
   return (
     <div data-field="budget">
-      <FieldLabel dark={dark} icon="wallet" htmlFor={id}>
-        {label}
-      </FieldLabel>
+      {!bare && (
+        <FieldLabel dark={dark} icon="wallet" htmlFor={id}>
+          {label}
+        </FieldLabel>
+      )}
       <div
         className={`flex items-stretch overflow-hidden rounded-xl border transition focus-within:ring-2 ${
           dark

@@ -104,7 +104,10 @@ export default function TravelersPicker({
   onChange,
   tone = "light",
   rooms,
+  cabin,
 }: {
+  /** Flights: the cabin lives with the party, as on Wego («1 adult · Economy»). */
+  cabin?: { value: string; label: string; options: { value: string; label: string }[]; onChange: (v: string) => void };
   /**
    * Hotels: the rooms count lives with the party, as on Booking ("2 adults ·
    * 1 room"), at most one room per adult.
@@ -147,6 +150,7 @@ export default function TravelersPicker({
           {summarize(value, dict)}
           {rooms &&
             ` · ${countLabel(rooms.value, { one: dict.travelers.roomOne, two: dict.travelers.roomTwo, few: dict.travelers.roomFew, many: dict.travelers.roomMany })}`}
+          {cabin && ` · ${cabin.options.find((o) => o.value === cabin.value)?.label ?? ""}`}
         </span>
         <Icon
           name="chevron"
@@ -225,6 +229,26 @@ export default function TravelersPicker({
               max={rooms.max}
               onChange={rooms.onChange}
             />
+          )}
+          {cabin && (
+            <div className="py-3">
+              <p className="mb-2 text-sm font-semibold text-gray-800">{cabin.label}</p>
+              <div className="grid grid-cols-2 gap-1.5">
+                {cabin.options.map((o) => (
+                  <button
+                    key={o.value}
+                    type="button"
+                    aria-pressed={o.value === cabin.value}
+                    onClick={() => cabin.onChange(o.value)}
+                    className={`rounded-lg px-2 py-2 text-xs font-bold ring-1 transition ${
+                      o.value === cabin.value ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-700 ring-gray-200 hover:ring-navy-300"
+                    }`}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
           <button
             type="button"
