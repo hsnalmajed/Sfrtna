@@ -327,8 +327,36 @@ Unchecked risk: Scrapingdog scrapes Google/Skyscanner pages; their terms were
 not reviewed. Ask Wego/KAYAK before buying the paid plan.
 Insurance: unchanged (no comparison; Schengen document link only).
 
-## 11. Resume
+### 10.5 Fixed 5 Dec (local, not deployed)
 
-`git switch claude/professional-audit` → `npm run check` → continue at §9 R1.
+- **Popunder → fixed.** Source verified: Stay22's `letmeallez.js` (the
+  LinkSwap script on results pages) carries «Nova», which opens a partner
+  page in a new tab / 1×1 window («undertab», «overpop», «underpop»). Its
+  code skips all three when listed in `params.nova.disabledMediums`;
+  `Stay22LinkSwap.tsx` now sets them. Local: script loaded, setting kept
+  after its defaults merge, 0 new pages after taps. The partner widget
+  (tpwgt main.js) has no `window.open`/popunder code.
+- **Currency licence → fixed.** open.er-api.com removed; rates from the
+  fawazahmed0 currency API (CC0, LICENSE read 5 Dec), jsDelivr then its
+  official pages.dev mirror; a table without SAR is refused.
+  `src/lib/rates.test.ts` (3 tests). Local /currency: 1 USD = 3.75 SAR.
+
+## 11. Next steps (exact order)
+
+1. Owner: `git push -u origin claude/professional-audit`, open the PR, approve
+   merge to `main` (= deploy). Nothing here is deployed.
+2. After deploy, live checks: results page RUH→IST — `Server-Timing` header
+   on /api/flight-fallback, first price time; a business search → site links
+   open business; /currency shows a rate; one JED results visit with taps →
+   no new tab; Travelpayouts dashboard shows sub_id by section next day.
+3. Owner: run «Agoda data» workflow by hand (F6 fix).
+4. Owner decisions: F2 visa wording (§10.3), F3 flights source — send the Wego
+   and KAYAK drafts (`docs/SUPPLIER_RESEARCH.md`) before any paid plan.
+5. Claude next session (Opus): §9 R1 (F16, F11, F17, F18); then CSP
+   report-only (§10.3 draft) with a report endpoint in edge-guard ROUTES.
+
+## 12. Resume
+
+`git switch claude/professional-audit` → `npm run check` → §11.
 Live audit scripts used: Playwright snippets (crawl, link check, journeys) —
 re-create from §3 descriptions; screenshots in `.playwright-mcp/` (ignored).
