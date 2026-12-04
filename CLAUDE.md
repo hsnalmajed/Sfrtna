@@ -10,6 +10,24 @@ state, `PROJECT_HANDOVER.md` the full picture. Global engineering standards
 stay in `~/.claude/CLAUDE.md`. Keep this section short and durable: no
 status, no to-do.
 
+## Core product requirement (owner, 5 Dec 2026 — permanent, top commercial priority)
+
+Sfrtna is a genuine metasearch / price comparison, **not a directory of
+booking sites** — flights, hotels, activities, transport and every service.
+- Every supplier shown in comparison results has a genuine, verified live
+  price and its own booking link. Never fabricate prices or availability.
+- Missing prices are never replaced by a list of unpriced site buttons; a
+  gap is a supply problem to fix.
+- Reliable suppliers appear with or without commission; affiliate tracking
+  is checked first and used whenever authorised.
+- Direct integrations (airlines, hotels, booking platforms, activity
+  providers) alongside authorised aggregators; never depend on intermediaries
+  alone.
+- Before integrating: verify commercial terms, API availability, the right
+  to display the data, and feasibility.
+- Keep growing legitimate coverage, result count, price accuracy and revenue;
+  judge each change by customer value, trust, conversion, differentiation.
+
 ## Product and compliance
 
 - Arabic-first (ar default, RTL; also en), Saudi/Gulf travellers, SAR by

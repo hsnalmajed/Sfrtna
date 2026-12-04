@@ -343,6 +343,29 @@ Insurance: unchanged (no comparison; Schengen document link only).
 
 ## 11. Next steps (exact order)
 
+**Priority 0 (owner, 5 Dec — permanent, CLAUDE.md «Core product
+requirement»): a real price comparison, not a directory.** Known gaps against
+it, for the next session (Opus), in this order:
+- **G1 Flights:** when live sources fail, `FallbackFlights.tsx` /
+  `FlightsOutside.tsx` show unpriced site buttons (`flightSites`,
+  `airlineLinks`) as the answer. Rework: priced results only; an empty
+  answer is a supply error (logged, retried), not a link list. Decide with
+  the owner what a priceless search shows (message + retry, no directory).
+- **G2 Flights supply:** 9-itinerary ceiling (§10.1). Send Wego API + KAYAK
+  sandbox drafts (`docs/SUPPLIER_RESEARCH.md`); integrate the first that
+  answers; every seller with its price and link.
+- **G3 Services page:** 18 partner buttons, few prices (eSIM, cars,
+  transfers, luggage). List per product which partner API gives prices
+  (Airalo, DiscoverCars, Klook, GYG — INBOX «3 Dec 13:40»); unpriced buttons
+  leave comparison sections.
+- **G4 Hotels:** sellers per hotel in the list (~1 offer) vs the hotel page;
+  Expedia Group affiliate (Hotels.com, Vrbo), Trip.com feed, RateHawk API.
+- **G5 Activities:** one priced list (Viator live; Klook, GYG, Headout,
+  Civitatis need APIs).
+- Each step: counts and prices vs the partner's own site in TEST_PLAN.
+
+Then, unchanged:
+
 1. Owner: `git push -u origin claude/professional-audit`, open the PR, approve
    merge to `main` (= deploy). Nothing here is deployed.
 2. After deploy, live checks: results page RUH→IST — `Server-Timing` header
