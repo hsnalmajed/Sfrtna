@@ -13,6 +13,7 @@ import TripPlanner from "@/components/TripPlanner";
 import RecentSearches from "@/components/RecentSearches";
 import HotelPlanner from "@/components/HotelPlanner";
 import VisaBadge, { VISA_STYLES } from "@/components/VisaBadge";
+import { useFormV2 } from "@/lib/formV2";
 import VisaRequirementsDialog from "@/components/VisaRequirementsDialog";
 import type { VisaCategory } from "@/data/visaStatus";
 
@@ -197,6 +198,7 @@ export default function HomeShowcase({
   // remounts the form so it starts from that trip.
   const [planPreset, setPlanPreset] = useState<string | undefined>(undefined);
   const [planKey, setPlanKey] = useState(0);
+  const formV2 = useFormV2();
   // The season city whose summary is open.
   const [openCity, setOpenCity] = useState<ShowcaseCity | null>(null);
   // Its visa details, opened over the summary; closing them returns to it.
@@ -694,6 +696,37 @@ export default function HomeShowcase({
                 <RecentSearches locale={locale} />
                 {/* Flights or hotels, then that search opens right here —
                     the choice shrinks to a switch once a form is showing. */}
+                {planProduct !== null && formV2 ? (
+                  // A form is showing: the choice is one slim switch, in the
+                  // same look as the form under it (owner, 4 Dec).
+                  <div
+                    role="radiogroup"
+                    aria-label={dict.tabPlan}
+                    className="mx-auto flex max-w-md gap-1 rounded-full bg-white/[0.06] p-1 ring-1 ring-white/15"
+                  >
+                    {planChoices.map((c) => {
+                      const on = planProduct === c.value;
+                      return (
+                        <button
+                          key={c.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => {
+                            setPlanPreset(undefined);
+                            setPlanProduct(c.value);
+                          }}
+                          className={`inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[13px] font-extrabold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 ${
+                            on ? "bg-sun-400 text-navy-950 shadow-[var(--shadow-sun)]" : "text-white/75 hover:bg-white/10 hover:text-white"
+                          }`}
+                        >
+                          <Icon name={c.icon} className="h-4 w-4" />
+                          {c.title}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
                 <div
                   role="radiogroup"
                   aria-label={dict.tabPlan}
@@ -736,12 +769,13 @@ export default function HomeShowcase({
                     );
                   })}
                 </div>
+                )}
 
                 {planProduct !== null && (
                   // Top margin: each planner's own two tabs sit half outside
                   // its panel's top edge. No overflow-hidden anywhere above —
                   // the calendar and travellers counter hang below the panel.
-                  <div className="mt-12 rounded-2xl bg-navy-990/60 px-4 pb-5 ring-1 ring-white/15 sm:px-6 sm:pb-6">
+                  <div className={`rounded-2xl bg-navy-990/60 px-4 pb-5 ring-1 ring-white/15 sm:px-6 sm:pb-6 ${formV2 ? "mt-3 pt-4 sm:pt-5" : "mt-12"}`}>
                     <Suspense fallback={null}>
                       {planProduct === "flights" ? (
                         <TripPlanner key={`f${planKey}`} locale={locale} tone="dark" preset={planPreset} />

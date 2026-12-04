@@ -1363,6 +1363,8 @@ const en = {
     v2To: "Where to?",
     v2Taste: "What do you like? (optional)",
     v2Prefs: "Preferences (optional)",
+    v2WhereOrHotel: "Destination or hotel",
+    v2WherePh: "A city or a hotel's name",
     v2More: "More options",
     v2Optional: "optional",
     v2Cabin: "Cabin",

@@ -34,7 +34,7 @@ import { MAX_ROOMS, cleanRooms } from "@/lib/rooms";
 import { trackSearchUrl } from "@/lib/analytics";
 import { useProfileOnce } from "@/lib/useMember";
 import { useFormV2 } from "@/lib/formV2";
-import { Caption, Card, Chips, GoButton, Halves, MoreFold, Row, RouteSwitch, flatInput } from "@/components/SearchV2";
+import { Caption, Card, Chips, GoButton, Halves, MoreFold, Row, flatInput } from "@/components/SearchV2";
 import type { Profile } from "@/lib/memberItems";
 
 /**
@@ -310,37 +310,71 @@ export default function HotelPlanner({
     const f = dict.form;
     const moreCount = (prefs.nearTo ? 1 : 0) + (prefs.place ? 1 : 0) + (prefs.freeCancel ? 1 : 0);
     const formErrors = [errors.hotel, errors.city, errors.departDate || errors.returnDate, errors.budget].filter(Boolean);
+    // ONE field, as before (owner, 4 Dec): a hotel's name or a city. Picking
+    // the city offered in the list searches its hotels; typing again goes
+    // back to looking for a hotel.
+    const toCity = (entry: ReturnType<typeof findHotelCity>) => {
+      if (entry) {
+        setCity(locale === "ar" ? entry.nameAr : entry.nameEn);
+        setCityEntry(entry);
+        setAgodaCity(undefined);
+      }
+      setMode("discover");
+      setErrors({});
+    };
+    const oneField = (
+      <HotelNameInput
+        id="hotel-name"
+        className={flatInput(dark)}
+        value={mode === "discover" ? city : hotelLabel || hotel}
+        placeholder={f.v2WherePh}
+        invalid={Boolean(errors.hotel || errors.city)}
+        loadingText={dict.hotelForm.searchingHotels}
+        arabic={locale === "ar"}
+        onCityGuess={setCityGuess}
+        cityOption={{ title: dict.hotelForm.cityOptionTitle, subtitle: dict.hotelForm.cityOptionSub }}
+        onPickCity={(g) => toCity(findHotelCity(g.nameEn))}
+        emptyText={
+          <span>
+            {dict.hotelForm.noHotelMatch}{" "}
+            {cityGuess && (
+              <button type="button" className="font-bold text-sea-700 underline underline-offset-2" onClick={() => toCity(findHotelCity(cityGuess.nameEn))}>
+                {dict.hotelForm.searchCityHotels.replace("{city}", locale === "ar" ? cityGuess.nameAr : cityGuess.nameEn)}
+              </button>
+            )}
+          </span>
+        }
+        onType={(text) => {
+          setMode("known");
+          setCity("");
+          setCityEntry(undefined);
+          setAgodaCity(undefined);
+          setHotel(text);
+          setHotelLabel("");
+          setAreaLabel("");
+          setHotelArea("");
+          setHotelPicked(false);
+          setErrors((prev) => ({ ...prev, hotel: "", city: "" }));
+        }}
+        onPick={(h) => {
+          setMode("known");
+          setHotel(h.name);
+          setHotelLabel(locale === "ar" && h.nameAr ? h.nameAr : "");
+          setAreaLabel(locale === "ar" && h.areaAr ? h.areaAr : "");
+          setHotelArea(h.area);
+          setHotelPicked(true);
+          setErrors((prev) => ({ ...prev, hotel: "", city: "" }));
+        }}
+      />
+    );
     return (
       <form noValidate onSubmit={handleSubmit} className={st.surface}>
-        <div className="mb-2.5 flex justify-center">
-          <RouteSwitch<HotelMode>
-            dark={dark}
-            label={dict.productSelect.hotelsTitle}
-            value={mode}
-            onChange={(m) => {
-              setMode(m);
-              setErrors({});
-            }}
-            options={[
-              { value: "discover", label: f.v2HotelModeCity, icon: "pin" },
-              { value: "known", label: f.v2HotelModeHotel, icon: "hotel" },
-            ]}
-          />
-        </div>
         <Card dark={dark}>
-          {mode === "known" ? (
-            <div data-field="hotel">
-              <Row dark={dark} icon="hotel" caption={f.v2Hotel} error={Boolean(errors.hotel)}>
-                {hotelNameField}
-              </Row>
-            </div>
-          ) : (
-            <div data-field="city">
-              <Row dark={dark} icon="pin" caption={f.v2Where} error={Boolean(errors.city)}>
-                {cityField}
-              </Row>
-            </div>
-          )}
+          <div data-field={mode === "discover" ? "city" : "hotel"}>
+            <Row dark={dark} icon={mode === "discover" ? "pin" : "hotel"} caption={f.v2WhereOrHotel} error={Boolean(errors.hotel || errors.city)}>
+              {oneField}
+            </Row>
+          </div>
           <div data-field="departDate">
             <DateRangeInput
               purpose="hotel"
