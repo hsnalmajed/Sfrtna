@@ -314,6 +314,8 @@ export interface RouteLeg {
   transfers: number | null;
   /** The fare was seen for another day that month. */
   approximate: boolean;
+  /** No fare seen for this flight: its button searches it live. */
+  unpriced?: boolean;
 }
 
 /** One country on a suggested route, and how long the traveller stays. */
@@ -356,4 +358,6 @@ export interface RouteSuggestion {
   /** Flight + hotel: the stays' total (before taxes) and whether the hotel budget covers it. */
   hotelTotal?: number;
   hotelsWithinBudget?: boolean;
+  /** A flight (the first, from home) had no fare seen: «within budget» covers the others. */
+  partlyPriced?: boolean;
 }

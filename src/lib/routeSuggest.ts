@@ -352,8 +352,14 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
     const legs: RouteLeg[] = [];
     let ok = true;
     for (let i = 0; i < path.length - 1; i++) {
-      const f = i === 0 ? fare(path[i], path[i + 1], legDates[0]) : fare(path[i], path[i + 1], dates[i]);
-      if (!f || (q.directOnly && f.transfers !== 0)) {
+      const f0 = i === 0 ? fare(path[i], path[i + 1], legDates[0]) : fare(path[i], path[i + 1], dates[i]);
+      // No fare seen from home at all (Riyadh, Dec 2026: the partner's table
+      // from RUH is empty and the day search can fail): the first flight
+      // keeps no price rather than killing every route — its button searches
+      // it live; the route is ranked by the flights we could price.
+      const homeBlind = i === 0 && home.size === 0;
+      const f = f0 ?? (homeBlind ? ({ destination: path[1], price: 0, airline: "", airlineCode: "", departureAt: "", transfers: null } as unknown as OneWayFare) : undefined);
+      if (!f || (q.directOnly && f.transfers !== 0 && !(homeBlind && !f0))) {
         if (stats) (stats.failAt ??= Array(path.length - 1).fill(0))[i]++;
         ok = false;
         break;
@@ -367,10 +373,12 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
         airline: f.airline,
         transfers: f.transfers,
         approximate: f.departureAt.slice(0, 10) !== dates[i],
+        ...(f0 ? {} : { unpriced: true }),
       });
     }
     if (!ok) continue;
     const totalPrice = legs.reduce((s, l) => s + l.price, 0);
+    const unpriced = legs.some((l) => l.unpriced);
     const stops: RouteStop[] = perm.map((d, i) => ({
       code: d.code,
       nameAr: d.nameAr,
@@ -390,6 +398,7 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
       currency: q.currency.toUpperCase(),
       withinBudget: totalPrice <= q.budgetTotal,
       remainingBudget: q.budgetTotal - totalPrice,
+      ...(unpriced ? { partlyPriced: true } : {}),
     });
   }
 
