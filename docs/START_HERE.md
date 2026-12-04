@@ -530,8 +530,11 @@ src/components/SearchV2.tsx. One form + «✨ اقترح لي وجهة» switch;
 fields; cabin + combo rooms inside TravelersPicker; before search only:
 direct (flights), trip kind + folded continent/season (suggest), folded
 near-to/kind/free-cancel (hotels by city); the rest = results filters.
-Hotels by city: budget OPTIONAL (both layouts, live). Owner to check on
-phone → then DEFAULT_V2=true (and later delete the old layout). Agoda data
+Hotels by city: budget OPTIONAL (both layouts, live). 4 Dec 07:00 redone
+Wego-style (e5876b7: one card, hairline rows, travellers|budget halves,
+switch for «اقترح لي وجهة», ONE «التفضيلات» fold). **APPROVED + ON FOR ALL
+4 Dec 07:25 (5120ed5, release + search-pages gate green).** Old layout
+still in code behind ?form=1 — delete once the owner rates it. Agoda data
 workflow failed 4 Dec (017014f) — look.
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
