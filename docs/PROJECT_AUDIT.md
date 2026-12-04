@@ -354,7 +354,15 @@ it, for the next session (Opus), in this order:
   business: panel, +1 day → 18–25 Dec with cabin kept, edit → form filled).
   `FlightsOutside.tsx` (unused) has no directory either. Still to do: the
   same rule for hotels/activities/services empty states (G3–G5).
-- **G2 Flights supply:** 9-itinerary ceiling (§10.1). Send Wego API + KAYAK
+- **G2 Flights supply — step 1 BUILT 5 Dec (local, OFF):** `sdFlights` asks
+  the same search again with `sort_by=2` (price; Scrapingdog docs) and merges
+  (`src/lib/flightMerge.ts`, 2 tests: same flight numbers + times once, at the
+  lowest price). +5 credits/search → only with Runtime var
+  `SD_PRICE_SORT=on`. After deploy: run flight-source-check RUH→IST with it
+  on, compare count/cheapest vs 9/1,168; keep on only if it adds flights.
+  Next unused capability: `booking_token` = every seller's price per flight
+  (Google booking options) → «كل الأسعار» for Google-sourced cards.
+  9-itinerary ceiling (§10.1). Send Wego API + KAYAK
   sandbox drafts (`docs/SUPPLIER_RESEARCH.md`); integrate the first that
   answers; every seller with its price and link.
 - **G3 Services page:** 18 partner buttons, few prices (eSIM, cars,
