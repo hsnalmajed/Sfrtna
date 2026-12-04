@@ -60,7 +60,7 @@ function DiscoverResultsContent() {
   const editSearchParams = sp.toString();
   const combo = useMemo(() => (sp.get("combo") === "1" ? comboParams(new URLSearchParams(sp.toString())) : undefined), [sp]);
 
-  const stops = sp.get("stops") === "3" ? 3 : 2;
+  const stops = sp.get("stops") === "4" ? 4 : sp.get("stops") === "3" ? 3 : 2;
   const [mode, setMode] = useState<"single" | "routes">(multiDestination ? "routes" : "single");
   const [singleSuggestions, setSingleSuggestions] = useState<DestinationSuggestion[]>([]);
   // In-season cities no fare was seen for on these dates — shown without a price.

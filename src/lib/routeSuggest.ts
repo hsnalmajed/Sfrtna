@@ -40,7 +40,19 @@ const MAX_REQUESTS = 121;
  * free plan 28 cities × 3 stops ran out of CPU (503); the paid plan allows
  * 30 s, and this stays well under a second.
  */
-const MAX_CITIES: Record<2 | 3, number> = { 2: 120, 3: 40 };
+const MAX_CITIES: Record<2 | 3 | 4, number> = { 2: 120, 3: 40, 4: 18 };
+/**
+ * The longest hop between two stops (owner, 4 Dec: never far-apart cities):
+ * ~2,500 km is about a 3½–4 hour flight — Istanbul–Tbilisi, Bangkok–Kuala
+ * Lumpur, Paris–Rome — never Tokyo–Paris.
+ */
+const MAX_HOP_KM = 2500;
+
+function km(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const r = Math.PI / 180;
+  const h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
 /** Fare tables fetched at the same time. */
 const PARALLEL = 16;
 /** How long a month's fare table from one city is reused. */
@@ -50,7 +62,7 @@ export interface RouteQuery {
   origin: string; // IATA
   startDate: string; // YYYY-MM-DD
   endDate: string; // YYYY-MM-DD
-  stops: 2 | 3;
+  stops: 2 | 3 | 4;
   budgetTotal: number;
   currency: string;
   /** Adults and children: the seats that are paid for. */
@@ -279,6 +291,15 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
       if (stats) stats.sameCountry = (stats.sameCountry ?? 0) + 1;
       continue;
     }
+    // Stops near each other: each hop a short flight (cities with no known
+    // place are let through rather than dropped).
+    let far = false;
+    for (let i = 0; i < perm.length - 1 && !far; i++) {
+      const a = perm[i];
+      const b = perm[i + 1];
+      if (a.lat !== undefined && b.lat !== undefined && km({ lat: a.lat, lng: a.lng! }, { lat: b.lat, lng: b.lng! }) > MAX_HOP_KM) far = true;
+    }
+    if (far) continue;
     const path = [q.origin, ...perm.map((d) => d.code), q.origin];
     const legs: RouteLeg[] = [];
     let ok = true;

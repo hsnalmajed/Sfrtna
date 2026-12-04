@@ -1,6 +1,7 @@
 // The cities "suggest a destination" chooses from — single destinations
 // (/api/discover) and multi-country routes (routeSuggest.ts) alike.
 
+import { CITY_COORDS } from "@/data/cityCoords";
 import { DESTINATIONS } from "@/lib/destinations";
 import { COUNTRY_CITIES } from "@/lib/cities";
 import { flagEmoji, findCountry, type Continent } from "@/lib/countries";
@@ -16,6 +17,9 @@ export type Candidate = {
   categories: DestinationCategory[];
   countryCode: string;
   continent?: Continent;
+  /** The city's centre, to keep a several-country trip's stops near each other. */
+  lat?: number;
+  lng?: number;
 };
 
 /**
@@ -54,6 +58,8 @@ export function discoverCandidates(): Candidate[] {
         categories: [...cats],
         countryCode,
         continent: findCountry(countryCode)?.continent,
+        lat: CITY_COORDS[c.slug]?.lat,
+        lng: CITY_COORDS[c.slug]?.lon,
       });
     }
   }

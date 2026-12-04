@@ -271,7 +271,7 @@ export async function POST(req: NextRequest) {
     origin: resolveIata(params.origin),
     startDate: params.departDate,
     endDate,
-    stops: Number(body.stops) === 3 ? 3 : 2,
+    stops: Number(body.stops) === 4 ? 4 : Number(body.stops) === 3 ? 3 : 2,
     budgetTotal: params.budgetTotal,
     currency: params.currency,
     paying: params.adults + (params.childrenAges?.length ?? 0),

@@ -140,7 +140,11 @@ export default function TripPlanner({
   useDefaultOrigin(origin, (iata) => setOrigin((cur) => (profileOrigin.current ? cur : iata)));
   const [destination, setDestination] = useState(sp.get("destination") || "");
   // Suggest + several countries: how many countries the route visits.
-  const [stopCount, setStopCount] = useState<2 | 3>(sp.get("stops") === "3" ? 3 : 2);
+  // Suggest + several countries: how many. Ours to propose from the trip's
+  // length (owner, 4 Dec: 10 days and 4 countries makes no sense) — about
+  // three nights a country, 2 to 4 — the traveller may pick fewer.
+  const [stopCount, setStopCountRaw] = useState<number>(Number(sp.get("stops")) || 0);
+  const setStopCount = (n: number) => setStopCountRaw(n);
   // Continents to suggest from; none chosen = no preference.
   const [continents, setContinents] = useState<Continent[]>(() =>
     (sp.get("continents") ?? "").split(",").filter((c): c is Continent => CONTINENTS.includes(c as Continent))
@@ -235,6 +239,11 @@ export default function TripPlanner({
   const listsLegs = mode === "known" && tripRoute === "multicity";
   const isOneWay = tripRoute === "oneway";
   const showReturnDate = !isOneWay && !listsLegs;
+  const tripNights =
+    departDate && returnDate && returnDate > departDate ? Math.round((Date.parse(returnDate) - Date.parse(departDate)) / 86_400_000) : 0;
+  const stopsMax = tripNights ? Math.max(2, Math.min(4, Math.floor(tripNights / 3))) : 4;
+  const stopsBest = tripNights ? stopsMax : 2;
+  const stopsShown = stopCount ? Math.max(2, Math.min(stopCount, stopsMax)) : stopsBest;
   const showDestination = mode === "known" && !listsLegs;
 
   /**
@@ -299,6 +308,7 @@ export default function TripPlanner({
     }
     if (!departDate) next.departDate = dict.form.errorDepartDate;
     if (showReturnDate && !returnDate) next.returnDate = dict.form.errorReturnDate;
+    else if (mode === "discover" && tripRoute === "multicity" && tripNights > 0 && tripNights < 4) next.returnDate = dict.form.v2StopsTooShort;
     // The budget is needed only when we choose for the traveller (owner, 27
     // Oct): «اقترح لي وجهة» ranks places by it. A flight to a place they
     // chose shows every live fare anyway; a budget only marks what fits.
@@ -386,7 +396,7 @@ export default function TripPlanner({
         mode: "discover",
         returnDate: showReturnDate ? returnDate : "",
         multiDestination: String(tripRoute === "multicity"),
-        stops: String(stopCount),
+        stops: String(stopsShown),
         oneWayOnly: String(isOneWay),
         preferenceCategory: preferenceCategories.join(","),
         continents: continents.join(","),
@@ -570,6 +580,38 @@ export default function TripPlanner({
                 }}
               />
             </div>
+            {discover && tripRoute === "multicity" && (
+              <div data-field="stops" className="flex items-center gap-2.5 px-3.5 py-2.5">
+                <Icon name="globe" className={`h-5 w-5 shrink-0 ${dark ? "text-sun-400" : "text-sun-600"}`} />
+                <div className="min-w-0 flex-1">
+                  <p className={`text-[11px] font-semibold ${dark ? "text-white/55" : "text-navy-500"}`}>{f.v2Stops}</p>
+                  <p className={`truncate text-[12px] font-semibold ${dark ? "text-sun-300" : "text-sun-700"}`}>
+                    {tripNights ? f.v2StopsBest.replace("{nights}", String(tripNights)).replace("{n}", String(stopsBest)) : f.v2StopsPickDates}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    aria-label={`− ${f.v2Stops}`}
+                    disabled={stopsShown <= 2}
+                    onClick={() => setStopCount(stopsShown - 1)}
+                    className={`grid h-8 w-8 place-items-center rounded-full text-base font-bold ring-1 transition disabled:opacity-25 ${dark ? "text-white ring-white/40 hover:ring-sun-400" : "text-navy-800 ring-mist-300"}`}
+                  >
+                    −
+                  </button>
+                  <span className={`w-4 text-center text-[16px] font-extrabold tabular-nums ${dark ? "text-white" : "text-navy-950"}`}>{stopsShown}</span>
+                  <button
+                    type="button"
+                    aria-label={`+ ${f.v2Stops}`}
+                    disabled={stopsShown >= stopsMax}
+                    onClick={() => setStopCount(stopsShown + 1)}
+                    className={`grid h-8 w-8 place-items-center rounded-full text-base font-bold ring-1 transition disabled:opacity-25 ${dark ? "text-white ring-white/40 hover:ring-sun-400" : "text-navy-800 ring-mist-300"}`}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            )}
             <Halves dark={dark}>
               {travellersField}
               {budgetField}
@@ -759,7 +801,7 @@ export default function TripPlanner({
           title={f.v2Prefs}
           count={
             discover
-              ? preferenceCategories.length + continents.length + seasonKinds.length + (tripRoute === "multicity" ? 1 : 0) + (combo && comboHotel.minStars ? 1 : 0)
+              ? preferenceCategories.length + continents.length + seasonKinds.length + (combo && comboHotel.minStars ? 1 : 0)
               : directOnly
                 ? 1
                 : 0
@@ -784,20 +826,6 @@ export default function TripPlanner({
                   onPick={(c) => setPreferenceCategories((prev) => (!c ? [] : prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
                 />
               </div>
-              {tripRoute === "multicity" && (
-                <div>
-                  <Caption dark={dark} icon="globe">{dict.discoverForm.stopsLabel}</Caption>
-                  <Chips<2 | 3>
-                    dark={dark}
-                    options={[
-                      { value: 2, label: dict.discoverForm.stopsTwo },
-                      { value: 3, label: dict.discoverForm.stopsThree },
-                    ]}
-                    isOn={(v) => v === stopCount}
-                    onPick={setStopCount}
-                  />
-                </div>
-              )}
               <div>
                 <Caption dark={dark} icon="globe">{dict.discoverForm.continentLabel}</Caption>
                 <Chips<Continent | "">
@@ -1040,10 +1068,10 @@ export default function TripPlanner({
             <button
               key={n}
               type="button"
-              aria-pressed={stopCount === n}
+              aria-pressed={stopsShown === n}
               onClick={() => setStopCount(n)}
               className={`rounded-full px-4 py-1.5 text-sm font-bold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 ${
-                stopCount === n
+                stopsShown === n
                   ? "bg-sun-400 text-navy-950 ring-sun-400"
                   : dark
                     ? "bg-white/[0.05] text-white/80 ring-white/15 hover:bg-white/10"
