@@ -149,6 +149,7 @@ export default function FallbackLinks({
     infants: route.infants,
     currency,
     locale,
+    cabin: route.cabin,
   };
   const others = flightSites(trip);
   const airlines = airlineLinks(trip);

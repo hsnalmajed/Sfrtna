@@ -34,7 +34,30 @@ export interface FlightTrip {
   infants: number;
   currency?: string;
   locale?: "ar" | "en";
+  /** The form's cabin (economy | comfort = premium economy | business | first). */
+  cabin?: string;
 }
+
+/**
+ * Each site's own word for the cabin, only where the link was opened in a
+ * browser on 4 Dec 2026 (RUH→IST 17–24 Dec, 1 adult) and the site's form
+ * showed that cabin. Until then every link here said economy, whatever the
+ * traveller chose. A cabin with no checked word keeps the site's default
+ * (economy) rather than a guessed parameter.
+ */
+const CABIN_WORDS: Record<string, Partial<Record<string, string>>> = {
+  // «… in business class» → form «Business»; «in premium economy» opened an
+  // empty form, so it is left out.
+  google: { business: "business class", first: "first class" },
+  // /business/ and /premium/ after the dates; /first/ showed no cabin.
+  kayak: { comfort: "premium", business: "business" },
+  // options=cabinclass:… → «Business class», «First class», «Premium economy».
+  expedia: { comfort: "premium", business: "business", first: "first" },
+  // class=… → «1 adult · Business / First / Premium economy».
+  trip: { comfort: "s", business: "c", first: "f" },
+};
+
+const cabinWord = (site: string, t: FlightTrip) => (t.cabin ? CABIN_WORDS[site][t.cabin] : undefined);
 
 export interface SupplierLink {
   /** Stable id, for click tracking (data-partner). */
@@ -63,6 +86,7 @@ export function googleFlightsUrl(t: FlightTrip, airline?: string): string {
     `Flights from ${t.origin} to ${t.destination} on ${t.departDate}` +
     (t.returnDate ? ` returning ${t.returnDate}` : "") +
     ` for ${party}` +
+    (cabinWord("google", t) ? ` in ${cabinWord("google", t)}` : "") +
     (airline ? ` on ${airline}` : "");
   const u = new URL("https://www.google.com/travel/flights");
   u.searchParams.set("hl", "en");
@@ -87,7 +111,7 @@ function tripComUrl(t: FlightTrip): string {
   u.searchParams.set("ddate", t.departDate);
   if (t.returnDate) u.searchParams.set("rdate", t.returnDate);
   u.searchParams.set("triptype", t.returnDate ? "rt" : "ow");
-  u.searchParams.set("class", "y");
+  u.searchParams.set("class", cabinWord("trip", t) ?? "y");
   u.searchParams.set("quantity", String(p.adults));
   u.searchParams.set("childqty", String(p.kids));
   u.searchParams.set("babyqty", String(p.infants));
@@ -100,7 +124,8 @@ function tripComUrl(t: FlightTrip): string {
 function kayakUrl(t: FlightTrip): string {
   const p = pax(t);
   const kids = p.ages.length ? `/children-${p.ages.join("-")}` : "";
-  return `https://www.kayak.com/flights/${t.origin}-${t.destination}/${t.departDate}${t.returnDate ? `/${t.returnDate}` : ""}/${p.adults}adults${kids}?sort=bestflight_a`;
+  const cabin = cabinWord("kayak", t) ? `/${cabinWord("kayak", t)}` : "";
+  return `https://www.kayak.com/flights/${t.origin}-${t.destination}/${t.departDate}${t.returnDate ? `/${t.returnDate}` : ""}${cabin}/${p.adults}adults${kids}?sort=bestflight_a`;
 }
 
 /**
@@ -135,7 +160,7 @@ function expediaFlightsUrl(t: FlightTrip): string {
     ...(t.returnDate ? [`leg2=from:${t.destination},to:${t.origin},departure:${us(t.returnDate)}TANYT`] : []),
     `passengers=adults:${p.adults},children:${p.ages.length}${p.ages.length ? `[${p.ages.join(";")}]` : ""},infantinlap:N`,
     "mode=search",
-    "options=cabinclass:economy",
+    `options=cabinclass:${cabinWord("expedia", t) ?? "economy"}`,
   ];
   const landing = `https://www.expedia.com/Flights-Search?${parts.join("&")}`;
   // Through our redirect, which adds the affiliate tag (see /api/go/expedia).
@@ -410,10 +435,13 @@ export function airlineLinks(t: FlightTrip, limit = 8): SupplierLink[] {
   const names = [...(NATIONAL_AIRLINES[from] ?? []), ...(NATIONAL_AIRLINES[to] ?? []), ...HUB_AIRLINES];
   const seen = new Set<string>();
   const out: SupplierLink[] = [];
+  // The airlines' own links were checked in economy only: a business or
+  // first search goes to Google narrowed to the airline, in that cabin.
+  const ownSite = !cabinWord("google", t);
   for (const n of names) {
     if (seen.has(n) || out.length >= limit) continue;
     seen.add(n);
-    out.push({ id: `airline-${n.toLowerCase().replace(/[^a-z]+/g, "-")}`, name: n, href: OWN_SITE[n]?.(t) ?? googleFlightsUrl(t, n) });
+    out.push({ id: `airline-${n.toLowerCase().replace(/[^a-z]+/g, "-")}`, name: n, href: (ownSite ? OWN_SITE[n]?.(t) : undefined) ?? googleFlightsUrl(t, n) });
   }
   return out;
 }

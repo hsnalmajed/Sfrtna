@@ -49,6 +49,7 @@ export default function FlightsOutside({
     infants: route.infants,
     currency,
     locale,
+    cabin: route.cabin,
   };
   // Aviasales has shown no flights from or to Riyadh since 30 Oct 2026
   // (INBOX row 10): no button that would open an empty search.
