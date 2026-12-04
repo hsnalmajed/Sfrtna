@@ -29,7 +29,7 @@ with the source's own site in `docs/TEST_PLAN.md`.
 |---|---|---|
 | Agoda Lite API (hotels) | LIVE | — |
 | Trip.com (flights, hotels) | Links LIVE; data asked 30 Nov | Follow up the affiliation@trip.com thread |
-| **Wego Affiliate API** (flights + hotels, GCC sellers incl. Saudia/flynas partnership) | Not asked | Send draft A — **first** |
+| **Wego Affiliate API** (flights + hotels, GCC sellers incl. Saudia/flynas partnership) | Draft A sent by owner 5 Dec to affiliates@wego.com | Wait for reply (mail chat) |
 | KAYAK / momondo Flights + Hotels Search API | Applied, free Sandbox offered | Send draft C |
 | **Booking.com Demand API** | Needs *Managed* Affiliate Partner + contract; live prices, redirect URL, no caching | Join Booking affiliate, ask account manager for Demand API |
 | Expedia Travel Redirect API | New applications paused | Join Expedia affiliate now (links), ask to be notified |
