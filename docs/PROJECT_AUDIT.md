@@ -346,11 +346,14 @@ Insurance: unchanged (no comparison; Schengen document link only).
 **Priority 0 (owner, 5 Dec — permanent, CLAUDE.md «Core product
 requirement»): a real price comparison, not a directory.** Known gaps against
 it, for the next session (Opus), in this order:
-- **G1 Flights:** when live sources fail, `FallbackFlights.tsx` /
-  `FlightsOutside.tsx` show unpriced site buttons (`flightSites`,
-  `airlineLinks`) as the answer. Rework: priced results only; an empty
-  answer is a supply error (logged, retried), not a link list. Decide with
-  the owner what a priceless search shows (message + retry, no directory).
+- **G1 Flights — DONE 5 Dec (local, not deployed):** the no-price state
+  showed 7 site + up to 8 airline buttons, all unpriced. Now
+  `FlightRecovery` (FallbackFlights.tsx): retry, same search ±1 day
+  (`src/lib/shiftSearch.ts` + 3 tests, never a past date), «عدّل البحث» to
+  the filled form; 0 external links. Checked locally on 390 px (RUH→IST
+  business: panel, +1 day → 18–25 Dec with cabin kept, edit → form filled).
+  `FlightsOutside.tsx` (unused) has no directory either. Still to do: the
+  same rule for hotels/activities/services empty states (G3–G5).
 - **G2 Flights supply:** 9-itinerary ceiling (§10.1). Send Wego API + KAYAK
   sandbox drafts (`docs/SUPPLIER_RESEARCH.md`); integrate the first that
   answers; every seller with its price and link.

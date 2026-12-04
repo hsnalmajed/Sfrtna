@@ -2,9 +2,8 @@
 
 import type { Locale } from "@/lib/types";
 import { useDictionary } from "@/lib/dict/context";
-import { airlineLinks, flightSites } from "@/lib/suppliers";
 import { useState } from "react";
-import { useFallbackFares, type FallbackFlight, type FallbackRoute } from "@/components/FallbackFlights";
+import FlightRecovery, { useFallbackFares, type FallbackFlight, type FallbackRoute } from "@/components/FallbackFlights";
 
 /**
  * Flights in the iPhone app (owner's decision, 18 Nov 2026): the search
@@ -26,39 +25,15 @@ import { useFallbackFares, type FallbackFlight, type FallbackRoute } from "@/com
 export default function FlightsOutside({
   locale,
   route,
-  code,
   currency,
 }: {
   locale: Locale;
   route: FallbackRoute;
-  /** The trip as flightSearchCode writes it, for the partner's search. */
-  code: string | null;
   currency: string;
 }) {
   const t = useDictionary().results;
   const fares = useFallbackFares(route, true, currency, locale, false);
   const [limit, setLimit] = useState(6);
-  const trip = {
-    origin: route.origin,
-    destination: route.destination,
-    departDate: route.departDate,
-    returnDate: route.returnDate,
-    adults: route.adults,
-    childrenAges: route.childrenAges ?? [],
-    children: route.children,
-    infants: route.infants,
-    currency,
-    locale,
-    cabin: route.cabin,
-  };
-  // Aviasales has shown no flights from or to Riyadh since 30 Oct 2026
-  // (INBOX row 10): no button that would open an empty search.
-  const riyadh = route.origin === "RUH" || route.destination === "RUH";
-  const main = code && !riyadh ? `/api/go/tp?b=aviasales&s=${encodeURIComponent(code)}` : null;
-  const sites = flightSites(trip);
-  const airlines = airlineLinks(trip);
-  const pill =
-    "rounded-full bg-mist-50 px-4 py-2 text-sm font-bold text-navy-900 ring-1 ring-mist-200 hover:ring-navy-300";
 
   const list = fares && fares !== "none" ? [...fares.flights].sort((a, b) => a.price - b.price) : [];
 
@@ -93,56 +68,9 @@ export default function FlightsOutside({
           )}
         </div>
       )}
-      <h2 className="font-display text-lg font-extrabold text-navy-900">{list.length > 0 ? t.outMoreSites : t.outTitle}</h2>
-      {list.length === 0 && <p className="mt-1 text-sm leading-relaxed text-navy-500">{t.outSub}</p>}
-      {main && (
-        <a
-          href={main}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-partner="aviasales"
-          data-placement="ios_flights_outside"
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-sun-400 px-4 py-3 text-base font-extrabold text-navy-990 transition hover:bg-sun-300"
-        >
-          {t.outMain} <span aria-hidden="true">↗</span>
-        </a>
-      )}
-      <div className="mt-3 flex flex-wrap gap-2">
-        {sites.map((o) => (
-          <a
-            key={o.id}
-            href={o.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-partner={o.id}
-            data-placement="ios_flights_outside"
-            className={pill}
-          >
-            <bdi>{o.name}</bdi> ↗
-          </a>
-        ))}
-      </div>
-      {airlines.length > 0 && (
-        <>
-          <p className="mt-4 text-sm font-bold text-navy-800">{t.fallbackAirlines}</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-navy-500">{t.fallbackAirlinesSub}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {airlines.map((o) => (
-              <a
-                key={o.id}
-                href={o.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-partner={o.id}
-                data-placement="ios_flights_outside"
-                className={pill}
-              >
-                <bdi>{o.name}</bdi> ↗
-              </a>
-            ))}
-          </div>
-        </>
-      )}
+      {/* Owner 5 Dec 2026: no unpriced site or airline buttons, priced fares
+          only; with none, the same recovery as the web page. */}
+      {fares === "none" && <FlightRecovery />}
     </section>
   );
 }

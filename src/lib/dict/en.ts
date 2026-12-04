@@ -1626,6 +1626,10 @@ const en = {
     fallbackMore: "Show more flights",
     fallbackOthers: "Compare the same trip on other sites:",
     fallbackNoLive: "We could not fetch fares this moment. Try again, or open the same trip directly:",
+    recoveryTitle: "No live fares for this trip right now",
+    recoveryBody: "Our price sources did not answer this moment. Try again, try a day earlier or later, or change your search.",
+    recoveryEarlier: "← A day earlier",
+    recoveryLater: "A day later →",
     fallbackAirlines: "Airlines on this route:",
     fallbackAirlinesSub: "Opens your same search narrowed to that airline, and you book on its own site from there.",
     // iPhone app: flights open on the partner's own site (lib/iosClean.ts).

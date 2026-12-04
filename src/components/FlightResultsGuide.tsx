@@ -1,7 +1,7 @@
 "use client";
 
 import ShareButton from "@/components/ShareButton";
-import FallbackLinks, { useFallbackFares, type FallbackAnswer, type FallbackFlight, type FallbackRoute } from "@/components/FallbackFlights";
+import FlightRecovery, { useFallbackFares, type FallbackAnswer, type FallbackFlight, type FallbackRoute } from "@/components/FallbackFlights";
 import { flightSites } from "@/lib/suppliers";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -1217,7 +1217,7 @@ export default function FlightResultsGuide({
         </p>
       )}
       {route && fbWanted && state.total === 0 && fbAnswer === "none" && (
-        <FallbackLinks locale={locale} route={route} currency={currency} />
+        <FlightRecovery editHref={editHref} />
       )}
       {!st.settled && !stalled && !(fbWanted && state.total === 0) && (
         <div className="mb-5 overflow-hidden rounded-2xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-black/5">
