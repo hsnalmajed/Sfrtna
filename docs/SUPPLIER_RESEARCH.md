@@ -34,7 +34,7 @@ with the source's own site in `docs/TEST_PLAN.md`.
 | **Booking.com Demand API** | Needs *Managed* Affiliate Partner + contract; live prices, redirect URL, no caching | Join Booking affiliate, ask account manager for Demand API |
 | Expedia Travel Redirect API | New applications paused | Join Expedia affiliate now (links), ask to be notified |
 | RateHawk Affiliate API | Thread open | Ask: displayable prices + redirect |
-| Almosafer / Rehlat / Wingie | No public programme | Send draft B |
+| Almosafer / Rehlat / Wingie | No public programme; draft B sent by owner 5 Dec to support@almosafer.com (forward to partnerships) | Wait; LinkedIn to partnerships manager if no reply in a week |
 | Skyscanner API / Aviasales real-time | >100k / ≥50k MAU | Re-apply at that traffic |
 
 **Tier 3 — paid resellers of others' prices (last).** DataForSEO (prepaid,
