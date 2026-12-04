@@ -194,12 +194,24 @@ export function visaCheckedAt(s: VisaStatus): string {
   return s.checked ?? VISA_CHECKED_AT;
 }
 
-export function visaStatusFor(code: string): VisaStatus | undefined {
+/**
+ * The status in force on `today` (YYYY-MM-DD, default: now).
+ * - An announced change (`then`) replaces the entry from its `from` day; it
+ *   keeps the parent's `checked` day unless it has its own.
+ * - An arrangement whose `until` day has passed with no announced successor is
+ *   no longer backed by its source, so the country is treated as unconfirmed
+ *   (undefined → pages fall back to the official links), never left as
+ *   "visa-free" after the date the source itself gives as its end.
+ */
+export function visaStatusFor(code: string, today: string = new Date().toISOString().slice(0, 10)): VisaStatus | undefined {
   const s = VISA_STATUS[code.toUpperCase()];
-  if (s?.then && new Date().toISOString().slice(0, 10) >= s.then.from) {
+  if (!s) return undefined;
+  if (s.then && today >= s.then.from) {
     const { from: _from, ...next } = s.then;
     void _from;
-    return next;
+    if (next.until && today > next.until) return undefined;
+    return { checked: s.checked, ...next };
   }
+  if (s.until && today > s.until) return undefined;
   return s;
 }
