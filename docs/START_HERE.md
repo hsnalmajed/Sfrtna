@@ -522,6 +522,17 @@ account, every partner button keeps OUR tag; (3) FULL SUPPLY step 2: every
 product of partners we have (Agoda flights/activities, Trip.com trains/cars/
 transfers/tours); (4) step 4: one priced activities list (Klook+GYG+Viator+
 Trip.com); (5) phone check that sideways page movement is gone.
+**4 Dec — SEARCH FORMS v2 BUILT, PREVIEW ONLY (19d5302, release green):**
+`?form=2` (stored in localStorage; `?form=1` back) → `useFormV2` (src/lib/
+formV2.ts, DEFAULT_V2=false). TripPlanner (flights + combo) and HotelPlanner
+draw a new layout from the SAME state/validate/submit; pieces in
+src/components/SearchV2.tsx. One form + «✨ اقترح لي وجهة» switch; icons in
+fields; cabin + combo rooms inside TravelersPicker; before search only:
+direct (flights), trip kind + folded continent/season (suggest), folded
+near-to/kind/free-cancel (hotels by city); the rest = results filters.
+Hotels by city: budget OPTIONAL (both layouts, live). Owner to check on
+phone → then DEFAULT_V2=true (and later delete the old layout). Agoda data
+workflow failed 4 Dec (017014f) — look.
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
