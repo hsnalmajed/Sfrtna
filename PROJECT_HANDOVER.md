@@ -366,6 +366,11 @@ git) [VERIFIED by grep]:
 10. Remove the old form layout (`?form=1`) once the owner rates the new one.
 11. Agoda cities wave 2 (GB 122, IT 221), then the rest of `gap.tsv`.
 12. Run a git-history secret scan (the repo is public).
+13. Travel insurance (owner, 4 Dec): keep the current rule (no insurance
+    comparison for Saudi residents; partner link only, see `CLAUDE.md`).
+    In the audit, check where insurance appears on the site and in the apps,
+    the Saudi regulatory requirements (insurance regulator, from official
+    sources), and propose compliant improvements for the owner to decide.
 
 ## 11. Commercial objectives / monetization opportunities [RECORDED]
 

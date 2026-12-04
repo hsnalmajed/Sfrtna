@@ -1,2 +1,66 @@
 @AGENTS.md
 @docs/START_HERE.md
+
+# Sfrtna — durable project rules (repo-level)
+
+Moved here on 4 Dec 2026 from `Desktop/CLAUDE.md`, which loaded for every
+project on the Desktop. Only rules not already in `docs/START_HERE.md` are
+listed here; START_HERE holds the owner's standing rules and the current
+state, `PROJECT_HANDOVER.md` the full picture. Global engineering standards
+stay in `~/.claude/CLAUDE.md`. Keep this section short and durable: no
+status, no to-do.
+
+## Product and compliance
+
+- Arabic-first (ar default, RTL; also en), Saudi/Gulf travellers, SAR by
+  default. **Never books or takes payment**: no carts, passenger forms or card
+  fields; every «احجز/اختر» leaves to the partner.
+- **Never state a visa outcome** ("Saudis get visa-free entry"). Visa pages
+  only link to official sources (IATA Travel Centre, Saudi MOFA). Never invent
+  visa URLs.
+- **No travel-insurance comparison for Saudi residents** — a licensed
+  activity in Saudi Arabia. Insurance may appear only as a partner link
+  without comparison, unless the owner decides otherwise after a regulatory
+  review.
+- Wikipedia **text** is never used. Wikimedia Commons **photos** are allowed
+  only with the author + licence credit (owner decision 30 Nov;
+  `src/lib/gallery.ts`).
+- No personal email in code: the contact page reads `CONTACT_EMAIL` from
+  `src/lib/contact.ts` and 404s without it.
+
+## Deploy and environments
+
+- Cloudflare Worker **`sfrtna`** (production) and **`sfrtna-staging`**
+  (`wrangler.jsonc`, `release.yml`). Do not rename either: domain and
+  secrets are attached to them.
+- Push to `main` → `release.yml`: one build → staging → Site check + e2e →
+  production only if green. **Never push to `main` or deploy without the
+  owner's approval.** Work on a branch.
+- `NEXT_PUBLIC_*` values are baked in at build time; a Worker secret cannot
+  supply one. Public affiliate ids live as constants in code (Travelpayouts
+  marker 778874 is public).
+- Credentials: Claude never creates accounts, enters passwords or handles
+  key values. The owner sets every Cloudflare / GitHub secret.
+
+## Flights widget (hard-won facts)
+
+- Travelpayouts White Label `wl_id=22604`
+  (`src/components/FlightMetasearch.tsx`), mounted in `#tpwl-search` and
+  `#tpwl-tickets` (keep these ids). It renders in a **shadow root** and adds
+  `#tpwl-modals`: empty `children` does not mean it failed.
+- Prefill code `?flightSearch=RUH1611IST23112` = ORIGIN + DDMM out + DEST +
+  DDMM back (optional) + seats, set **before** the script loads; built by
+  `src/lib/flightSearchCode.ts`, which returns `null` rather than guess. The
+  widget was recorded (Sep 2026) to rewrite the page URL after a search, so a
+  host page must not re-read its params after mount — not re-verified in the
+  current code (4 Dec); check before relying on it.
+- Keep the first line of `src/app/globals.css`:
+  `@layer isolation, properties, theme, base, components, utilities;` — the
+  widget's CSS reset in `@layer isolation` otherwise outranks every Tailwind
+  utility. Expect this class of bug from any third-party script.
+
+## Done means
+
+Typecheck and lint as in START_HERE, **plus** every changed control tapped /
+typed / submitted in Playwright on a mobile viewport, **plus** a live check
+after the owner-approved deploy. Passing tsc/eslint alone is not "done".
