@@ -128,7 +128,10 @@ export default function TripPlanner({
   );
   // A flight + hotel trip is a round trip: the hotel runs from landing to
   // flying back (one way has no check-out; several cities, several hotels).
-  const tripRoute: FlightRoute = combo ? "roundtrip" : tripRouteRaw;
+  // The new forms offer every route with a hotel too (owner, 4 Dec): one way
+  // asks when the hotel ends; several cities, a hotel in each between flights.
+  const tripRoute: FlightRoute = combo && !v2 ? "roundtrip" : tripRouteRaw;
+  const [hotelOut, setHotelOut] = useState(sp.get("hco") || "");
   const [comboHotel, setComboHotel] = useState<ComboHotel>(() => readCombo(sp));
   const [origin, setOrigin] = useState(sp.get("origin") || "");
   // The nearest airport fills an empty origin — unless the member's profile
@@ -309,11 +312,12 @@ export default function TripPlanner({
       // the destination («اقترح لي وجهة»); a destination they chose shows every
       // hotel with its live price, the budget only narrows (owner 3 Dec).
       if (mode === "discover" && !(Number(comboHotel.budget) > 0)) next.hotelBudget = dict.combo.errorHotelBudget;
+      if (v2 && mode === "known" && isOneWay && !(hotelOut > departDate)) next.hotelOut = dict.form.v2HotelOutError;
     }
     return next;
   }
 
-  const FIELD_ORDER = ["origin", "destination", "legs", "departDate", "returnDate", "budget", "hotel", "hotelBudget"];
+  const FIELD_ORDER = ["origin", "destination", "legs", "departDate", "returnDate", "budget", "hotel", "hotelBudget", "hotelOut"];
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -367,6 +371,10 @@ export default function TripPlanner({
         legs: JSON.stringify(flights),
         leg: "0",
       });
+      if (combo) {
+        writeCombo({ ...comboHotel, name: "", picked: false }, params);
+        if (hotelOut) params.set("hco", hotelOut);
+      }
       trackSearchUrl(`/${locale}/results?${params.toString()}`);
       router.push(`/${locale}/results?${params.toString()}`);
       return;
@@ -397,6 +405,7 @@ export default function TripPlanner({
       returnDate: showReturnDate ? returnDate : "",
     });
     if (combo) writeCombo(comboHotel, params);
+    if (combo && isOneWay && hotelOut) params.set("hco", hotelOut);
     trackSearchUrl(`/${locale}/results?${params.toString()}`);
     router.push(`/${locale}/results?${params.toString()}`);
   }
@@ -434,7 +443,8 @@ export default function TripPlanner({
         value={travelers}
         onChange={setTravelers}
         tone={tone}
-        flat={f.v2CapPax}
+        flat={discover ? f.v2CapPax : f.v2CapPaxCabin}
+        sheetTitle={discover ? f.v2CapPax : f.v2PaxTitle}
         cabin={discover ? undefined : { value: cabin, label: f.v2Cabin, options: CABINS.map((c) => ({ value: c, label: f.cabins[c] })), onChange: (v) => setCabin(v as Cabin) }}
         rooms={
           combo
@@ -471,13 +481,9 @@ export default function TripPlanner({
     );
     return (
       <form noValidate onSubmit={handleSubmit} className={st.surface}>
-        {combo ? (
-          <p className={`mb-2.5 text-center ${muted}`}>{dict.combo.roundTripNote}</p>
-        ) : (
-          <div className="mb-2.5 flex justify-center">
-            <RouteSwitch<FlightRoute> dark={dark} label={f.tripRouteRoundtrip} value={tripRoute} onChange={setTripRoute} options={routes} />
-          </div>
-        )}
+        <div className="mb-2.5 flex justify-center">
+          <RouteSwitch<FlightRoute> dark={dark} label={f.tripRouteRoundtrip} value={tripRoute} onChange={setTripRoute} options={routes} />
+        </div>
 
         <div className="mb-2.5">
           <SuggestSwitch
@@ -667,7 +673,26 @@ export default function TripPlanner({
               {dict.combo.hotelTitle}
             </p>
             <Card dark={dark}>
-              {!discover && (
+              {combo && (isOneWay || listsLegs) && !discover && (
+                <div data-field="hotelOut">
+                  <DateRangeInput
+                    purpose="hotel"
+                    locale={locale}
+                    departDate={hotelOut}
+                    returnDate=""
+                    withReturn={false}
+                    tone={tone}
+                    minDate={(listsLegs ? legs[legs.length - 1]?.date : departDate) || departDate || undefined}
+                    flat={{ depart: listsLegs ? f.v2HotelOutLast : f.v2HotelOut, ret: "" }}
+                    error={errors.hotelOut}
+                    onChange={({ departDate: d }) => {
+                      setHotelOut(d);
+                      setErrors((prev) => ({ ...prev, hotelOut: "" }));
+                    }}
+                  />
+                </div>
+              )}
+              {!discover && !listsLegs && (
                 <div data-field="hotel">
                   <Row dark={dark} icon="hotel" caption={`${f.v2Hotel} (${f.v2Optional})`} error={Boolean(errors.hotel)}>
                     <HotelNameInput
@@ -720,7 +745,7 @@ export default function TripPlanner({
                 />
               </div>
             </Card>
-            {(errors.hotel || errors.hotelBudget) && <p role="alert" className={errorClass}>{errors.hotel || errors.hotelBudget}</p>}
+            {(errors.hotel || errors.hotelBudget || errors.hotelOut) && <p role="alert" className={errorClass}>{errors.hotel || errors.hotelBudget || errors.hotelOut}</p>}
           </div>
         )}
 

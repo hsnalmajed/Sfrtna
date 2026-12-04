@@ -34,7 +34,7 @@ import { MAX_ROOMS, cleanRooms } from "@/lib/rooms";
 import { trackSearchUrl } from "@/lib/analytics";
 import { useProfileOnce } from "@/lib/useMember";
 import { useFormV2 } from "@/lib/formV2";
-import { Caption, Card, Chips, GoButton, Halves, MoreFold, Row, flatInput } from "@/components/SearchV2";
+import { Caption, Card, Chips, GoButton, Halves, MoreFold, Row, SuggestSwitch, flatInput } from "@/components/SearchV2";
 import type { Profile } from "@/lib/memberItems";
 
 /**
@@ -127,6 +127,8 @@ export default function HotelPlanner({
   const setPref = <K extends keyof HotelPrefs>(k: K, v: HotelPrefs[K]) => setPrefs((p) => ({ ...p, [k]: v }));
   const [breakfast, setBreakfast] = useState(sp.get("breakfast") === "true");
   const [errors, setErrors] = useState<FieldErrors>({});
+  // «اقترح لي فندق» (new forms): a city and a budget, and we pick the hotels.
+  const [suggest, setSuggest] = useState(sp.get("hsug") === "1");
   // A member's profile fills an empty form: travellers, currency, stars,
   // breakfast (owner, 21 Oct).
   const [fromProfile] = useState(() => !sp.get("adults") && !sp.get("checkIn"));
@@ -155,7 +157,12 @@ export default function HotelPlanner({
     if (!checkIn) next.departDate = dict.hotelForm.errorCheckIn;
     if (!checkOut) next.returnDate = dict.hotelForm.errorCheckOut;
     // A city's hotels: the traveller chose the destination, so the budget
-    // only narrows (owner, 3–4 Dec: required only for «اقترح لي وجهة»).
+    // only narrows (owner, 3–4 Dec: required only for «اقترح لي وجهة»);
+    // «اقترح لي فندق» picks by it, so there it is required.
+    if (v2 && suggest && mode === "discover") {
+      if (!budget) next.budget = dict.form.errorBudget;
+      else if (Number(budget) <= 0) next.budget = dict.form.errorBudgetPositive;
+    }
     return next;
   }
 
@@ -201,6 +208,7 @@ export default function HotelPlanner({
       params.set("budget", String(Number(budget)));
       params.set("currency", currency);
       if (minStars) params.set("minStars", String(minStars));
+      if (v2 && suggest) params.set("hsug", "1");
       writeHotelPrefs(prefs, params);
       if (breakfast) params.set("breakfast", "true");
     }
@@ -369,12 +377,35 @@ export default function HotelPlanner({
     );
     return (
       <form noValidate onSubmit={handleSubmit} className={st.surface}>
+        <div className="mb-2.5">
+          <SuggestSwitch
+            dark={dark}
+            on={suggest}
+            onChange={(on) => {
+              setSuggest(on);
+              if (on) {
+                setMode("discover");
+                if (!cityEntry && !agodaCity) setCity("");
+              }
+              setErrors({});
+            }}
+            t={{ cta: dict.hotelForm.discoverTitle, sub: f.v2SuggestHotelSub }}
+          />
+        </div>
         <Card dark={dark}>
-          <div data-field={mode === "discover" ? "city" : "hotel"}>
-            <Row dark={dark} icon={mode === "discover" ? "pin" : "hotel"} caption={f.v2WhereOrHotel} error={Boolean(errors.hotel || errors.city)}>
-              {oneField}
-            </Row>
-          </div>
+          {suggest ? (
+            <div data-field="city">
+              <Row dark={dark} icon="pin" caption={f.v2Where} error={Boolean(errors.city)}>
+                {cityField}
+              </Row>
+            </div>
+          ) : (
+            <div data-field={mode === "discover" ? "city" : "hotel"}>
+              <Row dark={dark} icon={mode === "discover" ? "pin" : "hotel"} caption={f.v2WhereOrHotel} error={Boolean(errors.hotel || errors.city)}>
+                {oneField}
+              </Row>
+            </div>
+          )}
           <div data-field="departDate">
             <DateRangeInput
               purpose="hotel"
@@ -400,6 +431,7 @@ export default function HotelPlanner({
               onChange={setTravelers}
               tone={tone}
               flat={f.v2Guests}
+              sheetTitle={f.v2GuestsTitle}
               rooms={{ value: rooms, max: Math.min(MAX_ROOMS, Math.max(1, travelers.adults)), onChange: setRooms }}
             />
             <BudgetInput
@@ -407,8 +439,8 @@ export default function HotelPlanner({
               flat={f.v2CapBudget}
               locale={locale}
               dark={dark}
-              label={dict.hotelForm.budgetOptional}
-              placeholder={f.v2Optional}
+              label={suggest ? dict.hotelForm.budget : dict.hotelForm.budgetOptional}
+              placeholder={suggest ? f.v2Required : f.v2Optional}
               currencyLabel={f.currency}
               value={budget}
               onChange={(v) => {

@@ -329,7 +329,11 @@ function ResultsContent() {
         : null;
 
   // «طيران + فندق»: the hotel half rides in the same address (see combo.ts).
-  const isCombo = q.get("combo") === "1" && !isMulti;
+  // Flight + hotel, any route (owner, 4 Dec): the hotel runs from landing to
+  // the next flight out — the return, the next city's flight, or the
+  // hotel check-out the traveller gave (one way, the last city).
+  const isCombo = q.get("combo") === "1";
+  const hotelOut = isMulti ? mcLegs[mcActive + 1]?.date || q.get("hco") || "" : search.returnDate || q.get("hco") || "";
   const combo = useMemo(() => readCombo(q), [q]);
   const money = (n: number) => `${Math.round(n).toLocaleString("en-US")} ${search.currency}`;
 
@@ -600,7 +604,7 @@ function ResultsContent() {
       </>
       )}
 
-      {isCombo && (destinationCity || destinationAirport) && search.returnDate && (
+      {isCombo && (destinationCity || destinationAirport) && hotelOut > search.departDate && (
         <ComboHotelSection
           locale={locale}
           combo={combo}
@@ -610,7 +614,7 @@ function ResultsContent() {
             slug: destinationCity?.slug,
           }}
           checkIn={search.departDate}
-          checkOut={search.returnDate}
+          checkOut={hotelOut}
           adults={search.adults}
           childrenAges={search.childrenAges ?? []}
           infants={search.infants ?? 0}
