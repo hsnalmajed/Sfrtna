@@ -1603,6 +1603,9 @@ const en = {
   },
   results: {
     title: "Search results",
+    metaFlights: "Flight results",
+    metaHotels: "Hotel results",
+    metaMulticity: "Multi-city results",
     subtitle: "Best matches for your budget and preferences",
     noResults: "No options found within this budget. Try increasing it or adjusting filters.",
     totalPrice: "Total price",

@@ -36,7 +36,9 @@ export default function MapGate({ locale, t, world }: { locale: Locale; t: T; wo
             <div className="aspect-[2/1]" />
           )}
         </div>
-        <h2 className="mt-5 font-display text-2xl font-extrabold text-white sm:text-3xl">{t.gateTitle}</h2>
+        {/* The page's main heading for signed-out visitors (the page had no
+            <h1> for them, audit 4 Dec). */}
+        <h1 className="mt-5 font-display text-2xl font-extrabold text-white sm:text-3xl">{t.gateTitle}</h1>
         <p className="mt-2 leading-8 text-white/75">{t.gateBody}</p>
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {t.gatePoints.map((p) => (
