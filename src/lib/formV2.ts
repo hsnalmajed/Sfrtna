@@ -6,9 +6,10 @@ import { useSyncExternalStore } from "react";
  * The new, shorter search forms (owner, 4 Dec: «like Wego and Booking, in our
  * own look»), shown first only to whoever opens the site with `?form=2`, so
  * the owner can try them before every traveller gets them. `?form=1` goes
- * back. Once approved, DEFAULT_V2 turns them on for everyone.
+ * back. APPROVED by the owner 4 Dec 07:25: on for everyone (`?form=1` still
+ * shows the old forms, for comparison only).
  */
-export const DEFAULT_V2 = false;
+export const DEFAULT_V2 = true;
 const KEY = "sfr-form-v2";
 
 function read(): boolean {
