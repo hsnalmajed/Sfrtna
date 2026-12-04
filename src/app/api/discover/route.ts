@@ -282,6 +282,16 @@ export async function POST(req: NextRequest) {
     categories: params.preferenceCategories,
     continents: params.continents,
     seasonKinds: params.seasonKinds,
+    // Flight + hotel: a hotel priced at every stop against the hotel budget.
+    hotel:
+      body.hotel && typeof body.hotel === "object"
+        ? {
+            rooms: Math.min(8, Math.max(1, Number(body.hotel.rooms) || 1)),
+            minStars: Math.min(5, Math.max(0, Number(body.hotel.minStars) || 0)),
+            budget: Math.max(0, Number(body.hotel.budget) || 0),
+            childrenAges: params.childrenAges ?? [],
+          }
+        : undefined,
   }, stats);
   return NextResponse.json({ mode: "routes", routes, ...(stats ? { stats } : {}) });
 }

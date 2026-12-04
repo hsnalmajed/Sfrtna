@@ -31,6 +31,7 @@ import type { DestinationCategory, RouteLeg, RouteStop, RouteSuggestion } from "
 import { findCountryByEnglishName, type Continent } from "@/lib/countries";
 import { findAirport } from "@/lib/airports";
 import { cachedJson } from "@/lib/edgeCache";
+import { agodaCity, agodaCityPick, agodaIdsOfOurCity } from "@/lib/providers/agoda";
 
 /** Fare tables one search may load: home's, plus one per city and month. */
 const MAX_REQUESTS = 121;
@@ -78,6 +79,8 @@ export interface RouteQuery {
   continents?: Continent[];
   /** Only stops whose season that month is one of these; empty = any. */
   seasonKinds?: SeasonKind[];
+  /** Flight + hotel: a hotel priced at every stop, against its own budget. */
+  hotel?: { rooms: number; minStars: number; budget: number; childrenAges: number[] };
 }
 
 function addDays(iso: string, days: number): string {
@@ -94,6 +97,24 @@ function daysBetween(a: string, b: string): number {
 function splitNights(total: number, n: number): number[] {
   const base = Math.floor(total / n);
   return Array.from({ length: n }, (_, i) => base + (i < total % n ? 1 : 0));
+}
+
+/**
+ * Split `total` nights over the stops by weight (a bigger city, or one of
+ * the kinds the traveller likes, gets more), at least two nights each; when
+ * the trip is too short for that, evenly.
+ */
+function splitWeighted(total: number, weights: number[]): number[] {
+  const n = weights.length;
+  if (total < 2 * n) return splitNights(total, n);
+  const spare = total - 2 * n;
+  const sum = weights.reduce((a, b) => a + b, 0) || n;
+  const raw = weights.map((w) => (spare * w) / sum);
+  const out = raw.map((r) => 2 + Math.floor(r));
+  let left = total - out.reduce((a, b) => a + b, 0);
+  const order = raw.map((r, i) => [r - Math.floor(r), i] as const).sort((a, b) => b[0] - a[0]);
+  for (let k = 0; left > 0; k = (k + 1) % n, left--) out[order[k][1]]++;
+  return out;
 }
 
 function permutations<T>(items: T[], k: number): T[][] {
@@ -153,10 +174,16 @@ export interface RouteStats {
 
 export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<RouteSuggestion[]> {
   const totalNights = Math.max(q.stops, daysBetween(q.startDate, q.endDate));
+  // The days of the flights with nights shared evenly — only to know which
+  // months' fare tables are needed (each route shares its own nights below).
   const nights = splitNights(totalNights, q.stops);
-  // The day of each flight: out, between each stop, home.
   const legDates = [q.startDate];
   for (const n of nights) legDates.push(addDays(legDates[legDates.length - 1], n));
+  const datesFor = (ns: number[]) => {
+    const out = [q.startDate];
+    for (const n of ns) out.push(addDays(out[out.length - 1], n));
+    return out;
+  };
 
   // "Several countries": never a city in the traveller's own country, and
   // never two stops in the same country (checked per route below).
@@ -175,7 +202,11 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
   // Fares needed: from home in the first flight's month, and from every
   // candidate in the months of the later flights.
   const month = (iso: string) => iso.slice(0, 7);
-  const laterMonths = [...new Set(legDates.slice(1).map(month))];
+  // Every month the trip touches (a route's own nights may move a flight
+  // into the next month).
+  const laterMonths: string[] = [];
+  for (let d = addDays(q.startDate, 1); d <= q.endDate; d = addDays(d, 1)) if (!laterMonths.includes(month(d))) laterMonths.push(month(d));
+  if (!laterMonths.length) laterMonths.push(month(q.endDate));
   const useDev = process.env.NODE_ENV === "development";
   const load = async (from: string, m: string) => {
     const rows = await cachedJson<OneWayFare[]>(`ow:v1:${from}:${m}:${q.currency.toLowerCase()}`, TABLE_TTL, async () => {
@@ -245,6 +276,21 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
     Math.max(q.stops, Math.min(MAX_CITIES[q.stops], Math.floor((MAX_REQUESTS - 1) / perCity)))
   );
 
+  // How big each city is (Agoda's hotels in it) — a city with ten times the
+  // hotels gets more of the trip — and a kind the traveller asked for, more.
+  const weight = new Map<string, number>();
+  await Promise.all(
+    candidates.map(async (c) => {
+      let hotels = 0;
+      try {
+        const ids = c.slug ? await agodaIdsOfOurCity(c.slug) : null;
+        for (const id of (ids ?? []).slice(0, 3)) hotels += (await agodaCity(id))?.[6] ?? 0;
+      } catch {}
+      const liked = q.categories?.length && c.categories.some((k) => q.categories!.includes(k)) ? 1.4 : 1;
+      weight.set(c.code, Math.log10(hotels + 30) * liked);
+    })
+  );
+
   // Each stop's season facts, worked out once rather than once per ordering.
   const places = new Map<string, ReturnType<typeof placeForDestination>>();
   const placeOf = (c: Candidate, date: string) => {
@@ -301,10 +347,12 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
     }
     if (far) continue;
     const path = [q.origin, ...perm.map((d) => d.code), q.origin];
+    const ns = splitWeighted(totalNights, perm.map((d) => weight.get(d.code) ?? 1));
+    const dates = datesFor(ns);
     const legs: RouteLeg[] = [];
     let ok = true;
     for (let i = 0; i < path.length - 1; i++) {
-      const f = fare(path[i], path[i + 1], legDates[i]);
+      const f = i === 0 ? fare(path[i], path[i + 1], legDates[0]) : fare(path[i], path[i + 1], dates[i]);
       if (!f || (q.directOnly && f.transfers !== 0)) {
         if (stats) (stats.failAt ??= Array(path.length - 1).fill(0))[i]++;
         ok = false;
@@ -313,12 +361,12 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
       legs.push({
         from: path[i],
         to: path[i + 1],
-        date: legDates[i],
+        date: dates[i],
         price: f.price * q.paying,
         pricePerSeat: f.price,
         airline: f.airline,
         transfers: f.transfers,
-        approximate: f.departureAt.slice(0, 10) !== legDates[i],
+        approximate: f.departureAt.slice(0, 10) !== dates[i],
       });
     }
     if (!ok) continue;
@@ -328,9 +376,10 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
       nameAr: d.nameAr,
       nameEn: d.nameEn,
       emoji: d.emoji,
-      nights: nights[i],
-      arrive: legDates[i],
-      place: placeOf(d, legDates[i]),
+      nights: ns[i],
+      arrive: dates[i],
+      place: placeOf(d, dates[i]),
+      slug: d.slug,
       continent: d.continent,
       categories: d.categories,
     }));
@@ -361,5 +410,57 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
   // The page filters by season and visa and keeps what is over budget behind
   // a button, so it gets enough of both to do that with.
   const over = unique.filter((r) => !r.withinBudget).sort((a, b) => a.totalPrice - b.totalPrice);
-  return [...within.slice(0, 24), ...over.slice(0, 8)];
+  const shown = [...within.slice(0, 24), ...over.slice(0, 8)];
+  if (!q.hotel) return shown.map(strip);
+
+  // Flight + hotel: a live hotel at every stop of the first routes (Agoda,
+  // the stars asked, well rated, cheapest), then the routes whose flights AND
+  // hotels fit their budgets first.
+  const h = q.hotel;
+  const priced = shown.slice(0, 16);
+  const jobs = priced.flatMap((r) => r.stops.map((st) => ({ r, st })));
+  for (let i = 0; i < jobs.length; i += 12) {
+    await Promise.all(
+      jobs.slice(i, i + 12).map(async ({ st }) => {
+        const ids = st.slug ? await agodaIdsOfOurCity(st.slug).catch(() => null) : null;
+        const cid = ids?.[0];
+        if (!cid) return;
+        const rate = await agodaCityPick(
+          cid,
+          { checkIn: st.arrive, checkOut: addDays(st.arrive, st.nights), adults: Math.max(1, Math.ceil(q.adults / h.rooms)), childrenAges: h.childrenAges, currency: q.currency.toUpperCase() },
+          h.minStars
+        ).catch(() => null);
+        if (!rate) return;
+        st.hotel = {
+          name: rate.hotelName,
+          stars: rate.starRating,
+          rating: rate.reviewScore,
+          photo: rate.imageURL,
+          perNight: Math.round(rate.dailyRate),
+          total: Math.round(rate.dailyRate * st.nights * h.rooms),
+          landing: rate.landingURL,
+        };
+      })
+    );
+  }
+  for (const r of priced) {
+    if (r.stops.every((st) => st.hotel)) {
+      r.hotelTotal = r.stops.reduce((a, st) => a + (st.hotel?.total ?? 0), 0);
+      r.hotelsWithinBudget = !(h.budget > 0) || r.hotelTotal <= h.budget;
+    }
+  }
+  const fits = (r: RouteSuggestion) => (r.withinBudget ? 2 : 0) + (r.hotelsWithinBudget ? 1 : 0);
+  return [...priced.sort((a, b) => fits(b) - fits(a)), ...shown.slice(16)].map(strip);
+}
+
+/** Our working field off the stops before they leave the server. */
+function strip(r: RouteSuggestion): RouteSuggestion {
+  return {
+    ...r,
+    stops: r.stops.map((st) => {
+      const copy = { ...st };
+      delete copy.slug;
+      return copy;
+    }),
+  };
 }

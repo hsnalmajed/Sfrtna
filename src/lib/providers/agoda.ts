@@ -357,6 +357,23 @@ export async function agodaCityRates(cityId: number, q: AgodaQuery, sortBy = "Re
   );
 }
 
+/**
+ * One good-value hotel in an Agoda city for these dates (a stop of a
+ * several-country trip): the cheapest at the stars asked (3★ when none) with
+ * guests' rating ≥ 7/10; else the cheapest Agoda recommends. Live rate, per
+ * night per room BEFORE taxes. 30 min cache.
+ */
+export async function agodaCityPick(cityId: number, q: AgodaQuery, minStars = 0): Promise<AgodaRate | null> {
+  if (!(cityId > 0) || !agodaConfigured()) return null;
+  const stars = minStars || 3;
+  const ok = (r: AgodaRate) => (r.starRating ?? 0) >= stars && (r.reviewScore ?? 0) >= 7;
+  const cheap = await cachedJson(cacheKey("pick", String(cityId), q), 1800, () => search({ cityId, additional: { sortBy: "PriceAsc", maxResult: 30 } }, q));
+  const hit = (cheap ?? []).filter(ok).sort((a, b) => a.dailyRate - b.dailyRate)[0];
+  if (hit) return hit;
+  const rec = await agodaCityRates(cityId, q);
+  return (rec ?? []).filter(ok).sort((a, b) => a.dailyRate - b.dailyRate)[0] ?? (rec ?? []).sort((a, b) => a.dailyRate - b.dailyRate)[0] ?? null;
+}
+
 /* ------------------------------------------------------------------ */
 /* Every Agoda hotel in the world (agoda-world.yml → g/ d/ c/ cityidx/) */
 /* ------------------------------------------------------------------ */

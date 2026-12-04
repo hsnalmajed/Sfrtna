@@ -11,6 +11,8 @@ import type { DestinationCategory } from "@/lib/types";
 
 export type Candidate = {
   code: string;
+  /** Our city's slug (guide, Agoda's ids). */
+  slug?: string;
   nameAr: string;
   nameEn: string;
   emoji: string;
@@ -52,6 +54,7 @@ export function discoverCandidates(): Candidate[] {
       for (const t of DESTINATION_TYPES[c.slug] ?? []) for (const k of typeToCategory[t] ?? []) cats.add(k);
       out.push({
         code,
+        slug: c.slug,
         nameAr: c.nameAr,
         nameEn: c.nameEn,
         emoji: curated.get(code)?.emoji ?? flagEmoji(countryCode),

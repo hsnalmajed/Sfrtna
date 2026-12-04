@@ -8,6 +8,7 @@ import { monthName } from "@/lib/seasons";
 import Photo from "@/components/Photo";
 import VisaBadge from "@/components/VisaBadge";
 import Flag from "@/components/ui/Flag";
+import { agodaGoUrl } from "@/lib/affiliateLinks";
 
 function addDays(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -66,6 +67,8 @@ export default function RouteCard({
     childrenAges: serializeChildrenAges(travelers.childrenAges),
     infants: String(travelers.infants),
   };
+  const money = (n: number) =>
+    `${Math.round(n).toLocaleString(isAr ? "ar-u-nu-latn" : "en-US")} ${route.currency || currency.toUpperCase()}`;
   const visaLabels = {
     free: dict.visa.statusFree,
     arrival: dict.visa.statusArrival,
@@ -85,9 +88,16 @@ export default function RouteCard({
           {[originLabel, ...route.stops.map((s) => (isAr ? s.nameAr : s.nameEn)), originLabel].join(` ${arrow} `)}
         </p>
       </div>
+      {/* Flight + hotel: every stay's live hotel price added up. */}
+      {route.hotelTotal !== undefined && (
+        <div className={`flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 text-sm font-bold ${route.hotelsWithinBudget ? "bg-emerald-50 text-emerald-900" : "bg-rose-50 text-rose-900"}`}>
+          <span>🏨 {d.routeHotelsTotal}: {money(route.hotelTotal)} <span className="text-xs font-semibold opacity-70">({d.routeBeforeTax})</span></span>
+          <span className="text-xs">{route.hotelsWithinBudget ? `✓ ${d.routeHotelsFit}` : d.routeHotelsOver}</span>
+        </div>
+      )}
 
       {/* The countries. */}
-      <div className={`grid gap-3 p-4 ${route.stops.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+      <div className={`grid gap-3 p-4 ${route.stops.length >= 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         {route.stops.map((s) => {
           const name = isAr ? s.nameAr : s.nameEn;
           const country = s.place ? findCountry(s.place.countryCode) : undefined;
@@ -154,6 +164,35 @@ export default function RouteCard({
                   🏨 {d.hotelShort.replace("{city}", name)}
                 </a>
               </div>
+              {s.hotel && (
+                <a
+                  href={agodaGoUrl(s.hotel.landing)}
+                  target="_blank"
+                  rel="sponsored noopener"
+                  className="flex items-center gap-2.5 border-t border-mist-100 p-3 transition hover:bg-mist-50"
+                >
+                  {s.hotel.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={s.hotel.photo} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                  ) : (
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-mist-100 text-lg">🏨</span>
+                  )}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11px] font-semibold text-navy-500">{d.routeHotelPick}</span>
+                    <span className="block truncate text-sm font-bold text-navy-950">{s.hotel.name}</span>
+                    <span className="block text-xs text-navy-600">
+                      {s.hotel.stars ? "★".repeat(Math.round(s.hotel.stars)) : ""}
+                      {s.hotel.rating ? ` · ${s.hotel.rating.toFixed(1)}/10` : ""}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-end">
+                    <span className="block text-sm font-black text-navy-950">{money(s.hotel.total)}</span>
+                    <span className="block text-[10px] font-semibold text-navy-500">
+                      {countLabel(s.nights, { one: d.nightsOne, two: d.nightsTwo, few: d.nightsFew, many: d.nightsMany })} · {d.routeBeforeTax}
+                    </span>
+                  </span>
+                </a>
+              )}
             </div>
           );
         })}

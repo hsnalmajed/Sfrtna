@@ -327,6 +327,22 @@ export interface RouteStop {
   place?: DestinationPlace;
   continent?: string;
   categories?: DestinationCategory[];
+  /** Flight + hotel: one good-value hotel for the stay, live (before taxes). */
+  hotel?: RouteHotel;
+  /** Server only (removed before sending): our city's slug. */
+  slug?: string;
+}
+
+export interface RouteHotel {
+  name: string;
+  stars: number | null;
+  rating: number | null; // /10
+  photo: string;
+  /** Per night per room and the whole stay (nights × rooms), before taxes. */
+  perNight: number;
+  total: number;
+  /** Agoda's page (our link adds our id). */
+  landing: string;
 }
 
 /** Home → A → B (→ C) → home, every flight priced. */
@@ -337,4 +353,7 @@ export interface RouteSuggestion {
   currency: string;
   withinBudget: boolean;
   remainingBudget: number;
+  /** Flight + hotel: the stays' total (before taxes) and whether the hotel budget covers it. */
+  hotelTotal?: number;
+  hotelsWithinBudget?: boolean;
 }

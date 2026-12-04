@@ -108,6 +108,10 @@ function DiscoverResultsContent() {
         preferenceCategories,
         continents: continentsParam ? continentsParam.split(",") : [],
         seasonKinds: seasonKindsParam ? seasonKindsParam.split(",") : [],
+        // Flight + hotel: price a hotel at every stop of a route.
+        ...(sp.get("combo") === "1" && multiDestination
+          ? { hotel: { rooms: Number(sp.get("hr")) || 1, minStars: Number(sp.get("hs")) || 0, budget: Number(sp.get("hb")) || 0 } }
+          : {}),
       }),
     })
       // A refused or failed search is an error to say so — never an empty
