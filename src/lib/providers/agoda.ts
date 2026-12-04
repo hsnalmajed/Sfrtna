@@ -366,7 +366,8 @@ export async function agodaCityRates(cityId: number, q: AgodaQuery, sortBy = "Re
 export async function agodaCityPick(cityId: number, q: AgodaQuery, minStars = 0): Promise<AgodaRate | null> {
   if (!(cityId > 0) || !agodaConfigured()) return null;
   const stars = minStars || 3;
-  const ok = (r: AgodaRate) => (r.starRating ?? 0) >= stars && (r.reviewScore ?? 0) >= 7;
+  // Rated by enough guests (a «10/10» from three reviews is no signal).
+  const ok = (r: AgodaRate) => (r.starRating ?? 0) >= stars && (r.reviewScore ?? 0) >= 7 && (r.reviewCount ?? 0) >= 20;
   const cheap = await cachedJson(cacheKey("pick", String(cityId), q), 1800, () => search({ cityId, additional: { sortBy: "PriceAsc", maxResult: 30 } }, q));
   const hit = (cheap ?? []).filter(ok).sort((a, b) => a.dailyRate - b.dailyRate)[0];
   if (hit) return hit;

@@ -545,6 +545,15 @@ hsug=1), flight+hotel every route (hco = hotel check-out; multi-city hotel
 per city until next flight). NEXT for routes: hotel price per city in the
 route total (flight+hotel), nights weighted by city (min 2), live fare per
 shown route instead of the month's cheapest.
+**4 Dec 15:50 — several countries, professional (e36070a, 7622cba, e04d9ad):**
+nights ≥2 a stop, rest by city size (Agoda hotels, log) ×1.4 for liked kinds;
+flight+hotel: live Agoda hotel per stop (agodaCityPick: stars asked/3★,
+≥7/10, ≥20 reviews, cheapest; ×nights×rooms, before tax) + hotel total vs
+hotel budget on the route card. ROOT BUG FOUND: from Riyadh EVERY route
+search gave 0 (no RUH fare from home nor back: partner lacks RUH; SerpApi
+explore -1) → those two flights now «unpriced» (live search on tap).
+route-probe «hotels3»: 24 routes in every case (2/3/4 stops, every
+continent, flight+hotel 3 stops: hotels 6,792 SAR fit).
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
