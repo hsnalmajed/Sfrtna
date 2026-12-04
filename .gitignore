@@ -33,6 +33,11 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 !.env.example
+# Playwright MCP screenshots/logs (local audits)
+/.playwright-mcp/
+# wrangler local secrets
+.dev.vars*
+!.dev.vars.example
 
 # vercel
 .vercel
