@@ -9,6 +9,7 @@ import type { Locale } from "@/lib/types";
 import { useDictionary } from "@/lib/dict/context";
 import type { Dictionary } from "@/lib/dictionaries";
 import { findAirport } from "@/lib/airports";
+import { widgetLacksRoute } from "@/lib/widgetGaps";
 import { countLabel } from "@/lib/format";
 import Icon from "@/components/ui/Icon";
 import FilterPill, { FILTER_ROW } from "@/components/ui/FilterPill";
@@ -798,7 +799,9 @@ export default function FlightResultsGuide({
     return () => window.clearTimeout(id);
   }, [noFaresYet]);
   const [fbWanted, setFbWanted] = useState(false);
-  const fbNow = Boolean(route) && (stalled || (state.settled && state.total === 0));
+  // A route the widget has no fares for (Riyadh) asks at once: the 10 s wait
+  // above was pure delay there (audit 4 Dec: first price 20–30 s).
+  const fbNow = Boolean(route) && (stalled || (state.settled && state.total === 0) || widgetLacksRoute(route));
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (fbNow) setFbWanted(true);
