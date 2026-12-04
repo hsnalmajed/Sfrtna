@@ -348,3 +348,46 @@ repeat	North America, 2 stops	200	1447 ms	0 routes	0 within	0 cities	{"pool":38,
 repeat	two months (Jan→Feb), 3 stops	200	3013 ms	0 routes	0 within	0 cities	{"pool":430,"candidates":40,"tables":81,"emptyTables":6,"priced":0,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":88,"homeDaySize":0,"homeDayInPool":0,"sameCountry":17760,"failAt":[0,1479,623,454]}
 repeat	4 stops, 13 nights	200	2400 ms	0 routes	0 within	0 cities	{"pool":430,"candidates":18,"tables":19,"emptyTables":3,"priced":0,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":164,"homeDaySize":0,"homeDayInPool":0,"sameCountry":61272,"failAt":[0,4874,1904,1421,1737]}
 repeat	flight+hotel, 3 stops, 2 rooms	200	1689 ms	0 routes	0 within	0 cities	{"pool":430,"candidates":40,"tables":41,"emptyTables":3,"priced":0,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":111,"homeDaySize":0,"homeDayInPool":0,"sameCountry":17760,"failAt":[0,1473,526,557]}
+
+== hotels3
+route probe 2026-12-04T12:43:27.815Z https://sfrtna.almajedhsn.workers.dev
+first	all, 2 stops	200	5770 ms	24 routes	24 within	25 cities	{"pool":430,"candidates":120,"tables":121,"emptyTables":4,"priced":751,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":76,"homeDaySize":0,"homeDayInPool":0,"sameCountry":322,"failAt":[0,689,0]}
+	  first: Valencia 6n → Marrakesh 7n
+first	all, 3 stops	200	762 ms	24 routes	24 within	16 cities	{"pool":430,"candidates":40,"tables":41,"emptyTables":3,"priced":557,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":111,"homeDaySize":0,"homeDayInPool":0,"sameCountry":17760,"failAt":[0,1473,526,0]}
+	  first: Fez 4n → Valencia 5n → Innsbruck 4n
+first	Europe, 2 stops	200	4647 ms	24 routes	24 within	19 cities	{"pool":109,"candidates":109,"tables":110,"emptyTables":4,"priced":3630,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":125,"homeDaySize":0,"homeDayInPool":0,"sameCountry":402,"failAt":[0,6138,0]}
+	  first: Tromsø 6n → Reykjavík 7n
+first	Europe, 3 stops	200	635 ms	24 routes	24 within	14 cities	{"pool":109,"candidates":40,"tables":41,"emptyTables":1,"priced":3521,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":105,"homeDaySize":0,"homeDayInPool":0,"sameCountry":22968,"failAt":[0,14187,4444,0]}
+	  first: Reykjavík 5n → Tromsø 4n → Rovaniemi 4n
+first	Asia, 2 stops	200	3485 ms	24 routes	24 within	20 cities	{"pool":186,"candidates":120,"tables":121,"emptyTables":19,"priced":684,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":35,"homeDaySize":0,"homeDayInPool":0,"sameCountry":2196,"failAt":[0,2132,0]}
+	  first: Penang 6n → Phuket 7n
+first	Africa, 3 stops	200	1234 ms	24 routes	24 within	11 cities	{"pool":51,"candidates":40,"tables":41,"emptyTables":4,"priced":122,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":34,"homeDaySize":0,"homeDayInPool":0,"sameCountry":25416,"failAt":[0,1569,271,0]}
+	  first: Algiers 4n → Tunis 4n → Marrakesh 5n
+first	North America, 2 stops	200	1041 ms	24 routes	24 within	16 cities	{"pool":38,"candidates":38,"tables":39,"emptyTables":1,"priced":139,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":58,"homeDaySize":0,"homeDayInPool":0,"sameCountry":168,"failAt":[0,353,0]}
+	  first: Guatemala City 6n → Mexico City 7n
+first	two months (Jan→Feb), 3 stops	200	2330 ms	24 routes	24 within	17 cities	{"pool":430,"candidates":40,"tables":81,"emptyTables":6,"priced":454,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":89,"homeDaySize":0,"homeDayInPool":0,"sameCountry":17760,"failAt":[0,1479,623,0]}
+	  first: Innsbruck 5n → Málaga 6n → Tangier 5n
+first	4 stops, 13 nights	200	1048 ms	24 routes	24 within	11 cities	{"pool":430,"candidates":18,"tables":19,"emptyTables":3,"priced":1737,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":164,"homeDaySize":0,"homeDayInPool":0,"sameCountry":61272,"failAt":[0,4874,1904,1421,0]}
+	  first: Manama 3n → Abu Dhabi 3n → Kuwait City 3n → Cairo 4n
+first	flight+hotel, 3 stops, 2 rooms	200	7398 ms	24 routes	24 within	16 cities	{"pool":430,"candidates":40,"tables":41,"emptyTables":3,"priced":557,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":111,"homeDaySize":0,"homeDayInPool":0,"sameCountry":17760,"failAt":[0,1473,526,0]}
+	  first: Fez 4n [Dar Lalamoune fez 4.5★ 10/10 422] → Valencia 5n [BANOFI FLATS - MARATON Beach II Apartments 4★ 10/10 2669] → Innsbruck 4n [Alpendohle Apartments Innsbruck 4.5★ 8.8/10 3701] · hotels 6792 fit
+repeat	all, 2 stops	200	1553 ms	24 routes	24 within	25 cities	{"pool":430,"candidates":120,"tables":121,"emptyTables":4,"priced":751,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":76,"homeDaySize":0,"homeDayInPool":0,"sameCountry":322,"failAt":[0,689,0]}
+	  first: Valencia 6n → Marrakesh 7n
+repeat	all, 3 stops	200	1117 ms	24 routes	24 within	16 cities	{"pool":430,"candidates":40,"tables":41,"emptyTables":3,"priced":557,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":111,"homeDaySize":0,"homeDayInPool":0,"sameCountry":17760,"failAt":[0,1473,526,0]}
+	  first: Fez 4n → Valencia 5n → Innsbruck 4n
+repeat	Europe, 2 stops	200	1347 ms	24 routes	24 within	19 cities	{"pool":109,"candidates":109,"tables":110,"emptyTables":4,"priced":3630,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":125,"homeDaySize":0,"homeDayInPool":0,"sameCountry":402,"failAt":[0,6138,0]}
+	  first: Tromsø 6n → Reykjavík 7n
+repeat	Europe, 3 stops	200	799 ms	24 routes	24 within	14 cities	{"pool":109,"candidates":40,"tables":41,"emptyTables":1,"priced":3521,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":105,"homeDaySize":0,"homeDayInPool":0,"sameCountry":22968,"failAt":[0,14187,4444,0]}
+	  first: Reykjavík 5n → Tromsø 4n → Rovaniemi 4n
+repeat	Asia, 2 stops	200	3017 ms	24 routes	24 within	20 cities	{"pool":186,"candidates":120,"tables":121,"emptyTables":19,"priced":684,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":35,"homeDaySize":0,"homeDayInPool":0,"sameCountry":2196,"failAt":[0,2132,0]}
+	  first: Penang 6n → Phuket 7n
+repeat	Africa, 3 stops	200	856 ms	24 routes	24 within	11 cities	{"pool":51,"candidates":40,"tables":41,"emptyTables":4,"priced":122,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":34,"homeDaySize":0,"homeDayInPool":0,"sameCountry":25416,"failAt":[0,1569,271,0]}
+	  first: Algiers 4n → Tunis 4n → Marrakesh 5n
+repeat	North America, 2 stops	200	769 ms	24 routes	24 within	16 cities	{"pool":38,"candidates":38,"tables":39,"emptyTables":1,"priced":139,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":58,"homeDaySize":0,"homeDayInPool":0,"sameCountry":168,"failAt":[0,353,0]}
+	  first: Guatemala City 6n → Mexico City 7n
+repeat	two months (Jan→Feb), 3 stops	200	1008 ms	24 routes	24 within	17 cities	{"pool":430,"candidates":40,"tables":81,"emptyTables":6,"priced":454,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":89,"homeDaySize":0,"homeDayInPool":0,"sameCountry":17760,"failAt":[0,1479,623,0]}
+	  first: Innsbruck 5n → Málaga 6n → Tangier 5n
+repeat	4 stops, 13 nights	200	761 ms	24 routes	24 within	11 cities	{"pool":430,"candidates":18,"tables":19,"emptyTables":3,"priced":1737,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":164,"homeDaySize":0,"homeDayInPool":0,"sameCountry":61272,"failAt":[0,4874,1904,1421,0]}
+	  first: Manama 3n → Abu Dhabi 3n → Kuwait City 3n → Cairo 4n
+repeat	flight+hotel, 3 stops, 2 rooms	200	1142 ms	24 routes	24 within	16 cities	{"pool":430,"candidates":40,"tables":41,"emptyTables":3,"priced":557,"homeSize":0,"homeExact":-1,"searchesLeft":39,"homeMerged":0,"homeMergedInPool":0,"homeInPool":0,"medianSize":111,"homeDaySize":0,"homeDayInPool":0,"sameCountry":17760,"failAt":[0,1473,526,0]}
+	  first: Fez 4n [Dar Lalamoune fez 4.5★ 10/10 422] → Valencia 5n [BANOFI FLATS - MARATON Beach II Apartments 4★ 10/10 2669] → Innsbruck 4n [Alpendohle Apartments Innsbruck 4.5★ 8.8/10 3701] · hotels 6792 fit
