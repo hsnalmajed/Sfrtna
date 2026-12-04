@@ -357,7 +357,9 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
       // from RUH is empty and the day search can fail): the first flight
       // keeps no price rather than killing every route — its button searches
       // it live; the route is ranked by the flights we could price.
-      const homeBlind = i === 0 && home.size === 0;
+      // The same for the flight back home: the tables from the stops hold no
+      // Riyadh either.
+      const homeBlind = (i === 0 || i === path.length - 2) && home.size === 0;
       const f = f0 ?? (homeBlind ? ({ destination: path[1], price: 0, airline: "", airlineCode: "", departureAt: "", transfers: null } as unknown as OneWayFare) : undefined);
       if (!f || (q.directOnly && f.transfers !== 0 && !(homeBlind && !f0))) {
         if (stats) (stats.failAt ??= Array(path.length - 1).fill(0))[i]++;
