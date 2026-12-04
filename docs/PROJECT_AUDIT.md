@@ -368,9 +368,11 @@ one-off fix. Order of the next sessions:
    no overlapping boxes, labels of one form row on one baseline, no layout
    shift after load (CLS), every button/field reachable; screenshots kept
    per release for comparison.
-3. **Supply** (needs owner approvals — the real ceiling on options): Wego
-   API, KAYAK sandbox, Booking Demand API, Expedia affiliate, Klook/GYG
-   APIs; each new source joins the parallel merge (`flightMerge.ts`) /
+3. **Supply** in the owner's order (5 Dec, `docs/SUPPLIER_RESEARCH.md` §0):
+   tier 1 the airline/hotel itself (Amadeus MetaConnect for airlines' own
+   fares, airline asks), tier 2 official APIs (Wego, KAYAK, Booking Demand,
+   Trip.com, RateHawk, Almosafer), tier 3 paid scraping only for gaps, each
+   spend approved. Klook/GYG APIs too; each new source joins the parallel merge (`flightMerge.ts`) /
    hotel list with counts vs the partner site in TEST_PLAN.
 
 **Priority 0 (owner, 5 Dec — permanent, CLAUDE.md «Core product

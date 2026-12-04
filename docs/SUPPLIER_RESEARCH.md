@@ -6,6 +6,44 @@ read from the search engine's copy of that same official URL. "Unverified" = onl
 sources (blogs, aggregators, networks' public listings) or not found; treat as a lead.
 Not sent, not signed up, no accounts created.
 
+## 0. Supply plan — owner's order (5 Dec 2026, firm)
+
+Owner: «a subscription is not the solution; acceptable only when a direct link
+is impossible. Agoda and Trip.com came with no subscription. Order: (1) the
+airline / hotel itself, (2) the known sites (Wego, Skyscanner…), (3) sites that
+resell other sites' prices.» Paid scraping/data APIs (Scrapingdog, SerpApi,
+DataForSEO) are tier 3: gap filler only while tiers 1–2 answer, each spend
+approved by the owner. Rule for every new source: it joins the parallel merge
+(`src/lib/flightMerge.ts` / hotel list), counts and cheapest price compared
+with the source's own site in `docs/TEST_PLAN.md`.
+
+**Tier 1 — the company itself (no fee).**
+| Product | Route found (5 Dec) | Gives prices to us? | Action |
+|---|---|---|---|
+| Airlines (Saudia, flynas, flyadeal, Emirates, Qatar, Etihad, Turkish…) | Own affiliate programmes = links only (§2). Saudia/flynas sell through NDC to agencies (Almosafer, Travelport) and partner Wego for metasearch. | **No public fare API for a site that does not sell.** | Owner emails each airline's e-commerce/distribution team (draft D): «metasearch fare feed or live API with deeplink?» Join the link programmes (Partnerize, TradeTracker, Admitad, Awin) for commission. |
+| Airlines via their GDS channel | **Amadeus MetaConnect Network**: airlines and travel media «connect in an affiliate network model», results for 100+ airlines, CPC/CPA revenue. KAYAK uses Amadeus. | **Yes — airlines' own fares, if accepted.** Criteria not published. | Owner sends draft E to Amadeus (MetaConnect). Highest-value tier-1 lead for flights. Verified: amadeus.com/en/portfolio/metasearch-travel-media/metaconnect-network |
+| Hotel chains (Marriott, Hilton, IHG, Accor, Rotana…) | Affiliate programmes (Marriott on Partnerize, Accor via Kwanko/CJ) = referral links, ~3–6%. Chain rates reach metasearch through connectivity providers, not a public feed. | **No** (links only). | Join programmes for commission on the «official site» offer Google already prices for us. Verified: marriott.com/marriott/affiliateprogramfaq.mi ; all.accor.com/affiliate |
+
+**Tier 2 — known sites with an official API (no fee, approval needed).**
+| Source | Status | Next step (owner) |
+|---|---|---|
+| Agoda Lite API (hotels) | LIVE | — |
+| Trip.com (flights, hotels) | Links LIVE; data asked 30 Nov | Follow up the affiliation@trip.com thread |
+| **Wego Affiliate API** (flights + hotels, GCC sellers incl. Saudia/flynas partnership) | Not asked | Send draft A — **first** |
+| KAYAK / momondo Flights + Hotels Search API | Applied, free Sandbox offered | Send draft C |
+| **Booking.com Demand API** | Needs *Managed* Affiliate Partner + contract; live prices, redirect URL, no caching | Join Booking affiliate, ask account manager for Demand API |
+| Expedia Travel Redirect API | New applications paused | Join Expedia affiliate now (links), ask to be notified |
+| RateHawk Affiliate API | Thread open | Ask: displayable prices + redirect |
+| Almosafer / Rehlat / Wingie | No public programme | Send draft B |
+| Skyscanner API / Aviasales real-time | >100k / ≥50k MAU | Re-apply at that traffic |
+
+**Tier 3 — paid resellers of others' prices (last).** DataForSEO (prepaid,
+Google Hotels incl. hotels' official sites), Scrapingdog (Google Flights,
+Skyscanner), SerpApi (free allowance). Kept only for routes/cities where
+tiers 1–2 give nothing; site-terms risk of scraping not reviewed. **No paid
+plan is bought before tier 1–2 replies, unless the owner decides a gap
+cannot wait.**
+
 ## 1. Flights — live price APIs (for a redirect-only metasearch)
 
 | Supplier | Capability | Coverage | Access requirements | Cost / commission | Technical | Fit | Status |
@@ -202,6 +240,43 @@ Could you confirm:
 2. the criteria and timeline for production access;
 3. support for Saudi Arabia as point of sale, SAR prices and Arabic;
 4. the revenue model for API traffic and any caching or display rules.
+
+Kind regards,
+[Name], Sfrtna
+
+### D. Airlines — metasearch fare feed (Saudia, flynas, flyadeal, Emirates, Qatar, Etihad, Turkish)
+
+Subject: Metasearch partnership — live fares and deeplinks (Sfrtna, Saudi Arabia)
+
+Hello [Airline] e-commerce / distribution team,
+
+Sfrtna (sfrtna.com, iOS and Android apps) is an Arabic travel comparison site for Saudi and Gulf
+travellers. We never sell or book: every fare links to the seller's own booking page.
+
+We would like to show [Airline]'s own fares, with a deeplink to your website, next to other sellers.
+Could you tell us:
+1. whether you offer metasearch partners a live fare API or fare feed (directly or through a channel
+   such as Amadeus MetaConnect, Sabre or an NDC aggregator), and its conditions;
+2. the deeplink format to open a selected itinerary on your site, and any affiliate or CPC/CPA terms;
+3. display rules (SAR, Arabic, caching, branding).
+
+Kind regards,
+[Name], Sfrtna
+
+### E. Amadeus — MetaConnect Network (airlines' own fares)
+
+Subject: MetaConnect Network — travel media partner enquiry (Sfrtna, Saudi Arabia)
+
+Hello Amadeus MetaConnect team,
+
+Sfrtna (sfrtna.com, iOS and Android apps) is an Arabic flight and hotel comparison site for Saudi and
+Gulf travellers; we never book, every result links to the seller.
+
+We are interested in joining the MetaConnect Network as a travel media partner, to show airlines' own
+fares with deeplinks. Could you share:
+1. the eligibility criteria for travel media partners (traffic, company, markets);
+2. the commercial model (CPC/CPA, fees, minimums) and which airlines serving Saudi Arabia take part;
+3. technical access (API, sandbox, rate limits), SAR and Arabic support, and display/caching rules.
 
 Kind regards,
 [Name], Sfrtna
