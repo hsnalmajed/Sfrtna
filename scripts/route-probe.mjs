@@ -28,6 +28,8 @@ const cases = [
   ["Africa, 3 stops", { continents: ["africa"], stops: 3 }],
   ["North America, 2 stops", { continents: ["northAmerica"] }],
   ["two months (Jan→Feb), 3 stops", { departDate: "2027-01-25", returnDate: "2027-02-10", nights: 16, stops: 3 }],
+  ["4 stops, 13 nights", { stops: 4 }],
+  ["flight+hotel, 3 stops, 2 rooms", { stops: 3, hotel: { rooms: 2, minStars: 4, budget: 30000 } }],
 ];
 console.log(`route probe ${new Date().toISOString()} ${BASE}`);
 for (const pass of ["first", "repeat"]) {
@@ -40,6 +42,9 @@ for (const pass of ["first", "repeat"]) {
       const within = routes.filter((r) => r.withinBudget).length;
       const countries = new Set(routes.flatMap((r) => r.stops.map((s) => s.code))).size;
       console.log(`${pass}\t${name}\t${res.status}\t${Date.now() - t} ms\t${routes.length} routes\t${within} within\t${countries} cities\t${j?.stats ? JSON.stringify(j.stats) : ""}`);
+      // The first route, as a traveller reads it: nights, hops, hotels.
+      const r = routes[0];
+      if (r) console.log(`\t  first: ${r.stops.map((s) => `${s.nameEn} ${s.nights}n${s.hotel ? ` [${s.hotel.name} ${s.hotel.stars}★ ${s.hotel.rating}/10 ${s.hotel.total}]` : ""}`).join(" → ")}${r.hotelTotal !== undefined ? ` · hotels ${r.hotelTotal} ${r.hotelsWithinBudget ? "fit" : "over"}` : ""}`);
     } catch (e) {
       console.log(`${pass}\t${name}\tERR\t${Date.now() - t} ms\t${e.message}`);
     }
