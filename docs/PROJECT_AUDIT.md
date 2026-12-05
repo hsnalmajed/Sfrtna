@@ -357,7 +357,16 @@ regression (budget label alignment), Cloudflare Workers Builds settings
 **Owner 5 Dec (start the next session HERE, before the gates):**
 (a) a named hotel search takes >40 s — measure live (Server-Timing on
 /api/hotel-prices one=1, agoda-hotels) and make the Agoda card + price
-appear in <5 s, Google prices joining later; (b) Agoda's 1.27M hotels are
+appear in <5 s, Google prices joining later. Code read 5 Dec
+(`HotelList.tsx`): the searched hotel's card waits on three things in a
+row — (1) Agoda's whole city list `every` (`result` = EMPTY_LIST only once it
+arrives, l.279), (2) Agoda live rates for that list (`agodaIsPin` card gets
+its price from there), (3) only then `pinUrl` → `/api/hotel-prices?one=1`
+(l.334–350), which for a never-searched hotel learns its Google id by place
+(~50 s per 3 Dec notes; cached 30 d). Fix direction: ask the searched hotel's
+own Agoda rate (`/api/agoda-rates` with its id alone) and `one=1` at once from
+the suggestion's Agoda id, in parallel with the city list — not after it;
+measure each step live first (Server-Timing); (b) Agoda's 1.27M hotels are
 in the data but many show no price (Lite API no rate ~28%) — find why per
 city and close it; (c) every product of partners we already have, PRICED
 only (Agoda flights/activities, Trip.com trains/cars/transfers/tours):
