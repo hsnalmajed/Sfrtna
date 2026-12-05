@@ -511,3 +511,12 @@ Playwright could not reach the form (opened by the bottom «احجز» button, n
 /ar#plan). FIRST next session: open the form at 360/390 AR/EN, compare
 caption tops of «الميزانية» vs «العودة» (must be equal), tap the currency box,
 screenshot; then add this check to the layout gate.
+
+**FIRST in the next session (owner approved 5 Dec, before any feature):**
+(1) verify the budget caption fix (above); (2) `.claude/launch.json` for the
+dev server; (3) `docs/VERIFY.md`: how to open every page/form (the booking
+form = bottom «احجز» button) and what to measure; (4) e2e layout gate:
+caption tops equal per row, no sideways scroll, no overlap, 0 console
+errors, no unpriced exit — 360/390/desktop, AR/EN, release fails otherwise;
+(5) CLAUDE.md rule: never «done» without a measurement or screenshot; say
+«not tested» plainly. Then hotels (a)–(b) and رفيق السفر in parallel.
