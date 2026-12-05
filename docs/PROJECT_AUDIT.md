@@ -366,7 +366,14 @@ its price from there), (3) only then `pinUrl` → `/api/hotel-prices?one=1`
 (~50 s per 3 Dec notes; cached 30 d). Fix direction: ask the searched hotel's
 own Agoda rate (`/api/agoda-rates` with its id alone) and `one=1` at once from
 the suggestion's Agoda id, in parallel with the city list — not after it;
-measure each step live first (Server-Timing); (b) Agoda's 1.27M hotels are
+measure each step live first (Server-Timing).
+CORRECTION after a closer read: `pinUrl` waits only for step (1); rates run
+alongside. LIVE 5 Dec (sfrtna.com, 390 px, «Hilton Riyadh Hotel &
+Residences» 20–22 Dec): agoda-hotels at 4.2 s, agoda-rates 5.4 s, a Hilton
+card with a price at 5.8 s (crude text check — confirm it is the searched
+one). So a hotel Agoda prices is ~6 s; the >40 s case = a hotel Agoda has NO
+rate for → waits on `one=1` (Google learning). Next: reproduce with such a
+hotel (Lafif Al-Aridh 12–14 Dec), read its Server-Timing, fix server side; (b) Agoda's 1.27M hotels are
 in the data but many show no price (Lite API no rate ~28%) — find why per
 city and close it; (c) every product of partners we already have, PRICED
 only (Agoda flights/activities, Trip.com trains/cars/transfers/tours):
