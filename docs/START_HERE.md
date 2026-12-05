@@ -509,13 +509,17 @@ once per hotel. Break-even ≈ 375 new hotels/month. Weekly report row
 (top cities first) once it passes ~375/month.
 **PENDING LIST (owner 3 Dec 17:28: «record all, we return after an improvement
 he will describe»), in order:**
-Owner: (1) KAYAK Affiliate sign-up → Flights/Hotels/Cars Search API form;
-(2) Awin publisher → eDreams, Mytrip, Gotogate, Kiwi; (3) Booking.com Affiliate
-→ Managed Affiliate + Demand API (Lafif Al-Salam 17–20 Dec = Booking only);
+Owner (updated 5 Dec): (1) **Payoneer**: «Complete account setup» with ID card
+→ approval → USD receiving details into CJ payment (Claude names each field)
+→ CJ «ACTIVATE ACCOUNT» → apply Booking.com MEA (4347392) + Qatar
+(PARTNERS.md «5 Dec»); later ask Booking for Managed Affiliate + Demand API;
+(2) replies to the 4 price-API requests sent 5 Dec (Wego, KAYAK sandbox,
+Amadeus MetaConnect, Almosafer) → mail chat; Almosafer: LinkedIn if no reply
+by 12 Dec; (3) Awin publisher → eDreams, Mytrip, Gotogate, Kiwi;
 (4) data APIs: Airalo, DiscoverCars (via TP), Klook (aid 145685), GYG
-(INBOX «3 Dec 13:40»); (5) flights decision: Scrapingdog Lite $40/month
-(200k credits) — RECOMMENDED FIRST (Aviasales lacks RUH); (6) Agoda questions
-(mail chat, INBOX «For the mail chat 3 Dec»).
+(INBOX «3 Dec 13:40»); (5) paid flight plan only if tiers 1–2 fail
+(SUPPLIER_RESEARCH §0); (6) Agoda questions (mail chat, INBOX «For the mail
+chat 3 Dec»).
 Claude: (1) time a never-searched hotel live (Lafif Al-Aridh 12–14 Dec) once
 Chrome is back; (2) finish the traveller walk-through: city page, plan,
 account, every partner button keeps OUR tag; (3) FULL SUPPLY step 2: every
