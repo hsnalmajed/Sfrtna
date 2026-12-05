@@ -78,6 +78,16 @@ function longDate(isoDate: string, locale: Locale): string {
   });
 }
 
+/** «17 ديسمبر · الخميس»: the date first, so truncation drops the weekday. */
+function halfDate(isoDate: string, locale: Locale): string {
+  const d = parseIso(isoDate);
+  if (!d) return "";
+  const tag = localeTag(locale);
+  const dayMonth = d.toLocaleDateString(tag, { day: "numeric", month: "long", timeZone: "UTC" });
+  const weekday = d.toLocaleDateString(tag, { weekday: "short", timeZone: "UTC" });
+  return `${dayMonth} · ${weekday}`;
+}
+
 function monthTitle(year: number, month: number, locale: Locale): string {
   return new Date(Date.UTC(year, month, 1)).toLocaleDateString(localeTag(locale), {
     month: "long",
@@ -359,7 +369,10 @@ export default function DateRangeInput({
       <Icon name="calendar" className={`h-5 w-5 shrink-0 ${tone === "dark" ? "text-sun-400" : "text-sun-600"}`} />
       <span className="min-w-0">
         <span className={`block text-[11px] font-semibold ${dim}`}>{cap}</span>
-        <span className={`block truncate text-[14px] font-bold ${day ? strong : dim}`}>{day ? longDate(day, locale) : ph}</span>
+        {/* Day + month first: in a phone's half row a cut «الخميس، …» hid
+            the day number (audit 4 Dec). The weekday follows and is the
+            part dropped when space runs out. */}
+        <span className={`block truncate text-[14px] font-bold ${day ? strong : dim}`}>{day ? halfDate(day, locale) : ph}</span>
       </span>
     </button>
   );

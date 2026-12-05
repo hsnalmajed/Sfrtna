@@ -78,7 +78,10 @@ function Start({ hero }: { hero?: SectionHero }) {
         />
         <p className="mt-5 text-center text-sm text-navy-600">
           {dict.tripPlan.pickModeHint}{" "}
-          <Link href={`/${locale}/destinations`} className="font-bold text-sea-700 hover:underline">
+          {/* Pick mode lives on each city page (CityPlacesPlanner); the
+              destinations list is where the traveller chooses that city.
+              There is no /destinations route: that link was a 404. */}
+          <Link href={`/${locale}/attractions`} className="font-bold text-sea-700 hover:underline">
             {dict.tripPlan.pickMode} ←
           </Link>
         </p>

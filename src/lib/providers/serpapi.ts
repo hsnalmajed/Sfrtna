@@ -682,7 +682,8 @@ export async function googleFlights(q: {
   pace?: "flight" | "explore";
 }): Promise<FallbackFlights | null> {
   const round = Boolean(q.returnDate);
-  const cacheKey = `serp-flights2:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${q.children}:${q.infants}:${q.currency}:${q.locale}:${q.directOnly ? 1 : 0}${q.cabin && q.cabin !== "economy" ? `:${q.cabin}` : ""}`;
+  // v3: show_hidden (4 Dec 2026) — older cached answers held the short list.
+  const cacheKey = `serp-flights3:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${q.children}:${q.infants}:${q.currency}:${q.locale}:${q.directOnly ? 1 : 0}${q.cabin && q.cabin !== "economy" ? `:${q.cabin}` : ""}`;
   return cachedJson<FallbackFlights>(cacheKey, 20 * 60, async () => {
     const params: Record<string, string> = {
       engine: "google_flights",
@@ -694,6 +695,11 @@ export async function googleFlights(q: {
       currency: q.currency,
       hl: q.locale,
       gl: "sa",
+      // Every flight, not only Google's first screen: «Set to true to include
+      // the hidden flight results … equivalent to clicking 'View more
+      // flights'» (serpapi.com/google-flights-api, read 4 Dec 2026). Same
+      // one search credit. Audit 4 Dec: RUH→IST economy, Google 84 vs 9 here.
+      show_hidden: "true",
     };
     if (round) params.return_date = q.returnDate as string;
     if (q.children) params.children = String(q.children);

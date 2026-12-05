@@ -13,7 +13,16 @@ import { useIosApp } from "@/lib/iosClean";
  * 3.9 s on the home page, while no link it could rewrite was there; our
  * hotel links already go through Allez and our redirects). The lmaID is a
  * public account id, not a secret.
+ *
+ * No pop-ups, ever (owner: «no ads»). The same script carries Stay22's
+ * «Nova», which on a tap opens a partner page in a new tab or a 1×1 window
+ * behind ours («undertab», «overpop», «underpop»): a Booking.com tab with
+ * another affiliate id opened by itself during the 4 Dec 2026 audit. Its code
+ * (letmeallez.js, read 5 Dec) opens nothing when all three are listed in
+ * params.nova.disabledMediums (canOverPop/canUnderPop/canUnderTab → false).
  */
+export const STAY22_NO_POPUPS = ["undertab", "overpop", "underpop"] as const;
+
 export default function Stay22LinkSwap() {
   const path = usePathname() || "";
   // Never in the iPhone app: a partner script in our page (lib/iosClean.ts).
@@ -23,7 +32,7 @@ export default function Stay22LinkSwap() {
   return (
     <>
       <Script id="stay22-params" strategy="lazyOnload">
-        {`window.Stay22=window.Stay22||{};window.Stay22.params={lmaID:'6abee21c6e93226dc14e814b'};`}
+        {`window.Stay22=window.Stay22||{};window.Stay22.params={lmaID:'6abee21c6e93226dc14e814b',nova:{disabledMediums:${JSON.stringify(STAY22_NO_POPUPS)}}};`}
       </Script>
       <Script id="stay22-lma" src="https://scripts.stay22.com/letmeallez.js" strategy="lazyOnload" />
     </>

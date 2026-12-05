@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/types";
 import { useDictionary } from "@/lib/dict/context";
-import { airlineLinks, flightSites } from "@/lib/suppliers";
+import { shiftedSearchUrl } from "@/lib/shiftSearch";
 
 export interface FallbackRoute {
   origin: string;
@@ -123,84 +123,50 @@ export function useFallbackFares(
 }
 
 /**
- * No live fares at all: never a number that is not a live price — the same
- * trip on other sites, and the airlines of the two countries, so the
- * traveller is never left with nothing. Shown only then: with fares on the
- * page the «compare elsewhere» row is gone (owner, 13 Nov).
+ * No live fare from any source. Owner, 5 Dec 2026 (permanent, CLAUDE.md
+ * «Core product requirement»): never a list of other booking sites in place
+ * of prices, and nobody is sent elsewhere because we found none. The
+ * traveller stays in Sfrtna: try again, the same trip a day earlier or
+ * later, or change the search. (Until 5 Dec this showed 7 sites and up to 8
+ * airlines as unpriced buttons.)
  */
-export default function FallbackLinks({
-  locale,
-  route,
-  currency,
-}: {
-  locale: Locale;
-  route: FallbackRoute;
-  currency: string;
-}) {
+export default function FlightRecovery({ editHref }: { editHref?: string }) {
   const t = useDictionary().results;
-  const trip = {
-    origin: route.origin,
-    destination: route.destination,
-    departDate: route.departDate,
-    returnDate: route.returnDate,
-    adults: route.adults,
-    childrenAges: route.childrenAges ?? [],
-    children: route.children,
-    infants: route.infants,
-    currency,
-    locale,
-  };
-  const others = flightSites(trip);
-  const airlines = airlineLinks(trip);
-
+  const [shift, setShift] = useState<{ earlier: string | null; later: string | null }>({ earlier: null, later: null });
+  useEffect(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setShift({
+      earlier: shiftedSearchUrl(window.location.href, -1, today),
+      later: shiftedSearchUrl(window.location.href, 1, today),
+    });
+  }, []);
+  const btn = "rounded-full px-4 py-2 text-sm font-extrabold";
   return (
-    <div className="mb-5 rounded-2xl bg-white p-4 ring-1 ring-mist-200">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-bold text-navy-800">{t.fallbackNoLive}</p>
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="rounded-full bg-navy-900 px-4 py-2 text-sm font-extrabold text-white"
-        >
+    <div data-flight-recovery="" role="status" className="mb-5 rounded-2xl bg-white p-5 text-center ring-1 ring-mist-200">
+      <p className="text-base font-extrabold text-navy-900">{t.recoveryTitle}</p>
+      <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-navy-600">{t.recoveryBody}</p>
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
+        <button type="button" onClick={() => window.location.reload()} className={`${btn} bg-sun-400 text-navy-950 hover:bg-sun-300`}>
           {t.fallbackRetry}
         </button>
-      </div>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {others.map((o) => (
-          <a
-            key={o.id}
-            href={o.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-partner={o.id}
-            data-placement="flight_fallback"
-            className="rounded-full bg-mist-50 px-4 py-2 text-sm font-bold text-navy-900 ring-1 ring-mist-200 hover:ring-navy-300"
-          >
-            <bdi>{o.name}</bdi> ↗
+        {shift.earlier && (
+          <a href={shift.earlier} className={`${btn} bg-mist-50 text-navy-900 ring-1 ring-mist-200`}>
+            {t.recoveryEarlier}
           </a>
-        ))}
+        )}
+        {shift.later && (
+          <a href={shift.later} className={`${btn} bg-mist-50 text-navy-900 ring-1 ring-mist-200`}>
+            {t.recoveryLater}
+          </a>
+        )}
+        {/* The home form with this very search filled in. */}
+        {editHref && (
+          <a href={editHref} className={`${btn} bg-navy-900 text-white`}>
+            ✎ {t.editTheSearch}
+          </a>
+        )}
       </div>
-      {airlines.length > 0 && (
-        <>
-          <p className="mt-4 text-sm font-bold text-navy-800">{t.fallbackAirlines}</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-navy-500">{t.fallbackAirlinesSub}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {airlines.map((o) => (
-              <a
-                key={o.id}
-                href={o.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-partner={o.id}
-                data-placement="flight_fallback_airline"
-                className="rounded-full bg-white px-4 py-2 text-sm font-bold text-navy-900 ring-1 ring-mist-300 hover:ring-sea-300"
-              >
-                <bdi>{o.name}</bdi> ↗
-              </a>
-            ))}
-          </div>
-        </>
-      )}
     </div>
   );
 }

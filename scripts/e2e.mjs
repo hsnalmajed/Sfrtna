@@ -85,6 +85,7 @@ const q = (o) => new URLSearchParams(o).toString();
  * your preferences" question. The live search runs 1–3 minutes.
  */
 async function flightAnswer(page, path, { prefs } = {}) {
+  const started = Date.now();
   await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   const guide = page.locator("section[aria-live]");
   await guide.waitFor({ timeout: 30_000 });
@@ -94,6 +95,8 @@ async function flightAnswer(page, path, { prefs } = {}) {
     .waitForFunction(
       () => {
         const t = document.querySelector("section[aria-live]")?.textContent || "";
+        // Our recovery panel ends the wait at once: no source priced a flight.
+        if (document.querySelector("[data-flight-recovery]")) return true;
         return /اخترنا لك|لا توجد رحلة ضمن ميزانيتك|لا توجد رحلات تطابق تفضيلاتك|وجدنا/.test(t);
       },
       null,
@@ -101,27 +104,31 @@ async function flightAnswer(page, path, { prefs } = {}) {
     )
     .then(() => true)
     .catch(() => false);
+  const seconds = Math.round((Date.now() - started) / 1000);
   if (!answered) {
     const why = await page.evaluate(() => {
       const root = document.getElementById("tpwl-tickets")?.shadowRoot;
       return {
+        recovery: Boolean(document.querySelector("[data-flight-recovery]")),
         widget: Boolean(root),
         cards: root ? root.querySelectorAll('[class*="FlightCard-module__card___"]').length : 0,
-        searching: Boolean(root?.querySelector('[class*="SearchProgressbar"]')),
-        widgetText: (root?.textContent || "").replace(/\s+/g, " ").slice(0, 120),
         guide: (document.querySelector("section[aria-live]")?.textContent || "").replace(/\s+/g, " ").slice(0, 120),
-        url: location.href.slice(0, 90),
       };
     });
-    // The partner's widget is bound to sfrtna.com: on the test address it
-    // starts but finds nothing. That is a limit of the check, not a fault of
-    // the site — noted, and the flight answers are tested by hand there.
-    if (!why.cards) {
-      notes.push(`! ${path.split("?")[0]}: flight widget returned no flights on ${HOST} (${JSON.stringify(why)}) — check by hand on sfrtna.com`);
-      return "no flights from the widget on this host";
+    // A FAILURE, never a note (5 Dec 2026: release #680 passed while two
+    // searches showed no flight after ~151 s each). These routes always have
+    // flights, so «no priced result» is a provider failure or missing keys on
+    // this host — named as such, and the gate stays shut until it is fixed.
+    if (why.recovery) {
+      throw new Error(`no priced flight from any source after ${seconds} s — provider failure or provider keys missing on ${HOST}`);
     }
-    throw new Error(`no answer after 150 s: ${JSON.stringify(why)}`);
+    throw new Error(`page gave no answer after ${seconds} s: ${JSON.stringify(why)}`);
   }
+  if (await page.locator("[data-flight-recovery]").count()) {
+    throw new Error(`no priced flight from any source after ${seconds} s — provider failure or provider keys missing on ${HOST}`);
+  }
+  // Speed is part of the journey: the first answer must come within 90 s.
+  if (seconds > 90) throw new Error(`first answer took ${seconds} s (limit 90 s)`);
   const text = (await guide.textContent()) || "";
   // Preferences are held to: every card we draw meets them.
   if (prefs?.direct) {
@@ -264,7 +271,7 @@ await check("suggest a route shows routes with tabbed flights", async (p) => {
   );
   await p.waitForFunction(() => document.querySelectorAll('a[href*="leg="]').length > 0, null, { timeout: 90_000 });
   return `${await p.locator('a[href*="leg="]').count()} flight links`;
-}, { external: true }); // Riyadh fares missing at the flight partner (START_HERE)
+}); // No waiver (5 Dec 2026): a journey that shows nothing is a failure.
 
 await browser.close();
 
