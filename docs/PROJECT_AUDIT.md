@@ -367,6 +367,16 @@ commission), not only the known list; add rows to SUPPLIER_RESEARCH §0.
 
 **Feature «رفيق الرحلة» (Trip Companion), owner 5 Dec — after (a)–(b) above
 (order APPROVED by owner 5 Dec; phase 2 AI cost still needs approval):**
+ACCEPTANCE (owner 5 Dec, firm: «precise, distinctive, professional, complete;
+I will not spend time finding errors»): the owner sees it ONLY after —
+(1) an e2e test for EVERY path: flights / hotels / both × destination known
+/ suggested × one-way / return / multi-city × budget known / «help me» ×
+adults / children / infants, on staging with live prices; (2) layout gate
+360/390/desktop, AR/EN: no sideways scroll, no overlap, no shift, every
+control tapped; (3) 0 console errors, 0 failed requests; (4) every price on
+screen = live partner price, every exit priced; (5) back/refresh/share keep
+the trip; (6) an independent code review + a written walk-through with
+screenshots in TEST_PLAN. Any failure = not shown.
 one guided journey from start to end instead of separate tools. Steps on ONE
 page, each answer prefills the next: what (flights / hotels / both) → where
 (known, or «suggest» by kind/season/budget) → when + flexibility → who
