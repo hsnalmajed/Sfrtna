@@ -385,6 +385,15 @@ commission), not only the known list; add rows to SUPPLIER_RESEARCH §0.
 (owner 5 Dec, later: BUILD IT NOW on the current engines, in parallel with
 (a)–(b) — it reuses them, so their fixes improve it; start it in the first
 Tuesday session, its own session/branch; phase 2 AI cost still needs approval):**
+AI LAYER (owner 5 Dec: «AI in everything»): server route (new /api route →
+edge-guard ROUTES) calling Claude with TOOLS = our own engines (flight-fallback,
+hotel lists/prices, plan, budget, activities); the model only reads/writes
+search steps and explains choices — every price/availability comes from a
+tool, never from the model; Arabic first; travel-only; consent before first
+use (Apple 5.1.2(i)); per-conversation cost measured, owner approves spend
+(read the claude-api skill for current models/pricing before choosing).
+Not «first» — Expedia, KAYAK, Booking already have AI planners; our edge =
+Arabic/Gulf + live multi-seller prices + one flow.
 OWNER REQUIREMENTS (5 Dec, firm — «better than what I described»): every
 choice everywhere, no fixed option (lesson: the budget advisor offers ONLY
 return trips — a bug to fix too: add one-way + multi-city there); explore ALL
