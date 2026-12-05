@@ -374,7 +374,7 @@ check each programme for a price API/feed, wire the priced ones; (d) look
 wide — every site that allows its prices to be shown (with or without
 commission), not only the known list; add rows to SUPPLIER_RESEARCH §0.
 
-**Feature «رفيق الرحلة» (Trip Companion), owner 5 Dec — after (a)–(b) above
+**Feature «رفيق السفر» (Travel Companion; name = owner 5 Dec, echoes «سفرتنا»), owner 5 Dec — after (a)–(b) above
 (order APPROVED by owner 5 Dec; phase 2 AI cost still needs approval):**
 ACCEPTANCE (owner 5 Dec, firm: «precise, distinctive, professional, complete;
 I will not spend time finding errors»): the owner sees it ONLY after —
