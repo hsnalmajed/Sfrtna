@@ -365,6 +365,25 @@ check each programme for a price API/feed, wire the priced ones; (d) look
 wide — every site that allows its prices to be shown (with or without
 commission), not only the known list; add rows to SUPPLIER_RESEARCH §0.
 
+**Feature «رفيق الرحلة» (Trip Companion), owner 5 Dec — after (a)–(b) above:**
+one guided journey from start to end instead of separate tools. Steps on ONE
+page, each answer prefills the next: what (flights / hotels / both) → where
+(known, or «suggest» by kind/season/budget) → when + flexibility → who
+(travellers, cabin) → trip type (one way / return / multi-city) → budget
+(known, or «help me»: computed from LIVE prices only, never estimates) →
+live flight results → pick → hotels for those exact dates/city → pick → day
+plan (existing plan engine) → services (transfers, eSIM, activities — priced
+only) → one summary of the trip with each priced offer's partner button.
+Reuse existing engines (TripPlanner, HotelPlanner, plan, budget advisor);
+state in the URL so back/refresh/share keep the trip. Phase 1 = guided
+steps, no AI cost. Phase 2 = free-text box («أبغى أسبوع في تركيا مع
+عائلتي بـ 15 ألف») that an LLM turns into the same steps (owner approves the
+API cost first; Claude Haiku/Sonnet). Top menu: first item, highlighted.
+Apple check: **يوافق** with conditions — guide/comparison only, every
+«احجز» leaves to the partner (5.1.1(ix)); before any AI phase, explicit
+consent that trip details go to an AI provider (5.1.2(i)), answers limited
+to travel, no invented prices/visa outcomes; native build not needed (web).
+
 **Working method (owner, 5 Dec, firm):** every session starts with the
 automated gates below; a defect class found once gets a gate, never a
 one-off fix. Order of the next sessions:
