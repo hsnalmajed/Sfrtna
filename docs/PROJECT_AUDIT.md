@@ -365,7 +365,8 @@ check each programme for a price API/feed, wire the priced ones; (d) look
 wide — every site that allows its prices to be shown (with or without
 commission), not only the known list; add rows to SUPPLIER_RESEARCH §0.
 
-**Feature «رفيق الرحلة» (Trip Companion), owner 5 Dec — after (a)–(b) above:**
+**Feature «رفيق الرحلة» (Trip Companion), owner 5 Dec — after (a)–(b) above
+(order APPROVED by owner 5 Dec; phase 2 AI cost still needs approval):**
 one guided journey from start to end instead of separate tools. Steps on ONE
 page, each answer prefills the next: what (flights / hotels / both) → where
 (known, or «suggest» by kind/season/budget) → when + flexibility → who
