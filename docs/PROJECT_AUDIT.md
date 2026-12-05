@@ -505,7 +505,7 @@ Then, unchanged:
 Live audit scripts used: Playwright snippets (crawl, link check, journeys) —
 re-create from §3 descriptions; screenshots in `.playwright-mcp/` (ignored).
 
-**5 Dec, NOT VERIFIED:** budget caption fix in `PlannerFields.tsx` (flat
+**5 Dec, VERIFIED locally (Playwright):** budget caption fix in `PlannerFields.tsx` (flat
 BudgetInput: currency box absolute, caption row = caption height). Local
 Playwright could not reach the form (opened by the bottom «احجز» button, not
 /ar#plan). FIRST next session: open the form at 360/390 AR/EN, compare
@@ -520,3 +520,4 @@ caption tops equal per row, no sideways scroll, no overlap, 0 console
 errors, no unpriced exit — 360/390/desktop, AR/EN, release fails otherwise;
 (5) CLAUDE.md rule: never «done» without a measurement or screenshot; say
 «not tested» plainly. Then hotels (a)–(b) and رفيق السفر in parallel.
+  Result: caption tops equal — AR 390 «المسافرون والدرجة» 1023.6 = «الميزانية» 1023.6; AR 360 1033.0 = 1033.0; EN 390 «Travellers & cabin» 1079.3 = «Budget» 1079.3; currency box tapped → USD; no sideways scroll. Not yet on staging/production (needs merge).
