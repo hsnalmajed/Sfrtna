@@ -382,7 +382,9 @@ wide — every site that allows its prices to be shown (with or without
 commission), not only the known list; add rows to SUPPLIER_RESEARCH §0.
 
 **Feature «رفيق السفر» (Travel Companion; name = owner 5 Dec, echoes «سفرتنا»), owner 5 Dec — after (a)–(b) above
-(order APPROVED by owner 5 Dec; phase 2 AI cost still needs approval):**
+(owner 5 Dec, later: BUILD IT NOW on the current engines, in parallel with
+(a)–(b) — it reuses them, so their fixes improve it; start it in the first
+Tuesday session, its own session/branch; phase 2 AI cost still needs approval):**
 ACCEPTANCE (owner 5 Dec, firm: «precise, distinctive, professional, complete;
 I will not spend time finding errors»): the owner sees it ONLY after —
 (1) an e2e test for EVERY path: flights / hotels / both × destination known
