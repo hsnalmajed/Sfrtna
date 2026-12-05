@@ -504,3 +504,10 @@ Then, unchanged:
 `git switch claude/professional-audit` → `npm run check` → §11.
 Live audit scripts used: Playwright snippets (crawl, link check, journeys) —
 re-create from §3 descriptions; screenshots in `.playwright-mcp/` (ignored).
+
+**5 Dec, NOT VERIFIED:** budget caption fix in `PlannerFields.tsx` (flat
+BudgetInput: currency box absolute, caption row = caption height). Local
+Playwright could not reach the form (opened by the bottom «احجز» button, not
+/ar#plan). FIRST next session: open the form at 360/390 AR/EN, compare
+caption tops of «الميزانية» vs «العودة» (must be equal), tap the currency box,
+screenshot; then add this check to the layout gate.
