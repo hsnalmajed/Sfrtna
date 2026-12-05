@@ -385,6 +385,16 @@ commission), not only the known list; add rows to SUPPLIER_RESEARCH §0.
 (owner 5 Dec, later: BUILD IT NOW on the current engines, in parallel with
 (a)–(b) — it reuses them, so their fixes improve it; start it in the first
 Tuesday session, its own session/branch; phase 2 AI cost still needs approval):**
+OWNER REQUIREMENTS (5 Dec, firm — «better than what I described»): every
+choice everywhere, no fixed option (lesson: the budget advisor offers ONLY
+return trips — a bug to fix too: add one-way + multi-city there); explore ALL
+destinations that fit (budget, dates, kind, season, from the traveller's
+airport) with live prices; flights → pick → hotels for the same city/dates →
+pick → day plan (for flights-only, hotels-only or both) → activities and
+services in full detail, each priced → summary; smooth, one flow, the
+traveller can rely on it end to end. Before building: list every option
+each existing tool offers (planner, budget, hotels, plan, services) and make
+sure the companion offers all of them.
 ACCEPTANCE (owner 5 Dec, firm: «precise, distinctive, professional, complete;
 I will not spend time finding errors»): the owner sees it ONLY after —
 (1) an e2e test for EVERY path: flights / hotels / both × destination known
