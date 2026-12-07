@@ -1,5 +1,5 @@
 {
- "checked": "2026-11-30",
+ "checked": "2026-12-07",
  "countries": {
   "AD": {
    "airalo": "https://www.airalo.com/andorra-esim"
@@ -453,7 +453,6 @@
   },
   "ankara": {
    "kiwitaxi": "https://kiwitaxi.com/en/turkey/ankara",
-   "welcomepickups": "https://www.welcomepickups.com/ankara/airport-transfer/",
    "localrent": "https://localrent.com/en/turkey/ankara/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/ankara"
   },
@@ -520,8 +519,11 @@
   "banjarbaru": {},
   "banjarmasin": {},
   "banting": {},
-  "banyuwangi": {},
+  "banyuwangi": {
+   "localrent": "https://localrent.com/en/indonesia/banyuwangi/"
+  },
   "barcelona": {
+   "welcomepickups": "https://www.welcomepickups.com/barcelona/airport-transfer/",
    "localrent": "https://localrent.com/en/spain/barcelona/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/barcelona"
   },
@@ -537,9 +539,7 @@
    "localrent": "https://localrent.com/en/georgia/batumi/"
   },
   "beijing": {},
-  "beirut": {
-   "welcomepickups": "https://www.welcomepickups.com/beirut/airport-transfer/"
-  },
+  "beirut": {},
   "belfast": {
    "welcomepickups": "https://www.welcomepickups.com/belfast/airport-transfer/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/belfast"
@@ -609,7 +609,6 @@
    "localrent": "https://localrent.com/en/georgia/borjomi/"
   },
   "boston": {
-   "welcomepickups": "https://www.welcomepickups.com/boston/airport-transfer/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/boston"
   },
   "brasov": {},
@@ -730,7 +729,6 @@
   "cilacap": {},
   "cirebon": {},
   "cologne": {
-   "welcomepickups": "https://www.welcomepickups.com/cologne/airport-transfer/",
    "localrent": "https://localrent.com/en/germany/cologne/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/cologne"
   },
@@ -850,9 +848,11 @@
   },
   "fes": {},
   "fethiye": {
+   "kiwitaxi": "https://kiwitaxi.com/en/turkey/fethiye",
    "localrent": "https://localrent.com/en/turkey/fethiye/"
   },
   "florence": {
+   "welcomepickups": "https://www.welcomepickups.com/florence/airport-transfer/",
    "localrent": "https://localrent.com/en/italy/florence/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/florence"
   },
@@ -948,6 +948,7 @@
    "localrent": "https://localrent.com/en/tunisia/hammamet/"
   },
   "hanoi": {
+   "welcomepickups": "https://www.welcomepickups.com/hanoi/airport-transfer/",
    "localrent": "https://localrent.com/en/vietnam/hanoi/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/hanoi"
   },
@@ -1031,7 +1032,6 @@
    "radicalstorage": "https://radicalstorage.com/luggage-storage/jerash"
   },
   "johannesburg": {
-   "welcomepickups": "https://www.welcomepickups.com/johannesburg/airport-transfer/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/johannesburg"
   },
   "johor-bahru": {
@@ -1061,7 +1061,6 @@
   },
   "kediri": {},
   "kemer": {
-   "kiwitaxi": "https://kiwitaxi.com/en/turkey/kemer",
    "localrent": "https://localrent.com/en/turkey/kemer/"
   },
   "kendari": {},
@@ -1194,6 +1193,7 @@
    "localrent": "https://localrent.com/en/indonesia/lombok/"
   },
   "london": {
+   "welcomepickups": "https://www.welcomepickups.com/london/airport-transfer/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/london"
   },
   "lopburi": {},
@@ -1209,7 +1209,9 @@
   "lugano": {
    "radicalstorage": "https://radicalstorage.com/luggage-storage/lugano"
   },
-  "luxembourg": {},
+  "luxembourg": {
+   "welcomepickups": "https://www.welcomepickups.com/luxembourg/airport-transfer/"
+  },
   "luxor": {
    "localrent": "https://localrent.com/en/egypt/luxor/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/luxor"
@@ -1246,7 +1248,9 @@
   "malaga": {
    "radicalstorage": "https://radicalstorage.com/luggage-storage/malaga"
   },
-  "malang": {},
+  "malang": {
+   "localrent": "https://localrent.com/en/indonesia/malang/"
+  },
   "male": {},
   "manado": {},
   "manama": {},
@@ -1292,7 +1296,6 @@
    "localrent": "https://localrent.com/en/morocco/meknes/"
   },
   "melbourne": {
-   "welcomepickups": "https://www.welcomepickups.com/melbourne/airport-transfer/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/melbourne"
   },
   "mendoza": {
@@ -1461,7 +1464,6 @@
   "paramaribo": {},
   "parepare": {},
   "paris": {
-   "welcomepickups": "https://www.welcomepickups.com/paris/airport-transfer/",
    "localrent": "https://localrent.com/en/france/paris/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/paris"
   },
@@ -1503,6 +1505,7 @@
    "localrent": "https://localrent.com/en/vietnam/phu-quoc/"
   },
   "phuket": {
+   "welcomepickups": "https://www.welcomepickups.com/phuket/airport-transfer/",
    "localrent": "https://localrent.com/en/thailand/phuket/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/phuket"
   },
@@ -1604,7 +1607,6 @@
   "roatan": {},
   "roi-et": {},
   "rome": {
-   "welcomepickups": "https://www.welcomepickups.com/rome/airport-transfer/",
    "localrent": "https://localrent.com/en/italy/rome/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/rome"
   },
@@ -1661,7 +1663,6 @@
    "radicalstorage": "https://radicalstorage.com/luggage-storage/santo-domingo"
   },
   "santorini": {
-   "welcomepickups": "https://www.welcomepickups.com/santorini/airport-transfer/",
    "localrent": "https://localrent.com/en/greece/santorini/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/santorini"
   },
@@ -1699,6 +1700,7 @@
   "sematan": {},
   "semporna": {},
   "seoul": {
+   "welcomepickups": "https://www.welcomepickups.com/seoul/airport-transfer/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/seoul"
   },
   "seremban": {},
@@ -1713,7 +1715,9 @@
    "localrent": "https://localrent.com/en/uae/sharjah/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/sharjah"
   },
-  "sharm-el-sheikh": {},
+  "sharm-el-sheikh": {
+   "localrent": "https://localrent.com/en/egypt/sharm-el-sheikh/"
+  },
   "sheki": {},
   "shenzhen": {},
   "sibu": {},
@@ -1746,6 +1750,7 @@
   },
   "spiez": {},
   "split": {
+   "welcomepickups": "https://www.welcomepickups.com/split/airport-transfer/",
    "localrent": "https://localrent.com/en/croatia/split/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/split"
   },
@@ -1769,7 +1774,9 @@
   "sur": {
    "localrent": "https://localrent.com/en/oman/sur/"
   },
-  "surabaya": {},
+  "surabaya": {
+   "localrent": "https://localrent.com/en/indonesia/surabaya/"
+  },
   "surat-thani": {
    "localrent": "https://localrent.com/en/thailand/surat-thani/"
   },
@@ -1829,7 +1836,6 @@
    "radicalstorage": "https://radicalstorage.com/luggage-storage/thessaloniki"
   },
   "tirana": {
-   "welcomepickups": "https://www.welcomepickups.com/tirana/airport-transfer/",
    "localrent": "https://localrent.com/en/albania/tirana/",
    "radicalstorage": "https://radicalstorage.com/luggage-storage/tirana"
   },
