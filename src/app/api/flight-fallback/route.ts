@@ -105,8 +105,16 @@ export async function GET(request: Request) {
     request.headers.get("x-sfrtna-spend") === "1";
   const check = own ? { via: first ? [answers.includes(sky as never) && "sky", answers.includes(sd as never) && "sd"].filter(Boolean).join("+") : result ? "serp" : "none", sdOn: sdConfigured(), sdError: `${sdLastError()} | sky: ${skyLastWhy() || "ok"}` } : undefined;
   const st = timing.join(", ");
+  // Our page checks (smoke token, no spend header) read cached answers only
+  // (isOwnCheck in each provider), so an empty answer there proves nothing
+  // about the sources. Say so, for the check alone (8 Dec 2026: the release
+  // gate read «no flight» as a provider failure on every run; the real,
+  // spending flight search runs once a day in scripts/monitor.mjs).
+  const cacheOnly =
+    !own && Boolean(process.env.SMOKE_TOKEN) && request.headers.get("x-sfrtna-smoke") === process.env.SMOKE_TOKEN;
   if (!result || result.flights.length === 0) {
-    return own ? NextResponse.json({ check }, { status: 200, headers: { "Server-Timing": st } }) : new NextResponse(null, { status: 204, headers: { "Server-Timing": st } });
+    if (own) return NextResponse.json({ check }, { status: 200, headers: { "Server-Timing": st } });
+    return new NextResponse(null, { status: 204, headers: { "Server-Timing": st, ...(cacheOnly ? { "x-sfr-check": "cache-only" } : {}) } });
   }
   return NextResponse.json(own ? { ...result, check } : result, { headers: { "Cache-Control": "no-store", "Server-Timing": st } });
 }

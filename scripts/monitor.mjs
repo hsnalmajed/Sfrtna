@@ -10,8 +10,10 @@
 // alternating a city list and a single hotel, and only while the allowance
 // is healthy: prices must be there.
 //
-// Limit: the flight widget only answers on sfrtna.com, and GitHub's machines
-// cannot open sfrtna.com, so a full flight search is not exercised here.
+// Once a day, ONE real flight search (Riyadh → Istanbul) through our own
+// flight sources on the production Worker: a priced flight must come back.
+// Limit: the partner's flight widget itself only answers on sfrtna.com, and
+// GitHub's machines cannot open sfrtna.com, so the widget is not exercised.
 //
 // Mail: a check must fail two runs in a row (a deploy or a blip is not a
 // fault), then one mail, a reminder every 24 h, and one mail when it clears.
@@ -226,6 +228,27 @@ if (realDue && serp?.connected && serp.mayUse && serp.left > MIN_LEFT_FOR_REAL_S
   results.push({ id: "hotel-prices", name: state.checks["hotel-prices"].name, ok: false, detail: state.checks["hotel-prices"].detail, carried: true });
 }
 
+// The one real flight search of the day (8 Dec 2026): the release gate's page
+// checks spend nothing, so this is where «no priced flight» is caught. Riyadh
+// first (the partner's widget lacks RUH, so our own sources carry it).
+// Cost: one Scrapingdog Google Flights request (5 credits), SerpApi only if
+// that finds nothing — about 150 credits a month.
+const flightDue = Date.now() - (state.lastFlightAt ?? 0) > 23 * HOUR;
+if (flightDue) {
+  const ask = { origin: "RUH", destination: "IST", departDate: day(45), adults: "1", children: "0", infants: "0", currency: "SAR", locale: "ar" };
+  await check("flight-prices", "أسعار الطيران الرياض ← إسطنبول (بحث حقيقي)", async () => {
+    const j = await getJson(`/api/flight-fallback?${qs(ask)}`, "/ar/results", { "x-sfrtna-spend": "1" });
+    const flights = (j.flights ?? []).filter((f) => Number(f.price) > 0);
+    if (!flights.length) throw new Error(`لا رحلة بسعر من أي مصدر (${j.check?.via ?? "?"}: ${String(j.check?.sdError ?? "").slice(0, 160)})`);
+    const cheapest = Math.min(...flights.map((f) => Number(f.price)));
+    return `${flights.length} رحلة بسعر، أرخصها ${cheapest} ${j.currency ?? "SAR"} (${j.check?.via ?? "?"})`;
+  });
+  state.lastFlightAt = Date.now();
+} else if (state.checks["flight-prices"]?.fails) {
+  // Keep an unresolved price fault open between its daily runs.
+  results.push({ id: "flight-prices", name: state.checks["flight-prices"].name, ok: false, detail: state.checks["flight-prices"].detail, carried: true });
+}
+
 // ── What to tell the owner ──
 const now = Date.now();
 const newly = [];
@@ -241,7 +264,7 @@ for (const r of results) {
   // A daily check has no second run within the hour: one failure is enough.
   const fails = r.carried ? prev.fails : prev.fails + 1;
   const next = { ...prev, fails, name: r.name, detail: r.detail };
-  if (fails >= 2 || r.id === "hotel-prices") {
+  if (fails >= 2 || r.id === "hotel-prices" || r.id === "flight-prices") {
     if (!prev.alertedAt) {
       next.alertedAt = now;
       next.remindedAt = now;

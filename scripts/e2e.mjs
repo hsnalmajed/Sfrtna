@@ -86,6 +86,12 @@ const q = (o) => new URLSearchParams(o).toString();
  */
 async function flightAnswer(page, path, { prefs } = {}) {
   const started = Date.now();
+  // Every answer of our flight price route, to tell «nothing spent» from «a
+  // source failed» (see cacheOnly below).
+  const asked = [];
+  page.on("response", (r) => {
+    if (r.url().includes("/api/flight-fallback")) asked.push({ status: r.status(), check: r.headers()["x-sfr-check"] || "" });
+  });
   await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   const guide = page.locator("section[aria-live]");
   await guide.waitFor({ timeout: 30_000 });
@@ -105,6 +111,19 @@ async function flightAnswer(page, path, { prefs } = {}) {
     .then(() => true)
     .catch(() => false);
   const seconds = Math.round((Date.now() - started) / 1000);
+  // Our checks spend nothing (the smoke token makes every source read its
+  // cache only), so on a host with no cached fare the page rightly ends in the
+  // recovery panel. That passes ONLY when every price answer said so
+  // (x-sfr-check: cache-only); any other empty answer, an error or no answer
+  // at all stays a failure. The real, spending flight search runs once a day
+  // on production (scripts/monitor.mjs «flight-prices») and mails the owner
+  // when it finds no priced flight. (8 Dec 2026: release #697 was held on
+  // every run by this, not by a source.)
+  const cacheOnly = asked.length > 0 && asked.every((a) => a.status === 204 && a.check === "cache-only");
+  if (cacheOnly && (await page.locator("[data-flight-recovery]").count())) {
+    notes.push(`${path.split("?")[0]}: no cached fare on ${HOST} and checks spend nothing (${asked.length} price answer(s), all cache-only) — priced flights are checked daily on production by the monitor`);
+    return `recovery panel after ${seconds} s, nothing spent (cache only)`;
+  }
   if (!answered) {
     const why = await page.evaluate(() => {
       const root = document.getElementById("tpwl-tickets")?.shadowRoot;
