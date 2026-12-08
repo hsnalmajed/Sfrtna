@@ -563,8 +563,11 @@ critical fix 1 (hotel sellers never lost; Shaza no longer opens Madinah
 Hilton: place words never match hotels), whole hotel card taps, staging
 flight gate = no-spend check (x-sfr-check: cache-only) + monitor's DAILY
 real flight search on production (RUH→IST, mails on failure). Details:
-PROJECT_AUDIT §12. Owner's 8 Dec list still open: 3 (budget field cut on
-Android), 4/5 (suggest: all under budget), 6 («وجهات أخرى لتواريخك»), 8–10
+PROJECT_AUDIT §12. Owner's 8 Dec list: 3 FIXED on branch
+`claude/budget-field-android` (not merged): at 360 px «SAR» covered
+«الميزانية» — `[dir=rtl] .truncate` (globals.css) cancelled the label's
+pe-16 and touch screens force <select> to 16px; now caption + 11px code
+side by side, the real <select> unseen over the code. Still open: 4/5 (suggest: all under budget), 6 («وجهات أخرى لتواريخك»), 8–10
 (preference order), 11 («قبل أن تسافر» / «أنشئ خطة» redesign).
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
