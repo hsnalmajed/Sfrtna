@@ -550,3 +550,12 @@ is not shown either. NEXT (root): (1) result never empty when Agoda prices
 the hotel; (2) Google id by place robust (wider point search) and the name
 path through the same place rule; (3) a transient failure must not be kept a
 day as «missing» (dfs-place0). Note: checks spend only with x-sfrtna-spend:1.
+**8 Dec — critical fix 1 second round (a9e8665, staging Release #691,
+Hotel probe #11, 13–16 Jan 2027 + halves):** Lafif Al-Khaldia now FOUND
+(Google «LVIV Hotel 7», point depth 54): 8 / 8 / 7 sites, Agoda on all
+(577–581). Araek Taiba 5 / 4 / 4 sites, Agoda on all. Shaza Regency (by
+place, as the page asks) 14–16 = 12 sites incl. Agoda; 13–16 and 13–14 = the
+hotel with NO seller — Google's page AND Agoda's API both had nothing for
+the night of 13 Jan (run #10: nights 11–12 Jan the same) → sold-out nights,
+not a lost seller (not checked on agoda.com by eye). By name only: same
+pattern. Probe spend < $2 of DataForSEO. Production unchanged until merge.
