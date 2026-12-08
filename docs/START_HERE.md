@@ -563,12 +563,18 @@ critical fix 1 (hotel sellers never lost; Shaza no longer opens Madinah
 Hilton: place words never match hotels), whole hotel card taps, staging
 flight gate = no-spend check (x-sfr-check: cache-only) + monitor's DAILY
 real flight search on production (RUH→IST, mails on failure). Details:
-PROJECT_AUDIT §12. Owner's 8 Dec list: 3 FIXED on branch
-`claude/budget-field-android` (not merged): at 360 px «SAR» covered
-«الميزانية» — `[dir=rtl] .truncate` (globals.css) cancelled the label's
-pe-16 and touch screens force <select> to 16px; now caption + 11px code
-side by side, the real <select> unseen over the code. Still open: 4/5 (suggest: all under budget), 6 («وجهات أخرى لتواريخك»), 8–10
-(preference order), 11 («قبل أن تسافر» / «أنشئ خطة» redesign).
+PROJECT_AUDIT §12. Owner's 8 Dec list: 3 LIVE (668196b): at 360 px «SAR»
+covered «الميزانية» — caption + 11px code side by side, real <select>
+unseen over the code. **4/5/6 LIVE 8 Dec (bbf98f9, release green) =
+«critical fix 2»:** suggest asks Google Explore per REGION too
+(`src/lib/exploreAreas.ts`, arrival_area_id, cheapest per airport) → MED
+5000 20–25 Dec: 119 within (was 61), FR = CDG/MRS/NCE/BOD; ONE strict rule
+`src/lib/budgetStrict.ts` in API + pages (flights, hotels, flight+hotel with
+live Agoda stay per city, routes): over budget or unpriced = never shown;
+«وجهات أخرى لتواريخك» + over lists removed; flight widget tickets hidden when
+a budget is set (guide shows the fitting ones). Cost: ~8 SerpApi searches per
+new suggest (6 h cache) → free plan won't last: owner decision on paid plan.
+Still open: 8–10 (preference order), 11 («قبل أن تسافر» / «أنشئ خطة» redesign).
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,
