@@ -275,19 +275,19 @@ export async function dfsHotelPrices(q: {
     const at = q.near;
     const names = [q.q, ...(q.alt ?? [])].join(" ");
     const place = `${at.lat.toFixed(4)},${at.lng.toFixed(4)}`;
-    // The list answer for the dates asked (prices with taxes: keyword
-    // searches only), shown at once instead of a second request.
-    let quick: HotelResult | undefined;
-    const nearest = (lists: (HotelSearch | null)[], dated: boolean) => {
-      let best: { h: HotelResult; d: number; i: number } | undefined;
-      lists.forEach((l, i) => {
+    // Only the hotel's Google id is taken from these lists. Its row in a list
+    // carries one site or none (list mode), so answering with it showed «Agoda
+    // only» on a hotel four sites sell (Araek Taiba 21–24 Dec: 0 sites on the
+    // first search, 4 on the next) — the page is always asked (audit 8 Dec).
+    const nearest = (lists: (HotelSearch | null)[]) => {
+      let best: { h: HotelResult; d: number } | undefined;
+      for (const l of lists) {
         for (const h of l?.hotels ?? []) {
           if (!h.token || h.lat == null || h.lng == null) continue;
           const d = kmApart(at, { lat: h.lat, lng: h.lng });
-          if ((d <= 0.12 || (d <= 0.35 && sameHotel(h, names, null))) && (!best || d < best.d)) best = { h, d, i };
+          if ((d <= 0.12 || (d <= 0.35 && sameHotel(h, names, null))) && (!best || d < best.d)) best = { h, d };
         }
-      });
-      if (best && dated && best.i < lists.length - 1 && best.h.perNight !== null) quick = best.h;
+      }
       return best?.h.token ?? "";
     };
     const findBy = async (checkIn: string, checkOut: string) => {
@@ -301,7 +301,7 @@ export async function dfsHotelPrices(q: {
           return hs.length ? { kind: "list", currency, hotels: hs, checkedAt: new Date().toISOString(), nextPage: null } : null;
         }).catch(() => null),
       ]);
-      return nearest(lists, checkIn === q.checkIn);
+      return nearest(lists);
     };
     // Known already: from any Google list that held it (its Agoda id), or
     // an earlier search of this place. Then one request, not a search.
@@ -334,7 +334,6 @@ export async function dfsHotelPrices(q: {
       token = miss?.token ?? "";
     }
     if (!token) return null;
-    if (quick && quick.token === token) return { kind: "hotel", currency, hotels: [quick], checkedAt: new Date().toISOString(), nextPage: null };
     return await dfsHotelPrices({ ...q, one: false, near: undefined, alt: undefined, page: undefined, token, facts: true });
   }
 

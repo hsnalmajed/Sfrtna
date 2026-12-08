@@ -1,5 +1,5 @@
 import { cachedJson } from "@/lib/edgeCache";
-import { normalizeSearch } from "@/lib/search";
+import { agodaIdNear, agodaKm as km, matchAgodaRows, type AgodaMatch } from "@/lib/agodaPick";
 
 /**
  * Agoda, direct (Agoda Partners, CID 1976542): its Affiliate Lite API
@@ -97,26 +97,17 @@ export async function agodaHotelDetails(slug: string, shard: number, id: number)
 /** A photo path from the bundle → Agoda's image server (https). */
 export const agodaPhoto = (path: string, size = "800x600") => (path ? `https://pix8.agoda.net/hotelImages/${path}?s=${size}` : "");
 
-/** Words that say "a place to stay", not which one. */
-const GENERIC = new Set(
-  "hotel hotels suites suite resort spa apartments apartment residence residences inn the and by of at a al el".split(" ")
-);
-const words = (s: string) =>
-  new Set(
-    normalizeSearch(s)
-      .split(/[^a-z0-9؀-ۿ]+/)
-      .filter((w) => w.length > 1 && !GENERIC.has(w))
-  );
+export type { AgodaMatch };
 
-function km(a: number, b: number, c: number, d: number) {
-  const p = Math.PI / 180;
-  const x = (d - b) * p * Math.cos(((a + c) * p) / 2);
-  return 6371 * Math.hypot(x, (c - a) * p);
-}
-
-export interface AgodaMatch {
-  hotelId: number;
-  cityId: number;
+/**
+ * Is Agoda hotel `id` at this place (≤ 350 m)? For an id the page already
+ * knows (it came from Agoda's own file): Google often names the hotel
+ * otherwise («LVIV Hotel 7» = Agoda «Lafif Hotel Al-Khaldia»), so a name
+ * match would miss it and Agoda's price would be lost (audit 8 Dec 2026).
+ */
+export async function agodaIdAt(id: number, at: { lat: number | null; lng: number | null }): Promise<boolean> {
+  if (!(Number.isInteger(id) && id > 0) || at.lat == null || at.lng == null) return false;
+  return agodaIdNear(id, { lat: at.lat, lng: at.lng }, await readTile(`${Math.floor(at.lat)}_${Math.floor(at.lng)}`));
 }
 
 /**
@@ -133,26 +124,7 @@ export async function agodaIdsFor(hotels: { name: string; lat: number | null; ln
     if (h.lat == null || h.lng == null) return null;
     const tile = tiles.get(`${Math.floor(h.lat)}_${Math.floor(h.lng)}`);
     if (!tile?.length) return null;
-    const mine = words(h.name);
-    let best: AgodaMatch | null = null;
-    let bestScore = 0;
-    for (const [id, city, la, lo, name] of tile) {
-      if (Math.abs(la - h.lat) > 0.003 || Math.abs(lo - h.lng) > 0.004) continue;
-      const d = km(h.lat, h.lng, la, lo);
-      if (d > 0.3) continue;
-      const theirs = words(name);
-      let shared = 0;
-      for (const w of mine) if (theirs.has(w)) shared++;
-      const need = Math.min(mine.size, theirs.size);
-      const ok = (need > 0 && shared / need >= 0.5) || (d <= 0.06 && shared >= 1);
-      if (!ok) continue;
-      const score = shared / Math.max(1, need) - d;
-      if (score > bestScore) {
-        bestScore = score;
-        best = { hotelId: id, cityId: city };
-      }
-    }
-    return best;
+    return matchAgodaRows({ name: h.name, lat: h.lat, lng: h.lng }, tile);
   });
 }
 

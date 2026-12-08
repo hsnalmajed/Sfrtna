@@ -1407,8 +1407,10 @@ export default function HotelPrices(
   const snap = useMemo(() => (typeof window === "undefined" ? null : recallHotel(token ?? snapKey)), [token, snapKey]);
   const url = useMemo(() => {
     // By its id: the same search (and cache) as the list's «قارن الأسعار».
-    if (token) return apiUrl(c, { q: (priceQuery || query).slice(0, 120), token });
-    const p = apiUrl(c, { q: (priceQuery || query).slice(0, 120), one: "1" });
+    // With its Agoda id when the list knew it: the server adds Agoda's live
+    // rate whenever Google's sellers lack Agoda (audit 8 Dec 2026).
+    if (token) return apiUrl(c, { q: (priceQuery || query).slice(0, 120), token, ...(snap?.agodaId ? { ag: String(snap.agodaId) } : {}) });
+    const p = apiUrl(c, { q: (priceQuery || query).slice(0, 120), one: "1", ...(snap?.agodaId ? { ag: String(snap.agodaId) } : {}) });
     // By name: the hotel at its known place (Google may know it by another name).
     if (snap?.lat == null || snap.lng == null) return p;
     const more = new URLSearchParams({ near: `${snap.lat.toFixed(6)},${snap.lng.toFixed(6)}` });

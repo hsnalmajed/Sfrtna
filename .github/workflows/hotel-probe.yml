@@ -24,3 +24,8 @@ jobs:
           SMOKE_TOKEN: ${{ secrets.SMOKE_TOKEN }}
           BASE: ${{ inputs.base }}
         run: node scripts/hotel-probe.mjs
+      - name: Every seller of a searched hotel (audit 8 Dec)
+        env:
+          SMOKE_TOKEN: ${{ secrets.SMOKE_TOKEN }}
+          BASE: ${{ inputs.base }}
+        run: node scripts/hotel-supply-probe.mjs
