@@ -521,3 +521,20 @@ errors, no unpriced exit — 360/390/desktop, AR/EN, release fails otherwise;
 (5) CLAUDE.md rule: never «done» without a measurement or screenshot; say
 «not tested» plainly. Then hotels (a)–(b) and رفيق السفر in parallel.
   Result: caption tops equal — AR 390 «المسافرون والدرجة» 1023.6 = «الميزانية» 1023.6; AR 360 1033.0 = 1033.0; EN 390 «Travellers & cabin» 1079.3 = «Budget» 1079.3; currency box tapped → USD; no sideways scroll. Not yet on staging/production (needs merge).
+
+**Critical fix 1 — hotel sellers disappearing (8 Dec, 45d3108, branch only).**
+Causes found on sfrtna.com: (1) the page's Agoda id was never used — Google
+names hotels otherwise (Lafif Al-Khaldia = «LVIV Hotel 7»), the name match
+failed, agodaId=null → no Agoda offer on some dates; (2) Agoda twins (Araek
+Taiba 74517244 priced, 31470589 not) — the wrong twin was asked; (3) a
+hotel's first lookup answered with its list row (0–1 sites) instead of its
+page (Araek: 0 sites, then 4 on the next search). Fixed: `ag=` sent on both
+paths and trusted within 350 m (`agodaIdAt`), every twin asked
+(`matchAgodaRows` ids → `pricedListing`, `agodaRatesMany`), list-row answer
+removed (dataforseo `one`). Unit tests `src/lib/agodaPick.test.ts` (9, real
+tile rows); 53/53 unit, tsc, eslint clean. Staging deployed (Release #690);
+LIVE CHECK BLOCKED: `scripts/hotel-supply-probe.mjs` (Hotel probe #8) got no
+answer at all on staging — sfrtna-staging has no DATAFORSEO_LOGIN /
+DATAFORSEO_PASSWORD / AGODA_API_KEY_2 (owner sets them, then re-run Hotel
+probe on this branch). Extra cost: one DataForSEO hotel page per first-time
+hotel lookup (was answered from the list row).
