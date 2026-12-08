@@ -162,25 +162,32 @@ export function BudgetInput({
               keeps the whole width; the caption keeps its full word (it was
               cut to «الـ…» by a fixed-width currency box, audit 4 Dec) and
               the currency box takes only what is left on that line. */}
-          {/* The currency box sits OUT of the flow (absolute): in the flow its
-              native height made this caption row taller than the date
-              fields' captions beside it, so «الميزانية» sat lower than
-              «العودة» (owner screenshot 5 Dec). Now the row is the caption's
-              own height, the same as every other field. */}
-          <div className="relative">
-            <label htmlFor={id} className={`block truncate pe-16 text-[11px] font-semibold ${dark ? "text-white/55" : "text-navy-500"}`}>
+          {/* Caption and currency side by side, the caption taking what the
+              currency leaves. The old way reserved room with pe-16 under an
+              absolute currency box, but the Arabic rule `[dir=rtl] .truncate`
+              (globals.css) overrides that padding, and phones force every
+              <select> to 16px (no iOS zoom on focus): at 360 px «SAR» was
+              drawn over «الميزانية» (owner 8 Dec, item 3, Android). Now the
+              code is shown at 11px by a plain span and the real <select> lies
+              over it unseen, out of the flow, so neither rule can change the
+              row (its height stays the caption's, as the 5 Dec fix wanted). */}
+          <div className="flex min-w-0 items-center gap-1">
+            <label htmlFor={id} className={`min-w-0 flex-1 truncate text-[11px] font-semibold ${dark ? "text-white/55" : "text-navy-500"}`}>
               {flat}
             </label>
-            {/* No native arrow (it alone took ~20 px): the code + a small
-                chevron fit beside the caption. */}
-            <span className="absolute end-0 top-1/2 flex -translate-y-1/2 items-center">
+            <span
+              className={`relative flex shrink-0 items-center gap-0.5 rounded text-[11px] font-bold leading-none focus-within:ring-2 focus-within:ring-sun-400 ${dark ? "text-white/80" : "text-navy-700"}`}
+            >
+              <span aria-hidden="true" dir="ltr">
+                {currency}
+              </span>
+              <Icon name="chevron" className={`pointer-events-none h-3 w-3 ${dark ? "text-white/60" : "text-navy-500"}`} />
               <CurrencySelect
-                className={`cursor-pointer appearance-none bg-transparent pe-3.5 text-[11px] font-bold outline-none ${dark ? "text-white/80" : "text-navy-700"}`}
+                className="absolute -inset-x-1.5 -inset-y-1.5 cursor-pointer appearance-none opacity-0"
                 value={currency}
                 onChange={onCurrencyChange}
                 label={currencyLabel}
               />
-              <Icon name="chevron" className={`pointer-events-none absolute end-0 h-3 w-3 ${dark ? "text-white/60" : "text-navy-500"}`} />
             </span>
           </div>
           <input
