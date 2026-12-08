@@ -73,8 +73,11 @@ for (const h of HOTELS) {
     await p.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.7);
     await p.waitForURL(/open=1/, { timeout: 30_000, waitUntil: "commit" });
     // Every site's row has a booking link out; wait until the answer settles.
-    await p.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 120_000 }).catch(() => {});
-    await p.waitForTimeout(4000);
+    // The page first shows the list's facts, then asks every site
+    // («تحقق الآن من الأسعار في كل المواقع…»): wait for that answer.
+    await p.waitForTimeout(1500);
+    await p.getByText("تحقق الآن من الأسعار", { exact: false }).first().waitFor({ state: "hidden", timeout: 150_000 }).catch(() => {});
+    await p.waitForTimeout(2000);
     const pageSecs = Math.round((Date.now() - t1) / 1000);
     const text = await p.locator("main").innerText().catch(() => "");
     const shown = SITES.filter((s) => text.toLowerCase().includes(s.toLowerCase()));
