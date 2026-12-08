@@ -568,3 +568,27 @@ list ready in 2–4 s, page in 4 s. **Problem 7 FIXED (2ae42e2):** the card's
 whole-card link lay under its content (HotelList.tsx), so only photo/name/
 button opened the hotel; content now passes taps through. Before the fix the
 same tap timed out (#13). Not on production until merge.
+**8 Dec — MERGED and LIVE (owner «ادمج وانشر»):** merge 9d2dadd → Release
+#697 held at «Search pages on staging»: the e2e smoke token makes every
+flight source read its cache only (isOwnCheck), so staging always showed the
+recovery panel and the 5 Dec rule called it a provider failure (not missing
+keys). Owner chose: gate spends nothing + daily real search. 70ab326:
+/api/flight-fallback adds `x-sfr-check: cache-only` to an empty answer of an
+own page check (visitors unchanged; tested on next dev: visitor 204 without
+it, own check 204 + it, wrong token without it, spend → JSON); e2e passes the
+recovery panel ONLY when every price answer said cache-only; monitor.mjs
+«flight-prices» = one spending RUH→IST search a day on production, mail at
+once on failure. Release #698 green to production; monitor 08:24 UTC: 46
+priced flights, cheapest 459 SAR (via SerpApi — Scrapingdog gave nothing on
+that run). **Live check sfrtna.com (390 px, 15–18 Jan 2027) found a WRONG
+HOTEL:** «Shaza Regency Plaza Al Madinah» opened Google's «Madinah Hilton»
+(210 m away; distinct hotels per OTA listings) — so the Shaza results of
+probes #11/#15 above were Hilton's. Root: «madinah» counted as a name word
+(agodaPick twin rule took Shaza as Hilton's twin, its priced listing became
+Hilton's agodaId; sameHotel accepted ≤ 350 m by place alone). cbca341:
+place words measured per Agoda tile (≥ 2% and ≥ 10 names), sameHotel 120 m
++ city/country/common words skipped, cache keys dfs-ag2g2 / dfs-place2 (old
+30-day pairs dropped); tests on the real 24_39 tile. Release #700 live,
+re-checked: Shaza → its own page (King Faisal Rd), 7 sites; Lafif 10 sites;
+Araek 4 sites incl. Agoda; card tap opens each; no sideways scroll, 0 page
+errors. First open after the key change took 13–30 s (ids re-learnt once).

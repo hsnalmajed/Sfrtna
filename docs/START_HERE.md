@@ -558,8 +558,16 @@ search gave 0 (no RUH fare from home nor back: partner lacks RUH; SerpApi
 explore -1) → those two flights now «unpriced» (live search on tap).
 route-probe «hotels3»: 24 routes in every case (2/3/4 stops, every
 continent, flight+hotel 3 stops: hotels 6,792 SAR fit).
+**8 Dec — PROFESSIONAL AUDIT MERGED + LIVE (9d2dadd, release #700 cbca341):**
+critical fix 1 (hotel sellers never lost; Shaza no longer opens Madinah
+Hilton: place words never match hotels), whole hotel card taps, staging
+flight gate = no-spend check (x-sfr-check: cache-only) + monitor's DAILY
+real flight search on production (RUH→IST, mails on failure). Details:
+PROJECT_AUDIT §12. Owner's 8 Dec list still open: 3 (budget field cut on
+Android), 4/5 (suggest: all under budget), 6 («وجهات أخرى لتواريخك»), 8–10
+(preference order), 11 («قبل أن تسافر» / «أنشئ خطة» redesign).
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
-(NOT merged, NOT deployed):** record + roadmap = `docs/PROJECT_AUDIT.md`
+(merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,
 404 plan link, Agoda data workflow (failing since 29 Nov), security headers,
 tips card mid-task, results titles. Owner decisions waiting: visa badges vs
