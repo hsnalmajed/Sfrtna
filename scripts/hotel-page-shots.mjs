@@ -64,8 +64,13 @@ for (const h of HOTELS) {
     await p.screenshot({ path: `${OUT}/${h.key}-1-list.png` });
     const cardText = (await card.innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 160);
     const t1 = Date.now();
-    await card.scrollIntoViewIfNeeded();
-    await card.click({ timeout: 60_000 });
+    // A finger on the card's text side (price, rating), not the photo: the
+    // whole card must open the hotel (owner 8 Dec, problem 7).
+    const art = p.locator("article").first();
+    await art.scrollIntoViewIfNeeded();
+    const box = await art.boundingBox();
+    if (!box) throw new Error("no card box");
+    await p.mouse.click(box.x + box.width * 0.25, box.y + box.height * 0.7);
     await p.waitForURL(/open=1/, { timeout: 30_000, waitUntil: "commit" });
     // Every site's row has a booking link out; wait until the answer settles.
     await p.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 120_000 }).catch(() => {});

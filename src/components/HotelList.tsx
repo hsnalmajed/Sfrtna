@@ -956,12 +956,15 @@ function HotelCard({
     >
       {/* Booking: the whole card opens the hotel. */}
       <Link href={href} onClick={choose} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-0" />
-      <div className="relative flex gap-3 p-2.5 sm:gap-4 sm:p-3">
+      {/* The content is drawn over that link: taps pass through it (owner
+          8 Dec: «only the photo opens the hotel»); the photo, the name and
+          the button take their own taps (pointer-events-auto). */}
+      <div className="pointer-events-none relative flex gap-3 p-2.5 sm:gap-4 sm:p-3">
         <CardPhotos hotel={hotel} href={href} onOpen={choose} t={t} locale={locale} />
         <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:gap-4">
           <div className="min-w-0 flex-1 space-y-1">
             <h3 className="font-display text-[15.5px] font-extrabold leading-snug text-navy-950 sm:text-lg sm:text-navy-600">
-              <Link href={href} onClick={choose} className="relative z-[1] decoration-2 underline-offset-4 hover:underline">
+              <Link href={href} onClick={choose} className="pointer-events-auto relative z-[1] decoration-2 underline-offset-4 hover:underline">
                 <bdi>{name}</bdi>
               </Link>
             </h3>
@@ -1019,7 +1022,7 @@ function HotelCard({
             <Link
               href={href}
               onClick={choose}
-              className="relative z-[1] mt-2 hidden min-h-10 w-full items-center justify-center gap-1 rounded-lg bg-sun-500 px-4 text-sm font-extrabold text-white transition hover:bg-sun-600 sm:inline-flex"
+              className="pointer-events-auto relative z-[1] mt-2 hidden min-h-10 w-full items-center justify-center gap-1 rounded-lg bg-sun-500 px-4 text-sm font-extrabold text-white transition hover:bg-sun-600 sm:inline-flex"
             >
               {t.bkSeePrices}
               <span aria-hidden="true">{locale === "ar" ? "‹" : "›"}</span>
@@ -1038,7 +1041,7 @@ function HotelCard({
 function CardPhotos({ hotel, href, onOpen, t, locale }: { hotel: HotelResult; href: string; onOpen: () => void; t: Common["t"]; locale: "ar" | "en" }) {
   const imgs = hotel.images;
   const [i, setI] = useState(0);
-  const box = "relative z-[1] w-[118px] shrink-0 self-stretch overflow-hidden rounded-xl bg-mist-100 min-h-[170px] sm:w-[200px] sm:min-h-[200px] lg:w-[220px]";
+  const box = "pointer-events-auto relative z-[1] w-[118px] shrink-0 self-stretch overflow-hidden rounded-xl bg-mist-100 min-h-[170px] sm:w-[200px] sm:min-h-[200px] lg:w-[220px]";
   const fav = (
     <span className="absolute start-1.5 top-1.5 z-[1]">
       <FavButton locale={locale} fav={{ type: "hotel", name: hotel.name, area: "", label: hotel.nameAr || undefined }} />
