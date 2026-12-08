@@ -1,0 +1,3 @@
+SHOT Lafif Hotel Al-Khaldia 2027-01-15→2027-01-18: first card 2s, list settled 4s; card «»; page 4s; 2 sites on the page: Expedia, Vio.com; sideways no; page errors 0
+SHOT Araek Taiba Hotel 2027-01-15→2027-01-18: first card 1s, list settled 4s; card «»; page 4s; 1 sites on the page: Agoda; sideways no; page errors 0
+SHOT Shaza Regency Plaza Al Madinah 2027-01-15→2027-01-18: first card 1s, list settled 3s; card «»; page 4s; 11 sites on the page: Agoda, Booking.com, Expedia, Hotels.com, Trip.com, Vio.com, Etrip.net, goseek.com, dealbase, Clicktrip, Qantas; sideways no; page errors 0
