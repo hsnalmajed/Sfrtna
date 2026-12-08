@@ -165,7 +165,7 @@ export default function TravelersPicker({
               {summarize(value, dict)}
             </span>
             {(rooms || cabin) && (
-              <span className={`block truncate text-[12px] font-semibold ${tone === "dark" ? "text-white/80" : "text-navy-700"}`}>
+              <span className={`block text-[12px] font-semibold leading-snug ${tone === "dark" ? "text-white/80" : "text-navy-700"}`}>
                 {[
                   rooms && countLabel(rooms.value, { one: dict.travelers.roomOne, two: dict.travelers.roomTwo, few: dict.travelers.roomFew, many: dict.travelers.roomMany }),
                   cabin && (cabin.options.find((o) => o.value === cabin.value)?.label ?? ""),

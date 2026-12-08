@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Icon, { type IconName } from "@/components/ui/Icon";
 
 /**
@@ -41,7 +41,7 @@ export function RouteSwitch<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={`inline-flex max-w-full rounded-full p-0.5 ring-1 ${dark ? "bg-white/[0.06] ring-white/15" : "bg-mist-50 ring-mist-200"}`}
+      className={`inline-flex max-w-full flex-wrap rounded-[1.25rem] p-0.5 ring-1 ${dark ? "bg-white/[0.06] ring-white/15" : "bg-mist-50 ring-mist-200"}`}
     >
       {options.map((r) => {
         const active = value === r.value;
@@ -135,19 +135,44 @@ export function Row({ dark, icon, caption, children, error }: { dark: boolean; i
   );
 }
 
-/** Two fields side by side in one row, with a hairline between. */
+/**
+ * Two fields side by side in one row, with a hairline between — or one under
+ * the other when they do not fit. Android's text size setting (the app's
+ * WebView and Chrome follow it) makes every word up to 1.3× wider while the
+ * screen stays 360 px: two halves then cut «الميزانية» (owner 8 Dec, item 1).
+ * Each half asks for 8em, measured in its own (scaled) font, so a larger
+ * text size alone moves the second field to its own line; the hairline turns
+ * from a side line into a top line when that happens.
+ */
 export function Halves({ dark, children }: { dark: boolean; children: [React.ReactNode, React.ReactNode] }) {
+  const firstRef = useRef<HTMLDivElement>(null);
+  const secondRef = useRef<HTMLDivElement>(null);
+  const [stacked, setStacked] = useState(false);
+  useEffect(() => {
+    const a = firstRef.current;
+    const b = secondRef.current;
+    if (!a || !b || typeof ResizeObserver === "undefined") return;
+    const check = () => setStacked(b.offsetTop > a.offsetTop + 2);
+    const ro = new ResizeObserver(check);
+    ro.observe(a);
+    ro.observe(b);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <div className="grid grid-cols-2 items-stretch">
-      <div className="min-w-0">{children[0]}</div>
-      <div className={`min-w-0 border-s ${dark ? "border-white/10" : "border-mist-200"}`}>{children[1]}</div>
+    <div data-stacked={stacked || undefined} className="flex flex-wrap items-stretch">
+      <div ref={firstRef} className="min-w-0 flex-[1_1_8em]">
+        {children[0]}
+      </div>
+      <div ref={secondRef} className={`min-w-0 flex-[1_1_8em] ${stacked ? "border-t" : "border-s"} ${dark ? "border-white/10" : "border-mist-200"}`}>
+        {children[1]}
+      </div>
     </div>
   );
 }
 
 /** The class for a text field inside a Row: no box of its own. */
 export function flatInput(dark: boolean) {
-  return `w-full bg-transparent p-0 text-[14px] font-bold outline-none ${dark ? "text-white placeholder:text-white/40" : "text-navy-950 placeholder:text-navy-400"} placeholder:font-semibold`;
+  return `w-full bg-transparent p-0 text-[14px] font-bold outline-none ${dark ? "text-white placeholder:text-white/40" : "text-navy-950 placeholder:text-navy-400"} placeholder:text-[13px] placeholder:font-semibold`;
 }
 
 /** The less-asked choices, folded under one line that says how many are set. */

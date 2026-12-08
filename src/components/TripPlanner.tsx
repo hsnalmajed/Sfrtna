@@ -521,6 +521,7 @@ export default function TripPlanner({
                     }}
                     placeholder={f.v2PlacePh}
                     className={flat}
+                    twoLine={{ dark, endGap: !discover }}
                     ariaLabel={f.origin}
                     required
                   />
@@ -529,7 +530,7 @@ export default function TripPlanner({
               <div data-field="destination" className={`border-t ${line}`}>
                 <Row dark={dark} icon="pin" caption={f.v2CapTo} error={Boolean(errors.destination)}>
                   {discover ? (
-                    <button type="button" onClick={() => setMode("known")} className={`block w-full truncate text-start text-[14px] font-bold ${dark ? "text-sun-300" : "text-sun-700"}`}>
+                    <button type="button" onClick={() => setMode("known")} className={`block w-full text-start text-[14px] font-bold leading-snug ${dark ? "text-sun-300" : "text-sun-700"}`}>
                       ✨ {f.v2Anywhere}
                     </button>
                   ) : (
@@ -542,6 +543,7 @@ export default function TripPlanner({
                       }}
                       placeholder={f.v2PlacePh}
                       className={flat}
+                      twoLine={{ dark, endGap: true }}
                       ariaLabel={f.destination}
                       required
                     />
@@ -585,7 +587,7 @@ export default function TripPlanner({
                 <Icon name="globe" className={`h-5 w-5 shrink-0 ${dark ? "text-sun-400" : "text-sun-600"}`} />
                 <div className="min-w-0 flex-1">
                   <p className={`text-[11px] font-semibold ${dark ? "text-white/55" : "text-navy-500"}`}>{f.v2Stops}</p>
-                  <p className={`truncate text-[12px] font-semibold ${dark ? "text-sun-300" : "text-sun-700"}`}>
+                  <p className={`text-[12px] font-semibold leading-snug ${dark ? "text-sun-300" : "text-sun-700"}`}>
                     {tripNights ? f.v2StopsBest.replace("{nights}", String(tripNights)).replace("{n}", String(stopsBest)) : f.v2StopsPickDates}
                   </p>
                 </div>
@@ -649,6 +651,7 @@ export default function TripPlanner({
                         }}
                         placeholder={f.v2PlacePh}
                         className={flat}
+                        twoLine={{ dark }}
                         ariaLabel={`${dict.multicity.legFrom} ${i + 1}`}
                         required
                       />
@@ -660,6 +663,7 @@ export default function TripPlanner({
                         onChange={(v) => updateLeg(i, { destination: v })}
                         placeholder={f.v2PlacePh}
                         className={flat}
+                        twoLine={{ dark }}
                         ariaLabel={`${dict.multicity.legTo} ${i + 1}`}
                         required
                       />
@@ -815,17 +819,10 @@ export default function TripPlanner({
               onPick={() => setDirectOnly(!directOnly)}
             />
           )}
+          {/* Order (owner 8 Dec, item 2): where in the world first; with a
+              hotel, its stars next; then the kind of trip and the season. */}
           {discover && (
             <>
-              <div>
-                <Caption dark={dark} icon="compass">{dict.categories.label}</Caption>
-                <Chips<DestinationCategory | "">
-                  dark={dark}
-                  options={[{ value: "" as const, label: dict.categories.any }, ...CATEGORY_OPTIONS.map((c) => ({ value: c, label: dict.categories[c] }))]}
-                  isOn={(c) => (c ? preferenceCategories.includes(c) : preferenceCategories.length === 0)}
-                  onPick={(c) => setPreferenceCategories((prev) => (!c ? [] : prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
-                />
-              </div>
               <div>
                 <Caption dark={dark} icon="globe">{dict.discoverForm.continentLabel}</Caption>
                 <Chips<Continent | "">
@@ -833,15 +830,6 @@ export default function TripPlanner({
                   options={[{ value: "" as const, label: dict.categories.any }, ...CONTINENTS.map((c) => ({ value: c, label: dict.attractions.continents[c] }))]}
                   isOn={(c) => (c ? continents.includes(c) : continents.length === 0)}
                   onPick={(c) => setContinents((prev) => (!c ? [] : prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
-                />
-              </div>
-              <div>
-                <Caption dark={dark} icon="calendar">{dict.discoverForm.seasonKindLabel}</Caption>
-                <Chips<SeasonKind | "">
-                  dark={dark}
-                  options={[{ value: "" as const, label: dict.categories.any }, ...SEASON_KINDS.map((k) => ({ value: k, label: `${SEASON_KIND_ICON[k]} ${dict.filters.seasonKinds[k]}` }))]}
-                  isOn={(k) => (k ? seasonKinds.includes(k) : seasonKinds.length === 0)}
-                  onPick={(k) => setSeasonKinds((prev) => (!k ? [] : prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]))}
                 />
               </div>
               {combo && (
@@ -855,6 +843,24 @@ export default function TripPlanner({
                   />
                 </div>
               )}
+              <div>
+                <Caption dark={dark} icon="compass">{dict.categories.label}</Caption>
+                <Chips<DestinationCategory | "">
+                  dark={dark}
+                  options={[{ value: "" as const, label: dict.categories.any }, ...CATEGORY_OPTIONS.map((c) => ({ value: c, label: dict.categories[c] }))]}
+                  isOn={(c) => (c ? preferenceCategories.includes(c) : preferenceCategories.length === 0)}
+                  onPick={(c) => setPreferenceCategories((prev) => (!c ? [] : prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))}
+                />
+              </div>
+              <div>
+                <Caption dark={dark} icon="calendar">{dict.discoverForm.seasonKindLabel}</Caption>
+                <Chips<SeasonKind | "">
+                  dark={dark}
+                  options={[{ value: "" as const, label: dict.categories.any }, ...SEASON_KINDS.map((k) => ({ value: k, label: `${SEASON_KIND_ICON[k]} ${dict.filters.seasonKinds[k]}` }))]}
+                  isOn={(k) => (k ? seasonKinds.includes(k) : seasonKinds.length === 0)}
+                  onPick={(k) => setSeasonKinds((prev) => (!k ? [] : prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]))}
+                />
+              </div>
             </>
           )}
         </MoreFold>

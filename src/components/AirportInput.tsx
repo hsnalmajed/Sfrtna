@@ -59,6 +59,7 @@ export default function AirportInput({
    * honest fix that does not require threading ids through three layers.
    */
   ariaLabel,
+  twoLine,
 }: {
   locale: Locale;
   value: string;
@@ -67,6 +68,13 @@ export default function AirportInput({
   required?: boolean;
   className?: string;
   ariaLabel?: string;
+  /**
+   * The short forms: a chosen place shown as the city and its code, with the
+   * airport's name on a line of its own under it — never one long line cut
+   * at the phone's edge («RUH مطار الملك خالد الدولي - الـ…» hid the city at
+   * 360 px, owner 8 Dec, item 1). `endGap` keeps clear of the swap button.
+   */
+  twoLine?: { dark: boolean; endGap?: boolean };
 }) {
   const f = useDictionary().form;
   const [query, setQuery] = useState(() => (value ? airportLabel(value, locale) : ""));
@@ -170,11 +178,26 @@ export default function AirportInput({
     if (isPhone()) window.setTimeout(() => inputRef.current?.scrollIntoView({ block: "start", behavior: "smooth" }), 250);
   };
 
+  const picked = twoLine && !open && value ? findAirport(value) : undefined;
+
   return (
     <div className={`relative ${open ? "z-40" : ""}`} ref={containerRef}>
+      {picked && twoLine && (
+        <div aria-hidden="true" className={`pointer-events-none ${twoLine.endGap ? "pe-9" : ""}`}>
+          <span className={`block text-[14px] font-bold leading-snug ${twoLine.dark ? "text-white" : "text-navy-950"}`}>
+            {locale === "ar" ? picked.cityAr : picked.cityEn}{" "}
+            <span dir="ltr" className={`text-[12px] font-extrabold ${twoLine.dark ? "text-sun-300" : "text-sun-700"}`}>
+              {picked.iata}
+            </span>
+          </span>
+          <span className={`block text-[11.5px] font-semibold leading-snug ${twoLine.dark ? "text-white/60" : "text-navy-500"}`}>
+            {locale === "ar" ? picked.nameAr : picked.nameEn}
+          </span>
+        </div>
+      )}
       <input
         ref={inputRef}
-        className={`${className ?? defaultInputClass} scroll-mt-28 ${query && open ? "!pe-10" : ""}`}
+        className={`${className ?? defaultInputClass} scroll-mt-28 ${query && open ? "!pe-10" : ""} ${picked ? "absolute inset-0 h-full !text-transparent caret-transparent" : ""}`}
         aria-label={ariaLabel ?? placeholder}
         value={query}
         placeholder={placeholder}

@@ -731,17 +731,17 @@ export default function SmartPlanner({
           setOpen(true);
           if (state === "error") setState("ask");
         }}
-        className="flex flex-1 items-start gap-3 rounded-2xl bg-sun-400 px-4 py-3.5 text-start text-navy-950 shadow-[var(--shadow-sun)] ring-1 ring-sun-400 transition hover:bg-sun-300"
+        className="flex min-w-0 flex-[1_1_9.5em] items-start gap-2 rounded-2xl bg-sun-400 px-3 py-2.5 text-start text-navy-950 shadow-[var(--shadow-sun)] ring-1 ring-sun-400 transition hover:bg-sun-300"
       >
-        <span className="text-2xl leading-none" aria-hidden="true">
+        <span className="text-xl leading-none" aria-hidden="true">
           🤖
         </span>
-        <span>
-          <span className="flex items-center gap-2 font-display font-extrabold">
+        <span className="min-w-0">
+          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-display text-sm font-extrabold leading-snug">
             {t.cardTitle}
-            <span className="rounded-full bg-navy-950 px-2 py-0.5 text-[10px] font-extrabold text-sun-300">{t.badge}</span>
+            <span className="rounded-full bg-navy-950 px-1.5 py-px text-[10px] font-extrabold text-sun-300">{t.badge}</span>
           </span>
-          <span className="mt-0.5 block text-xs text-navy-900/75">{t.cardHint}</span>
+          <span className="mt-0.5 block text-[11px] leading-snug text-navy-900/75">{t.cardHint}</span>
         </span>
       </button>
       {layer && createPortal(overlay, document.body)}

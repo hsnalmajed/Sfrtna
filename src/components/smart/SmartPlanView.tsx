@@ -927,24 +927,69 @@ export default function SmartPlanView({
             cityNameEn={mainCity.nameEn}
             dates={{ from: plan.from, to: plan.to }}
             bare
+            tabs
             t={ct}
           />
         )}
+        {/* The route's other cities: folded, opened on a tap (owner 8 Dec:
+            the list was too long in the app). */}
         {route &&
           route.slice(1).map((l) => {
             const c = findCity(l.code, l.slug);
             if (!c) return null;
             return (
-              <div key={l.slug} className="mt-5">
-                <p className="text-sm font-extrabold text-navy-900">📍 {l.name}</p>
-                <TripServices locale={locale} countryCode={l.code} citySlug={l.slug} cityName={l.name} cityNameEn={c.nameEn} only={["activity"]} bare t={ct} />
-              </div>
+              <details key={l.slug} className="group mt-3 rounded-2xl ring-1 ring-mist-200">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3.5 py-2 text-sm font-extrabold text-navy-900 [&::-webkit-details-marker]:hidden">
+                  <span aria-hidden="true">📍</span>
+                  <span className="min-w-0 flex-1">
+                    {l.name} · {ct.serviceActivity}
+                  </span>
+                  <span aria-hidden="true" className="text-navy-400 transition group-open:rotate-180">
+                    ▾
+                  </span>
+                </summary>
+                <div className="px-3 pb-3">
+                  <TripServices locale={locale} countryCode={l.code} citySlug={l.slug} cityName={l.name} cityNameEn={c.nameEn} only={["activity"]} bare t={ct} />
+                </div>
+              </details>
             );
           })}
       </section>
 
+      {/* What to bring and tips: on screen one line a topic, opened on a
+          tap; printed and in the PDF every topic in full (below). */}
       {(essBlocks.length > 0 || ess.emergency) && (
-        <section data-pdf className="mt-6 rounded-3xl bg-white p-4 shadow-[var(--shadow-card)] ring-1 ring-navy-950/5 sm:p-6">
+        <section className="mt-6 rounded-3xl bg-white p-4 shadow-[var(--shadow-card)] ring-1 ring-navy-950/5 sm:p-6 print:hidden">
+          <h3 className="font-display text-lg font-extrabold text-navy-950">🎒 {t.tipsTitle}</h3>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            {essBlocks.map(([icon, head, list]) => (
+              <details key={head} className="group rounded-2xl bg-mist-50/70 ring-1 ring-mist-200">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3.5 py-2 text-sm font-extrabold text-navy-900 [&::-webkit-details-marker]:hidden">
+                  <span aria-hidden="true">{icon}</span>
+                  <span className="min-w-0 flex-1">{head}</span>
+                  <span className="rounded-full bg-white px-1.5 text-[10px] font-black tabular-nums text-navy-600 ring-1 ring-mist-200">{list.length}</span>
+                  <span aria-hidden="true" className="text-navy-400 transition group-open:rotate-180">
+                    ▾
+                  </span>
+                </summary>
+                <ul className="list-disc space-y-1 pb-3 pe-3.5 ps-8 text-[13px] leading-relaxed text-navy-700">
+                  {list.map((x) => (
+                    <li key={x}>{x}</li>
+                  ))}
+                </ul>
+              </details>
+            ))}
+          </div>
+          {ess.emergency && (
+            <p className="mt-3 rounded-2xl bg-red-50 px-4 py-3 text-sm font-bold text-red-800 ring-1 ring-red-100">
+              🚨 {t.emergency}: {ess.emergency}
+            </p>
+          )}
+        </section>
+      )}
+
+      {(essBlocks.length > 0 || ess.emergency) && (
+        <section data-pdf className="mt-6 hidden rounded-3xl bg-white p-4 shadow-[var(--shadow-card)] ring-1 ring-navy-950/5 sm:p-6 print:block">
           <h3 className="font-display text-lg font-extrabold text-navy-950">🎒 {t.tipsTitle}</h3>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             {essBlocks.map(([icon, head, list]) => (

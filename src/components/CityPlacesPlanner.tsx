@@ -345,16 +345,22 @@ export default function CityPlacesPlanner({
     setAutoOpen(false);
   }
 
+  // Compact (owner 8 Dec, item 4: the card took a whole phone screen): one
+  // title line, then the ways in side by side, each an icon, a name and one
+  // short line; they wrap one under the other only when they do not fit.
   const card =
-    "group flex flex-1 items-start gap-3 rounded-2xl bg-white/10 p-4 text-start ring-1 ring-white/20 transition hover:bg-white/15 hover:ring-sun-400/60";
+    "group flex min-w-0 flex-[1_1_9.5em] items-start gap-2 rounded-2xl bg-white/10 px-3 py-2.5 text-start ring-1 ring-white/20 transition hover:bg-white/15 hover:ring-sun-400/60";
 
   return (
     <div>
       {/* ---- The two ways in ---- */}
-      <div id="trip-plan" className="print:hidden mb-5 scroll-mt-24 overflow-hidden rounded-3xl bg-gradient-to-br from-navy-800 to-navy-990 p-5 text-white shadow-[var(--shadow-card)] sm:p-6">
-        <p className="font-display text-xl font-extrabold">🧳 {t.startTitle.replace("{city}", cityName)}</p>
-        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-white/70">{t.startBody}</p>
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+      <div
+        id="trip-plan"
+        aria-label={t.startBody}
+        className="print:hidden mb-4 scroll-mt-24 overflow-hidden rounded-3xl bg-gradient-to-br from-navy-800 to-navy-990 p-3.5 text-white shadow-[var(--shadow-card)] sm:p-5"
+      >
+        <p className="font-display text-base font-extrabold leading-snug sm:text-lg">🧳 {t.startTitle.replace("{city}", cityName)}</p>
+        <div className="mt-2.5 flex flex-wrap gap-2">
           {citySlug && <SmartPlanner locale={locale} code={countryCode} slug={citySlug} cityName={cityName} />}
           <button
             type="button"
@@ -362,18 +368,18 @@ export default function CityPlacesPlanner({
             aria-pressed={mode === "pick"}
             className={`${card} ${mode === "pick" ? "!bg-sun-400 !text-navy-950 !ring-sun-400" : ""}`}
           >
-            <span className="text-2xl leading-none" aria-hidden="true">✍️</span>
-            <span>
-              <span className="block font-display font-extrabold">{t.pickMode}</span>
-              <span className={`mt-0.5 block text-xs ${mode === "pick" ? "text-navy-900/75" : "text-white/65"}`}>{t.pickModeHint}</span>
+            <span className="text-xl leading-none" aria-hidden="true">✍️</span>
+            <span className="min-w-0">
+              <span className="block font-display text-sm font-extrabold leading-snug">{t.pickMode}</span>
+              <span className={`mt-0.5 block text-[11px] leading-snug ${mode === "pick" ? "text-navy-900/75" : "text-white/65"}`}>{t.pickModeHint}</span>
             </span>
           </button>
           {!smartReady && (
           <button type="button" onClick={() => setAutoOpen(true)} className={card}>
-            <span className="text-2xl leading-none" aria-hidden="true">✨</span>
-            <span>
-              <span className="block font-display font-extrabold">{t.autoMode}</span>
-              <span className="mt-0.5 block text-xs text-white/65">{t.autoModeHint}</span>
+            <span className="text-xl leading-none" aria-hidden="true">✨</span>
+            <span className="min-w-0">
+              <span className="block font-display text-sm font-extrabold leading-snug">{t.autoMode}</span>
+              <span className="mt-0.5 block text-[11px] leading-snug text-white/65">{t.autoModeHint}</span>
             </span>
           </button>
           )}
