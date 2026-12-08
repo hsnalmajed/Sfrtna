@@ -4,7 +4,7 @@
 // the list and of the hotel page (scripts/hotel-shots/), and one SHOT line
 // naming the sites the page shows. Spends: these real searches only.
 //   BASE=https://sfrtna-staging.almajedhsn.workers.dev SMOKE_TOKEN=… node scripts/hotel-page-shots.mjs
-import { mkdirSync } from "node:fs";
+import { appendFileSync, mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
 const BASE = (process.env.BASE || "https://sfrtna-staging.almajedhsn.workers.dev").replace(/\/$/, "");
@@ -12,6 +12,11 @@ const HOST = new URL(BASE).host;
 const TOKEN = process.env.SMOKE_TOKEN || "";
 const OUT = "scripts/hotel-shots";
 mkdirSync(OUT, { recursive: true });
+// Each SHOT line also goes to the screenshots' branch (log.txt).
+const say = (line) => {
+  console.log(line);
+  appendFileSync(`${OUT}/log.txt`, `${line}\n`);
+};
 const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 const a = Number(process.env.DAYS_OUT) || 38;
 const [checkIn, checkOut] = [day(a), day(a + 3)];
@@ -50,12 +55,18 @@ for (const h of HOTELS) {
     const card = p.locator('a[href*="open=1"]').first();
     await card.waitFor({ state: "visible", timeout: 120_000 });
     const listSecs = Math.round((Date.now() - t0) / 1000);
+    // The list redraws while the other sites' prices arrive («نضيف أسعار
+    // بقية المواقع…»): a tap then lands on a card being replaced. Wait for
+    // it to settle, as a traveller would see it.
+    await p.getByText("نضيف أسعار", { exact: false }).first().waitFor({ state: "hidden", timeout: 150_000 }).catch(() => {});
     await p.waitForTimeout(1500);
+    const settleSecs = Math.round((Date.now() - t0) / 1000);
     await p.screenshot({ path: `${OUT}/${h.key}-1-list.png` });
     const cardText = (await card.innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 160);
     const t1 = Date.now();
-    await card.click();
-    await p.waitForURL(/open=1/, { timeout: 30_000 });
+    await card.scrollIntoViewIfNeeded();
+    await card.click({ timeout: 60_000 });
+    await p.waitForURL(/open=1/, { timeout: 30_000, waitUntil: "commit" });
     // Every site's row has a booking link out; wait until the answer settles.
     await p.waitForFunction(() => !document.querySelector('[aria-busy="true"]'), null, { timeout: 120_000 }).catch(() => {});
     await p.waitForTimeout(4000);
@@ -65,10 +76,10 @@ for (const h of HOTELS) {
     const sideways = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     await p.screenshot({ path: `${OUT}/${h.key}-2-page.png` });
     await p.screenshot({ path: `${OUT}/${h.key}-3-page-full.png`, fullPage: true });
-    console.log(`SHOT ${h.name} ${checkIn}→${checkOut}: list ${listSecs}s; card «${cardText}»; page ${pageSecs}s; ${shown.length} sites on the page: ${shown.join(", ") || "none"}; sideways ${sideways ? "YES" : "no"}; page errors ${errors.length}${errors.length ? ` (${errors[0]})` : ""}`);
+    say(`SHOT ${h.name} ${checkIn}→${checkOut}: first card ${listSecs}s, list settled ${settleSecs}s; card «${cardText}»; page ${pageSecs}s; ${shown.length} sites on the page: ${shown.join(", ") || "none"}; sideways ${sideways ? "YES" : "no"}; page errors ${errors.length}${errors.length ? ` (${errors[0]})` : ""}`);
   } catch (e) {
     await p.screenshot({ path: `${OUT}/${h.key}-error.png` }).catch(() => {});
-    console.log(`SHOT ${h.name}: FAILED after ${Math.round((Date.now() - t0) / 1000)}s — ${String(e).split("\n")[0].slice(0, 200)}`);
+    say(`SHOT ${h.name}: FAILED after ${Math.round((Date.now() - t0) / 1000)}s — ${String(e).split("\n").slice(0, 6).join(" | ").slice(0, 700)} — at ${p.url()}`);
   }
   await p.close();
 }
