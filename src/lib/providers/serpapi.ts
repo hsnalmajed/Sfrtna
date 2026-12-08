@@ -1,6 +1,8 @@
 import { countUse } from "@/lib/usage";
 import { cachedJson } from "@/lib/edgeCache";
 import { headers } from "next/headers";
+import { areasFor, mergeCheapest } from "@/lib/exploreAreas";
+import type { Continent } from "@/lib/countries";
 
 /**
  * Live hotel prices from Google Hotels, through SerpApi: one named hotel's
@@ -737,6 +739,24 @@ export async function googleFlights(q: {
   });
 }
 
+/**
+ * exploreFares across the world: Google's own pick plus one ask per region
+ * (see exploreAreas.ts), the cheapest fare kept per airport. Each region is
+ * cached on its own, like a single ask. Null only when every ask failed.
+ */
+export async function exploreFaresWorld(
+  q: Omit<Parameters<typeof exploreFares>[0], "arrivalAreaId"> & { continents?: Continent[] },
+  /** Site check only: filled by the ask with no area. */
+  debug?: Parameters<typeof exploreFares>[1]
+): Promise<ExploreFare[] | null> {
+  const { continents, ...base } = q;
+  const asks = [undefined, ...areasFor(continents).map((a) => a.kgmid)];
+  const lists = await Promise.all(
+    asks.map((arrivalAreaId) => exploreFares({ ...base, arrivalAreaId }, arrivalAreaId ? undefined : debug).catch(() => null))
+  );
+  return mergeCheapest(lists);
+}
+
 export interface ExploreFare {
   /** Airport the fare lands at (IATA). */
   airport: string;
@@ -761,11 +781,13 @@ export async function exploreFares(q: {
   infants: number;
   currency: string;
   directOnly: boolean;
+  /** Only places in this region (a Google location kgmid); none = Google's own pick. */
+  arrivalAreaId?: string;
 },
 /** Site check only: what the search answered before filtering (filled on a cache miss). */
 debug?: { rows?: number; kept?: number; dates?: string[] }): Promise<ExploreFare[] | null> {
   const round = Boolean(q.returnDate);
-  const key = `serp-explore2:${q.origin}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${q.children}:${q.infants}:${q.currency}:${q.directOnly ? 1 : 0}`;
+  const key = `serp-explore2:${q.origin}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${q.children}:${q.infants}:${q.currency}:${q.directOnly ? 1 : 0}${q.arrivalAreaId ? `:${q.arrivalAreaId}` : ""}`;
   return cachedJson<ExploreFare[]>(key, 6 * 3600, async () => {
     const params: Record<string, string> = {
       engine: "google_travel_explore",
@@ -782,6 +804,7 @@ debug?: { rows?: number; kept?: number; dates?: string[] }): Promise<ExploreFare
     if (q.children) params.children = String(q.children);
     if (q.infants) params.infants_on_lap = String(q.infants);
     if (q.directOnly) params.stops = "1";
+    if (q.arrivalAreaId) params.arrival_area_id = q.arrivalAreaId;
     const body = await search(params, "explore");
     if (!body) return null;
     type Row = {

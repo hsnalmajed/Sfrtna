@@ -60,8 +60,11 @@ export default function FlightMetasearch({
   tone = "light",
   prefill,
   hideSearchForm = false,
+  hideTickets = false,
 }: {
   locale: Locale;
+  /** Keep the partner's own ticket list out of sight (a budget search): it still runs. */
+  hideTickets?: boolean;
   heading?: string;
   note?: string;
   /**
@@ -145,7 +148,13 @@ export default function FlightMetasearch({
           script looks them up by name and silently does nothing otherwise. */}
       <div className={dark ? "rounded-3xl bg-white p-3 shadow-sun sm:p-4" : ""}>
         <div id="tpwl-search" className={hideSearchForm ? "hidden" : undefined} />
-        <div id="tpwl-tickets" className={hideSearchForm ? "" : "mt-4 empty:mt-0"} />
+        {/* With a budget the partner's own list stays out of sight: it lists
+            every fare, over the budget too (owner, 8 Dec: never shown). It
+            still runs and fills — our list (FlightResultsGuide) reads its
+            flights from it and presses its buttons. */}
+        <div className={hideTickets ? "h-0 overflow-hidden" : undefined} aria-hidden={hideTickets || undefined}>
+          <div id="tpwl-tickets" className={hideSearchForm ? "" : "mt-4 empty:mt-0"} />
+        </div>
       </div>
     </section>
   );

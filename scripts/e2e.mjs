@@ -279,8 +279,16 @@ await check("suggest a destination shows destinations", async (p) => {
     `${BASE}/ar/discover-results?${q({ ...base, mode: "discover", tripRoute: "roundtrip", origin: "RUH", departDate: D1, returnDate: D2, budget: "8000", nights: "7" })}`,
     { waitUntil: "domcontentloaded", timeout: 60_000 }
   );
-  await p.waitForFunction(() => document.querySelectorAll('a[href*="/results?"]').length > 0, null, { timeout: 60_000 });
+  // Destinations, or the plain «none within this budget» (owner, 8 Dec: only
+  // priced places within the budget; checks spend nothing, so from Riyadh the
+  // cache may hold none) — never silence, an error, or an unpriced list.
+  await p.waitForFunction(() => document.querySelectorAll('a[href*="/results?"]').length > 0 || document.querySelector("[data-discover-empty]"), null, { timeout: 60_000 });
+  if (await p.getByText("وجهات أخرى لتواريخك").count()) throw new Error("the unpriced list «وجهات أخرى لتواريخك» is back");
   const n = await p.locator('a[href*="/results?"]').count();
+  if (!n) {
+    notes.push("suggest a destination: none within the budget from the cache (checks spend nothing) — the page said so");
+    return "none within the budget (said plainly)";
+  }
   return `${n} destinations`;
 });
 await check("suggest a route shows routes with tabbed flights", async (p) => {
@@ -288,9 +296,14 @@ await check("suggest a route shows routes with tabbed flights", async (p) => {
     `${BASE}/ar/discover-results?${q({ ...base, mode: "discover", tripRoute: "roundtrip", origin: "RUH", departDate: D1, returnDate: D3, budget: "15000", nights: "12", multiDestination: "true", stops: "2" })}`,
     { waitUntil: "domcontentloaded", timeout: 60_000 }
   );
-  await p.waitForFunction(() => document.querySelectorAll('a[href*="leg="]').length > 0, null, { timeout: 90_000 });
-  return `${await p.locator('a[href*="leg="]').count()} flight links`;
-}); // No waiver (5 Dec 2026): a journey that shows nothing is a failure.
+  await p.waitForFunction(() => document.querySelectorAll('a[href*="leg="]').length > 0 || document.querySelector("[data-discover-empty]"), null, { timeout: 90_000 });
+  const n = await p.locator('a[href*="leg="]').count();
+  if (!n) {
+    notes.push("suggest a route: none fully priced within the budget from the cache (checks spend nothing) — the page said so");
+    return "none within the budget (said plainly)";
+  }
+  return `${n} flight links`;
+}); // A journey that shows nothing, or an error, is still a failure (5 Dec 2026).
 
 await browser.close();
 

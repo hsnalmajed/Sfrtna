@@ -99,28 +99,36 @@ await check("city page (London) has its places", () => page("/ar/attractions/GB/
 await check("seasons page", () => page("/ar/seasons"));
 await check("visa page", () => page("/ar/visa"));
 
+// The budget is a ceiling (owner, 8 Dec 2026): every answer is priced and
+// within it, and the unpriced list is gone. Checks spend nothing (fares from
+// the cache only), so how many places come back is not checked here — the
+// rule every one of them must keep is.
+function strictSingles(j, budget, what) {
+  if (j?.mode !== "single" || !Array.isArray(j.suggestions)) throw new Error(`${what}: no answer (mode=${j?.mode})`);
+  if ("unpriced" in j) throw new Error(`${what}: an unpriced list came back`);
+  const bad = j.suggestions.filter((s) => !(s.totalPrice > 0 && s.totalPrice <= budget));
+  if (bad.length) throw new Error(`${what}: ${bad.length} over the budget or unpriced (${bad[0].destinationCode} ${bad[0].totalPrice})`);
+  return `${j.suggestions.length} within ${budget}`;
+}
 await check("suggest a destination — round trip", async () => {
-  const j = await api("/api/discover", { method: "POST", body: discoverBody(), page: "/ar/discover-results" });
-  const n = (j?.suggestions?.length ?? 0) + (j?.unpriced?.length ?? 0);
-  if (j?.mode !== "single" || n === 0) throw new Error(`no destinations at all (mode=${j?.mode})`);
-  return `${j.suggestions.length} priced, ${j.unpriced.length} in season`;
+  const b = discoverBody();
+  return strictSingles(await api("/api/discover", { method: "POST", body: b, page: "/ar/discover-results" }), b.budgetTotal, "round trip");
 });
 await check("suggest a destination — one way", async () => {
-  const j = await api("/api/discover", { method: "POST", body: discoverBody({ returnDate: "", oneWayOnly: true }), page: "/ar/discover-results" });
-  const n = (j?.suggestions?.length ?? 0) + (j?.unpriced?.length ?? 0);
-  if (n === 0) throw new Error("no destinations at all");
-  return `${n} destinations`;
+  const b = discoverBody({ returnDate: "", oneWayOnly: true });
+  return strictSingles(await api("/api/discover", { method: "POST", body: b, page: "/ar/discover-results" }), b.budgetTotal, "one way");
 });
 await check("suggest a destination — flight + hotel", async () => {
-  const j = await api("/api/discover", { method: "POST", body: discoverBody({ tripType: "both" }), page: "/ar/discover-results" });
-  const n = (j?.suggestions?.length ?? 0) + (j?.unpriced?.length ?? 0);
-  if (n === 0) throw new Error("no destinations at all");
-  return `${n} destinations`;
+  const b = discoverBody({ tripType: "both" });
+  return strictSingles(await api("/api/discover", { method: "POST", body: b, page: "/ar/discover-results" }), b.budgetTotal, "flight + hotel");
 });
 await check("suggest a route (several countries)", async () => {
-  const j = await api("/api/discover", { method: "POST", body: discoverBody({ multiDestination: true }), page: "/ar/discover-results" });
+  const b = discoverBody({ multiDestination: true });
+  const j = await api("/api/discover", { method: "POST", body: b, page: "/ar/discover-results" });
   if (j?.mode !== "routes" || !Array.isArray(j.routes)) throw new Error("no routes answer");
-  return `${j.routes.length} routes`;
+  const bad = j.routes.filter((r) => r.partlyPriced || !(r.totalPrice > 0 && r.totalPrice <= b.budgetTotal));
+  if (bad.length) throw new Error(`${bad.length} routes over the budget or partly priced`);
+  return `${j.routes.length} routes within ${b.budgetTotal}`;
 });
 await check("multi-city flights", async () => {
   const j = await api("/api/multicity", {

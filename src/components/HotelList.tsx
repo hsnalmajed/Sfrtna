@@ -43,6 +43,7 @@ import { AMENITY_CODE, BREAKFAST_CODE, NO_HOTEL_PREFS, PLACE_TYPE_CODE, type Hot
 import { useDictionary } from "@/lib/dict/context";
 import { countLabel, nightsLabel } from "@/lib/format";
 import { track } from "@/lib/analytics";
+import { fits } from "@/lib/budgetStrict";
 
 /**
  * «اقترح لي فندق»: a city's hotels as cards, like the flight cards — photo,
@@ -489,6 +490,15 @@ export default function HotelList({
       const d = (h: HotelResult) => (h.lat != null && h.lng != null ? km(centre, { lat: h.lat, lon: h.lng }) : Infinity);
       hotels = [...hotels].sort((a, b) => d(a) - d(b));
     }
+  }
+  // Strict (owner, 8 Dec): with a budget, only hotels whose whole stay (as
+  // the card prices it) is known and within it — none over, none unpriced.
+  // The hotel searched for by name stays: it is the answer asked for.
+  if (c.budget > 0) {
+    hotels = hotels.filter((h) => {
+      const one = cheapestStay(h, c.nights, c.adults + c.childrenAges.length);
+      return one !== null && fits(forRooms(one, c), c.budget);
+    });
   }
   if (!hotels.length && !pinHotel && googlePending) {
     return (

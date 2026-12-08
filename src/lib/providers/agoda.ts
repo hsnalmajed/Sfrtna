@@ -1,5 +1,6 @@
 import { cachedJson } from "@/lib/edgeCache";
 import { agodaIdNear, agodaKm as km, matchAgodaRows, type AgodaMatch } from "@/lib/agodaPick";
+import type { RouteHotel } from "@/lib/types";
 
 /**
  * Agoda, direct (Agoda Partners, CID 1976542): its Affiliate Lite API
@@ -359,6 +360,38 @@ export async function agodaCityPick(cityId: number, q: AgodaQuery, minStars = 0)
   if (hit) return hit;
   const rec = await agodaCityRates(cityId, q);
   return (rec ?? []).filter(ok).sort((a, b) => a.dailyRate - b.dailyRate)[0] ?? (rec ?? []).sort((a, b) => a.dailyRate - b.dailyRate)[0] ?? null;
+}
+
+/**
+ * One good-value hotel for a stay in one of our cities (agodaCityPick on
+ * the city's first Agoda id): the whole stay = per night × nights × rooms,
+ * before taxes. Null when Agoda has no id or no room for these dates.
+ */
+export async function stayInOurCity(
+  slug: string | undefined,
+  stay: { checkIn: string; nights: number; rooms: number; adults: number; childrenAges: number[]; currency: string; minStars: number }
+): Promise<RouteHotel | null> {
+  if (!slug || stay.nights < 1) return null;
+  const ids = await agodaIdsOfOurCity(slug).catch(() => null);
+  const cid = ids?.[0];
+  if (!cid) return null;
+  const rooms = Math.max(1, stay.rooms);
+  const checkOut = new Date(Date.parse(`${stay.checkIn}T00:00:00Z`) + stay.nights * 86_400_000).toISOString().slice(0, 10);
+  const rate = await agodaCityPick(
+    cid,
+    { checkIn: stay.checkIn, checkOut, adults: Math.max(1, Math.ceil(stay.adults / rooms)), childrenAges: stay.childrenAges, currency: stay.currency.toUpperCase() },
+    stay.minStars
+  ).catch(() => null);
+  if (!rate || !(rate.dailyRate > 0)) return null;
+  return {
+    name: rate.hotelName,
+    stars: rate.starRating,
+    rating: rate.reviewScore,
+    photo: rate.imageURL,
+    perNight: Math.round(rate.dailyRate),
+    total: Math.round(rate.dailyRate * stay.nights * rooms),
+    landing: rate.landingURL,
+  };
 }
 
 /* ------------------------------------------------------------------ */

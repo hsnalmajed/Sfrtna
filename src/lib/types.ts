@@ -236,6 +236,8 @@ export interface DestinationSuggestion {
   // hotels-only, in which case only one side of the trip is priced.
   flight?: FlightOffer;
   hotel?: HotelOffer;
+  /** Flight + hotel: a live hotel for the stay (Agoda, before taxes), judged against the hotel budget. */
+  stay?: RouteHotel;
   nights: number;
   totalPrice: number;
   currency: string;

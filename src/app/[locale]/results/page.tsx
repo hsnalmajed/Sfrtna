@@ -600,7 +600,7 @@ function ResultsContent() {
       {/* 3. The flights themselves — the live search, for these exact dates
           and this party; the fare on the card is the fare at the agency. */}
       <div className="mt-5">
-        <FlightMetasearch locale={locale} prefill={flightSearchCode(search)} hideSearchForm />
+        <FlightMetasearch locale={locale} prefill={flightSearchCode(search)} hideSearchForm hideTickets={flightBudget > 0} />
       </div>
       </>
       )}
