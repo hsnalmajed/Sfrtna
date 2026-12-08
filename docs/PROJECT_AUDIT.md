@@ -559,3 +559,12 @@ hotel with NO seller — Google's page AND Agoda's API both had nothing for
 the night of 13 Jan (run #10: nights 11–12 Jan the same) → sold-out nights,
 not a lost seller (not checked on agoda.com by eye). By name only: same
 pattern. Probe spend < $2 of DataForSEO. Production unchanged until merge.
+**8 Dec — phone check (Hotel probe #15, staging Release #696 = 2ae42e2,
+390 px AR, 15–18 Jan 2027; shots: branch `hotel-shots`, log.txt):** searched
+hotel → card tapped on its text side → hotel page. Lafif «أسعار حية من 8
+مواقع» (Google «LVIV Hotel 7»); Araek «من 4 مواقع» (cheapest Agoda 3,135 SAR
+taxed); Shaza 11 sites named on the page. No sideways scroll, 0 page errors,
+list ready in 2–4 s, page in 4 s. **Problem 7 FIXED (2ae42e2):** the card's
+whole-card link lay under its content (HotelList.tsx), so only photo/name/
+button opened the hotel; content now passes taps through. Before the fix the
+same tap timed out (#13). Not on production until merge.
