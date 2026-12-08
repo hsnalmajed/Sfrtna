@@ -7,6 +7,7 @@ import { usePriceMode } from "@/lib/priceMode";
 import { rememberHotel } from "@/components/HotelPrices";
 import { normalizeSearch } from "@/lib/search";
 import { agodaGoUrl } from "@/lib/affiliateLinks";
+import { fits } from "@/lib/budgetStrict";
 import type { HotelResult } from "@/lib/providers/serpapi";
 
 /**
@@ -82,7 +83,10 @@ export default function AgodaCatalog({
   compare,
   exclude,
   pinName,
+  maxPerNight = 0,
 }: {
+  /** With a budget: only hotels priced at or under this a night a room (0 = no budget). */
+  maxPerNight?: number;
   /** One of our cities… */
   citySlug?: string;
   /** …or one of Agoda's (a place we don't cover yet). */
@@ -142,6 +146,8 @@ export default function AgodaCatalog({
     const out = agodaCityCards(all, r?.got, swept.hotels).filter((h) => {
       if (exclude?.has(h.id)) return false;
       if (minStars && !((h.stars ?? 0) >= minStars)) return false;
+      // Strict (owner, 8 Dec): with a budget, nothing over it and nothing unpriced.
+      if (maxPerNight > 0 && !fits(h.perNight, maxPerNight)) return false;
       if (!ws.length) return true;
       const hay = `${normalizeSearch(h.name)} ${normalizeSearch(h.nameAr ?? "")}`;
       return ws.every((w) => hay.includes(w));
@@ -163,7 +169,7 @@ export default function AgodaCatalog({
     // The searched hotel first; then hotels with a price; a hotel with no
     // room for these dates last, never dropped.
     return out.sort((a, b) => pinned(b) - pinned(a) || priced(b) - priced(a) || by[sort](a, b));
-  }, [all, r, swept, query, minStars, exclude, pinName, sort]);
+  }, [all, r, swept, query, minStars, exclude, pinName, sort, maxPerNight]);
 
   // Draw more cards as the traveller nears the end (nothing hidden behind a
   // button). A state ref: the marker appears only once every price is in.

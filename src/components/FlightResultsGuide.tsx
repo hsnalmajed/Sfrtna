@@ -471,7 +471,6 @@ export default function FlightResultsGuide({
     };
   }, [noPartner]);
   const [showWithin, setShowWithin] = useState(false);
-  const [showOver, setShowOver] = useState(false);
   const [sort, setSort] = useState<Sort>("cheapest");
   const [filters, setFilters] = useState<Filters>(() => ({
     ...NO_FILTERS,
@@ -981,8 +980,6 @@ export default function FlightResultsGuide({
     .replace("{count}", String(travelers))
     .replace("{budget}", money(budget))
     .replace("{over}", money((over[0]?.price ?? budget) - budget));
-  const [noneDismissed, setNoneDismissed] = useState(false);
-  const closeNone = useCallback(() => setNoneDismissed(true), []);
   const [prefsDismissed, setPrefsDismissed] = useState(false);
   const closePrefs = useCallback(() => setPrefsDismissed(true), []);
   const showOthers = useCallback(() => {
@@ -991,16 +988,13 @@ export default function FlightResultsGuide({
   }, []);
   const flightsLabel = (n: number) =>
     countLabel(n, { one: t.flightsOne, two: t.flightsTwo, few: t.flightsFew, many: t.flightsMany });
-  const overFrom = over.length ? over[0].price - budget : 0;
 
   const refine = (list: Flight[]) =>
     [...list]
       .sort((a, b) => (sort === "fastest" ? a.avgMinutes - b.avgMinutes || a.price - b.price : a.price - b.price));
   const withinAll = refine(others);
-  const overAll = refine(over);
   const withinShown = withinAll.slice(0, limit);
-  const overShown = overAll.slice(0, limit);
-  const moreHidden = (showWithin && withinAll.length > limit) || (showOver && overAll.length > limit);
+  const moreHidden = showWithin && withinAll.length > limit;
 
   const card = { locale, t, money, travelers, budget, onBook: book, onBag: toggleBag };
 
@@ -1023,22 +1017,6 @@ export default function FlightResultsGuide({
     </div>
   );
 
-  const overToggle = over.length > 0 && (
-    <button
-      type="button"
-      aria-expanded={showOver}
-      onClick={() => setShowOver((v) => !v)}
-      className="flex w-full items-center gap-3 rounded-xl bg-mist-50 px-4 py-3 text-start ring-1 ring-mist-200 transition hover:ring-navy-300"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-extrabold text-navy-950">{t.overBoxTitle}</span>
-        <span className="mt-0.5 block text-xs font-semibold text-navy-500">
-          {t.overBoxSub.replace("{count}", flightsLabel(over.length)).replace("{amount}", money(overFrom))}
-        </span>
-      </span>
-      <Icon name="chevron" className={`h-4 w-4 text-navy-600 transition ${showOver ? "rotate-180" : ""}`} />
-    </button>
-  );
 
   // ── The filter row (owner, 20 Oct: "like Wego") ─────────────────────
   const setFacet = <K extends Facet>(k: K, v: Filters[K]) => {
@@ -1348,7 +1326,6 @@ export default function FlightResultsGuide({
             flight={shown}
             featured
             badge={tab === "cheapest" ? (hasBudget ? t.badgeCheapest : t.tabCheapest) : tab === "fastest" ? (hasBudget ? t.badgeFastest : t.tabFastest) : t.pickBadge}
-            aside={overToggle || null}
             note={tab === "best" ? bestWhy : ""}
           />
 
@@ -1383,49 +1360,22 @@ export default function FlightResultsGuide({
         </>
       )}
 
-      {noneWithin && st.settled && !noneDismissed && (
-        <NoneWithinDialog
-          title={t.guideNoneTitle}
-          body={noneBody}
-          searching={!st.settled}
-          searchingLabel={t.guideStillSearching}
-          showLabel={t.noneShowFlights}
-          editLabel={t.noneEditSearch}
-          closeLabel={t.closeOptions}
-          editHref={editHref}
-          onShow={() => {
-            setNoneDismissed(true);
-            setShowOver(true);
-          }}
-          onClose={closeNone}
-        />
-      )}
-
+      {/* Nothing within the budget: said plainly, with the way to change
+          the search — the flights over it are never listed (owner, 8 Dec). */}
       {noneWithin && (
         <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
           <p className="font-display text-lg font-extrabold text-navy-950">{t.guideNoneTitle}</p>
           <p className="mt-1 text-sm leading-relaxed text-navy-600">{noneBody}</p>
-          <div className="mt-4">{overToggle}</div>
+          <a
+            href={editHref}
+            className="mt-4 inline-flex min-h-11 items-center rounded-full bg-navy-950 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-navy-800"
+          >
+            {t.noneEditSearch}
+          </a>
         </div>
       )}
 
-      {showOver && over.length > 0 && (
-        <>
-          {!showWithin && controls}
-          <ol className={`space-y-3 ${showWithin ? "mt-3" : ""}`}>
-            {overShown.map((f) => (
-              <li key={f.id}>
-                <FlightCard {...card} flight={f} overBy={f.price - budget} diff={shown ? f.price - shown.price : undefined} />
-              </li>
-            ))}
-          </ol>
-          {overShown.length === 0 && (
-            <p className="rounded-2xl bg-white px-5 py-4 text-sm text-navy-600 ring-1 ring-mist-200">{t.listNone}</p>
-          )}
-        </>
-      )}
-
-      {(showWithin || showOver) && (moreHidden || st.hasMore) && (
+      {showWithin && (moreHidden || st.hasMore) && (
         <div className="mt-4 text-center">
           <button
             type="button"

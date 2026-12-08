@@ -1352,7 +1352,7 @@ const en = {
     routeHotelPick: "Suggested hotel",
     flightsHeading: "Flights",
     noResults: "No destinations found within this budget. Try increasing it or adjusting filters.",
-    noRoutes: "We found no fares linking cities of this choice on your dates. Try three countries instead of two, another continent, or nearby dates.",
+    noRoutes: "We found no route with every flight priced within your budget on your dates. Try a higher budget, two countries instead of three, another continent, or nearby dates.",
     multiNotice:
       "Multi-city prices are estimates (the sum of two separate destination costs) and may differ from an actual multi-city fare — confirm the final price when booking.",
     leg: "Destination",

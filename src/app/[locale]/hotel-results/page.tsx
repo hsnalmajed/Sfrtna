@@ -439,6 +439,7 @@ function HotelResultsContent() {
                     childrenAges={share.childrenAges}
                     rooms={rooms}
                     minStars={minStars}
+                    maxPerNight={budget > 0 && nights > 0 ? budget / nights / rooms : 0}
                     locale={locale}
                     lead={listDown}
                     compare={compareHref}

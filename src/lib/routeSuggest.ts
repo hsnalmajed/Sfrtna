@@ -4,8 +4,8 @@
 // A route is home → A → B (→ C) → home. The trip's days are split evenly
 // between the stops, which fixes the day of every flight, and every flight is
 // priced as the cheapest one-way fare seen that month (labelled as such when
-// it was seen for a different day). Only routes whose flights the budget
-// covers are offered first; if none fit, the cheapest few are shown as over.
+// it was seen for a different day). Only routes whose every flight is priced
+// and whose total the budget covers are offered (owner, 8 Dec: none over).
 //
 // Pricing all orderings of all candidate cities pair by pair would cost
 // hundreds of requests. Instead one request per city answers "cheapest from
@@ -26,12 +26,13 @@ import { DESTINATIONS } from "@/lib/destinations";
 import { discoverCandidates, type Candidate } from "@/lib/discoverPool";
 import { placeForDestination } from "@/lib/destinationPlace";
 import { CITY_OF_AIRPORT, oneWayFaresFrom, tripFaresFrom, type OneWayFare } from "@/lib/providers/travelpayouts";
-import { exploreFares, searchesLeft } from "@/lib/providers/serpapi";
+import { exploreFaresWorld, searchesLeft } from "@/lib/providers/serpapi";
+import { fits } from "@/lib/budgetStrict";
 import type { DestinationCategory, RouteLeg, RouteStop, RouteSuggestion } from "@/lib/types";
 import { findCountryByEnglishName, type Continent } from "@/lib/countries";
 import { findAirport } from "@/lib/airports";
 import { cachedJson } from "@/lib/edgeCache";
-import { agodaCity, agodaCityPick, agodaIdsOfOurCity } from "@/lib/providers/agoda";
+import { agodaCity, agodaIdsOfOurCity, stayInOurCity } from "@/lib/providers/agoda";
 
 /** Fare tables one search may load: home's, plus one per city and month. */
 const MAX_REQUESTS = 121;
@@ -231,15 +232,21 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
     load(q.origin, month(legDates[0])),
     useDev
       ? Promise.resolve(null)
-      : exploreFares({
-          origin: q.origin,
-          departDate: legDates[0],
-          adults: q.adults,
-          children: q.children,
-          infants: q.infants,
-          currency: q.currency.toUpperCase(),
-          directOnly: q.directOnly,
-        }, stats ? exploreDebug : undefined),
+      : // Every region of the world, not Google's own pick alone (8 Dec):
+        // a first flight with no fare kept routes from pricing at all.
+        exploreFaresWorld(
+          {
+            origin: q.origin,
+            departDate: legDates[0],
+            adults: q.adults,
+            children: q.children,
+            infants: q.infants,
+            currency: q.currency.toUpperCase(),
+            directOnly: q.directOnly,
+            continents: q.continents,
+          },
+          stats ? exploreDebug : undefined
+        ),
   ]);
   const home = new Map(partnerHome);
   for (const g of exact ?? []) {
@@ -415,53 +422,42 @@ export async function suggestRoutes(q: RouteQuery, stats?: RouteStats): Promise<
   }
   const unique = [...bestPerSet.values()];
   const inSeason = (r: RouteSuggestion) => r.stops.filter((s) => s.place?.inSeason).length;
+  // Strict (owner, 8 Dec): only routes whose every flight is priced and whose
+  // total the budget covers — none over, none partly priced.
   const within = unique
-    .filter((r) => r.withinBudget)
+    .filter((r) => !r.partlyPriced && fits(r.totalPrice, q.budgetTotal))
     .sort((a, b) => inSeason(b) - inSeason(a) || a.totalPrice - b.totalPrice);
-  // The page filters by season and visa and keeps what is over budget behind
-  // a button, so it gets enough of both to do that with.
-  const over = unique.filter((r) => !r.withinBudget).sort((a, b) => a.totalPrice - b.totalPrice);
-  const shown = [...within.slice(0, 24), ...over.slice(0, 8)];
+  const shown = within.slice(0, 24);
   if (!q.hotel) return shown.map(strip);
 
-  // Flight + hotel: a live hotel at every stop of the first routes (Agoda,
-  // the stars asked, well rated, cheapest), then the routes whose flights AND
-  // hotels fit their budgets first.
+  // Flight + hotel: a live hotel at every stop of every route shown (Agoda,
+  // the stars asked, well rated, cheapest); with a hotel budget, only routes
+  // whose every stop has a hotel and whose stays fit it are kept.
   const h = q.hotel;
-  const priced = shown.slice(0, 16);
-  const jobs = priced.flatMap((r) => r.stops.map((st) => ({ r, st })));
+  const jobs = shown.flatMap((r) => r.stops.map((st) => st));
   for (let i = 0; i < jobs.length; i += 12) {
     await Promise.all(
-      jobs.slice(i, i + 12).map(async ({ st }) => {
-        const ids = st.slug ? await agodaIdsOfOurCity(st.slug).catch(() => null) : null;
-        const cid = ids?.[0];
-        if (!cid) return;
-        const rate = await agodaCityPick(
-          cid,
-          { checkIn: st.arrive, checkOut: addDays(st.arrive, st.nights), adults: Math.max(1, Math.ceil(q.adults / h.rooms)), childrenAges: h.childrenAges, currency: q.currency.toUpperCase() },
-          h.minStars
-        ).catch(() => null);
-        if (!rate) return;
-        st.hotel = {
-          name: rate.hotelName,
-          stars: rate.starRating,
-          rating: rate.reviewScore,
-          photo: rate.imageURL,
-          perNight: Math.round(rate.dailyRate),
-          total: Math.round(rate.dailyRate * st.nights * h.rooms),
-          landing: rate.landingURL,
-        };
+      jobs.slice(i, i + 12).map(async (st) => {
+        const stay = await stayInOurCity(st.slug, {
+          checkIn: st.arrive,
+          nights: st.nights,
+          rooms: h.rooms,
+          adults: q.adults,
+          childrenAges: h.childrenAges,
+          currency: q.currency,
+          minStars: h.minStars,
+        });
+        if (stay) st.hotel = stay;
       })
     );
   }
-  for (const r of priced) {
+  for (const r of shown) {
     if (r.stops.every((st) => st.hotel)) {
       r.hotelTotal = r.stops.reduce((a, st) => a + (st.hotel?.total ?? 0), 0);
       r.hotelsWithinBudget = !(h.budget > 0) || r.hotelTotal <= h.budget;
     }
   }
-  const fits = (r: RouteSuggestion) => (r.withinBudget ? 2 : 0) + (r.hotelsWithinBudget ? 1 : 0);
-  return [...priced.sort((a, b) => fits(b) - fits(a)), ...shown.slice(16)].map(strip);
+  return shown.filter((r) => !(h.budget > 0) || r.hotelsWithinBudget === true).map(strip);
 }
 
 /** Our working field off the stops before they leave the server. */

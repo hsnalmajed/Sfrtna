@@ -3,7 +3,9 @@ import { resolveIata, searchFlights } from "@/lib/flights";
 import { suggestRoutes, type RouteStats } from "@/lib/routeSuggest";
 import { placeForDestination } from "@/lib/destinationPlace";
 import { tripFaresFrom, CITY_OF_AIRPORT, type TripFare } from "@/lib/providers/travelpayouts";
-import { exploreFares } from "@/lib/providers/serpapi";
+import { exploreFaresWorld } from "@/lib/providers/serpapi";
+import { stayInOurCity } from "@/lib/providers/agoda";
+import { fits, routeFits, suggestionFits } from "@/lib/budgetStrict";
 import { CONTINENTS, type Continent } from "@/lib/countries";
 import { discoverCandidates, type Candidate } from "@/lib/discoverPool";
 import { SEASON_KINDS, type SeasonKind } from "@/lib/travelSeason/kinds";
@@ -81,9 +83,8 @@ async function suggestForDestination(
   };
 
   // Only the sides the user actually asked to budget for are searched —
-  // "hotels only" shouldn't require a matching flight to exist, and vice versa.
+  // "hotels only" shouldn't require a matching flight to exist.
   const wantsFlight = params.tripType !== "hotel";
-  const wantsHotel = params.tripType !== "flight";
 
   // With a live fare source, flights are priced from the fares seen for the
   // trip's own dates (one request for every city, see tripFaresFrom);
@@ -104,13 +105,8 @@ async function suggestForDestination(
   const flight = flights[0];
   const hotel = hotels[0];
   if (wantsFlight && !flight) return "no-fare";
-  // No live hotel price source answers for the whole list of cities (hotels
-  // are priced live, per city, on the hotel search). So a missing hotel
-  // must not drop the city: "flight + hotel" is chosen on the flight and
-  // the hotel is checked on the city's own search, and "hotel only" lists
-  // the cities in season without a price — never "no results" for every
-  // destination because one side has no list price.
-  if (wantsHotel && !hotel && !wantsFlight) return "no-fare";
+  // The hotel side (a live Agoda stay) is priced after this, for the places
+  // whose flight fits — see POST.
 
   const totalPrice = (flight?.price ?? 0) + (hotel?.totalPrice ?? 0);
   return {
@@ -189,8 +185,10 @@ export async function POST(req: NextRequest) {
       // Every place priced for these exact dates and this party — so places
       // the partner's data has no fare for still get a price (owner, 20 Oct:
       // every destination within the budget, the traveller filters).
+      // Google's own pick plus every region of the world (exploreAreas.ts):
+      // one ask alone priced 74 of 443 cities from Madinah (8 Dec).
       wantsFlight
-        ? exploreFares({
+        ? exploreFaresWorld({
             origin: home,
             departDate: params.departDate,
             returnDate,
@@ -199,6 +197,7 @@ export async function POST(req: NextRequest) {
             infants: params.infants ?? 0,
             currency: params.currency.toUpperCase(),
             directOnly: params.directFlightsOnly,
+            continents: params.continents,
           })
         : Promise.resolve(null),
     ]);
@@ -220,42 +219,53 @@ export async function POST(req: NextRequest) {
     const answers = await Promise.all(pool.map((d) => suggestForDestination(params, d, params.nights, fares)));
     const results = answers.filter((r): r is DestinationSuggestion => r !== null && r !== "no-fare");
 
-    // What suits the traveller first: places that fit the budget *and* are
-    // in season in the month they travel, then the rest that fit, cheapest
-    // first; then the ones over budget, by how far over.
+    // The hotel side, live from Agoda: «طيران + فندق» (its own hotel
+    // budget, body.hotel) and the older one-budget kinds ("both": flight +
+    // hotel; "hotel": hotel only). Only places whose flight already fits are
+    // asked, 16 at a time (each answer cached 30 min).
+    const hotelAsk =
+      body.hotel && typeof body.hotel === "object"
+        ? {
+            rooms: Math.min(8, Math.max(1, Number(body.hotel.rooms) || 1)),
+            minStars: Math.min(5, Math.max(0, Number(body.hotel.minStars) || 0)),
+            budget: Math.max(0, Number(body.hotel.budget) || 0),
+          }
+        : null;
+    if (hotelAsk || params.tripType !== "flight") {
+      const slugOf = new Map(pool.map((d) => [d.code, d.slug]));
+      const stayNights = returnDate ? Math.max(1, Math.round((Date.parse(returnDate) - Date.parse(params.departDate)) / 86_400_000)) : params.nights;
+      const ask = params.tripType === "hotel" ? results : results.filter((s) => fits(s.totalPrice, params.budgetTotal));
+      for (let i = 0; i < ask.length; i += 16) {
+        await Promise.all(
+          ask.slice(i, i + 16).map(async (s) => {
+            const stay = await stayInOurCity(slugOf.get(s.destinationCode), {
+              checkIn: params.departDate,
+              nights: stayNights,
+              rooms: hotelAsk?.rooms ?? 1,
+              adults: params.adults,
+              childrenAges: params.childrenAges ?? [],
+              currency: params.currency,
+              minStars: hotelAsk?.minStars ?? params.minHotelStars,
+            });
+            if (stay) s.stay = stay;
+          })
+        );
+      }
+      // One budget for both sides (the older kinds): the stay counts in the total.
+      if (params.tripType !== "flight")
+        for (const s of results) s.totalPrice = s.stay ? (s.flight?.price ?? 0) + s.stay.total : 0;
+    }
+
+    // Strict (owner, 8 Dec): only places priced within the budget — and,
+    // for «طيران + فندق», a hotel within the hotel budget. Nothing over,
+    // nothing unpriced. In season first, then cheapest first.
     const byPrice = (a: DestinationSuggestion, b: DestinationSuggestion) => a.totalPrice - b.totalPrice;
-    const within = results.filter((r) => r.withinBudget);
-    const suggestions = [
-      ...within.filter((r) => r.place?.inSeason).sort(byPrice),
-      ...within.filter((r) => !r.place?.inSeason).sort(byPrice),
-      ...results.filter((r) => !r.withinBudget).sort(byPrice),
-    ];
+    const within = results
+      .filter((s) => suggestionFits(s, params.budgetTotal, hotelAsk?.budget ?? 0))
+      .map((s) => ({ ...s, withinBudget: true, remainingBudget: params.budgetTotal - s.totalPrice }));
+    const suggestions = [...within.filter((r) => r.place?.inSeason).sort(byPrice), ...within.filter((r) => !r.place?.inSeason).sort(byPrice)];
 
-    // Every other place in the pool, whatever its season: no fare was seen
-    // for these dates, so no price and no claim about the budget — the card
-    // opens the live search. The traveller filters (season, visa, continent,
-    // kind); we do not filter for them (owner, 20 Oct). Best seasons first.
-    const month = Number(params.departDate.slice(5, 7));
-    const rank = { EXCELLENT: 0, VERY_GOOD: 1, GOOD: 2, ACCEPTABLE: 3, NOT_RECOMMENDED: 4 } as Record<string, number>;
-    const unpriced: DestinationSuggestion[] = pool
-      .filter((d, i) => answers[i] === "no-fare")
-      .map((d) => ({
-        place: placeForDestination(d.code, d.nameEn, month),
-        destinationCode: d.code,
-        destinationNameAr: d.nameAr,
-        destinationNameEn: d.nameEn,
-        emoji: d.emoji,
-        nights: params.nights,
-        totalPrice: 0,
-        currency: params.currency,
-        withinBudget: false,
-        remainingBudget: params.budgetTotal,
-        continent: d.continent,
-        categories: d.categories,
-      }))
-      .sort((a, b) => (rank[a.place?.classification ?? ""] ?? 9) - (rank[b.place?.classification ?? ""] ?? 9));
-
-    return NextResponse.json({ mode: "single", suggestions, unpriced });
+    return NextResponse.json({ mode: "single", suggestions });
   }
 
   // Several countries on one budget: whole routes from home and back, every
@@ -293,6 +303,10 @@ export async function POST(req: NextRequest) {
           }
         : undefined,
   }, stats);
-  return NextResponse.json({ mode: "routes", routes, ...(stats ? { stats } : {}) });
+  // Strict (owner, 8 Dec): every flight priced, the whole within the budget,
+  // the hotels (when asked with a budget) within theirs.
+  const hotelBudget = body.hotel && typeof body.hotel === "object" ? Math.max(0, Number(body.hotel.budget) || 0) : 0;
+  const fitting = routes.filter((r) => routeFits(r, params.budgetTotal, hotelBudget));
+  return NextResponse.json({ mode: "routes", routes: fitting, ...(stats ? { stats } : {}) });
 }
 

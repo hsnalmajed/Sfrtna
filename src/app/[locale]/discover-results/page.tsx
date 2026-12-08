@@ -21,6 +21,7 @@ import { parseChildrenAges } from "@/lib/searchParamsUtil";
 import { CONTINENTS, findCountry, type Continent } from "@/lib/countries";
 import { comboParams } from "@/lib/combo";
 import { track } from "@/lib/analytics";
+import { routeFits, suggestionFits } from "@/lib/budgetStrict";
 
 export default function DiscoverResultsPage() {
   return (
@@ -63,9 +64,9 @@ function DiscoverResultsContent() {
   const stops = sp.get("stops") === "4" ? 4 : sp.get("stops") === "3" ? 3 : 2;
   const [mode, setMode] = useState<"single" | "routes">(multiDestination ? "routes" : "single");
   const [singleSuggestions, setSingleSuggestions] = useState<DestinationSuggestion[]>([]);
-  // In-season cities no fare was seen for on these dates — shown without a price.
-  const [unpriced, setUnpriced] = useState<DestinationSuggestion[]>([]);
   const [routes, setRoutes] = useState<RouteSuggestion[]>([]);
+  // «طيران + فندق»: the hotel half's own budget (0 = none).
+  const hotelBudget = sp.get("combo") === "1" ? Number(sp.get("hb")) || 0 : 0;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   // City photographs, fetched on their own so the fares never wait for them.
@@ -108,8 +109,9 @@ function DiscoverResultsContent() {
         preferenceCategories,
         continents: continentsParam ? continentsParam.split(",") : [],
         seasonKinds: seasonKindsParam ? seasonKindsParam.split(",") : [],
-        // Flight + hotel: price a hotel at every stop of a route.
-        ...(sp.get("combo") === "1" && multiDestination
+        // Flight + hotel: price a hotel at every stop of a route, or in each
+        // suggested city — held to the hotel budget.
+        ...(sp.get("combo") === "1"
           ? { hotel: { rooms: Number(sp.get("hr")) || 1, minStars: Number(sp.get("hs")) || 0, budget: Number(sp.get("hb")) || 0 } }
           : {}),
       }),
@@ -123,9 +125,6 @@ function DiscoverResultsContent() {
           setRoutes(data.routes || []);
         } else {
           setSingleSuggestions(data.suggestions || []);
-          // Without a fare we cannot say a place fits a flight budget: those
-          // are offered only on a hotel-only search.
-          setUnpriced(data.unpriced || []);
         }
       })
       .catch((e) => {
@@ -166,7 +165,12 @@ function DiscoverResultsContent() {
   const showGenerated = process.env.NODE_ENV === "development";
   const pricesUnavailable = isGeneratedData && !showGenerated;
 
-  const hasResults = mode === "routes" ? routes.length > 0 : singleSuggestions.length + unpriced.length > 0;
+  // Strict (owner, 8 Dec): only what is priced within the budget is shown —
+  // again here, so an older cached answer cannot bring one back.
+  const budgetN = Number(budget);
+  const fitSingles = singleSuggestions.filter((s) => suggestionFits(s, budgetN, hotelBudget));
+  const fitRoutes = routes.filter((r) => routeFits(r, budgetN, hotelBudget));
+  const hasResults = mode === "routes" ? fitRoutes.length > 0 : fitSingles.length > 0;
   // "RUH مطار الملك خالد الدولي - الرياض" → "الرياض": the city, as the
   // route line names it.
   const originAirport = findAirport(origin.slice(0, 3));
@@ -187,17 +191,14 @@ function DiscoverResultsContent() {
   const [kindPick, setKindPick] = useState<DestinationCategory[]>([]);
   // The kind of season (winter, snow, dry…), beside the weather fit.
   const [seasonKindPick, setSeasonKindPick] = useState<SeasonKind[]>([]);
-  const [showOver, setShowOver] = useState(false);
-  // Every place is listed (the traveller filters), a page at a time.
+  // Every place within the budget is listed (the traveller filters), a page at a time.
   const PAGE = 24;
   const [shownWithin, setShownWithin] = useState(PAGE);
-  const [shownUnpriced, setShownUnpriced] = useState(PAGE);
   const filterKey = `${seasonPick.join()}|${visaPick.join()}|${continentPick.join()}|${kindPick.join()}|${seasonKindPick.join()}`;
   const [lastKey, setLastKey] = useState(filterKey);
   if (lastKey !== filterKey) {
     setLastKey(filterKey);
     setShownWithin(PAGE);
-    setShownUnpriced(PAGE);
   }
   type Place = DestinationSuggestion["place"];
   type Tagged = { place?: Place; continent?: string; categories?: DestinationCategory[] };
@@ -213,17 +214,14 @@ function DiscoverResultsContent() {
       (skip === "kind" || kindPick.length === 0 || (x.categories ?? []).some((k) => kindPick.includes(k)))
     );
   };
-  const singles = singleSuggestions.filter((s) => placeOk(s));
-  const unpricedShown = unpriced.filter((s) => placeOk(s));
+  const singles = fitSingles.filter((s) => placeOk(s));
   // A route matches a continent or kind when any of its stops does.
   const routeOk = (r: RouteSuggestion, skip?: "continent" | "kind") =>
     r.stops.every((st) => placeOk({ place: st.place, continent: continentPick[0], categories: kindPick })) &&
     (skip === "continent" || continentPick.length === 0 || r.stops.some((st) => { const c = continentOf(st); return c !== undefined && continentPick.includes(c); })) &&
     (skip === "kind" || kindPick.length === 0 || r.stops.some((st) => (st.categories ?? []).some((k) => kindPick.includes(k))));
-  const routeList = routes.filter((r) => routeOk(r));
-  const items = mode === "routes" ? routeList : singles;
-  const within = items.filter((x) => x.withinBudget);
-  const over = items.filter((x) => !x.withinBudget).sort((a, b) => a.totalPrice - b.totalPrice);
+  const routeList = fitRoutes.filter((r) => routeOk(r));
+  const within: (DestinationSuggestion | RouteSuggestion)[] = mode === "routes" ? routeList : singles;
   const filtered = seasonPick.length > 0 || visaPick.length > 0 || continentPick.length > 0 || kindPick.length > 0 || seasonKindPick.length > 0;
   const clearAll = () => {
     setSeasonPick([]);
@@ -238,15 +236,12 @@ function DiscoverResultsContent() {
 
   // How many results each choice would keep, so a chip with nothing behind
   // it says so before it is tapped.
-  const allPlaces: Place[] =
-    mode === "routes"
-      ? routes.flatMap((r) => r.stops.map((st) => st.place))
-      : [...singleSuggestions, ...unpriced].map((x) => x.place);
+  const allPlaces: Place[] = mode === "routes" ? fitRoutes.flatMap((r) => r.stops.map((st) => st.place)) : fitSingles.map((x) => x.place);
   const seasonCount = (c: Classification) => allPlaces.filter((p) => p?.classification === c).length;
   const visaCount = (v: VisaCategory) => allPlaces.filter((p) => p?.visa === v).length;
   const seasonKindCount = (k: SeasonKind) => allPlaces.filter((p) => p?.seasonKinds?.includes(k)).length;
   const seasonKindsSeen = SEASON_KINDS.filter((k) => seasonKindCount(k) > 0);
-  const tagged: Tagged[] = mode === "routes" ? routes.flatMap((r) => r.stops) : [...singleSuggestions, ...unpriced];
+  const tagged: Tagged[] = mode === "routes" ? fitRoutes.flatMap((r) => r.stops) : fitSingles;
   const continentCount = (c: Continent) => tagged.filter((x) => placeOk(x, "continent") && continentOf(x) === c).length;
   const kindCount = (k: DestinationCategory) => tagged.filter((x) => placeOk(x, "kind") && (x.categories ?? []).includes(k)).length;
   const continentsSeen = CONTINENTS.filter((c) => tagged.some((x) => continentOf(x) === c));
@@ -436,7 +431,7 @@ function DiscoverResultsContent() {
         )}
 
         {!loading && !error && !pricesUnavailable && !hasResults && (
-          <p className="py-10 text-center text-navy-500">{mode === "routes" ? d.noRoutes : d.noResults}</p>
+          <p data-discover-empty className="py-10 text-center text-navy-500">{mode === "routes" ? d.noRoutes : d.noResults}</p>
         )}
 
         {/* Within budget: the answer. */}
@@ -451,13 +446,8 @@ function DiscoverResultsContent() {
           <ShowMore onClick={() => setShownWithin((n) => n + PAGE)} label={d.showMore.replace("{count}", String(within.length - shownWithin))} />
         )}
 
-        {/* Nothing fits: say what it would take. */}
-        {!loading && !pricesUnavailable && hasResults && within.length === 0 && over.length > 0 && (
-          <div className="rounded-2xl bg-rose-50 p-5 text-sm leading-relaxed text-rose-900 ring-1 ring-rose-200">
-            {d.noneWithinFiltered}
-          </div>
-        )}
-        {!loading && !pricesUnavailable && hasResults && items.length === 0 && unpricedShown.length === 0 && (
+        {/* The filters above leave nothing: say so, and offer to clear them. */}
+        {!loading && !pricesUnavailable && hasResults && within.length === 0 && (
           <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-black/5">
             <p className="text-navy-600">{d.noMatch}</p>
             {filtered && (
@@ -472,45 +462,8 @@ function DiscoverResultsContent() {
           </div>
         )}
 
-        {/* Every other place, whatever its season: no fare for these dates
-            yet, so no price and no budget claim — the card opens the live
-            search. The traveller narrows them with the filters above. */}
-        {!loading && !pricesUnavailable && mode !== "routes" && unpricedShown.length > 0 && (
-          <section className={within.length > 0 ? "mt-10" : ""}>
-            <h2 className="font-display text-lg font-extrabold text-navy-900">
-              {(tripType === "hotel" ? d.unpricedTitleHotel : d.unpricedTitle).replace("{count}", String(unpricedShown.length))}
-            </h2>
-            <p className="mb-4 mt-1 max-w-3xl text-sm leading-relaxed text-navy-600">{tripType === "hotel" ? d.unpricedBodyHotel : d.unpricedBody}</p>
-            {renderSingle(unpricedShown.slice(0, shownUnpriced))}
-            {unpricedShown.length > shownUnpriced && (
-              <ShowMore onClick={() => setShownUnpriced((n) => n + PAGE)} label={d.showMore.replace("{count}", String(unpricedShown.length - shownUnpriced))} />
-            )}
-          </section>
-        )}
-
-        {/* Over budget: there, on request. */}
-        {!loading && !pricesUnavailable && over.length > 0 && (
-          <div className="mt-8">
-            <button
-              type="button"
-              aria-expanded={showOver}
-              onClick={() => setShowOver((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-rose-800 shadow-sm ring-1 ring-rose-200 transition hover:ring-rose-300"
-            >
-              {showOver
-                ? d.hideOver
-                : (mode === "routes" ? d.showOverRoutes : d.showOverDest).replace("{count}", String(over.length))}
-              <span aria-hidden="true" className={`transition ${showOver ? "rotate-180" : ""}`}>
-                ▾
-              </span>
-            </button>
-            {showOver && (
-              <div className="mt-4">
-                {mode === "routes" ? renderRoutes(over as RouteSuggestion[]) : renderSingle(over as DestinationSuggestion[])}
-              </div>
-            )}
-          </div>
-        )}
+        {/* Nothing over the budget and nothing unpriced is shown (owner,
+            8 Dec): no «other places for your dates», no «over budget» button. */}
         <QuickFeedback area="discover" className="mt-10" />
       </div>
     </div>

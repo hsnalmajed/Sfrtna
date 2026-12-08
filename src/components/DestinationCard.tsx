@@ -12,6 +12,7 @@ import Photo from "@/components/Photo";
 import VisaBadge from "@/components/VisaBadge";
 import Flag from "@/components/ui/Flag";
 import { comboHotelHref, readCombo } from "@/lib/combo";
+import { agodaGoUrl } from "@/lib/affiliateLinks";
 
 /** The stay's last night, when discover priced it in nights rather than dates. */
 function addDaysIso(dateStr: string, days: number): string {
@@ -218,6 +219,24 @@ export default function DestinationCard({
             <p className="text-[11px] text-navy-500">{returnDate ? d.fareFor : d.fareForOneWay}</p>
             {suggestion.withinBudget && <p className="mt-0.5 text-[11px] font-extrabold text-sea-700">{d.fareWithin}</p>}
           </div>
+        )}
+        {/* «طيران + فندق»: the live hotel that fits the hotel budget. */}
+        {suggestion.stay && (
+          <a
+            href={agodaGoUrl(suggestion.stay.landing)}
+            target="_blank"
+            rel="sponsored noopener"
+            className="mt-2 block rounded-xl bg-sun-50/70 px-2.5 py-2 ring-1 ring-sun-100 transition hover:ring-sun-300 sm:px-3"
+          >
+            <p className="text-[11px] font-bold text-navy-600">🏨 {d.routeHotelPick}</p>
+            <p className="line-clamp-2 break-words text-xs font-bold leading-tight text-navy-950">{suggestion.stay.name}</p>
+            <p className="font-display text-base font-black text-navy-950">
+              <bdi dir="ltr">{`${Math.round(suggestion.stay.total).toLocaleString("en-US")} ${currency}`}</bdi>
+            </p>
+            <p className="text-[11px] text-navy-500">
+              {countLabel(suggestion.nights, { one: d.nightsOne, two: d.nightsTwo, few: d.nightsFew, many: d.nightsMany })} · {d.routeBeforeTax}
+            </p>
+          </a>
         )}
 
         <div className="mt-auto space-y-2 pt-3 sm:pt-4">
