@@ -9,6 +9,9 @@ const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 const headers = {
   "User-Agent": UA,
   "x-sfrtna-smoke": process.env.SMOKE_TOKEN || "",
+  // Checks read the cache only unless they ask to spend (dataforseo.ts
+  // isOwnCheck): this probe must reach the live sources (9 lookups, < $1).
+  "x-sfrtna-spend": "1",
   Origin: BASE,
   Referer: `${BASE}/ar/hotel`,
   "Sec-Fetch-Site": "same-origin",
@@ -35,7 +38,9 @@ async function ask(h, checkIn, checkOut) {
   const r = await fetch(`${BASE}/api/hotel-prices?${p}`, { headers }).then((x) => x.json()).catch((e) => ({ error: String(e) }));
   const x = r?.result?.hotels?.[0];
   const sellers = (x?.offers ?? []).map((o) => `${o.source} ${o.total ?? o.perNight ?? (o.perNightBeforeTax != null ? `${o.perNightBeforeTax}*` : "?")}`);
-  console.log(`SUPPLY ${h.q.split(" ").slice(0, 3).join(" ")} ${checkIn}→${checkOut}: ${Math.round((Date.now() - t) / 1000)}s; hotel «${x?.name ?? "none"}»; agodaId ${x?.agodaId ?? "null"}; ${sellers.length} sites: ${sellers.join(" | ") || (r?.error ? `error ${String(r.error).slice(0, 160)}` : "none")}`);
+  console.log(`SUPPLY ${h.q.split(" ").slice(0, 3).join(" ")} ${checkIn}→${checkOut}: ${Math.round((Date.now() - t) / 1000)}s; hotel «${x?.name ?? "none"}»; agodaId ${x?.agodaId ?? "null"}; ${sellers.length} sites: ${sellers.join(" | ") || (r?.error ? `error ${String(r.error).slice(0, 160)}` : "none")}${r?.check ? ` [via ${r.check.via}; dfs ${r.check.dfsOn ? "on" : "off"}${r.check.dfsError ? ` «${String(r.check.dfsError).slice(0, 120)}»` : ""}]` : ""}`);
 }
-for (const a of [30]) for (const h of HOTELS) for (const [i, o] of stays(a)) await ask(h, i, o);
+// DAYS_OUT: run 9 (8 Dec) asked days 30–31 without spending, and a place
+// with no answer is remembered a day (dfs-place0) — so this asks 33+.
+for (const a of [Number(process.env.DAYS_OUT) || 33]) for (const h of HOTELS) for (const [i, o] of stays(a)) await ask(h, i, o);
 console.log("SUPPLY (* = Agoda per night before taxes)");
