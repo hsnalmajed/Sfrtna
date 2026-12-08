@@ -538,3 +538,15 @@ answer at all on staging — sfrtna-staging has no DATAFORSEO_LOGIN /
 DATAFORSEO_PASSWORD / AGODA_API_KEY_2 (owner sets them, then re-run Hotel
 probe on this branch). Extra cost: one DataForSEO hotel page per first-time
 hotel lookup (was answered from the list row).
+**8 Dec — staging LIVE probe (Hotel probe #10, keys set by owner, 10–13 Jan
+2027 + halves):** Araek Taiba FIXED — first lookup 5/5/7 sites, Agoda on all
+three (was 0 then 4). Shaza Regency (name only, no Agoda place) 10–11 = 11
+sites, 10–13 and 11–13 = NOTHING → name path still loses the hotel by date.
+Lafif Al-Khaldia (ag+near, empty staging cache) = nothing on all three:
+Google's listing («LVIV Hotel 7», 15 m away) is not found by name nor by the
+depth-18 point search; production works only because its token is cached.
+And when Google finds no hotel the route returns null, so Agoda's own price
+is not shown either. NEXT (root): (1) result never empty when Agoda prices
+the hotel; (2) Google id by place robust (wider point search) and the name
+path through the same place rule; (3) a transient failure must not be kept a
+day as «missing» (dfs-place0). Note: checks spend only with x-sfrtna-spend:1.
