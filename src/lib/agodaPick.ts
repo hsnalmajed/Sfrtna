@@ -34,23 +34,56 @@ export function agodaKm(a: number, b: number, c: number, d: number) {
 }
 
 /**
+ * Words that name the PLACE, not the hotel: those in many hotel names of the
+ * same tile («madinah» 8.6% of 24_39, «dubai» 20% of 25_55, «riyadh»,
+ * «istanbul», «marina», «burj»…). Measured from the tile itself, so it holds
+ * for every city without a hand list (audit 8 Dec 2026: Google's «Madinah
+ * Hilton» took «Shaza Regency Plaza Al Madinah», 210 m away, as its Agoda
+ * twin through the word «madinah» alone — Shaza's price and page went to the
+ * wrong hotel). A word in ≥ 2% of the rows and in ≥ 10 rows.
+ */
+const commonCache = new WeakMap<readonly AgodaRow[], Set<string>>();
+export function placeWords(rows: readonly AgodaRow[]): Set<string> {
+  const hit = commonCache.get(rows);
+  if (hit) return hit;
+  const df = new Map<string, number>();
+  for (const r of rows) for (const w of words(r[4])) df.set(w, (df.get(w) ?? 0) + 1);
+  const min = Math.max(10, rows.length * 0.02);
+  const out = new Set([...df].filter(([, n]) => n >= min).map(([w]) => w));
+  commonCache.set(rows, out);
+  return out;
+}
+
+/**
  * Every Agoda row that is the same hotel, best first: within 300 m and at
- * least half of the shorter name's words shared, or within 60 m and one word
- * shared. No match → null (never a guess at a neighbour).
+ * least half of the shorter name's DISTINCTIVE words shared (place words do
+ * not count, see placeWords), or within 60 m and one distinctive word shared.
+ * A name with no distinctive word at all («Hotel Madinah») matches only
+ * within 60 m on its full words. No match → null (never a guess at a
+ * neighbour).
  */
 export function matchAgodaRows(h: { name: string; lat: number; lng: number }, rows: readonly AgodaRow[]): AgodaMatch | null {
-  const mine = words(h.name);
+  const place = placeWords(rows);
+  const all = words(h.name);
+  const mine = new Set([...all].filter((w) => !place.has(w)));
   const found: { id: number; city: number; score: number }[] = [];
   for (const [id, city, la, lo, name] of rows) {
     if (Math.abs(la - h.lat) > 0.003 || Math.abs(lo - h.lng) > 0.004) continue;
     const d = agodaKm(h.lat, h.lng, la, lo);
     if (d > 0.3) continue;
-    const theirs = words(name);
+    const theirsAll = words(name);
+    const theirs = new Set([...theirsAll].filter((w) => !place.has(w)));
     let shared = 0;
     for (const w of mine) if (theirs.has(w)) shared++;
     const need = Math.min(mine.size, theirs.size);
-    const ok = (need > 0 && shared / need >= 0.5) || (d <= 0.06 && shared >= 1);
-    const score = shared / Math.max(1, need) - d;
+    let ok = (need > 0 && shared / need >= 0.5) || (d <= 0.06 && shared >= 1);
+    let score = shared / Math.max(1, need) - d;
+    if (!ok && need === 0 && d <= 0.06) {
+      let any = 0;
+      for (const w of all) if (theirsAll.has(w)) any++;
+      ok = any >= 1;
+      score = any / Math.max(1, Math.min(all.size, theirsAll.size)) - d;
+    }
     if (!ok || score <= 0) continue;
     found.push({ id, city, score });
   }

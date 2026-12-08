@@ -5,7 +5,8 @@
 // Rows below are the real ones from public/data/agoda/tiles/24_39.json.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { agodaIdNear, listingIds, matchAgodaRows, pricedListing, type AgodaRow } from "./agodaPick.ts";
+import { readFileSync } from "node:fs";
+import { agodaIdNear, listingIds, matchAgodaRows, placeWords, pricedListing, type AgodaRow } from "./agodaPick.ts";
 
 const LAFIF: AgodaRow = [91948701, 23028, 24.4625, 39.65666, "Lafif Hotel Al-Khaldia", 1];
 const LAFIF_TWIN: AgodaRow = [80658454, 23028, 24.46287, 39.6589, "Lafif Hotel Al-Khaldya", 0];
@@ -63,6 +64,36 @@ test("the cheapest priced listing of this hotel wins; other hotels' rates are ig
     { hotelId: 2, dailyRate: 0 },
   ];
   assert.equal(pricedListing([1, 2], rates)?.dailyRate, 250);
+});
+
+// Regression (live check 8 Dec 2026): Google's «Madinah Hilton» took Agoda's
+// «Shaza Regency Plaza Al Madinah» (210 m away) as a twin through «madinah»,
+// so the Shaza search showed Hilton's page and Shaza's price on Hilton.
+const TILE = JSON.parse(readFileSync(new URL("../../public/data/agoda/tiles/24_39.json", import.meta.url), "utf8")) as AgodaRow[];
+const GOOGLE_HILTON = { name: "Madinah Hilton", lat: 24.471902099999998, lng: 39.6109279 };
+
+test("the city's own name is a place word, a hotel's name is not", () => {
+  const place = placeWords(TILE);
+  assert.ok(place.has("madinah"));
+  assert.ok(!place.has("hilton") && !place.has("shaza") && !place.has("lafif") && !place.has("araek"));
+});
+
+test("Madinah Hilton matches Agoda's Madinah Hilton only, never Shaza", () => {
+  const m = matchAgodaRows(GOOGLE_HILTON, TILE);
+  assert.ok(m);
+  assert.equal(m.hotelId, 66988);
+  assert.ok(!m.ids.includes(63274755), `Shaza taken as a twin: ${m.ids.join(",")}`);
+});
+
+test("Shaza matches itself, not Hilton nor «Shaza Almonawara» 750 m away", () => {
+  const m = matchAgodaRows({ name: "Shaza Regency Plaza Al Madinah", lat: 24.47367, lng: 39.61014 }, TILE);
+  assert.ok(m);
+  assert.deepEqual(m.ids, [63274755]);
+});
+
+test("the real tile still finds Lafif with its twin and Araek", () => {
+  assert.deepEqual(matchAgodaRows({ name: "Lafif Hotel Al-Khaldia", lat: 24.4625, lng: 39.65666 }, TILE)?.ids.slice(0, 2), [91948701, 80658454]);
+  assert.equal(matchAgodaRows({ name: "Araek Taiba Hotel", lat: 24.46974, lng: 39.6047 }, TILE)?.hotelId, 74517244);
 });
 
 test("no priced listing → no Agoda offer (nothing invented)", () => {

@@ -312,8 +312,9 @@ export async function dfsHotelPrices(q: {
     // Known already: from any Google list that held it (its Agoda id), or
     // an earlier search of this place. Then one request, not a search.
     const known = await Promise.all([
-      q.agodaId ? cachedJson<{ token: string }>(`dfs-ag2g:${q.agodaId}`, 30 * 86400, async () => null) : null,
-      cachedJson<{ token: string }>(`dfs-place1:${place}`, 30 * 86400, async () => null),
+      // v2 keys (8 Dec 2026): v1 held wrong pairs from the loose match (Shaza → Madinah Hilton).
+      q.agodaId ? cachedJson<{ token: string }>(`dfs-ag2g2:${q.agodaId}`, 30 * 86400, async () => null) : null,
+      cachedJson<{ token: string }>(`dfs-place2:${place}`, 30 * 86400, async () => null),
     ]);
     let token = known[0]?.token || known[1]?.token || "";
     if (!token) {
@@ -338,7 +339,7 @@ export async function dfsHotelPrices(q: {
         // miss is kept for the day only when both searches answered (audit
         // 8 Dec: a passing error hid the hotel's every site for 24 h).
         if (!t && answered < tries.length) return null;
-        if (t) await cachedJson<{ token: string }>(`dfs-place1:${place}`, 30 * 86400, async () => ({ token: t }));
+        if (t) await cachedJson<{ token: string }>(`dfs-place2:${place}`, 30 * 86400, async () => ({ token: t }));
         // Weekly report: first-time hotel lookups (owner 3 Dec: switch to the
         // monthly pre-fill once they pass ~375 a month).
         void import("@/lib/accounts")

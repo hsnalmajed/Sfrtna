@@ -155,7 +155,7 @@ export async function GET(req: NextRequest) {
         result.hotels
           .filter((h) => h.agodaId && h.token && /^Ch/.test(h.token))
           .slice(0, 60)
-          .map((h) => cachedJson(`dfs-ag2g:${h.agodaId}`, 30 * 86400, async () => ({ token: h.token as string })).catch(() => null)),
+          .map((h) => cachedJson(`dfs-ag2g2:${h.agodaId}`, 30 * 86400, async () => ({ token: h.token as string })).catch(() => null)),
       );
     }
     // Agoda direct as one more seller of each hotel (owner 2 Dec: every
