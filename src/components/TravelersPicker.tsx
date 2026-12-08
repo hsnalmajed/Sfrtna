@@ -158,11 +158,20 @@ export default function TravelersPicker({
           <Icon name="users" className={`h-5 w-5 shrink-0 ${tone === "dark" ? "text-sun-400" : "text-sun-600"}`} />
           <span className="min-w-0">
             <span className={`block text-[11px] font-semibold ${tone === "dark" ? "text-white/55" : "text-navy-500"}`}>{flat}</span>
-            <span className={`block truncate text-[14px] font-bold ${tone === "dark" ? "text-white" : "text-navy-950"}`}>
+            {/* People, then rooms/cabin on their own line: one cut line hid
+                the cabin («بالغان · اقت…») and the rooms («… · غر…») on a
+                phone's half row (audit 4 Dec). */}
+            <span className={`line-clamp-2 text-[14px] font-bold leading-snug ${tone === "dark" ? "text-white" : "text-navy-950"}`}>
               {summarize(value, dict)}
-              {rooms && ` · ${countLabel(rooms.value, { one: dict.travelers.roomOne, two: dict.travelers.roomTwo, few: dict.travelers.roomFew, many: dict.travelers.roomMany })}`}
-              {cabin && ` · ${cabin.options.find((o) => o.value === cabin.value)?.label ?? ""}`}
             </span>
+            {(rooms || cabin) && (
+              <span className={`block truncate text-[12px] font-semibold ${tone === "dark" ? "text-white/80" : "text-navy-700"}`}>
+                {[
+                  rooms && countLabel(rooms.value, { one: dict.travelers.roomOne, two: dict.travelers.roomTwo, few: dict.travelers.roomFew, many: dict.travelers.roomMany }),
+                  cabin && (cabin.options.find((o) => o.value === cabin.value)?.label ?? ""),
+                ].filter(Boolean).join(" · ")}
+              </span>
+            )}
           </span>
         </button>
       ) : (

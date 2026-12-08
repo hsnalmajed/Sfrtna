@@ -137,6 +137,13 @@ CJ (11 Nov 16:30): account made, agreements accepted, user + Network Profile
 comparison» id 101926504 (Website; Content + Comparison) + Account info
 (Riyadh, USD). LEFT: tax form W-8BEN (individual), payment method, then
 ACTIVATE ACCOUNT, then apply to Qatar.
+**5 Dec:** W-8BEN (individual, no treaty) SUBMITTED. Payment: CJ Payments
+has no Saudi Arabia bank country → CJ's route = Payoneer (USD receiving
+account). Payoneer sign-up started (individual, not registered, region Middle
+East, site sfrtna.com); STOPPED at «Info and documents» (owner's ID card not at
+hand) → owner resumes «Complete account setup». Then CJ payment = Payoneer USD
+receiving details → ACTIVATE ACCOUNT → apply **Booking.com MEA (4347392, 4%,
+manual review)** + Qatar; later ask Booking for Managed Affiliate + Demand API.
 12 Nov: W-8BEN SUBMITTED (individual, no treaty claim). CJ Payments has no
 Saudi bank country → Payoneer (CJ's official partner): owner opened Payoneer
 12 Nov 15:40 (owner's Gmail, individual, sfrtna.com, ID selfie + address

@@ -20,7 +20,7 @@ const base = process.argv[2] || "/tmp/worldbuild";
 const req = createRequire(path.join(base, "node_modules", "x.js"));
 const topo = req("topojson-client");
 const simp = req("topojson-simplify");
-const { geoEqualEarth, geoPath, geoArea, geoCentroid } = req("d3-geo");
+const { geoEqualEarth, geoPath, geoCentroid } = req("d3-geo");
 const iso = req("i18n-iso-countries");
 iso.registerLocale(req("i18n-iso-countries/langs/ar.json"));
 iso.registerLocale(req("i18n-iso-countries/langs/en.json"));

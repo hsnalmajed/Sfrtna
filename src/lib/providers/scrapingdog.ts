@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { cachedJson } from "@/lib/edgeCache";
 import { countUse } from "@/lib/usage";
+import { mergeFlights } from "@/lib/flightMerge";
 import type { FallbackFlight, FallbackFlights } from "@/lib/providers/serpapi";
 
 /**
@@ -162,6 +163,35 @@ export async function sdFlights(q: {
     }
     lastError = errors.join(" | ").slice(0, 400);
     if (!body) return null;
+    // More priced flights (audit 5 Dec 2026, G2): Google's default «top
+    // flights» answer held 9 itineraries where Google Flights itself listed
+    // ~84 (RUH→IST 17–24 Dec). The same search sorted by price (sort_by=2,
+    // Scrapingdog docs read 5 Dec) is asked too and merged, each itinerary
+    // once at its lowest live price. 5 more credits a search, so OFF until
+    // the Runtime var SD_PRICE_SORT=on (measure the gain with the source
+    // check first).
+    let byPrice: Record<string, unknown> | null = null;
+    if (process.env.SD_PRICE_SORT === "on" && lastForm) {
+      try {
+        const [country, language] = lastForm.split("/");
+        const url = new URL(BASE);
+        for (const [k, v] of Object.entries({ ...base, country, language, sort_by: "2" })) url.searchParams.set(k, v);
+        const res = await fetch(url.toString(), { signal: AbortSignal.timeout(15000) });
+        countUse("scrapingdog");
+        const b = res.ok ? ((await res.json()) as Record<string, unknown>) : null;
+        if (b && !b.error) byPrice = b;
+      } catch {
+        // The first answer stands alone.
+      }
+    }
+    const flights = mergeFlights(toFlights(body), byPrice ? toFlights(byPrice) : []);
+    if (flights.length === 0) return null;
+    return { flights, url: googleFlightsUrl(q), roundTrip: round, currency: q.currency };
+  });
+}
+
+/** Google Flights' answer (best_flights + other_flights) as our flights. */
+function toFlights(body: Record<string, unknown>): FallbackFlight[] {
     const best = (body.best_flights as Option[] | undefined) ?? [];
     const other = (body.other_flights as Option[] | undefined) ?? [];
     // Times come unpadded ("2026-12-17 2:55", "… 16" for 16:00): pad them.
@@ -169,7 +199,7 @@ export async function sdFlights(q: {
       const m = /^\d{4}-\d{2}-\d{2}[ T](\d{1,2})(?::(\d{1,2}))?/.exec(s ?? "");
       return m ? `${m[1].padStart(2, "0")}:${(m[2] ?? "0").padStart(2, "0")}` : "";
     };
-    const flights: FallbackFlight[] = [...best.map((o) => [o, true] as const), ...other.map((o) => [o, false] as const)]
+    return [...best.map((o) => [o, true] as const), ...other.map((o) => [o, false] as const)]
       .map(([o, isBest]) => [o, Number(o.price), isBest] as const)
       .filter(([o, price]) => Number.isFinite(price) && price > 0 && (o.flights?.length ?? 0) > 0)
       .map(([o, price, isBest]) => ({
@@ -191,9 +221,6 @@ export async function sdFlights(q: {
         })),
         best: isBest,
       }));
-    if (flights.length === 0) return null;
-    return { flights, url: googleFlightsUrl(q), roundTrip: round, currency: q.currency };
-  });
 }
 
 /**

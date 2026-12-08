@@ -275,33 +275,39 @@ export async function dfsHotelPrices(q: {
     const at = q.near;
     const names = [q.q, ...(q.alt ?? [])].join(" ");
     const place = `${at.lat.toFixed(4)},${at.lng.toFixed(4)}`;
-    // The list answer for the dates asked (prices with taxes: keyword
-    // searches only), shown at once instead of a second request.
-    let quick: HotelResult | undefined;
-    const nearest = (lists: (HotelSearch | null)[], dated: boolean) => {
-      let best: { h: HotelResult; d: number; i: number } | undefined;
-      lists.forEach((l, i) => {
+    // Only the hotel's Google id is taken from these lists. Its row in a list
+    // carries one site or none (list mode), so answering with it showed «Agoda
+    // only» on a hotel four sites sell (Araek Taiba 21–24 Dec: 0 sites on the
+    // first search, 4 on the next) — the page is always asked (audit 8 Dec).
+    const nearest = (lists: (HotelSearch | null)[]) => {
+      let best: { h: HotelResult; d: number } | undefined;
+      for (const l of lists) {
         for (const h of l?.hotels ?? []) {
           if (!h.token || h.lat == null || h.lng == null) continue;
           const d = kmApart(at, { lat: h.lat, lng: h.lng });
-          if ((d <= 0.12 || (d <= 0.35 && sameHotel(h, names, null))) && (!best || d < best.d)) best = { h, d, i };
+          if ((d <= 0.12 || (d <= 0.35 && sameHotel(h, names, null))) && (!best || d < best.d)) best = { h, d };
         }
-      });
-      if (best && dated && best.i < lists.length - 1 && best.h.perNight !== null) quick = best.h;
+      }
       return best?.h.token ?? "";
     };
+    // A point search covers the whole nearest city («the search will occur in
+    // the nearest settlement», DataForSEO docs), so 18 hotels of a city of
+    // hundreds rarely held a small hotel: 54 (three billing units of 18).
+    const POINT_DEPTH = 54;
     const findBy = async (checkIn: string, checkOut: string) => {
       const d = { ...q, checkIn, checkOut, one: false, near: undefined, alt: undefined, page: undefined, token: undefined };
       const pt = { check_in: checkIn, check_out: checkOut, adults, ...(ages.length ? { children: ages } : {}), currency, language_code: "en" };
       const lists = await Promise.all([
         ...[q.q, ...(q.alt ?? [])].map((name) => dfsHotelPrices({ ...d, q: name }).catch(() => null)),
-        cachedJson<HotelSearch>(`dfs-near2:${place}:${checkIn}:${checkOut}:${adults}:${ages.join(",")}:${currency}`, 6 * 3600, async () => {
-          const r = await post("hotel_searches/live", { location_coordinate: `${at.lat},${at.lng}`, ...pt, depth: 18 });
+        cachedJson<HotelSearch>(`dfs-near3:${place}:${checkIn}:${checkOut}:${adults}:${ages.join(",")}:${currency}`, 6 * 3600, async () => {
+          const r = await post("hotel_searches/live", { location_coordinate: `${at.lat},${at.lng}`, ...pt, depth: POINT_DEPTH });
           const hs = ((r?.items as DfsHotel[] | undefined) ?? []).map((h) => hotelOf(h)).filter((h) => h.name);
           return hs.length ? { kind: "list", currency, hotels: hs, checkedAt: new Date().toISOString(), nextPage: null } : null;
         }).catch(() => null),
       ]);
-      return nearest(lists, checkIn === q.checkIn);
+      // answered = Google gave the hotels around this place (the point list):
+      // only then is «not found» a fact worth remembering.
+      return { token: nearest(lists), answered: lists[lists.length - 1] !== null };
     };
     // Known already: from any Google list that held it (its Agoda id), or
     // an earlier search of this place. Then one request, not a search.
@@ -318,11 +324,20 @@ export async function dfsHotelPrices(q: {
         const later = new Date(Date.parse(q.checkIn) + 21 * 86_400_000).toISOString().slice(0, 10);
         const next = new Date(Date.parse(later) + 86_400_000).toISOString().slice(0, 10);
         const tries = [findBy(q.checkIn, q.checkOut), findBy(later, next)];
+        let answered = 0;
         const t = await new Promise<string>((resolve) => {
           let left = tries.length;
           for (const p of tries)
-            p.then((x) => (x ? resolve(x) : --left === 0 && resolve(""))).catch(() => --left === 0 && resolve(""));
+            p.then((x) => {
+              if (x.answered) answered++;
+              if (x.token) resolve(x.token);
+              else if (--left === 0) resolve("");
+            }).catch(() => --left === 0 && resolve(""));
         });
+        // A failed or refused search is not «this hotel is not on Google»: a
+        // miss is kept for the day only when both searches answered (audit
+        // 8 Dec: a passing error hid the hotel's every site for 24 h).
+        if (!t && answered < tries.length) return null;
         if (t) await cachedJson<{ token: string }>(`dfs-place1:${place}`, 30 * 86400, async () => ({ token: t }));
         // Weekly report: first-time hotel lookups (owner 3 Dec: switch to the
         // monthly pre-fill once they pass ~375 a month).
@@ -334,7 +349,6 @@ export async function dfsHotelPrices(q: {
       token = miss?.token ?? "";
     }
     if (!token) return null;
-    if (quick && quick.token === token) return { kind: "hotel", currency, hotels: [quick], checkedAt: new Date().toISOString(), nextPage: null };
     return await dfsHotelPrices({ ...q, one: false, near: undefined, alt: undefined, page: undefined, token, facts: true });
   }
 

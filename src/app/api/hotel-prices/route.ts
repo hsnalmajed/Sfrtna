@@ -5,7 +5,8 @@ import { dfsConfigured, dfsHotelPrices, dfsLastError } from "@/lib/providers/dat
 import { parseChildrenAges } from "@/lib/searchParamsUtil";
 import { arabicNameFor } from "@/lib/providers/localHotels";
 import { agodaGoUrl } from "@/lib/affiliateLinks";
-import { agodaConfigured, agodaHotelRates, agodaIdsFor, agodaLastError, agodaKeyInUse, agodaKeyReport } from "@/lib/providers/agoda";
+import { agodaConfigured, agodaHotelAt, agodaHotelRates, agodaIdAt, agodaIdsFor, agodaLastError, agodaKeyInUse, agodaKeyReport, agodaRatesMany } from "@/lib/providers/agoda";
+import { listingIds, pricedListing } from "@/lib/agodaPick";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,11 @@ export async function GET(req: NextRequest) {
   const nm = /^(-?\d{1,2}\.\d{2,7}),(-?\d{1,3}\.\d{2,7})$/.exec(sp.get("near") || "");
   const near = one && nm ? { lat: Number(nm[1]), lng: Number(nm[2]) } : undefined;
   const agRaw = Number(sp.get("ag"));
-  const agodaIdQ = near && Number.isInteger(agRaw) && agRaw > 0 ? agRaw : undefined;
+  // The hotel's Agoda id as the page knows it (from Agoda's own file). Used
+  // for the Google lookup by place, and — once checked to be at the answered
+  // hotel's place — as that hotel's Agoda listing (audit 8 Dec 2026).
+  const agPage = (one || token) && Number.isInteger(agRaw) && agRaw > 0 && agRaw < 1_000_000_000 ? agRaw : undefined;
+  const agodaIdQ = near ? agPage : undefined;
   const alt = near ? sp.getAll("alt").map((a) => a.trim().slice(0, 120)).filter((a) => a.length >= 2).slice(0, 2) : undefined;
   const list = (name: string) =>
     (sp.get(name) || "")
@@ -74,11 +79,55 @@ export async function GET(req: NextRequest) {
   const dfs = useDfs
     ? await dfsHotelPrices({ q, checkIn, checkOut, adults, childrenAges, token, minStars, maxPerNight, page, one, near, alt, agodaId: agodaIdQ, rating, freeCancel, rentals, mkt })
     : null;
-  const result =
+  let result =
     dfs ??
     (page && /^d\d{2,3}s\d{1,3}$/.test(page)
       ? null
       : await hotelPrices({ q, checkIn, checkOut, adults, childrenAges, token, minStars, maxPerNight, page, one, probe, types, amenities, rating, freeCancel, rentals }));
+  // Google could not find the hotel (it knows it by another name: «LVIV
+  // Hotel 7» = Agoda «Lafif Hotel Al-Khaldia»), yet Agoda sells it: the page
+  // still gets Agoda's live price, never an empty answer (audit 8 Dec 2026).
+  // Only Agoda's own hotel at the page's place, only a live price.
+  let agodaOnly = false;
+  if (!result?.hotels.length && one && near && agPage && agodaConfigured()) {
+    const own = await agodaHotelAt(agPage, near).catch(() => null);
+    const live = own ? await agodaRatesMany(own.ids, { checkIn, checkOut, adults, childrenAges }).catch(() => null) : null;
+    const r = own ? pricedListing(own.ids, live) : undefined;
+    if (own && r) {
+      const [, , lat, lng, name, stars] = own.row;
+      const night = Math.round(r.dailyRate);
+      agodaOnly = true;
+      result = {
+        kind: "hotel",
+        currency: "SAR",
+        checkedAt: new Date().toISOString(),
+        nextPage: null,
+        hotels: [
+          {
+            name,
+            token: null,
+            stars: stars > 0 ? stars : null,
+            rating: null,
+            reviews: null,
+            perNight: null,
+            total: null,
+            offers: [{ source: "Agoda", perNight: null, total: null, perNightBeforeTax: night, official: false, link: r.landingURL ? agodaGoUrl(r.landingURL) : null }],
+            images: [],
+            address: "",
+            amenities: [],
+            description: "",
+            locationRating: null,
+            checkInTime: "",
+            checkOutTime: "",
+            lat,
+            lng,
+            agodaId: r.hotelId,
+            beforeTax: true,
+          },
+        ],
+      };
+    }
+  }
   // The Arabic page shows Arabic names where every word is known (chains,
   // cities, «فندق»…); the hotel's own name stays for the booking sites.
   if (result && sp.get("lang") === "ar") {
@@ -88,9 +137,17 @@ export async function GET(req: NextRequest) {
   // file), so its Agoda button lands on the hotel itself with our cid.
   const smokeOk = Boolean(smoke && req.headers.get("x-sfrtna-smoke") === smoke);
   let agoda: Record<string, unknown> | undefined;
-  if (result?.hotels.length) {
+  if (result?.hotels.length && !agodaOnly) {
     const ids = await agodaIdsFor(result.hotels);
-    result.hotels.forEach((h, i) => (h.agodaId = ids[i]?.hotelId ?? null));
+    // Every Agoda listing of each hotel. One hotel asked by the page with its
+    // Agoda id: that id first, when it is at the answered hotel's place —
+    // Google may name the hotel otherwise («LVIV Hotel 7» = Agoda «Lafif
+    // Hotel Al-Khaldia»), and a name match alone missed it, so Agoda's price
+    // vanished whenever Google's own list had no Agoda (audit 8 Dec 2026).
+    const single = result.hotels.length === 1 && Boolean(one || token);
+    const pageId = single && agPage && (await agodaIdAt(agPage, result.hotels[0])) ? agPage : undefined;
+    const listings = result.hotels.map((h, i) => listingIds(i === 0 ? pageId : undefined, ids[i]?.ids));
+    result.hotels.forEach((h, i) => (h.agodaId = listings[i][0] ?? null));
     // Remember each Agoda id's Google id (30 days): a later search of that
     // hotel by name (Google often calls it otherwise) opens in one request.
     if (dfs) {
@@ -106,14 +163,18 @@ export async function GET(req: NextRequest) {
     // Agoda offer. Agoda's rate is per night BEFORE taxes, so it goes in
     // perNightBeforeTax only; the page labels it and never ranks it above a
     // price with taxes (HotelPrices siteOffers).
+    // Every listing of every hotel is asked (was the first 30 hotels' first
+    // listing only: agodaHotelRates stops at 30 ids), in Agoda's batches.
     if (agodaConfigured()) {
-      const want = result.hotels.filter((h) => h.agodaId && !h.offers.some((o) => /agoda/i.test(o.source)));
+      const want = result.hotels.map((h, i) => ({ h, ids: listings[i] })).filter(({ h, ids }) => ids.length > 0 && !h.offers.some((o) => /agoda/i.test(o.source)));
       const live = want.length
-        ? await agodaHotelRates(want.map((h) => h.agodaId as number), { checkIn, checkOut, adults, childrenAges }).catch(() => null)
+        ? await agodaRatesMany(want.flatMap((w) => w.ids), { checkIn, checkOut, adults, childrenAges }).catch(() => null)
         : null;
-      for (const h of want) {
-        const r = live?.find((x) => x.hotelId === h.agodaId);
-        if (!r || !(r.dailyRate > 0)) continue;
+      for (const { h, ids: mine } of want) {
+        const r = pricedListing(mine, live);
+        if (!r) continue;
+        // The priced listing: its button lands where the rooms are.
+        h.agodaId = r.hotelId;
         h.offers.push({ source: "Agoda", perNight: null, total: null, perNightBeforeTax: Math.round(r.dailyRate), official: false, link: r.landingURL ? agodaGoUrl(r.landingURL) : null });
       }
     }
@@ -141,6 +202,6 @@ export async function GET(req: NextRequest) {
     }
   }
   // Site check only: which source answered, and DataForSEO's refusal if any.
-  const check = smokeOk ? { via: dfs ? "dfs" : result ? "serp" : "none", dfsOn: dfsConfigured(), dfsError: dfsLastError(), agoda } : undefined;
+  const check = smokeOk ? { via: agodaOnly ? "agoda" : dfs ? "dfs" : result ? "serp" : "none", dfsOn: dfsConfigured(), dfsError: dfsLastError(), agoda } : undefined;
   return NextResponse.json({ result, ...(check ? { check } : {}) }, { headers: { "Cache-Control": "no-store" } });
 }

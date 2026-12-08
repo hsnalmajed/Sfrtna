@@ -9,7 +9,8 @@ on:
         type: string
         default: https://sfrtna-staging.almajedhsn.workers.dev
 permissions:
-  contents: read
+  # contents: write = the phone screenshots go to branch hotel-shots.
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -24,3 +25,30 @@ jobs:
           SMOKE_TOKEN: ${{ secrets.SMOKE_TOKEN }}
           BASE: ${{ inputs.base }}
         run: node scripts/hotel-probe.mjs
+      - name: Every seller of a searched hotel (audit 8 Dec)
+        env:
+          SMOKE_TOKEN: ${{ secrets.SMOKE_TOKEN }}
+          BASE: ${{ inputs.base }}
+        run: node scripts/hotel-supply-probe.mjs
+      - name: The hotel page on a phone (audit 8 Dec)
+        env:
+          SMOKE_TOKEN: ${{ secrets.SMOKE_TOKEN }}
+          BASE: ${{ inputs.base }}
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium 2>&1 | tail -n 5
+          node scripts/hotel-page-shots.mjs
+      # Screenshots on branch hotel-shots, replaced on every run.
+      - name: Keep the screenshots
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r scripts/hotel-shots /tmp/out/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan hotel-shots
+          git rm -rf --cached . >/dev/null
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r /tmp/out/* .
+          git add -A
+          git commit -m "Hotel page shots $(date -u +%FT%TZ)" >/dev/null
+          git push -f origin hotel-shots

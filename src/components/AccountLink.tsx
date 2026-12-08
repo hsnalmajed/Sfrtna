@@ -23,6 +23,9 @@ export default function AccountLink({
 }) {
   const nav = useDictionary().nav;
   const member = useDictionary().member;
+  // Read before any early return: a hook called only after the account
+  // loads breaks React's rule of hooks (eslint rules-of-hooks, audit 4 Dec).
+  const t = useDictionary().account;
   const { status, user, methods } = useAccount();
   const [appAuth, setAppAuth] = useState(false);
   const [apple, setApple] = useState(false);
@@ -65,8 +68,7 @@ export default function AccountLink({
   // in → one row with the initial and the e-mail; signed out → a card with
   // each way of signing in this device can use, each opening the account
   // page with that way already started (SignInForm reads «?start=»).
-  const t = useDictionary().account;
-  const go = (how: string) => (e: React.MouseEvent) => {
+  const go =(how: string) => (e: React.MouseEvent) => {
     const to = `${href}?start=${how}`;
     if (onNavigate) onNavigate(e, to);
   };

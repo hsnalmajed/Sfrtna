@@ -3,6 +3,7 @@ import { cachedJson } from "@/lib/edgeCache";
 import { partnerSearchUrl, type ActivityPartner } from "@/lib/activityLinks";
 import { BRANDS, brandPage, type PlaceBrand } from "@/lib/tripEssentials";
 import { travelpayoutsMarker } from "@/lib/providers/travelpayouts";
+import { tpSubId } from "@/lib/tpSubId";
 
 export const dynamic = "force-dynamic";
 
@@ -34,10 +35,13 @@ interface CreateResponse {
   result?: { links?: { url?: string; code?: string; partner_url?: string }[] };
 }
 
-async function partnerLink(url: string): Promise<string | null> {
+const kindOf = (brand: string) => (PAGE_BRANDS.has(brand) ? BRANDS[brand as PlaceBrand].kind : undefined);
+
+async function partnerLink(url: string, subId: string): Promise<string | null> {
   const token = process.env.TRAVELPAYOUTS_TOKEN;
   if (!token) return null;
-  const hit = await cachedJson<{ url: string }>(`tp-link:${url}`, 30 * 86_400, async () => {
+  // v2 key: the sub_id is part of the link (old entries all said «activities»).
+  const hit = await cachedJson<{ url: string }>(`tp-link2:${subId}:${url}`, 30 * 86_400, async () => {
     try {
       const res = await fetch("https://api.travelpayouts.com/links/v1/create", {
         method: "POST",
@@ -46,7 +50,7 @@ async function partnerLink(url: string): Promise<string | null> {
           trs: TP_PROJECT,
           marker: Number(travelpayoutsMarker()),
           shorten: false,
-          links: [{ url, sub_id: "activities" }],
+          links: [{ url, sub_id: subId }],
         }),
         signal: AbortSignal.timeout(4000),
       });
@@ -106,7 +110,7 @@ export async function GET(req: NextRequest) {
   if (!plain) return NextResponse.json({ error: "bad request" }, { status: 400 });
   // Without Travelpayouts' answer, the partner still gets our marker.
   const fallback = brand === "aviasales" ? `${plain}?marker=${travelpayoutsMarker()}` : plain;
-  const target = (await partnerLink(plain)) ?? fallback;
+  const target = (await partnerLink(plain, tpSubId(brand, kindOf))) ?? fallback;
   return NextResponse.redirect(target, {
     status: 302,
     headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },

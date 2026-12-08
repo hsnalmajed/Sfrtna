@@ -1622,6 +1622,9 @@ const ar = {
   },
   results: {
     title: "نتائج البحث",
+    metaFlights: "نتائج الطيران",
+    metaHotels: "نتائج الفنادق",
+    metaMulticity: "نتائج رحلة متعددة الوجهات",
     subtitle: "أفضل الخيارات المطابقة لميزانيتك وتفضيلاتك",
     noResults: "لم نجد خيارات ضمن هذه الميزانية، جرّب زيادة الميزانية أو تعديل الفلاتر.",
     totalPrice: "السعر الإجمالي",
@@ -1642,6 +1645,10 @@ const ar = {
     fallbackMore: "عرض رحلات أكثر",
     fallbackOthers: "قارن الرحلة نفسها في مواقع أخرى:",
     fallbackNoLive: "لم نتمكن من جلب الأسعار في هذه اللحظة. أعد المحاولة، أو افتح الرحلة نفسها مباشرة:",
+    recoveryTitle: "لم تصلنا أسعار حية لهذه الرحلة الآن",
+    recoveryBody: "مصادر الأسعار لم تُجب في هذه اللحظة. أعد المحاولة، أو جرّب يوماً قبل أو بعد، أو عدّل بحثك.",
+    recoveryEarlier: "← يوم قبل",
+    recoveryLater: "يوم بعد →",
     fallbackAirlines: "شركات الطيران على هذا المسار:",
     fallbackAirlinesSub: "يفتح بحث رحلتك نفسها مقصوراً على الشركة، ومنه تحجز من موقعها مباشرة.",
     // iPhone app: flights open on the partner's own site (lib/iosClean.ts).

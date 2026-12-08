@@ -11,14 +11,18 @@
 // visitor gets the live figure here and can confirm it against Google without
 // typing anything.
 //
-// Two feeds, both free and neither needing a key. The second is a fallback,
-// not a blend: mixing two sources would produce a number neither of them
-// published.
+// One feed, two addresses: Fawaz Ahmed's currency API (200+ currencies, SAR
+// included), on jsDelivr and on its official Cloudflare Pages mirror. The
+// mirror is a fallback, not a blend: mixing sources would produce a number
+// neither published.
 //
-//   1. open.er-api.com — the open tier of exchangerate-api.com.
-//   2. Fawaz Ahmed's currency API on jsDelivr, which tracks 200+ currencies.
+// Licence (5 Dec 2026 audit): the data is CC0 1.0 — public domain, no
+// attribution (github.com/fawazahmed0/exchange-api LICENSE, read 5 Dec).
+// open.er-api.com was dropped: its free terms require a visible link to
+// exchangerate-api.com on every page using the rates, and we name no data
+// source to visitors.
 //
-// Both quote mid-market reference rates. That is *not* the rate a bank or an
+// It quotes mid-market reference rates. That is *not* the rate a bank or an
 // exchange counter gives a traveller — they add a margin — and the interface
 // says so rather than letting someone budget off a number they won't get.
 
@@ -35,52 +39,38 @@ export interface Rates {
 
 const BASE = "USD";
 
-async function fromErApi(): Promise<Rates | null> {
-  try {
-    const res = await fetch(`https://open.er-api.com/v6/latest/${BASE}`, {
-      headers: { Accept: "application/json" },
-      // Rates move slowly and these feeds publish daily; an hour keeps the
-      // page fast without ever showing something meaningfully stale.
-      next: { revalidate: 3600 },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as {
-      result?: string;
-      time_last_update_unix?: number;
-      rates?: Record<string, number>;
-    };
-    if (data.result !== "success" || !data.rates) return null;
-    return {
-      base: BASE,
-      rates: data.rates,
-      updatedAt: new Date((data.time_last_update_unix ?? 0) * 1000).toISOString(),
-      source: "open.er-api.com",
-    };
-  } catch {
-    return null;
+export const RATE_FEEDS = [
+  "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
+  "https://latest.currency-api.pages.dev/v1/currencies/usd.json",
+] as const;
+
+/** The feed's answer as our table, or null when it is not one we can use. */
+export function parseCurrencyApi(data: unknown): Rates | null {
+  const d = data as { date?: unknown; usd?: unknown } | null;
+  if (!d || typeof d.usd !== "object" || d.usd === null) return null;
+  // This feed keys currencies in lower case; ours are upper.
+  const rates: Record<string, number> = {};
+  for (const [code, value] of Object.entries(d.usd as Record<string, unknown>)) {
+    if (typeof value === "number" && Number.isFinite(value) && value > 0) rates[code.toUpperCase()] = value;
   }
+  // A table without the riyal is not one this site can quote from.
+  if (!rates.SAR) return null;
+  const day = typeof d.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : null;
+  return {
+    base: BASE,
+    rates,
+    updatedAt: day ? new Date(`${day}T00:00:00Z`).toISOString() : new Date().toISOString(),
+    source: "currency-api",
+  };
 }
 
-async function fromCurrencyApi(): Promise<Rates | null> {
+async function fromCurrencyApi(url: string): Promise<Rates | null> {
   try {
-    const res = await fetch(
-      "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
-      { headers: { Accept: "application/json" }, next: { revalidate: 3600 } }
-    );
+    // Rates move slowly and the feed publishes daily; an hour keeps the page
+    // fast without ever showing something meaningfully stale.
+    const res = await fetch(url, { headers: { Accept: "application/json" }, next: { revalidate: 3600 } });
     if (!res.ok) return null;
-    const data = (await res.json()) as { date?: string; usd?: Record<string, number> };
-    if (!data.usd) return null;
-    // This feed keys currencies in lower case; ours are upper.
-    const rates: Record<string, number> = {};
-    for (const [code, value] of Object.entries(data.usd)) {
-      if (typeof value === "number") rates[code.toUpperCase()] = value;
-    }
-    return {
-      base: BASE,
-      rates,
-      updatedAt: data.date ? new Date(`${data.date}T00:00:00Z`).toISOString() : new Date().toISOString(),
-      source: "currency-api",
-    };
+    return parseCurrencyApi(await res.json());
   } catch {
     return null;
   }
@@ -95,7 +85,11 @@ async function fromCurrencyApi(): Promise<Rates | null> {
  * as though it were today's.
  */
 export async function fetchRates(): Promise<Rates | null> {
-  return (await fromErApi()) ?? (await fromCurrencyApi());
+  for (const url of RATE_FEEDS) {
+    const rates = await fromCurrencyApi(url);
+    if (rates) return rates;
+  }
+  return null;
 }
 
 /**

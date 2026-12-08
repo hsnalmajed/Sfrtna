@@ -1,7 +1,7 @@
 "use client";
 
 import ShareButton from "@/components/ShareButton";
-import FallbackLinks, { useFallbackFares, type FallbackAnswer, type FallbackFlight, type FallbackRoute } from "@/components/FallbackFlights";
+import FlightRecovery, { useFallbackFares, type FallbackAnswer, type FallbackFlight, type FallbackRoute } from "@/components/FallbackFlights";
 import { flightSites } from "@/lib/suppliers";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -9,6 +9,7 @@ import type { Locale } from "@/lib/types";
 import { useDictionary } from "@/lib/dict/context";
 import type { Dictionary } from "@/lib/dictionaries";
 import { findAirport } from "@/lib/airports";
+import { widgetLacksRoute } from "@/lib/widgetGaps";
 import { countLabel } from "@/lib/format";
 import Icon from "@/components/ui/Icon";
 import FilterPill, { FILTER_ROW } from "@/components/ui/FilterPill";
@@ -798,7 +799,9 @@ export default function FlightResultsGuide({
     return () => window.clearTimeout(id);
   }, [noFaresYet]);
   const [fbWanted, setFbWanted] = useState(false);
-  const fbNow = Boolean(route) && (stalled || (state.settled && state.total === 0));
+  // A route the widget has no fares for (Riyadh) asks at once: the 10 s wait
+  // above was pure delay there (audit 4 Dec: first price 20–30 s).
+  const fbNow = Boolean(route) && (stalled || (state.settled && state.total === 0) || widgetLacksRoute(route));
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (fbNow) setFbWanted(true);
@@ -1214,7 +1217,7 @@ export default function FlightResultsGuide({
         </p>
       )}
       {route && fbWanted && state.total === 0 && fbAnswer === "none" && (
-        <FallbackLinks locale={locale} route={route} currency={currency} />
+        <FlightRecovery editHref={editHref} />
       )}
       {!st.settled && !stalled && !(fbWanted && state.total === 0) && (
         <div className="mb-5 overflow-hidden rounded-2xl bg-white px-5 py-3.5 shadow-sm ring-1 ring-black/5">

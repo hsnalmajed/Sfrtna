@@ -62,17 +62,33 @@ export default function FirstTips() {
 
   useEffect(() => {
     if (!page || seen().includes(page)) return;
+    // Never in the middle of a task: the card covered the search button while
+    // a traveller was filling the form (audit 4 Dec). Wait for a pause: no
+    // field focused and no tap/key for a few seconds.
+    let lastAct = 0;
+    const act = () => {
+      lastAct = Date.now();
+    };
+    window.addEventListener("pointerdown", act, true);
+    window.addEventListener("keydown", act, true);
+    // Phone keyboards and IMEs often type without keydown.
+    window.addEventListener("input", act, true);
     let tries = 0;
     const id = window.setInterval(() => {
       tries += 1;
       if (tries > 40) return window.clearInterval(id);
       if (document.querySelector('[data-consent-banner], [data-install-banner], [aria-modal="true"]')) return;
       if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastAct < 4000) return;
+      if (document.activeElement?.matches("input, select, textarea, [contenteditable]")) return;
       window.clearInterval(id);
       setShown(page);
     }, 1500);
     return () => {
       window.clearInterval(id);
+      window.removeEventListener("pointerdown", act, true);
+      window.removeEventListener("keydown", act, true);
+      window.removeEventListener("input", act, true);
       setShown(null);
     };
   }, [page, replays]);
