@@ -23,6 +23,8 @@ const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 
 const HOTELS = [
   { q: "Lafif Hotel Al-Khaldia Medina, Saudi Arabia", ag: 91948701, near: "24.4625,39.65666" },
   { q: "Araek Taiba Hotel Medina, Saudi Arabia", ag: 74517244, near: "24.46974,39.6047" },
+  { q: "Shaza Regency Plaza Al Madinah Medina, Saudi Arabia", ag: 63274755, near: "24.47367,39.61014" },
+  // By name alone (a hotel not in Agoda's file): the older path.
   { q: "Shaza Regency Plaza Al Madinah Medina, Saudi Arabia" },
 ];
 const stays = (a) => [
@@ -38,9 +40,9 @@ async function ask(h, checkIn, checkOut) {
   const r = await fetch(`${BASE}/api/hotel-prices?${p}`, { headers }).then((x) => x.json()).catch((e) => ({ error: String(e) }));
   const x = r?.result?.hotels?.[0];
   const sellers = (x?.offers ?? []).map((o) => `${o.source} ${o.total ?? o.perNight ?? (o.perNightBeforeTax != null ? `${o.perNightBeforeTax}*` : "?")}`);
-  console.log(`SUPPLY ${h.q.split(" ").slice(0, 3).join(" ")} ${checkIn}→${checkOut}: ${Math.round((Date.now() - t) / 1000)}s; hotel «${x?.name ?? "none"}»; agodaId ${x?.agodaId ?? "null"}; ${sellers.length} sites: ${sellers.join(" | ") || (r?.error ? `error ${String(r.error).slice(0, 160)}` : "none")}${r?.check ? ` [via ${r.check.via}; dfs ${r.check.dfsOn ? "on" : "off"}${r.check.dfsError ? ` «${String(r.check.dfsError).slice(0, 120)}»` : ""}]` : ""}`);
+  console.log(`SUPPLY ${h.q.split(" ").slice(0, 3).join(" ")}${h.near ? "" : " (name only)"} ${checkIn}→${checkOut}: ${Math.round((Date.now() - t) / 1000)}s; hotel «${x?.name ?? "none"}»; agodaId ${x?.agodaId ?? "null"}; ${sellers.length} sites: ${sellers.join(" | ") || (r?.error ? `error ${String(r.error).slice(0, 160)}` : "none")}${r?.check ? ` [via ${r.check.via}; dfs ${r.check.dfsOn ? "on" : "off"}${r.check.dfsError ? ` «${String(r.check.dfsError).slice(0, 120)}»` : ""}]` : ""}`);
 }
 // DAYS_OUT: run 9 (8 Dec) asked days 30–31 without spending, and a place
 // with no answer is remembered a day (dfs-place0) — so this asks 33+.
-for (const a of [Number(process.env.DAYS_OUT) || 33]) for (const h of HOTELS) for (const [i, o] of stays(a)) await ask(h, i, o);
+for (const a of [Number(process.env.DAYS_OUT) || 36]) for (const h of HOTELS) for (const [i, o] of stays(a)) await ask(h, i, o);
 console.log("SUPPLY (* = Agoda per night before taxes)");

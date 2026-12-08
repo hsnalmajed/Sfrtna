@@ -5,7 +5,7 @@ import { dfsConfigured, dfsHotelPrices, dfsLastError } from "@/lib/providers/dat
 import { parseChildrenAges } from "@/lib/searchParamsUtil";
 import { arabicNameFor } from "@/lib/providers/localHotels";
 import { agodaGoUrl } from "@/lib/affiliateLinks";
-import { agodaConfigured, agodaHotelRates, agodaIdAt, agodaIdsFor, agodaLastError, agodaKeyInUse, agodaKeyReport, agodaRatesMany } from "@/lib/providers/agoda";
+import { agodaConfigured, agodaHotelAt, agodaHotelRates, agodaIdAt, agodaIdsFor, agodaLastError, agodaKeyInUse, agodaKeyReport, agodaRatesMany } from "@/lib/providers/agoda";
 import { listingIds, pricedListing } from "@/lib/agodaPick";
 
 export const dynamic = "force-dynamic";
@@ -79,11 +79,55 @@ export async function GET(req: NextRequest) {
   const dfs = useDfs
     ? await dfsHotelPrices({ q, checkIn, checkOut, adults, childrenAges, token, minStars, maxPerNight, page, one, near, alt, agodaId: agodaIdQ, rating, freeCancel, rentals, mkt })
     : null;
-  const result =
+  let result =
     dfs ??
     (page && /^d\d{2,3}s\d{1,3}$/.test(page)
       ? null
       : await hotelPrices({ q, checkIn, checkOut, adults, childrenAges, token, minStars, maxPerNight, page, one, probe, types, amenities, rating, freeCancel, rentals }));
+  // Google could not find the hotel (it knows it by another name: «LVIV
+  // Hotel 7» = Agoda «Lafif Hotel Al-Khaldia»), yet Agoda sells it: the page
+  // still gets Agoda's live price, never an empty answer (audit 8 Dec 2026).
+  // Only Agoda's own hotel at the page's place, only a live price.
+  let agodaOnly = false;
+  if (!result?.hotels.length && one && near && agPage && agodaConfigured()) {
+    const own = await agodaHotelAt(agPage, near).catch(() => null);
+    const live = own ? await agodaRatesMany(own.ids, { checkIn, checkOut, adults, childrenAges }).catch(() => null) : null;
+    const r = own ? pricedListing(own.ids, live) : undefined;
+    if (own && r) {
+      const [, , lat, lng, name, stars] = own.row;
+      const night = Math.round(r.dailyRate);
+      agodaOnly = true;
+      result = {
+        kind: "hotel",
+        currency: "SAR",
+        checkedAt: new Date().toISOString(),
+        nextPage: null,
+        hotels: [
+          {
+            name,
+            token: null,
+            stars: stars > 0 ? stars : null,
+            rating: null,
+            reviews: null,
+            perNight: null,
+            total: null,
+            offers: [{ source: "Agoda", perNight: null, total: null, perNightBeforeTax: night, official: false, link: r.landingURL ? agodaGoUrl(r.landingURL) : null }],
+            images: [],
+            address: "",
+            amenities: [],
+            description: "",
+            locationRating: null,
+            checkInTime: "",
+            checkOutTime: "",
+            lat,
+            lng,
+            agodaId: r.hotelId,
+            beforeTax: true,
+          },
+        ],
+      };
+    }
+  }
   // The Arabic page shows Arabic names where every word is known (chains,
   // cities, «فندق»…); the hotel's own name stays for the booking sites.
   if (result && sp.get("lang") === "ar") {
@@ -93,7 +137,7 @@ export async function GET(req: NextRequest) {
   // file), so its Agoda button lands on the hotel itself with our cid.
   const smokeOk = Boolean(smoke && req.headers.get("x-sfrtna-smoke") === smoke);
   let agoda: Record<string, unknown> | undefined;
-  if (result?.hotels.length) {
+  if (result?.hotels.length && !agodaOnly) {
     const ids = await agodaIdsFor(result.hotels);
     // Every Agoda listing of each hotel. One hotel asked by the page with its
     // Agoda id: that id first, when it is at the answered hotel's place —
@@ -158,6 +202,6 @@ export async function GET(req: NextRequest) {
     }
   }
   // Site check only: which source answered, and DataForSEO's refusal if any.
-  const check = smokeOk ? { via: dfs ? "dfs" : result ? "serp" : "none", dfsOn: dfsConfigured(), dfsError: dfsLastError(), agoda } : undefined;
+  const check = smokeOk ? { via: agodaOnly ? "agoda" : dfs ? "dfs" : result ? "serp" : "none", dfsOn: dfsConfigured(), dfsError: dfsLastError(), agoda } : undefined;
   return NextResponse.json({ result, ...(check ? { check } : {}) }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -111,6 +111,20 @@ export async function agodaIdAt(id: number, at: { lat: number | null; lng: numbe
 }
 
 /**
+ * Agoda's own row for hotel `id` at this place (≤ 350 m) and every other
+ * listing of the same hotel (twins), or null: what the page needs when
+ * Google cannot find the hotel at all, so Agoda's price still shows.
+ */
+export async function agodaHotelAt(id: number, at: { lat: number; lng: number }): Promise<{ row: Tile[number]; ids: number[] } | null> {
+  if (!(Number.isInteger(id) && id > 0)) return null;
+  const rows = await readTile(`${Math.floor(at.lat)}_${Math.floor(at.lng)}`);
+  if (!rows || !agodaIdNear(id, at, rows)) return null;
+  const row = rows.find((r) => r[0] === id) as Tile[number];
+  const twins = matchAgodaRows({ name: row[4], lat: row[2], lng: row[3] }, rows)?.ids ?? [];
+  return { row, ids: [id, ...twins.filter((t) => t !== id)] };
+}
+
+/**
  * The Agoda id of each hotel we already show, by place and name: within
  * 300 m and at least half of the shorter name's words shared, or within
  * 60 m and one word shared. No match → no id (never a guess at a neighbour).
