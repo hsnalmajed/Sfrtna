@@ -372,7 +372,7 @@ export default function DateRangeInput({
         {/* Day + month first: in a phone's half row a cut «الخميس، …» hid
             the day number (audit 4 Dec). The weekday follows and is the
             part dropped when space runs out. */}
-        <span className={`block truncate text-[14px] font-bold ${day ? strong : dim}`}>{day ? halfDate(day, locale) : ph}</span>
+        <span className={`block text-[14px] font-bold leading-snug ${day ? strong : dim}`}>{day ? halfDate(day, locale) : ph}</span>
       </span>
     </button>
   );

@@ -340,6 +340,9 @@ const ar = {
     bookHotel: "🏨 فنادق {city}",
   },
   hotelPrefs: {
+    breakfastLabel: "الإفطار",
+    breakfastAny: "لا يهم",
+    breakfastYes: "مشمول",
     nearToLabel: "قريب من",
     nearToCentre: "مركز المدينة",
     nearToChip: "قريب من {place}",
@@ -1418,7 +1421,7 @@ const ar = {
     v2CheckOut: "المغادرة",
     v2Guests: "النزلاء والغرف",
     v2HotelPh: "اسم الفندق",
-    v2CityPh: "المدينة أو المنطقة",
+    v2CityPh: "مدينة أو منطقة",
     v2Where: "الوجهة",
     v2Hotel: "الفندق",
     cabinLabel: "درجة السفر",

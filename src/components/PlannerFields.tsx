@@ -172,7 +172,7 @@ export function BudgetInput({
               over it unseen, out of the flow, so neither rule can change the
               row (its height stays the caption's, as the 5 Dec fix wanted). */}
           <div className="flex min-w-0 items-center gap-1">
-            <label htmlFor={id} className={`min-w-0 flex-1 truncate text-[11px] font-semibold ${dark ? "text-white/55" : "text-navy-500"}`}>
+            <label htmlFor={id} className={`min-w-0 flex-1 break-words text-[11px] font-semibold leading-tight ${dark ? "text-white/55" : "text-navy-500"}`}>
               {flat}
             </label>
             <span

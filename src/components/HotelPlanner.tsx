@@ -316,7 +316,7 @@ export default function HotelPlanner({
 
   if (v2) {
     const f = dict.form;
-    const moreCount = (prefs.nearTo ? 1 : 0) + (prefs.place ? 1 : 0) + (prefs.freeCancel ? 1 : 0);
+    const moreCount = (minStars ? 1 : 0) + (breakfast ? 1 : 0) + (prefs.nearTo ? 1 : 0) + (prefs.place ? 1 : 0) + (prefs.freeCancel ? 1 : 0);
     const formErrors = [errors.hotel, errors.city, errors.departDate || errors.returnDate, errors.budget].filter(Boolean);
     // ONE field, as before (owner, 4 Dec): a hotel's name or a city. Picking
     // the city offered in the list searches its hotels; typing again goes
@@ -467,6 +467,29 @@ export default function HotelPlanner({
             are the results page's filters. */}
         {mode === "discover" && (
           <MoreFold dark={dark} title={f.v2Prefs} count={moreCount}>
+            {/* First (owner 8 Dec, item 2): the stars and whether breakfast is
+                included — the results page reads both (minStars, breakfast). */}
+            <div>
+              <Caption dark={dark} icon="star">{f.minStars}</Caption>
+              <Chips<number>
+                dark={dark}
+                options={[{ value: 0, label: f.anyStars }, ...[2, 3, 4, 5].map((n) => ({ value: n, label: "★".repeat(n) }))]}
+                isOn={(v) => v === minStars}
+                onPick={setMinStars}
+              />
+            </div>
+            <div>
+              <Caption dark={dark} icon="coffee">{hp.breakfastLabel}</Caption>
+              <Chips<"any" | "yes">
+                dark={dark}
+                options={[
+                  { value: "any", label: hp.breakfastAny },
+                  { value: "yes", label: `☕ ${hp.breakfastYes}` },
+                ]}
+                isOn={(v) => (v === "yes") === breakfast}
+                onPick={(v) => setBreakfast(v === "yes")}
+              />
+            </div>
             <NearToPicker
               dark={dark}
               citySlug={cityEntry?.slug}

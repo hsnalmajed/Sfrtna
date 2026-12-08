@@ -325,6 +325,9 @@ const en = {
     bookHotel: "🏨 Hotels in {city}",
   },
   hotelPrefs: {
+    breakfastLabel: "Breakfast",
+    breakfastAny: "Any",
+    breakfastYes: "Included",
     nearToLabel: "Near",
     nearToCentre: "City centre",
     nearToChip: "Near {place}",

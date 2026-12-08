@@ -1,4 +1,5 @@
 import PartnerLink from "@/components/PartnerLink";
+import ServiceTabs from "@/components/ServiceTabs";
 import ViatorOffers from "@/components/ViatorOffers";
 import { COMPENSATION_LINK, servicesFor, type ServiceKind } from "@/lib/tripEssentials";
 import type { Locale } from "@/lib/types";
@@ -21,6 +22,7 @@ export default function TripServices({
   only,
   except,
   bare = false,
+  tabs = false,
   dates,
   t,
 }: {
@@ -37,6 +39,8 @@ export default function TripServices({
   except?: ServiceKind[];
   /** Inside a tab: no heading of its own. */
   bare?: boolean;
+  /** One need at a time, as small tabs (the plan's «قبل أن تسافر»). */
+  tabs?: boolean;
   /** The trip's dates, when known: suppliers that take them open filled in. */
   dates?: { from: string; to: string };
   t: {
@@ -66,6 +70,9 @@ export default function TripServices({
   }
   if (withCompensation) rows.push({ key: "compensation", icon: "🛬", title: t.serviceCompensation, links: [COMPENSATION_LINK] });
   if (!rows.length) return null;
+
+  // The plan's «قبل أن تسافر»: one need at a time, as tabs (owner 8 Dec).
+  if (tabs) return <ServiceTabs rows={rows} locale={locale} citySlug={citySlug} />;
 
   return (
     <section className={bare ? "" : "mb-8"} aria-labelledby={bare ? undefined : "trip-services"}>
