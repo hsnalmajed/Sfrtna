@@ -27,24 +27,27 @@ export default function VisaQuickCard({ countryCode, locale }: { countryCode: st
     ? { free: "text-emerald-700", arrival: "text-sea-700", eta: "text-sun-700", required: "text-rose-700" }[status.category]
     : "text-navy-900";
 
+  // Phone: a small tile in «قبل أن تقرر» (CountryQuickFacts) — icon and label
+  // on one line, the kind under them, the button across the tile. Wider: the
+  // icon, the two lines and the button side by side, as before.
   return (
-    <div className="flex items-center gap-3 bg-white px-5 py-4 text-navy-900">
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-1.5 gap-y-0.5 bg-white px-3 py-2.5 text-navy-900 sm:flex sm:gap-3 sm:px-5 sm:py-4">
       <span
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sea-50 text-xl ring-1 ring-sea-100"
+        className="shrink-0 text-[15px] leading-none sm:grid sm:h-11 sm:w-11 sm:place-items-center sm:rounded-xl sm:bg-sea-50 sm:text-xl sm:ring-1 sm:ring-sea-100"
         aria-hidden="true"
       >
         🛂
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-xs font-semibold text-navy-500">{dict.attractions.factVisa}</span>
-        <span className={`mt-0.5 block text-base font-extrabold leading-snug ${tone}`}>
+      <span className="contents sm:block sm:min-w-0 sm:flex-1">
+        <span className="block text-[11px] font-semibold leading-tight text-navy-500 sm:text-xs">{dict.attractions.factVisa}</span>
+        <span className={`col-span-2 block text-[14px] font-extrabold leading-snug sm:mt-0.5 sm:text-base ${tone}`}>
           {status ? labels[status.category] : dict.attractions.factVisaCheck}
         </span>
       </span>
       <VisaDetailsButton
         countryCode={countryCode}
         locale={locale}
-        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sun-400 px-3.5 py-2.5 text-xs font-extrabold text-navy-950 transition hover:-translate-y-0.5 hover:bg-sun-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400"
+        className="col-span-2 mt-1 inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-sun-400 px-3 py-2 text-xs font-extrabold text-navy-950 transition hover:-translate-y-0.5 hover:bg-sun-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 sm:mt-0 sm:px-3.5 sm:py-2.5"
       >
         📋 {dict.attractions.factVisaRequirements}
       </VisaDetailsButton>
