@@ -574,7 +574,15 @@ live Agoda stay per city, routes): over budget or unpriced = never shown;
 «وجهات أخرى لتواريخك» + over lists removed; flight widget tickets hidden when
 a budget is set (guide shows the fitting ones). Cost: ~8 SerpApi searches per
 new suggest (6 h cache) → free plan won't last: owner decision on paid plan.
-Still open: 8–10 (preference order), 11 («قبل أن تسافر» / «أنشئ خطة» redesign).
+**8–11 LIVE 8 Dec (4f78b31, release green) = «critical fix 3»:** Android's
+text size setting (≤1.3×) cut form text at 360 px → `Halves` (SearchV2)
+stacks by itself (flex-wrap, 8em of its own font), captions wrap (no
+truncate), RouteSwitch wraps, chosen airport = city+code over airport name
+(AirportInput `twoLine`); live scan 360/390 × 1/1.15/1.3: 0 cut. Prefs
+order: continent first; combo continent→stars; hotels stars→breakfast
+(new in v2). Plan «قبل أن تسافر» = `ServiceTabs` tiles (one need at a time,
+Viator prices inside), route cities folded, tips accordion (full in
+print/PDF). City plan card 328→184 px. Not checked on a real Android phone.
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,
