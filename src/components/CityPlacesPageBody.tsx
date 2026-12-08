@@ -293,6 +293,7 @@ export default async function CityPlacesPageBody({
             : "All year"
           : best.map((m) => monthName(m, loc)).join(loc === "ar" ? "، " : ", "),
       small: true,
+      wide: true,
       href: `/${loc}/seasons?city=${cityEntry.slug}`,
     });
   }

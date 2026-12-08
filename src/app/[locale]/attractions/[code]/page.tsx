@@ -99,6 +99,8 @@ export default async function CountryAttractionsPage({
       icon: "💱",
       label: dict.attractions.factCurrency,
       value: `${loc === "ar" ? currency.nameAr : currency.nameEn} (${currency.code})`,
+      // The riyal rate and its converter need a phone's whole width.
+      wide: true,
       // What one riyal buys there, and the converter over the page — not a
       // trip to the currency page. Nothing shows until the live rate is back.
       extra: sar && currency.code !== sar.code ? <TripCurrencyInline from={sar} to={currency} locale={loc} variant="light" /> : undefined,
