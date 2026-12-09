@@ -33,12 +33,19 @@ export default function TripCurrencyInline({
   to,
   locale,
   variant = "dark",
+  className = "",
 }: {
   from: Currency;
   to: Currency;
   locale: Locale;
-  /** "dark" for the results band; "light" for a white card (a country page's facts). */
-  variant?: "dark" | "light";
+  /**
+   * "dark" for the results band; "light" for a white card; "chip" for a
+   * country's name band (owner 9 Dec: its facts in one row): one small
+   * button, the rate over «احسب مبلغاً آخر».
+   */
+  variant?: "dark" | "light" | "chip";
+  /** The chip's own look (variant "chip"). */
+  className?: string;
 }) {
   const dict = useDictionary();
   const [rate, setRate] = useState<number | null>(null);
@@ -58,12 +65,44 @@ export default function TripCurrencyInline({
     };
   }, [from.code, to.code]);
 
-  if (rate == null) return null;
   const name = (c: Currency) => (locale === "ar" ? c.nameAr : c.nameEn);
   // In the band's single line: "ريال سعودي", not "الريال السعودي".
   const short = (c: Currency) => (locale === "ar" ? c.nameAr.replace(/(^|\s)ال/g, "$1") : c.nameEn);
+  // A chip has room for one word: «ريال», «ليرة»; English reads the codes.
+  const word = (c: Currency) => (locale === "ar" ? short(c).split(" ")[0] : c.code);
   const fmt = (value: number, decimals: number) =>
     value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+  if (variant === "chip") {
+    // Until the rate is back: the currency's name in the same chip, so the
+    // row does not jump; never a number we do not have.
+    if (rate == null) {
+      return (
+        <span className={className}>
+          <span className="inline-flex items-center gap-1.5">
+            <Flag currency={to} />
+            {short(to)}
+          </span>
+          <span className="text-[11px] font-semibold text-white/60" dir="ltr">
+            {to.code}
+          </span>
+        </span>
+      );
+    }
+    return (
+      <>
+        <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className={className}>
+          <span dir={locale === "ar" ? "rtl" : "ltr"}>
+            1 {word(from)} = <span className="text-sun-300">{fmt(rate, to.decimals)} {word(to)}</span>
+          </span>
+          <span className="text-[11px] font-semibold text-sun-300/90">{dict.results.currencyConvert}</span>
+        </button>
+        {open && <ConverterDialog from={from} to={to} rate={rate} name={name} fmt={fmt} onClose={() => setOpen(false)} />}
+      </>
+    );
+  }
+
+  if (rate == null) return null;
 
   return (
     <>
