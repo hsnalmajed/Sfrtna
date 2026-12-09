@@ -32,6 +32,14 @@ task under «For the build chat» below instead of coding here.
 - A mail that needs code (a new partner link, a store fix…) → add a line to
   «For the build chat» with what and why; the owner pastes it there.
 
+## Side chat — Google Play testers (opened 9 Dec)
+Goal: production access on Google Play. Refused 8 Dec 18:40 («more testing required»); button re-opens **22 Dec** (14 days from review). Never let opted-in testers drop below 12 (resets the clock).
+- Owner pays Testers Community **Starter / Single App $15** (testerscommunity.com): 15 paid testers on real phones, feedback report ~day 7–10. Refund only after a Google rejection after 14 days, claim within 14 days with the rejection mail; or a free 14-day retry. Unclear if «more testing required» counts → ask their support if needed.
+- Guide the owner one step a message through their setup (app link / closed-test opt-in link / tester emails or Google Group). App id com.sfrtna.app, track «Alpha» (closed). Do NOT remove existing testers.
+- Own testers: WhatsApp message with dated tasks 8–22 Dec sent by owner; feedback via Play «private feedback to developer» + WhatsApp — log each item with date here.
+- Re-apply 22 Dec: answer HONESTLY that recruitment = friends/family/colleagues + a paid testing service (Google's own form names this option; hiding it risks the account). Lead with dated feedback → the updates we shipped. Do not paste the provider's pre-filled answers as-is.
+- Parallel root fix: one-person LLC (business.sa, ~2k SAR once + ~1.2k/yr + chamber) → free D-U-N-S → Play «Change account type» to organization (no testing rule) + Apple organization.
+
 ## Open threads (18 Nov 2026)
 
 | # | With | Ref | Status | Waiting for / next step |
