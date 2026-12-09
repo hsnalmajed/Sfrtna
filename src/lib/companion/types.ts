@@ -2,14 +2,23 @@
  * «رفيق السفر» — what a conversation holds (design:
  * docs/superpowers/specs/2026-12-09-travel-companion-design.md §7.3).
  * Phase 1: flights, hotels in a city, a named hotel, flight + hotel.
+ * Phase 2: suggest a destination, suggest a hotel, the budget a trip needs.
  */
 
-import type { Cabin, FlightRoute, TravelerCounts } from "../types.ts";
+import type { Cabin, DestinationCategory, FlightRoute, TravelerCounts } from "../types.ts";
+import type { Continent } from "../countries.ts";
+import type { SeasonKind } from "../travelSeason/kinds.ts";
 import type { DepSlot } from "../flightPrefs.ts";
 import type { HotelPrefs } from "../hotelPrefs.ts";
 import type { AgodaCityRef, FlightLeg, HotelCityRef } from "../searchUrls.ts";
 
-export type Intent = "flights" | "hotels" | "hotel" | "combo";
+export type Intent = "flights" | "hotels" | "hotel" | "combo" | "suggest" | "suggestHotel" | "budget";
+
+/** «اقترح لي وجهة»: a flight alone, or a flight and a hotel. */
+export type SuggestWith = "flight" | "combo";
+/** «ميزانية رحلتي»: a place (city or country, from the airport list) or a named hotel. */
+export type BudgetTarget = "place" | "hotel";
+export type SpendStyle = "budget" | "mid" | "luxury";
 
 export type SlotId =
   | "tripRoute"
@@ -23,7 +32,13 @@ export type SlotId =
   | "travelers"
   | "budget"
   | "flightPrefs"
-  | "hotelPrefs";
+  | "hotelPrefs"
+  | "stops"
+  | "suggestWith"
+  | "hotelBudget"
+  | "suggestPrefs"
+  | "target"
+  | "style";
 
 /** An airport or city picked from the list: its code and how it reads. */
 export interface PlaceAnswer {
@@ -68,6 +83,16 @@ export interface HotelPrefsAnswer {
   hotelBudget: string;
 }
 
+/** «اقترح لي وجهة»: what shapes the suggestions (all optional). */
+export interface SuggestPrefsAnswer {
+  continents: Continent[];
+  categories: DestinationCategory[];
+  seasonKinds: SeasonKind[];
+  directOnly: boolean;
+  /** With a hotel: the lowest star class (0 = any). */
+  minStars: number;
+}
+
 export interface CityAnswer {
   /** As typed / shown. */
   text: string;
@@ -98,6 +123,14 @@ export interface SlotValues {
   budget: BudgetAnswer;
   flightPrefs: FlightPrefsAnswer;
   hotelPrefs: HotelPrefsAnswer;
+  /** Several countries: how many (0 = we choose). */
+  stops: number;
+  suggestWith: SuggestWith;
+  /** The hotel's budget for the whole stay, digits, in the trip's currency. */
+  hotelBudget: string;
+  suggestPrefs: SuggestPrefsAnswer;
+  target: BudgetTarget;
+  style: SpendStyle;
 }
 
 export interface CompanionState {
@@ -121,7 +154,9 @@ export type StepInput =
   | "travelers"
   | "budget"
   | "flightPrefs"
-  | "hotelPrefs";
+  | "hotelPrefs"
+  | "suggestPrefs"
+  | "hotelBudget";
 
 export interface Step {
   slot: SlotId;
@@ -135,4 +170,4 @@ export interface Step {
 }
 
 /** Why an answer is not taken: the step stays open with this message. */
-export type AnswerError = "pickPlace" | "samePlace" | "pickCity" | "pickHotel" | "dates" | "legs" | "hotelOut" | "budget";
+export type AnswerError = "pickPlace" | "samePlace" | "pickCity" | "pickHotel" | "dates" | "legs" | "hotelOut" | "budget" | "stopsShort";

@@ -36,7 +36,14 @@ const SLOT_IDS: SlotId[] = [
   "budget",
   "flightPrefs",
   "hotelPrefs",
+  "stops",
+  "suggestWith",
+  "hotelBudget",
+  "suggestPrefs",
+  "target",
+  "style",
 ];
+const isList = (x: unknown) => Array.isArray(x) && x.length <= 12 && x.every(isStr);
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const isStr = (x: unknown): x is string => typeof x === "string";
@@ -68,6 +75,18 @@ function slotOk(id: SlotId, v: unknown): boolean {
       return isObj(v) && typeof v.directOnly === "boolean" && Array.isArray(v.depSlots);
     case "hotelPrefs":
       return isObj(v) && typeof v.minStars === "number" && isObj(v.prefs);
+    case "stops":
+      return v === 0 || v === 2 || v === 3 || v === 4;
+    case "suggestWith":
+      return v === "flight" || v === "combo";
+    case "hotelBudget":
+      return isStr(v) && /^\d{0,7}$/.test(v);
+    case "suggestPrefs":
+      return isObj(v) && isList(v.continents) && isList(v.categories) && isList(v.seasonKinds) && typeof v.directOnly === "boolean" && typeof v.minStars === "number";
+    case "target":
+      return v === "place" || v === "hotel";
+    case "style":
+      return v === "budget" || v === "mid" || v === "luxury";
   }
 }
 

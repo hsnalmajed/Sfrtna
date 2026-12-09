@@ -630,9 +630,22 @@ or the bar, no cut text, tap → /companion; e2e companion flow via the
 button ✓. **WAITING: owner reviews preview (sfrtna.com/ar?companion=1 after
 merge), approves merge.** In the apps the preview cannot be switched on (no
 deep links) → button shows there only after merge + DEFAULT_COMPANION=true.
-**Phase 2 next:** suggest destination/hotel
-(budget required), plan, activities, services, seasons, visa (F2), budget
-range (live flight+hotel only), free text with AI (consent first, 5.1.2(i)).
+**Owner 9 Dec: NO launch until all 14 services are built and tested**, then
+DEFAULT_COMPANION=true for everyone (owner approves merge).
+**PHASE 2 BUILT 9 Dec (same branch, plan `docs/superpowers/plans/2026-12-09-travel-companion-phase2.md`):**
+7 tiles: + «اقترح لي وجهة» (→ /discover-results, flight budget required,
++hotel budget `hb` with combo, several countries ≥4 nights, `stops`),
+«اقترح لي فندق» (→ hotel-results hsug=1, budget required), «ميزانية رحلتي»
+(answered in the chat, `BudgetAnswer`: consent card `sfr-ai-consent` before
+the AI daily costs; «ابحث بهذه الميزانية» → combo/named hotel with live
+figures +10 %). `budgetEstimate.ts` = LIVE ONLY (owner Q1: no seen fares,
+no stored ranges/costs), + one-way, multi-city (every leg priced or none),
+named hotel. Checks: tsc, eslint, npm run check 104/0, Playwright 390 ar,
+360 en, 360 app UA (0 sideways, 0 cut, 0 errors), 3 new e2e checks (no
+price spent). Locally no price keys → «لا يوجد سعر حي الآن» (correct).
+**Phase 3 next:** intents 7–11, 13, 14 (plan, activities, services,
+seasons, visa F2), follow-ups, measurement. Phase 4: free text with AI
+(caps need owner OK: proposed 300/day, 6,000/month).
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,

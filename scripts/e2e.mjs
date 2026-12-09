@@ -406,6 +406,91 @@ await check("companion: return flight, change of origin keeps the rest", async (
   if (!want(after, "origin", "JED") || !want(after, "destination", "IST") || !first.includes("returnDate=") || !after.includes("returnDate=")) throw new Error(`after the change: ${after}`);
   return "RUH→IST, then JED→IST with dates kept";
 });
+async function cmpAirport(p, slot, code) {
+  await cmpQ(p, slot);
+  const input = cmpStep(p, slot).locator("input").first();
+  await input.click();
+  await input.fill(code);
+  await p.waitForTimeout(600);
+  await p.locator(`button:has(span:text-is("${code}"))`).first().click({ timeout: 10_000 });
+}
+// Phase 2: the links are read, never opened (opening them would spend price calls).
+await check("companion: suggest a destination (several countries + hotel) → the suggestions address", async (p) => {
+  await p.goto(`${BASE}/ar/companion?i=suggest`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await cmpAirport(p, "origin", "RUH");
+  await cmpQ(p, "tripRoute");
+  await cmpStep(p, "tripRoute").locator('[data-chip="multicity"]').click();
+  await cmpQ(p, "dates");
+  await cmpDays(p, "dates", [10, 18]);
+  await cmpStep(p, "dates").locator("[data-companion-next]").click();
+  await cmpQ(p, "stops");
+  await cmpStep(p, "stops").locator('[data-chip="2"]').click();
+  await cmpQ(p, "suggestWith");
+  await cmpStep(p, "suggestWith").locator('[data-chip="combo"]').click();
+  await cmpQ(p, "travelers");
+  await cmpStep(p, "travelers").locator("[data-companion-next]").click();
+  await cmpQ(p, "budget");
+  if (await cmpStep(p, "budget").locator("[data-companion-skip]").count()) throw new Error("the required budget offers «تخطّي»");
+  await cmpStep(p, "budget").locator("[data-companion-next]").click();
+  await cmpStep(p, "budget").locator("[role=alert]").waitFor({ timeout: 5_000 });
+  await cmpStep(p, "budget").locator("input").first().fill("6000");
+  await cmpStep(p, "budget").locator("[data-companion-next]").click();
+  await cmpQ(p, "hotelBudget");
+  await cmpStep(p, "hotelBudget").locator("input").fill("5000");
+  await cmpStep(p, "hotelBudget").locator("[data-companion-next]").click();
+  await cmpQ(p, "suggestPrefs");
+  await cmpStep(p, "suggestPrefs").locator("[data-companion-next]").click();
+  const href = (await p.locator("[data-companion-results]").getAttribute("href", { timeout: 15_000 })) || "";
+  const q = new URLSearchParams(href.split("?")[1]);
+  if (!href.startsWith("/ar/discover-results?") || q.get("mode") !== "discover" || q.get("stops") !== "2" || q.get("budget") !== "6000" || q.get("hb") !== "5000" || q.get("cmp") !== "1")
+    throw new Error(`suggestions link: ${href}`);
+  return "discover-results, 2 countries, flights 6000 + hotels 5000";
+});
+await check("companion: suggest a hotel → hotel results with hsug=1", async (p) => {
+  await p.goto(`${BASE}/ar/companion?i=suggestHotel`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await cmpQ(p, "city");
+  const city = cmpStep(p, "city").locator("input").first();
+  await city.click();
+  await city.fill("المدينة المنورة");
+  await p.locator("[role=option]").first().click({ timeout: 15_000 });
+  await cmpQ(p, "dates");
+  await cmpDays(p, "dates", [12, 15]);
+  await cmpStep(p, "dates").locator("[data-companion-next]").click();
+  await cmpQ(p, "travelers");
+  await cmpStep(p, "travelers").locator("[data-companion-next]").click();
+  await cmpQ(p, "budget");
+  await cmpStep(p, "budget").locator("input").first().fill("2500");
+  await cmpStep(p, "budget").locator("[data-companion-next]").click();
+  await cmpQ(p, "hotelPrefs");
+  await cmpStep(p, "hotelPrefs").locator("[data-companion-skip]").click();
+  const href = (await p.locator("[data-companion-results]").getAttribute("href", { timeout: 15_000 })) || "";
+  if (!href.includes("/hotel-results?") || !href.includes("hsug=1") || !href.includes("budget=2500") || !href.includes("city=Medina")) throw new Error(`link: ${href}`);
+  return "hotel-results hsug=1 budget 2500";
+});
+await check("companion: trip budget asks consent before anything is sent", async (p) => {
+  const sent = [];
+  p.on("request", (r) => r.url().includes("/api/budget-estimate") && sent.push(r.url()));
+  await p.goto(`${BASE}/ar/companion?i=budget`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.evaluate(() => localStorage.removeItem("sfr-ai-consent"));
+  await cmpQ(p, "tripRoute");
+  await cmpStep(p, "tripRoute").locator('[data-chip="roundtrip"]').click();
+  await cmpAirport(p, "origin", "RUH");
+  await cmpQ(p, "target");
+  await cmpStep(p, "target").locator('[data-chip="place"]').click();
+  await cmpAirport(p, "destination", "IST");
+  await cmpQ(p, "dates");
+  await cmpDays(p, "dates", [10, 15]);
+  await cmpStep(p, "dates").locator("[data-companion-next]").click();
+  await cmpQ(p, "travelers");
+  await cmpStep(p, "travelers").locator("[data-companion-next]").click();
+  await cmpQ(p, "style");
+  await cmpStep(p, "style").locator('[data-chip="mid"]').click();
+  await p.locator("[data-companion-consent]").waitFor({ timeout: 15_000 });
+  await p.waitForTimeout(1500);
+  if (sent.length) throw new Error("the estimate was asked before the traveller's answer");
+  // Not pressed: «موافق» would spend live price calls.
+  return "consent card, nothing sent";
+});
 // Leave the preview off for any later check in this browser.
 await check("companion preview switched off again", async (p) => {
   await p.goto(`${BASE}/ar?companion=0`, { waitUntil: "domcontentloaded", timeout: 60_000 });

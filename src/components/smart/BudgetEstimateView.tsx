@@ -63,9 +63,12 @@ export default function BudgetEstimateView({
   onStyle,
   onAdjust,
   hotelHref,
+  hideUse = false,
 }: {
   locale: Locale;
   est: BudgetEstimate;
+  /** «رفيق السفر» draws its own search button under the answer. */
+  hideUse?: boolean;
   onUse: (budget: number, flightShare: number) => void;
   onStyle: (s: Style) => void;
   onAdjust: () => void;
@@ -140,13 +143,17 @@ export default function BudgetEstimateView({
         <div className={row}>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-extrabold text-navy-950">🏨 {t.hotelRow}</p>
-            {est.hotel && <p className="font-display font-black text-navy-950">{t.hotelFrom.replace("{low}", m(est.hotel.low)).replace("{typical}", m(est.hotel.typical))}</p>}
+            {est.hotel && (
+              <p className="font-display font-black text-navy-950">
+                {est.hotel.named ? m(est.hotel.low) : t.hotelFrom.replace("{low}", m(est.hotel.low)).replace("{typical}", m(est.hotel.typical))}
+              </p>
+            )}
           </div>
           {est.hotel ? (
             <>
               <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-navy-600">
                 <Tag live={est.hotel.live}>{est.hotel.live ? t.live : t.estimateTag}</Tag>
-                {(est.hotel.live ? t.hotelBasis : t.hotelTypical).replace("{nights}", nights).replace("{rooms}", countLabel(est.hotel.rooms, t.roomsShapes)).replace("{stars}", String(est.hotel.stars))}
+                {(est.hotel.named ? t.hotelNamedBasis : est.hotel.live ? t.hotelBasis : t.hotelTypical).replace("{nights}", nights).replace("{rooms}", countLabel(est.hotel.rooms, t.roomsShapes)).replace("{stars}", String(est.hotel.stars))}
               </p>
               {est.hotel.examples.length > 0 && (
                 <ul className="mt-2 space-y-1 text-xs text-navy-700">
@@ -210,7 +217,7 @@ export default function BudgetEstimateView({
       </div>
 
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-        {complete && (
+        {complete && !hideUse && (
         <button
           type="button"
           onClick={() => onUse(est.total.recommended, Math.min(80, Math.max(20, Math.round(flightShare / 5) * 5)))}

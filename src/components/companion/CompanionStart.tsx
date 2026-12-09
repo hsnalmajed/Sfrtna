@@ -4,7 +4,7 @@ import { useDictionary } from "@/lib/dict/context";
 import { INTENTS } from "@/lib/companion/scenarios";
 import type { Intent } from "@/lib/companion/types";
 
-const ICON: Record<Intent, string> = { flights: "✈️", hotels: "🏨", hotel: "🛎️", combo: "🧳" };
+const ICON: Record<Intent, string> = { flights: "✈️", hotels: "🏨", hotel: "🛎️", combo: "🧳", suggest: "✨", suggestHotel: "🏩", budget: "💰" };
 
 /**
  * «رفيق السفر»'s first screen: the greeting and the services it can help with
@@ -29,6 +29,9 @@ export default function CompanionStart({
     hotels: [t.tileHotels, t.tileHotelsHint],
     hotel: [t.tileHotel, t.tileHotelHint],
     combo: [t.tileCombo, t.tileComboHint],
+    suggest: [t.tileSuggest, t.tileSuggestHint],
+    suggestHotel: [t.tileSuggestHotel, t.tileSuggestHotelHint],
+    budget: [t.tileBudget, t.tileBudgetHint],
   };
   const tile = `flex min-h-[5.5rem] min-w-0 flex-col items-start gap-1 rounded-2xl p-3 text-start ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 ${
     dark ? "bg-white/[0.07] text-white ring-white/15 hover:bg-white/[0.12] hover:ring-sun-400/60" : "bg-white text-navy-900 ring-mist-200 shadow-sm hover:ring-sun-500"
@@ -37,7 +40,8 @@ export default function CompanionStart({
     <div>
       {/* The how-it-works line sits above it already (the tab's blurb, the page's hero). */}
       <p className={`text-lg font-extrabold leading-snug ${dark ? "text-white" : "text-navy-900"}`}>🧭 {t.greeting}</p>
-      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {/* 7 services: the last one spans two cells so no row is left with a hole (2 or 4 columns). */}
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 [&>*:last-child]:col-span-2">
         {INTENTS.map((i) => {
           const body = (
             <>

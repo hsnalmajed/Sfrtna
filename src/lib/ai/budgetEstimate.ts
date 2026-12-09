@@ -1,32 +1,31 @@
 /**
  * «كم أحتاج؟» — the budget advisor for a traveller who does not know their
  * budget yet (owner, 21 Oct 2026: "help him set his budget because he does
- * not know it at all").
+ * not know it at all"). Also «رفيق السفر»'s «ميزانية رحلتي» (design §6 row 12).
  *
  * Every part says where its number comes from:
  *   - flights: live, for these dates and this party (Google Travel Explore,
- *     else Google Flights) — the cheapest fare found now;
+ *     else Google Flights) — the cheapest fare found now; one way and several
+ *     cities price each flight on its own;
  *   - hotel: live, the city's list for these nights at the chosen level —
- *     the cheapest well-rated stay and the typical one;
+ *     the cheapest well-rated stay and the typical one; a named hotel, its
+ *     own price; several cities, a stay in each;
  *   - daily spending (food, local transport, entry tickets) and one-offs:
  *     an estimate the AI reads from published sources (web search, links
  *     shown), never presented as a price — a range, labelled as such.
- * The total is a range plus a recommended budget (the high end and a 10 %
- * reserve), which the traveller can then search with.
+ * LIVE PRICES ONLY (owner 9 Dec, Q1): a part with no live price now has no
+ * number — no fare seen days ago, no stored hotel range, no stored daily
+ * costs. The total is a range plus a recommended budget (the high end and a
+ * 10 % reserve), which the traveller can then search with.
  */
 
 import { aiJson, aiConfigured, type AiSource } from "@/lib/ai/provider";
 import { takeAi } from "@/lib/ai/quota";
 import { cachedJson } from "@/lib/edgeCache";
-import { findAirport } from "@/lib/airports";
+import { findAirport, searchAirports, type Airport } from "@/lib/airports";
 import { CITY_OF_AIRPORT } from "@/lib/providers/travelpayouts";
 import { exploreFares, googleFlights, hotelPrices, type HotelResult } from "@/lib/providers/serpapi";
-import { tripFaresFrom } from "@/lib/providers/travelpayouts";
 import { sdFlights } from "@/lib/providers/scrapingdog";
-import { readCityCosts } from "@/lib/costs";
-import type { CityCosts, Pair } from "@/lib/costsTypes";
-import { fetchRates, rateBetween, type Rates } from "@/lib/rates";
-import { CITY_AIRPORTS } from "@/data/cityAirports";
 import { discoverCandidates } from "@/lib/discoverPool";
 import type { Continent } from "@/lib/countries";
 
@@ -34,10 +33,17 @@ export type Style = "budget" | "mid" | "luxury";
 export const STYLES: Style[] = ["budget", "mid", "luxury"];
 const STARS: Record<Style, number> = { budget: 3, mid: 4, luxury: 5 };
 
+export interface EstimateLeg {
+  origin: string;
+  destination: string;
+  date: string;
+}
+
 export interface EstimateRequest {
   origin: string;
   destination: string;
   continents: Continent[];
+  /** The first flight and the check-out of the last hotel night. */
   from: string;
   to: string;
   adults: number;
@@ -47,6 +53,16 @@ export interface EstimateRequest {
   style: Style;
   directOnly: boolean;
   locale: "ar" | "en";
+  /** Return (default), one way (no flight back), or several cities (`legs`). */
+  tripRoute?: "roundtrip" | "oneway" | "multicity";
+  /** Several cities: every flight, the first from `origin`. */
+  legs?: EstimateLeg[];
+  /** A named hotel instead of a city's hotels: its own price, and its city's flights. */
+  hotel?: { name: string; area: string } | null;
+  /** Rooms (default: one for every two adults). */
+  rooms?: number;
+  /** false: no AI call for daily spending (no consent given). Default true. */
+  daily?: boolean;
 }
 
 export interface Range {
@@ -68,12 +84,13 @@ export interface DailyCosts {
 
 export interface BudgetEstimate {
   kind: "estimate";
+  /** Several cities: their names joined, the first's code. */
   city: { code: string; nameAr: string; nameEn: string };
   nights: number;
   travellers: number;
   currency: string;
   style: Style;
-  /** live: a price found now for these dates and this party; else a fare seen recently (estimate). */
+  /** Always a live price now (`live` kept true for the views that tag it). */
   flight: { price: number; stops: number | null; airline: string; live: boolean } | null;
   hotel: {
     low: number;
@@ -81,12 +98,13 @@ export interface BudgetEstimate {
     rooms: number;
     stars: number;
     examples: { name: string; stars: number | null; rating: number | null; total: number }[];
-    /** live: the city's hotels for these nights now; else our stored typical range (estimate). */
     live: boolean;
+    /** The traveller's own hotel, priced by name (low = typical = its price). */
+    named?: boolean;
   } | null;
   daily: DailyCosts | null;
   total: Range & { recommended: number };
-  /** Parts with no number right now (no live price, AI off). */
+  /** Parts with no number right now (no live price, AI off or not agreed to). */
   missing: ("flight" | "hotel" | "daily")[];
 }
 
@@ -97,7 +115,7 @@ export interface DestinationOption {
   emoji: string;
   price: number;
   stops: number | null;
-  /** A price found now; else a fare seen recently (estimate). */
+  /** Always a price found now. */
   live: boolean;
 }
 
@@ -110,62 +128,48 @@ export interface EstimateList {
 const nightsOf = (a: string, b: string) => Math.max(1, Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000));
 const sameCity = (a: string, b: string) => a === b || (CITY_OF_AIRPORT[a] ?? a) === (CITY_OF_AIRPORT[b] ?? b);
 
-/** Cheapest live fare to `dest` for these dates and this party (whole party). */
-async function flightTo(r: EstimateRequest, dest: string): Promise<BudgetEstimate["flight"]> {
-  if (!r.origin) return null;
-  const explore = await exploreFares({
-    origin: r.origin,
-    departDate: r.from,
-    returnDate: r.to,
-    adults: r.adults,
-    children: r.childrenAges.length,
-    infants: r.infants,
-    currency: r.currency,
-    directOnly: r.directOnly,
-  });
+type Flight = NonNullable<BudgetEstimate["flight"]>;
+
+/** Cheapest live fare from `from` to `dest` on `date` (back on `back`, or one way), for the whole party. */
+async function liveFare(r: EstimateRequest, from: string, dest: string, date: string, back: string): Promise<Flight | null> {
+  const party = { adults: r.adults, children: r.childrenAges.length, infants: r.infants, currency: r.currency, directOnly: r.directOnly };
+  const explore = await exploreFares({ origin: from, departDate: date, ...(back ? { returnDate: back } : {}), ...party });
   const hit = (explore ?? []).filter((f) => sameCity(f.airport, dest)).sort((a, b) => a.price - b.price)[0];
   if (hit) return { price: hit.price, stops: hit.stops, airline: hit.airline, live: true };
-  const ask = {
-    origin: r.origin,
-    destination: dest,
-    departDate: r.from,
-    returnDate: r.to,
-    adults: r.adults,
-    children: r.childrenAges.length,
-    infants: r.infants,
-    currency: r.currency,
-    locale: r.locale,
-    directOnly: r.directOnly,
-  };
+  const ask = { origin: from, destination: dest, departDate: date, ...(back ? { returnDate: back } : {}), ...party, locale: r.locale };
   const gf = (await sdFlights(ask)) ?? (await googleFlights({ ...ask, pace: "explore" }));
   const best = (gf?.flights ?? []).slice().sort((a, b) => a.price - b.price)[0];
-  if (best) return { price: Math.round(best.price), stops: best.stops, airline: best.legs[0]?.airline ?? "", live: true };
-  // No live price to be had now: the fare seen recently for these days
-  // (within two days of them), per seat, times the party — an estimate.
-  const seen = await tripFaresFrom(r.origin, r.from, r.to, r.currency);
-  const f = seen.get(dest) ?? seen.get(CITY_OF_AIRPORT[dest] ?? "") ?? [...seen.entries()].find(([k]) => sameCity(k, dest))?.[1];
-  if (!f) return null;
-  const seats = r.adults + r.childrenAges.length + r.infants * 0.1;
-  return { price: Math.round(f.price * seats), stops: f.transfers, airline: f.airline, live: false };
+  return best ? { price: Math.round(best.price), stops: best.stops, airline: best.legs[0]?.airline ?? "", live: true } : null;
 }
 
-/** The city's hotels for these nights at the chosen level, live. */
-async function hotelsIn(r: EstimateRequest, cityEn: string): Promise<BudgetEstimate["hotel"]> {
+/** The trip's flights: a return, a one way, or every flight of several cities (all priced, or none). */
+async function flightsFor(r: EstimateRequest, dest: string): Promise<Flight | null> {
+  if (!r.origin) return null;
+  if (r.tripRoute === "multicity") {
+    const legs = r.legs ?? [];
+    const fares = await Promise.all(legs.map((l) => liveFare(r, l.origin, l.destination, l.date, "")));
+    if (!legs.length || fares.some((f) => !f)) return null;
+    const priced = fares as Flight[];
+    return { price: priced.reduce((s, f) => s + f.price, 0), stops: null, airline: "", live: true };
+  }
+  return liveFare(r, r.origin, dest, r.from, r.tripRoute === "oneway" ? "" : r.to);
+}
+
+/** A room for every two adults unless he said how many; children stay with the adults. */
+function roomsOf(r: EstimateRequest) {
+  const rooms = Math.max(1, Math.min(r.adults, r.rooms ?? Math.ceil(r.adults / 2)));
+  return { rooms, perRoomAdults: Math.ceil(r.adults / rooms), ages: rooms === 1 ? r.childrenAges : [] };
+}
+
+type Hotel = NonNullable<BudgetEstimate["hotel"]>;
+
+/** A city's hotels for these nights at the chosen level, live. */
+async function hotelsIn(r: EstimateRequest, cityEn: string, checkIn: string, checkOut: string): Promise<Hotel | null> {
   const stars = STARS[r.style];
-  // A room for every two adults; children stay with them.
-  const rooms = Math.max(1, Math.ceil(r.adults / 2));
-  const perRoomAdults = Math.ceil(r.adults / rooms);
-  const res = await hotelPrices({
-    q: `hotels in ${cityEn}`,
-    checkIn: r.from,
-    checkOut: r.to,
-    adults: perRoomAdults,
-    childrenAges: rooms === 1 ? r.childrenAges : [],
-    currency: r.currency,
-    minStars: stars,
-  });
+  const { rooms, perRoomAdults, ages } = roomsOf(r);
+  const res = await hotelPrices({ q: `hotels in ${cityEn}`, checkIn, checkOut, adults: perRoomAdults, childrenAges: ages, currency: r.currency, minStars: stars });
   if (!res || res.kind !== "list") return null;
-  const nights = nightsOf(r.from, r.to);
+  const nights = nightsOf(checkIn, checkOut);
   // The whole stay; Google gives a total for most, a nightly rate for the rest.
   const stay = (h: HotelResult) => h.total ?? (h.perNight ? h.perNight * nights : 0);
   const priced = (res.hotels as HotelResult[])
@@ -185,57 +189,48 @@ async function hotelsIn(r: EstimateRequest, cityEn: string): Promise<BudgetEstim
   return { low: Math.round(totals[0] * rooms), typical: Math.round(typical * rooms), rooms, stars, examples, live: true };
 }
 
-const usdRates = () => cachedJson<Rates>("rates:usd:v1", 3600, fetchRates);
+const NAME_NOISE = new Set(["hotel", "hotels", "the", "and", "by", "resort", "suites", "suite", "apartments", "apartment", "inn", "residence", "al", "el"]);
+const nameWords = (s: string) =>
+  s
+    .toLowerCase()
+    .split(/[^a-z0-9؀-ۿ]+/)
+    .filter((w) => w.length >= 3 && !NAME_NOISE.has(w));
 
-/** A stored range in US dollars, in the traveller's currency. */
-function inCurrency(p: Pair, rate: number): Range {
-  return { low: Math.round(p[0] * rate), high: Math.round(p[1] * rate) };
+/**
+ * The traveller's own hotel, priced by its name for these nights. Google
+ * sometimes answers a name with another hotel (PROJECT_NOTES 3 Dec): a price
+ * is taken only when the answer shares a real word of the name.
+ */
+async function namedHotel(r: EstimateRequest, hotel: { name: string; area: string }): Promise<Hotel | null> {
+  const { rooms, perRoomAdults, ages } = roomsOf(r);
+  const q = hotel.area ? `${hotel.name}, ${hotel.area}` : hotel.name;
+  const res = await hotelPrices({ q, checkIn: r.from, checkOut: r.to, adults: perRoomAdults, childrenAges: ages, currency: r.currency, one: true });
+  const want = new Set(nameWords(hotel.name));
+  const h = (res?.hotels ?? []).find((x) => nameWords(x.name).some((w) => want.has(w)));
+  if (!h) return null;
+  const nights = nightsOf(r.from, r.to);
+  const each = h.total ?? (h.perNight ? h.perNight * nights : 0);
+  if (!(each > 0)) return null;
+  const total = Math.round(each * rooms);
+  return {
+    low: total,
+    typical: total,
+    rooms,
+    stars: h.stars ?? 0,
+    examples: [{ name: h.name, stars: h.stars, rating: h.rating, total }],
+    live: true,
+    named: true,
+  };
 }
 
-/** The city slug an airport serves (our cities' gateway airports). */
-function slugOfAirport(iata: string): string | undefined {
-  const city = CITY_OF_AIRPORT[iata] ?? iata;
-  return Object.entries(CITY_AIRPORTS).find(([, a]) => a.iata === iata || a.iata === city || CITY_OF_AIRPORT[a.iata] === city)?.[0];
-}
-
-const LEVEL_INDEX: Record<Style, 0 | 1 | 2> = { budget: 0, mid: 1, luxury: 2 };
-const BASIS = {
-  ar: { budget: "مطاعم شعبية ومواصلات عامة وأماكن مجانية أو رخيصة", mid: "مطاعم جيدة وتاكسي أحياناً وأشهر الأماكن المدفوعة", luxury: "مطاعم راقية وسيارة خاصة وجولات مميزة" },
-  en: { budget: "local eateries, public transport, free or cheap sights", mid: "good restaurants, taxis sometimes, the main paid sights", luxury: "fine dining, a private car, premium tours" },
-};
-const EXTRA = {
-  ar: { transfer: "تاكسي المطار ذهاباً وعودة", sim: "شريحة أو eSIM للإنترنت" },
-  en: { transfer: "Airport taxi both ways", sim: "SIM or eSIM with data" },
-};
-
-/** Daily spending and hotels from our stored city costs (estimates), in the traveller's currency. */
-async function storedCosts(r: EstimateRequest, travellers: number): Promise<{ daily: DailyCosts; hotel: (stars: number, nights: number, rooms: number) => { low: number; typical: number } } | null> {
-  const slug = slugOfAirport(r.destination);
-  const c: CityCosts | null = slug ? await readCityCosts(slug) : null;
-  if (!c) return null;
-  const rates = await usdRates();
-  const rate = rates ? rateBetween("USD", r.currency, rates) : r.currency === "USD" ? 1 : null;
-  if (!rate) return null;
-  const L = LEVEL_INDEX[r.style];
-  const share = Math.max(1, travellers);
-  const daily: DailyCosts = {
-    food: inCurrency(c.food[L], rate),
-    transport: inCurrency(c.transport[L], rate),
-    activities: inCurrency(c.activities[L], rate),
-    extras: [
-      // A taxi carries the whole party: its cost shared per traveller.
-      { label: EXTRA[r.locale].transfer, ...inCurrency([(c.transfer[0] * 2) / share, (c.transfer[1] * 2) / share], rate) },
-      { label: EXTRA[r.locale].sim, ...inCurrency(c.sim, rate) },
-    ],
-    basis: BASIS[r.locale][r.style],
-    tips: r.locale === "ar" ? c.tipsAr : c.tipsEn,
-    sources: [],
-  };
-  const hotel = (stars: number, nights: number, rooms: number) => {
-    const h = c.hotel[Math.min(2, Math.max(0, stars - 3))];
-    return { low: Math.round(h[0] * rate * nights * rooms), typical: Math.round(((h[0] + h[1]) / 2) * rate * nights * rooms) };
-  };
-  return { daily, hotel };
+/** The airport for a hotel's area ("Medina, Saudi Arabia" → MED). */
+function airportOfArea(area: string): Airport | undefined {
+  const parts = area.split(",").map((p) => p.trim()).filter(Boolean);
+  for (const p of parts) {
+    const hit = searchAirports(p, 1)[0];
+    if (hit && hit.iata.length === 3) return findAirport(hit.iata) ?? hit;
+  }
+  return undefined;
 }
 
 const RANGE = {
@@ -269,7 +264,7 @@ const DAILY_SCHEMA = {
 
 /** Per traveller per day, from published sources; cached two weeks per city and level. */
 async function dailyCosts(r: EstimateRequest, cityEn: string, countryEn: string): Promise<DailyCosts | null> {
-  if (!aiConfigured()) return null;
+  if (r.daily === false || !aiConfigured()) return null;
   const key = `ai-daily1:${cityEn.toLowerCase()}:${r.style}:${r.currency}:${r.locale}`;
   return cachedJson<DailyCosts>(key, 14 * 86_400, async () => {
     if (!(await takeAi("budget"))) return null;
@@ -315,74 +310,91 @@ function tidy(n: number): number {
   return Math.ceil(n / step) * step;
 }
 
-export async function estimateBudget(r: EstimateRequest): Promise<BudgetEstimate | EstimateList | null> {
-  const nights = nightsOf(r.from, r.to);
-  const travellers = r.adults + r.childrenAges.length;
-
-  // No destination yet: the cheapest places for these dates, to choose one.
-  if (!r.destination) {
-    if (!r.origin) return null;
-    const fares = await exploreFares({
-      origin: r.origin,
-      departDate: r.from,
-      returnDate: r.to,
-      adults: r.adults,
-      children: r.childrenAges.length,
-      infants: r.infants,
-      currency: r.currency,
-      directOnly: r.directOnly,
-    });
-    // No live list now: the fares seen recently for these days (estimates).
-    if (!fares) {
-      const seen = await tripFaresFrom(r.origin, r.from, r.to, r.currency);
-      if (!seen.size) return null;
-      const seats = r.adults + r.childrenAges.length + r.infants * 0.1;
-      const options: DestinationOption[] = [];
-      for (const c of discoverCandidates()) {
-        if (r.continents.length && (!c.continent || !r.continents.includes(c.continent))) continue;
-        const f = seen.get(c.code) ?? seen.get(CITY_OF_AIRPORT[c.code] ?? "");
-        if (f && !options.some((o) => o.code === c.code)) options.push({ code: c.code, nameAr: c.nameAr, nameEn: c.nameEn, emoji: c.emoji, price: Math.round(f.price * seats), stops: f.transfers, live: false });
-      }
-      return { kind: "list", options: options.sort((a, b) => a.price - b.price).slice(0, 18), currency: r.currency };
-    }
-    const best = new Map<string, DestinationOption>();
-    for (const c of discoverCandidates()) {
-      if (r.continents.length && (!c.continent || !r.continents.includes(c.continent))) continue;
-      const f = fares.filter((x) => sameCity(x.airport, c.code)).sort((a, b) => a.price - b.price)[0];
-      if (!f) continue;
-      const prev = best.get(c.code);
-      if (!prev || f.price < prev.price) best.set(c.code, { code: c.code, nameAr: c.nameAr, nameEn: c.nameEn, emoji: c.emoji, price: f.price, stops: f.stops, live: true });
-    }
-    const options = [...best.values()].sort((a, b) => a.price - b.price).slice(0, 18);
-    return { kind: "list", options, currency: r.currency };
+/** No destination yet: the cheapest places for these dates, live, to choose one. */
+async function cheapestPlaces(r: EstimateRequest): Promise<EstimateList | null> {
+  if (!r.origin) return null;
+  const fares = await exploreFares({
+    origin: r.origin,
+    departDate: r.from,
+    ...(r.tripRoute === "oneway" ? {} : { returnDate: r.to }),
+    adults: r.adults,
+    children: r.childrenAges.length,
+    infants: r.infants,
+    currency: r.currency,
+    directOnly: r.directOnly,
+  });
+  if (!fares) return null;
+  const best = new Map<string, DestinationOption>();
+  for (const c of discoverCandidates()) {
+    if (r.continents.length && (!c.continent || !r.continents.includes(c.continent))) continue;
+    const f = fares.filter((x) => sameCity(x.airport, c.code)).sort((a, b) => a.price - b.price)[0];
+    if (!f) continue;
+    const prev = best.get(c.code);
+    if (!prev || f.price < prev.price) best.set(c.code, { code: c.code, nameAr: c.nameAr, nameEn: c.nameEn, emoji: c.emoji, price: f.price, stops: f.stops, live: true });
   }
+  return { kind: "list", options: [...best.values()].sort((a, b) => a.price - b.price).slice(0, 18), currency: r.currency };
+}
 
-  const ap = findAirport(r.destination);
-  if (!ap) return null;
-  const [flight, liveHotel, aiDaily, stored] = await Promise.all([
-    flightTo(r, r.destination),
-    hotelsIn(r, ap.cityEn),
-    dailyCosts(r, ap.cityEn, ap.countryEn),
-    storedCosts(r, travellers),
-  ]);
-  const daily = aiDaily ?? stored?.daily ?? null;
-  // No live hotel prices now: our stored typical range for the level (estimate).
-  const rooms = Math.max(1, Math.ceil(r.adults / 2));
-  const hotel: BudgetEstimate["hotel"] =
-    liveHotel ?? (stored ? { ...stored.hotel(STARS[r.style], nights, rooms), rooms, stars: STARS[r.style], examples: [], live: false } : null);
+interface Stay {
+  ap: Airport;
+  checkIn: string;
+  checkOut: string;
+}
 
-  const days = nights;
+/** Several cities: a stay in each city a flight lands in, until the next flight (the last until `to`); home is no stay. */
+function staysOf(r: EstimateRequest): Stay[] {
+  const legs = r.legs ?? [];
+  const out: Stay[] = [];
+  legs.forEach((l, i) => {
+    if (r.origin && sameCity(l.destination, r.origin)) return;
+    const checkOut = legs[i + 1]?.date ?? r.to;
+    const ap = findAirport(l.destination);
+    if (ap && checkOut > l.date) out.push({ ap, checkIn: l.date, checkOut });
+  });
+  return out;
+}
+
+/** Several cities' daily spending as one per-day figure: each city weighted by its nights; their one-offs and sources together. */
+function mergeDaily(parts: { d: DailyCosts; nights: number; city: string }[]): DailyCosts | null {
+  if (!parts.length) return null;
+  const n = parts.reduce((s, p) => s + p.nights, 0);
+  const avg = (k: "food" | "transport" | "activities"): Range => ({
+    low: Math.round(parts.reduce((s, p) => s + p.d[k].low * p.nights, 0) / n),
+    high: Math.round(parts.reduce((s, p) => s + p.d[k].high * p.nights, 0) / n),
+  });
+  const seen = new Set<string>();
+  return {
+    food: avg("food"),
+    transport: avg("transport"),
+    activities: avg("activities"),
+    extras: parts.flatMap((p) => p.d.extras.map((e) => ({ ...e, label: `${e.label} (${p.city})` }))).slice(0, 8),
+    basis: parts[0].d.basis,
+    // Tips are written for one city: shown only when the trip has one.
+    tips: parts.length === 1 ? parts[0].d.tips : [],
+    sources: parts.flatMap((p) => p.d.sources).filter((s) => !seen.has(s.url) && seen.add(s.url)).slice(0, 8),
+  };
+}
+
+function assemble(
+  r: EstimateRequest,
+  city: BudgetEstimate["city"],
+  nights: number,
+  flight: Flight | null,
+  hotel: Hotel | null,
+  daily: DailyCosts | null,
+): BudgetEstimate {
+  const travellers = r.adults + r.childrenAges.length;
   const perDay = (k: "low" | "high") => (daily ? daily.food[k] + daily.transport[k] + daily.activities[k] : 0);
   const extras = (k: "low" | "high") => (daily ? daily.extras.reduce((s, e) => s + e[k], 0) : 0);
-  const low = (flight?.price ?? 0) + (hotel?.low ?? 0) + (perDay("low") * days + extras("low")) * travellers;
-  const high = (flight?.price ?? 0) + (hotel?.typical ?? 0) + (perDay("high") * days + extras("high")) * travellers;
+  const low = (flight?.price ?? 0) + (hotel?.low ?? 0) + (perDay("low") * nights + extras("low")) * travellers;
+  const high = (flight?.price ?? 0) + (hotel?.typical ?? 0) + (perDay("high") * nights + extras("high")) * travellers;
   const missing: BudgetEstimate["missing"] = [];
   if (!flight && r.origin) missing.push("flight");
   if (!hotel) missing.push("hotel");
   if (!daily) missing.push("daily");
   return {
     kind: "estimate",
-    city: { code: r.destination, nameAr: ap.cityAr, nameEn: ap.cityEn },
+    city,
     nights,
     travellers,
     currency: r.currency,
@@ -393,4 +405,54 @@ export async function estimateBudget(r: EstimateRequest): Promise<BudgetEstimate
     total: { low: Math.round(low), high: Math.round(high), recommended: tidy(high * 1.1) },
     missing,
   };
+}
+
+export async function estimateBudget(r: EstimateRequest): Promise<BudgetEstimate | EstimateList | null> {
+  // Several cities: each flight, a stay in each city, each city's daily spending.
+  if (r.tripRoute === "multicity") {
+    const stays = staysOf(r);
+    const [flight, hotels, dailies] = await Promise.all([
+      flightsFor(r, ""),
+      Promise.all(stays.map((s) => hotelsIn(r, s.ap.cityEn, s.checkIn, s.checkOut))),
+      Promise.all(stays.map((s) => dailyCosts(r, s.ap.cityEn, s.ap.countryEn))),
+    ]);
+    const nights = stays.reduce((n, s) => n + nightsOf(s.checkIn, s.checkOut), 0);
+    const priced = hotels.every(Boolean) && stays.length > 0 ? (hotels as Hotel[]) : null;
+    const hotel: Hotel | null = priced
+      ? {
+          low: priced.reduce((s, h) => s + h.low, 0),
+          typical: priced.reduce((s, h) => s + h.typical, 0),
+          rooms: priced[0].rooms,
+          stars: priced[0].stars,
+          examples: [],
+          live: true,
+        }
+      : null;
+    const daily = dailies.every(Boolean) && stays.length
+      ? mergeDaily(stays.map((s, i) => ({ d: dailies[i] as DailyCosts, nights: nightsOf(s.checkIn, s.checkOut), city: r.locale === "ar" ? s.ap.cityAr : s.ap.cityEn })))
+      : null;
+    const names = (k: "cityAr" | "cityEn") => [...new Set(stays.map((s) => s.ap[k]))].join(k === "cityAr" ? "، " : ", ");
+    const first = stays[0]?.ap ?? findAirport(r.legs?.[0]?.destination ?? "");
+    if (!first) return null;
+    return assemble(r, { code: first.iata, nameAr: names("cityAr") || first.cityAr, nameEn: names("cityEn") || first.cityEn }, Math.max(1, nights), flight, hotel, daily);
+  }
+
+  // A named hotel: its own price, its city's flights and daily spending.
+  if (r.hotel) {
+    const ap = airportOfArea(r.hotel.area);
+    const [flight, hotel, daily] = await Promise.all([
+      ap ? flightsFor(r, ap.iata) : Promise.resolve(null),
+      namedHotel(r, r.hotel),
+      ap ? dailyCosts(r, ap.cityEn, ap.countryEn) : Promise.resolve(null),
+    ]);
+    const city = ap ? { code: ap.iata, nameAr: ap.cityAr, nameEn: ap.cityEn } : { code: "", nameAr: r.hotel.area, nameEn: r.hotel.area };
+    return assemble(r, city, nightsOf(r.from, r.to), flight, hotel, daily);
+  }
+
+  if (!r.destination) return cheapestPlaces(r);
+
+  const ap = findAirport(r.destination);
+  if (!ap) return null;
+  const [flight, hotel, daily] = await Promise.all([flightsFor(r, r.destination), hotelsIn(r, ap.cityEn, r.from, r.to), dailyCosts(r, ap.cityEn, ap.countryEn)]);
+  return assemble(r, { code: r.destination, nameAr: ap.cityAr, nameEn: ap.cityEn }, nightsOf(r.from, r.to), flight, hotel, daily);
 }

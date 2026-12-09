@@ -12,6 +12,7 @@ import type { CompanionState, Intent, SlotId, SlotValues, Step } from "@/lib/com
 import { useCompanionPreview } from "@/lib/companionPreview";
 import CompanionStart from "./CompanionStart";
 import StepInput from "./StepInput";
+import BudgetAnswer from "./BudgetAnswer";
 
 /** The address carries only the conversation's short id (owner 9 Dec); the answers stay on this device. */
 function writeAddress(id: string) {
@@ -37,6 +38,7 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
   const [state, setState] = useState<CompanionState>(EMPTY_STATE);
   const [editing, setEditing] = useState<SlotId | null>(null);
   const questionRef = useRef<HTMLParagraphElement>(null);
+  const topRef = useRef<HTMLDivElement>(null);
 
   // The conversation lives in this device's storage, so it is read after the
   // page is on screen (the server cannot know it).
@@ -73,10 +75,10 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
     setState((s) => skip(s, slot));
     setEditing(null);
   }, []);
-  const restart = useCallback((intent: Intent | null) => {
+  const restart = useCallback((intent: Intent | null, from?: CompanionState) => {
     const fresh = newConversationId();
     setId(fresh);
-    setState(intent ? startState(intent) : EMPTY_STATE);
+    setState(from ?? (intent ? startState(intent) : EMPTY_STATE));
     setEditing(null);
     writeAddress(fresh);
   }, []);
@@ -94,7 +96,9 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
   const steps = stepsFor(state);
   const done = steps.filter((s) => state.slots[s.slot] !== undefined || state.skipped.includes(s.slot));
   const ready = isReady(state) && !editing;
-  const href = ready ? resultsPath(state, locale, strictIata) : null;
+  // «ميزانية رحلتي» answers in the conversation; every other service opens a results page.
+  const answersHere = state.intent === "budget";
+  const href = ready && !answersHere ? resultsPath(state, locale, strictIata) : null;
   // A search the forms' own checks still refuse names the questions to change.
   const errorStep: Record<string, string> = {
     origin: "qOrigin",
@@ -102,12 +106,13 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
     legs: "qLegs",
     departDate: "qDates",
     returnDate: "qDates",
-    budget: "qBudget",
+    budget: state.intent === "suggest" ? "qBudgetFlights" : state.intent === "suggestHotel" ? "qBudgetHotel" : "qBudget",
+    hotelBudget: "qHotelBudget",
     hotel: "qHotelName",
     city: "qCity",
   };
   const problems =
-    ready && !href
+    ready && !href && !answersHere
       ? [...new Set(Object.keys(searchErrors(state, strictIata)).map((k) => (t[(errorStep[k] ?? "qDates") as keyof typeof t] as string).replace(/[؟?]\s*(\(.*\))?$/, "")))]
       : [];
   const question = (s: Step) => t[s.questionKey as keyof typeof t] as string;
@@ -116,7 +121,7 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
   const bubbleA = "ms-auto flex max-w-[34rem] items-start gap-2 rounded-2xl rounded-se-md bg-sun-100 px-3.5 py-2.5 text-[14px] leading-snug text-navy-900 ring-1 ring-sun-300";
 
   return (
-    <div className="rounded-3xl bg-mist-50 p-3 ring-1 ring-mist-200 sm:p-5" data-companion={state.intent}>
+    <div ref={topRef} className="scroll-mt-24 rounded-3xl bg-mist-50 p-3 ring-1 ring-mist-200 sm:p-5" data-companion={state.intent}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[13px] font-bold text-navy-600">
           🧭 {t.title} · {labelOf(state.intent, t)}
@@ -177,12 +182,24 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
         )}
       </ol>
 
+      {ready && answersHere && (
+        <BudgetAnswer
+          state={state}
+          locale={locale}
+          onSearch={(next) => restart(next.intent, next)}
+          onStyle={(s) => setState((x) => answer(x, "style", s))}
+          onAdjust={() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        />
+      )}
+
       {ready && (
         <div className="mt-4 rounded-2xl bg-white p-3.5 ring-1 ring-mist-200 shadow-sm">
-          <p ref={questionRef} tabIndex={-1} className="text-[15px] font-extrabold text-navy-900">
-            ✅ {t.ready}
-          </p>
-          {href ? (
+          {!answersHere && (
+            <p ref={questionRef} tabIndex={-1} className="text-[15px] font-extrabold text-navy-900">
+              ✅ {state.intent === "suggest" ? t.readySuggest : t.ready}
+            </p>
+          )}
+          {answersHere ? null : href ? (
             <Link
               href={href}
               onClick={() => {
@@ -193,14 +210,14 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
               data-companion-results
               className="mt-3 flex min-h-12 w-full items-center justify-center rounded-xl bg-sun-500 px-5 text-[16px] font-extrabold text-navy-950 transition hover:bg-sun-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-700"
             >
-              {t.showResults}
+              {state.intent === "suggest" ? t.showSuggestions : t.showResults}
             </Link>
           ) : (
             <p role="alert" className="mt-2 text-[13px] font-semibold text-rose-700">
               {t.errSearch.replace("{what}", problems.join("، "))}
             </p>
           )}
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <div className={`${answersHere ? "" : "mt-2.5 "}flex flex-wrap gap-2`}>
             <button type="button" onClick={() => restart(state.intent)} className="min-h-11 rounded-lg px-3 text-[13px] font-semibold text-navy-700 ring-1 ring-mist-300 hover:bg-mist-100">
               {t.restart}
             </button>
@@ -219,7 +236,15 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
 type Words = ReturnType<typeof useDictionary>;
 
 function labelOf(i: Intent, t: Words["companion"]): string {
-  return { flights: t.tileFlights, hotels: t.tileHotels, hotel: t.tileHotel, combo: t.tileCombo }[i];
+  return {
+    flights: t.tileFlights,
+    hotels: t.tileHotels,
+    hotel: t.tileHotel,
+    combo: t.tileCombo,
+    suggest: t.tileSuggest,
+    suggestHotel: t.tileSuggestHotel,
+    budget: t.tileBudget,
+  }[i];
 }
 
 function day(iso: string, locale: Locale): string {
@@ -239,7 +264,29 @@ function describe(slot: SlotId, s: CompanionState, locale: Locale, dict: Words):
   const x = s.slots;
   switch (slot) {
     case "tripRoute":
-      return { roundtrip: t.routeReturn, oneway: t.routeOneway, multicity: t.routeMulti }[x.tripRoute ?? "roundtrip"];
+      return { roundtrip: t.routeReturn, oneway: t.routeOneway, multicity: s.intent === "suggest" ? t.routeCountries : t.routeMulti }[x.tripRoute ?? "roundtrip"];
+    case "stops":
+      return x.stops ? t[`stops${x.stops}` as "stops2" | "stops3" | "stops4"] : t.stopsAuto;
+    case "suggestWith":
+      return x.suggestWith === "combo" ? t.withCombo : t.withFlight;
+    case "hotelBudget":
+      return x.hotelBudget ? `${Number(x.hotelBudget).toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US")} ${tripCurrency(s)}` : "";
+    case "suggestPrefs": {
+      const p = x.suggestPrefs;
+      if (!p) return "";
+      const on = [
+        ...p.continents.map((c) => dict.attractions.continents[c]),
+        ...(p.minStars ? ["★".repeat(p.minStars)] : []),
+        ...p.categories.map((c) => dict.categories[c]),
+        ...p.seasonKinds.map((k) => dict.filters.seasonKinds[k]),
+        ...(p.directOnly ? [f.directShort] : []),
+      ];
+      return on.length ? on.join(" · ") : t.skipped;
+    }
+    case "target":
+      return x.target === "hotel" ? t.targetHotel : t.targetPlace;
+    case "style":
+      return { budget: t.styleBudget, mid: t.styleMid, luxury: t.styleLuxury }[x.style ?? "mid"];
     case "origin":
       return x.origin?.label ?? "";
     case "destination":

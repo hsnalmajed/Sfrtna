@@ -18,9 +18,14 @@ import { currencyForOrigin } from "@/components/CurrencySelect";
 import { Caption, Chips, flatInput } from "@/components/SearchV2";
 import { useDefaultOrigin } from "@/lib/useOrigin";
 import { checkAnswer, tripCurrency } from "@/lib/companion/scenarios";
-import type { AnswerError, CompanionState, SlotId, SlotValues, Step } from "@/lib/companion/types";
+import type { AnswerError, CompanionState, SlotId, SlotValues, Step, SuggestPrefsAnswer } from "@/lib/companion/types";
+import { CONTINENTS, type Continent } from "@/lib/countries";
+import type { DestinationCategory } from "@/lib/types";
+import { SEASON_KINDS, SEASON_KIND_ICON, type SeasonKind } from "@/lib/travelSeason/kinds";
 
 const MAX_LEGS = 5;
+/** «اقترح لي وجهة»: the kinds of trip the search form offers (TripPlanner CATEGORY_OPTIONS), same order. */
+const SUGGEST_CATEGORIES: DestinationCategory[] = ["beach", "nature", "adventure", "city", "culture", "family"];
 
 /** The visitor's own airport (as the forms prefill it), offered as a one-tap answer — never answered for them. */
 function NearestAirport({ locale, template, onPick }: { locale: Locale; template: string; onPick: (code: string) => void }) {
@@ -63,7 +68,12 @@ export default function StepInput({
   const f = dict.form;
   const hp = dict.hotelPrefs;
   const x = state.slots;
-  const flights = state.intent === "flights" || state.intent === "combo";
+  const intent = state.intent;
+  // A flight is searched (dates read «depart / return»); the cabin is asked only where the search sends it.
+  const flights = intent === "flights" || intent === "combo" || intent === "suggest" || intent === "budget";
+  const withCabin = intent === "flights" || intent === "combo";
+  const withRooms =
+    intent === "hotels" || intent === "hotel" || intent === "combo" || intent === "suggestHotel" || intent === "budget" || (intent === "suggest" && x.suggestWith === "combo");
   const [error, setError] = useState<AnswerError | null>(null);
 
   const errorText: Record<AnswerError, string> = {
@@ -75,6 +85,7 @@ export default function StepInput({
     legs: t.errLegs,
     hotelOut: t.errHotelOut,
     budget: t.errBudget,
+    stopsShort: t.errStopsShort,
   };
 
   /** A picked airport as an answer; the departure also carries the currency the forms would use from it. */
@@ -101,6 +112,8 @@ export default function StepInput({
   const [currency, setCurrency] = useState(() => tripCurrency(state));
   const [fp, setFp] = useState(() => x.flightPrefs ?? { directOnly: false, baggageIncluded: false, depSlots: [] as DepSlot[] });
   const [hpd, setHpd] = useState(() => x.hotelPrefs ?? { minStars: 0, breakfast: false, prefs: NO_HOTEL_PREFS, hotelBudget: "" });
+  const [hotelBudget, setHotelBudget] = useState(x.hotelBudget ?? "");
+  const [sp, setSp] = useState<SuggestPrefsAnswer>(() => x.suggestPrefs ?? { continents: [], categories: [], seasonKinds: [], directOnly: false, minStars: 0 });
   const [legs, setLegs] = useState(() =>
     x.legs?.length ? x.legs.map((l) => ({ destination: l.destination, date: l.date })) : [{ destination: "", date: "" }, { destination: "", date: "" }],
   );
@@ -132,7 +145,10 @@ export default function StepInput({
 
   let body: React.ReactNode = null;
   switch (step.input) {
-    case "chips":
+    case "chips": {
+      // One pick answers. «stops» is a number; every other chip step keeps its word.
+      const numeric = step.slot === "stops";
+      const current = x[step.slot as "tripRoute" | "stops" | "suggestWith" | "target" | "style"];
       body = (
         <div className="flex flex-wrap gap-2">
           {(step.chips ?? []).map((c) => (
@@ -140,9 +156,12 @@ export default function StepInput({
               key={c.value}
               type="button"
               data-chip={c.value}
-              onClick={() => give(step.slot as "tripRoute", c.value as SlotValues["tripRoute"])}
+              aria-pressed={current !== undefined && String(current) === c.value}
+              onClick={() =>
+                numeric ? give("stops", Number(c.value)) : give(step.slot as "tripRoute", c.value as SlotValues["tripRoute"])
+              }
               className={`min-h-11 rounded-full px-4 text-[14px] font-bold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-500 ${
-                x.tripRoute === c.value ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-800 ring-mist-300 hover:ring-sun-500"
+                current !== undefined && String(current) === c.value ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-800 ring-mist-300 hover:ring-sun-500"
               }`}
             >
               {t[c.labelKey as keyof typeof t]}
@@ -151,6 +170,7 @@ export default function StepInput({
         </div>
       );
       break;
+    }
     case "airport": {
       const slot = step.slot as "origin" | "destination";
       body = (
@@ -183,6 +203,8 @@ export default function StepInput({
       const single = step.input === "date";
       const isHotelOut = step.slot === "hotelOut";
       const value = isHotelOut ? { departDate: hotelOut, returnDate: "" } : dates;
+      // The last hotel night comes after the last flight (several cities) or the departure.
+      const lastFlight = intent === "budget" && x.tripRoute === "multicity" ? x.legs?.[x.legs.length - 1]?.date : x.dates?.depart;
       body = (
         <>
           <div className={box}>
@@ -193,7 +215,7 @@ export default function StepInput({
               withReturn={!single}
               required
               purpose={flights && !isHotelOut ? "flight" : "hotel"}
-              minDate={isHotelOut ? x.dates?.depart : undefined}
+              minDate={isHotelOut ? lastFlight : undefined}
               flat={flights && !isHotelOut ? { depart: f.v2CapDepart, ret: f.v2CapReturn } : { depart: f.v2CheckIn, ret: f.v2CheckOut }}
               onChange={(d) => {
                 setError(null);
@@ -335,11 +357,11 @@ export default function StepInput({
               locale={locale}
               value={party}
               onChange={setParty}
-              flat={flights ? f.v2CapPaxCabin : f.v2CapPax}
-              sheetTitle={flights ? f.v2PaxTitle : f.v2CapPax}
-              cabin={flights ? { value: cabin, label: f.v2Cabin, options: CABINS.map((c) => ({ value: c, label: f.cabins[c] })), onChange: (v) => setCabin(v as Cabin) } : undefined}
+              flat={withCabin ? f.v2CapPaxCabin : f.v2CapPax}
+              sheetTitle={withCabin ? f.v2PaxTitle : f.v2CapPax}
+              cabin={withCabin ? { value: cabin, label: f.v2Cabin, options: CABINS.map((c) => ({ value: c, label: f.cabins[c] })), onChange: (v) => setCabin(v as Cabin) } : undefined}
               rooms={
-                state.intent !== "flights"
+                withRooms
                   ? { value: Math.min(rooms, Math.max(1, party.adults)), max: Math.min(MAX_ROOMS, Math.max(1, party.adults)), onChange: setRooms }
                   : undefined
               }
@@ -359,7 +381,7 @@ export default function StepInput({
               locale={locale}
               dark={dark}
               label={f.v2CapBudget}
-              placeholder={f.v2Optional}
+              placeholder={step.skippable ? f.v2Optional : f.v2Required}
               currencyLabel={f.currency}
               value={amount}
               onChange={(v) => {
@@ -370,11 +392,102 @@ export default function StepInput({
               onCurrencyChange={setCurrency}
             />
           </div>
-          {/* Optional: «التالي» with nothing typed is the same as «تخطّي». */}
-          {actions(() => (amount.trim() ? give("budget", { amount, currency }) : onSkip()))}
+          {/* Optional: «التالي» with nothing typed is the same as «تخطّي». A required budget is checked. */}
+          {actions(() => (amount.trim() || !step.skippable ? give("budget", { amount, currency }) : onSkip()))}
         </>
       );
       break;
+    case "hotelBudget":
+      // Read in the trip's one currency (the flight budget's), shown as text.
+      body = (
+        <>
+          <div className={box}>
+            <span className="flex min-h-11 items-center gap-2 rounded-xl px-3 ring-1 ring-mist-300 focus-within:ring-2 focus-within:ring-sun-500">
+              <input
+                id="companion-hotel-budget"
+                inputMode="numeric"
+                dir="ltr"
+                aria-label={t.qHotelBudget}
+                value={hotelBudget}
+                placeholder={f.v2Required}
+                onChange={(e) => {
+                  setHotelBudget(e.target.value.replace(/[^\d]/g, "").slice(0, 7));
+                  setError(null);
+                }}
+                className="min-w-0 flex-1 bg-transparent text-[15px] font-bold text-navy-950 outline-none placeholder:text-[13px] placeholder:font-semibold placeholder:text-navy-400"
+              />
+              <span className="shrink-0 text-[13px] font-bold text-navy-600" dir="ltr">
+                {tripCurrency(state)}
+              </span>
+            </span>
+          </div>
+          {actions(() => give("hotelBudget", hotelBudget))}
+        </>
+      );
+      break;
+    case "suggestPrefs": {
+      const toggle = <T,>(list: T[], v: T | "") => (!v ? [] : list.includes(v) ? list.filter((y) => y !== v) : [...list, v]);
+      body = (
+        <>
+          <div className={`${box} space-y-3`}>
+            <div>
+              <Caption dark={dark} icon="globe">
+                {dict.discoverForm.continentLabel}
+              </Caption>
+              <Chips<Continent | "">
+                dark={dark}
+                options={[{ value: "" as const, label: dict.categories.any }, ...CONTINENTS.map((c) => ({ value: c, label: dict.attractions.continents[c] }))]}
+                isOn={(c) => (c ? sp.continents.includes(c) : sp.continents.length === 0)}
+                onPick={(c) => setSp((p) => ({ ...p, continents: toggle(p.continents, c) }))}
+              />
+            </div>
+            {x.suggestWith === "combo" && (
+              <div>
+                <Caption dark={dark} icon="star">
+                  {f.minStars}
+                </Caption>
+                <Chips<number>
+                  dark={dark}
+                  options={[{ value: 0, label: f.anyStars }, ...[3, 4, 5].map((n) => ({ value: n, label: "★".repeat(n) }))]}
+                  isOn={(v) => v === sp.minStars}
+                  onPick={(v) => setSp((p) => ({ ...p, minStars: v }))}
+                />
+              </div>
+            )}
+            <div>
+              <Caption dark={dark} icon="compass">
+                {dict.categories.label}
+              </Caption>
+              <Chips<DestinationCategory | "">
+                dark={dark}
+                options={[{ value: "" as const, label: dict.categories.any }, ...SUGGEST_CATEGORIES.map((c) => ({ value: c, label: dict.categories[c] }))]}
+                isOn={(c) => (c ? sp.categories.includes(c) : sp.categories.length === 0)}
+                onPick={(c) => setSp((p) => ({ ...p, categories: toggle(p.categories, c) }))}
+              />
+            </div>
+            <div>
+              <Caption dark={dark} icon="calendar">
+                {dict.discoverForm.seasonKindLabel}
+              </Caption>
+              <Chips<SeasonKind | "">
+                dark={dark}
+                options={[{ value: "" as const, label: dict.categories.any }, ...SEASON_KINDS.map((k) => ({ value: k, label: `${SEASON_KIND_ICON[k]} ${dict.filters.seasonKinds[k]}` }))]}
+                isOn={(k) => (k ? sp.seasonKinds.includes(k) : sp.seasonKinds.length === 0)}
+                onPick={(k) => setSp((p) => ({ ...p, seasonKinds: toggle(p.seasonKinds, k) }))}
+              />
+            </div>
+            <Chips<"direct">
+              dark={dark}
+              options={[{ value: "direct", label: `✈ ${f.directShort}` }]}
+              isOn={() => sp.directOnly}
+              onPick={() => setSp((p) => ({ ...p, directOnly: !p.directOnly }))}
+            />
+          </div>
+          {actions(() => give("suggestPrefs", sp))}
+        </>
+      );
+      break;
+    }
     case "flightPrefs":
       body = (
         <>
@@ -495,6 +608,8 @@ export default function StepInput({
         step.input !== "budget" &&
         step.input !== "flightPrefs" &&
         step.input !== "hotelPrefs" &&
+        step.input !== "hotelBudget" &&
+        step.input !== "suggestPrefs" &&
         step.skippable &&
         actions()}
       {error && (
