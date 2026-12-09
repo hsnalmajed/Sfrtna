@@ -16,6 +16,8 @@ interface QuotaNamespace {
 export const AI_CAPS = {
   plan: { daily: 80, monthly: 1500 },
   budget: { daily: 150, monthly: 3000 },
+  // «رفيق السفر»: a typed request the device could not read (owner approved 9 Dec).
+  companion: { daily: 300, monthly: 6000 },
 } as const;
 
 async function counter(feature: keyof typeof AI_CAPS): Promise<QuotaStub | null> {

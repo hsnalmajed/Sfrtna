@@ -72,6 +72,10 @@ const COMPANION_AR = {
   suggestHotel: "اقترح لي فندق", budget: "ميزانية رحلتي", plan: "خطة سياحية", activities: "أنشطة وتذاكر",
   services: "خدمات السفر", seasons: "مواسم السفر", visa: "التأشيرة", currency: "العملة", typed: "طلب مكتوب",
 };
+/** «رفيق السفر»: what the AI made of a typed request (stats kind companion_ai). */
+const COMPANION_AI_AR = {
+  service: "فتح خدمة", place: "مدينة فقط", none: "لم يُفهم", busy: "بلغ الحد", off: "الذكاء الاصطناعي متوقف", error: "خطأ", declined: "رفض الموافقة",
+};
 
 /** Flight sellers we already route through our own programme (FlightResultsGuide OUR_FLIGHT_SELLERS). */
 const OUR_SELLERS = ["Trip.com", "Expedia", "Kiwi.com"];
@@ -322,6 +326,8 @@ ${table(k("companion_handoff"), pk("companion_handoff"), "وصل إلى النت
 ${table(k("companion_followup"), pk("companion_followup"), "الخطوة التالية (من-إلى)", 10)}
 <div style="height:10px"></div>
 ${table(k("companion_step"), pk("companion_step"), "الأسئلة المُجابة (الخدمة.السؤال)", 15)}
+<div style="height:10px"></div>
+${table(k("companion_ai"), pk("companion_ai"), "الطلبات المكتوبة بالذكاء الاصطناعي (الحد 300 يوميًا · 6,000 شهريًا)", 8, COMPANION_AI_AR)}
 
 ${h2("بائعو تذاكر الطيران في نتائجنا")}
 <p style="margin:0 0 8px;color:#475467;font-size:13px">كم بحثاً ظهر فيه كل بائع (الأكثر ظهوراً أولاً). ابدأ الانضمام لبرامج الأكثر ظهوراً؛ القائمة والحالة في docs/PARTNERS.md «Flight sellers seen». لدينا برنامج الآن: ${esc(OUR_SELLERS.join("، "))}.</p>

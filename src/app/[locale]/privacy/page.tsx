@@ -5,7 +5,7 @@ import { ConsentSettingsButton } from "@/components/Analytics";
 import LegalPage from "@/components/LegalPage";
 import { pageMetadata } from "@/lib/seo";
 
-const LAST_UPDATED = "2026-11-16";
+const LAST_UPDATED = "2026-12-09";
 
 export async function generateMetadata({
   params,
@@ -51,6 +51,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/priva
         { heading: t.privacyAccountTitle, body: t.privacyAccountBody },
         { id: "delete", heading: t.privacyDeleteTitle, body: t.privacyDeleteBody },
         { heading: t.privacyFeedbackTitle, body: t.privacyFeedbackBody },
+        { id: "ai", heading: t.privacyAiTitle, body: t.privacyAiBody },
         { heading: t.privacyPartnersTitle, body: t.privacyPartnersBody },
         { heading: t.privacyProtectTitle, body: t.privacyProtectBody },
         { heading: t.privacyChildrenTitle, body: t.privacyChildrenBody },

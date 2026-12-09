@@ -9,6 +9,8 @@ import { COUNTRIES, findCountry } from "@/lib/countries";
 import { CITY_AIRPORTS } from "@/data/cityAirports";
 import { airportLabel, findAirport } from "@/lib/airports";
 import { visaStatusFor } from "@/data/visaStatus";
+import { currencyForOrigin } from "@/components/CurrencySelect";
+import type { AirportAnswer } from "./aiReading";
 import type { TripPlaces } from "./followups";
 import type { Lexicon } from "./understand";
 import type { CityRefAnswer } from "./types";
@@ -65,4 +67,10 @@ export function companionLexicon(locale: "ar" | "en"): Lexicon {
     })),
     countries: COUNTRIES.map((c) => ({ code: c.code, label: ar ? c.nameAr : c.nameEn, names: [c.nameAr, c.nameEn] })),
   });
+}
+
+/** An airport as a step's answer, as the airport box gives it (the departure carries the forms' currency). */
+export function airportAnswer(locale: "ar" | "en"): AirportAnswer {
+  return (code, asOrigin) =>
+    findAirport(code) ? { code, label: airportLabel(code, locale), ...(asOrigin ? { currency: currencyForOrigin(code) || "SAR" } : {}) } : null;
 }

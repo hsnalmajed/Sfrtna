@@ -13,7 +13,7 @@
  */
 
 import { INTENTS } from "./scenarios.ts";
-import { PLAN_COMPANY, PLAN_INTERESTS, PLAN_MAX_INTERESTS, PLAN_PACE, PRICED_SERVICES, type CompanionState, type Intent, type SlotId } from "./types.ts";
+import { PLAN_COMPANY, PLAN_INTERESTS, PLAN_MAX_INTERESTS, PLAN_PACE, PRICED_SERVICES, type CompanionState, type Intent, type SlotId, type TrailStep, type TripFacts } from "./types.ts";
 
 export const ID_PARAM = "c";
 const PREFIX = "sfr-companion:";
@@ -121,6 +121,26 @@ function slotOk(id: SlotId, v: unknown): boolean {
   }
 }
 
+/** A trip summary step: one of our services, our own results path, a real day. */
+function trailStepOk(v: unknown): v is TrailStep {
+  if (!isObj(v) || !INTENTS.includes(v.i as Intent)) return false;
+  if (v.h !== undefined && !(isStr(v.h) && /^\/(ar|en)\/[^/\\]/.test(v.h) && v.h.length <= 2000)) return false;
+  if (v.d !== undefined && !(isStr(v.d) && /^\d{4}-\d{2}-\d{2}$/.test(v.d))) return false;
+  return v.f === undefined || v.f === 1;
+}
+
+/** The trip as told so far: each part kept only when it reads right. */
+function tripFacts(v: unknown): TripFacts | null {
+  if (!isObj(v)) return null;
+  const day = (d: unknown) => (isStr(d) && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : undefined);
+  const out: TripFacts = {};
+  if (slotOk("cityRef", v.city)) out.city = v.city as TripFacts["city"];
+  if (day(v.depart)) out.depart = day(v.depart);
+  if (day(v.ret)) out.ret = day(v.ret);
+  if (typeof v.pax === "number" && Number.isInteger(v.pax) && v.pax >= 1 && v.pax <= 30) out.pax = v.pax;
+  return Object.keys(out).length ? out : null;
+}
+
 /** A stored conversation, or null when it is not one this version can read. */
 export function parseState(raw: string | null): CompanionState | null {
   if (!raw) return null;
@@ -138,6 +158,9 @@ export function parseState(raw: string | null): CompanionState | null {
   if (!x.skipped.every((k) => SLOT_IDS.includes(k as SlotId))) return null;
   // The services done earlier for this trip (follow-ups): a bad list is dropped, not the conversation.
   const past = Array.isArray(x.past) ? (x.past.filter((i) => INTENTS.includes(i as Intent)).slice(0, 16) as Intent[]) : [];
+  // The trip summary's steps: a bad step is dropped, not the conversation.
+  const trail = Array.isArray(x.trail) ? x.trail.filter(trailStepOk).slice(-16) : [];
+  const trip = tripFacts(x.trip);
   return {
     v: 1,
     intent: x.intent as Intent | null,
@@ -145,6 +168,9 @@ export function parseState(raw: string | null): CompanionState | null {
     skipped: x.skipped as SlotId[],
     done: x.done,
     ...(past.length ? { past } : {}),
+    ...(trail.length ? { trail } : {}),
+    ...(x.fu === true ? { fu: true as const } : {}),
+    ...(trip ? { trip } : {}),
   };
 }
 

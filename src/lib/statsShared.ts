@@ -21,6 +21,7 @@ export const STAT_KINDS = [
   "companion_step", // intent.slot answered
   "companion_handoff", // intent whose results page was opened / answer shown
   "companion_followup", // from>to: a next step taken
+  "companion_ai", // a typed request read by the AI: service, place, none, busy, off, error, declined
 ] as const;
 export type StatKind = (typeof STAT_KINDS)[number];
 

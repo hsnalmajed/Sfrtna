@@ -23,13 +23,17 @@ import {
 import { ID_PARAM, isConversationId, loadConversation, newConversationId, saveConversation } from "@/lib/companion/state";
 import type { CompanionState, Intent, SlotId, SlotValues, Step } from "@/lib/companion/types";
 import { followUps, type FollowUp } from "@/lib/companion/followups";
-import { understandLocal } from "@/lib/companion/understand";
-import { companionLexicon, tripPlaces } from "@/lib/companion/places";
+import { understandLocal, type Reading } from "@/lib/companion/understand";
+import { airportAnswer, companionLexicon, tripPlaces } from "@/lib/companion/places";
+import { fromAiReading, type AiReading } from "@/lib/companion/aiReading";
+import { CONSENT_TEXT, readConsent, writeConsent } from "@/lib/companion/aiConsent";
+import { carryTrip, tripSummary } from "@/lib/companion/summary";
 import { useCompanionPreview } from "@/lib/companionPreview";
 import CompanionStart, { intentWords } from "./CompanionStart";
 import StepInput from "./StepInput";
 import BudgetAnswer from "./BudgetAnswer";
 import FollowUps from "./FollowUps";
+import TripSummary from "./TripSummary";
 import { ActivitiesAnswer, PlanAnswer, ServicesAnswer } from "./PlaceAnswers";
 import { CurrencyAnswer, SeasonsAnswer, VisaAnswer } from "./InfoAnswers";
 
@@ -88,8 +92,20 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
   }, [loaded, askedKey, state.intent]);
 
   const places = useMemo(() => tripPlaces(locale), [locale]);
-  // The answer to a typed request that opened no service: a line, or the services for the place he named.
-  const [typedNote, setTypedNote] = useState<{ kind: "none" } | { kind: "place"; items: FollowUp[]; from: CompanionState } | null>(null);
+  // The answer to a typed request that opened no service: a line, the services for the place he named,
+  // or — when the device could not read it — the AI consent card, then «نقرأ طلبك…».
+  const [typedNote, setTypedNote] = useState<
+    { kind: "none" } | { kind: "place"; items: FollowUp[]; from: CompanionState } | { kind: "consent"; text: string } | { kind: "reading" } | null
+  >(null);
+  const aiCall = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      const c = aiCall.current;
+      aiCall.current = null;
+      c?.abort();
+    },
+    [],
+  );
 
   const onAnswer = useCallback(<K extends SlotId>(slot: K, value: SlotValues[K]) => {
     setState((s) => answer(s, slot, value));
@@ -100,6 +116,10 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
     setEditing(null);
   }, []);
   const restart = useCallback((intent: Intent | null, from?: CompanionState) => {
+    // A request still being read must not open its service over the one he picked.
+    const pending = aiCall.current;
+    aiCall.current = null;
+    pending?.abort();
     const fresh = newConversationId();
     setId(fresh);
     const next = from ?? (intent ? startState(intent) : EMPTY_STATE);
@@ -109,17 +129,22 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
     writeAddress(fresh);
     if (next.intent) trackCompanion("start", next.intent);
   }, []);
+  /** The results page this conversation opened (kept in the trip summary), or null. */
+  const openedHref = useCallback(
+    (s: CompanionState) => (s.intent && s.done && !ANSWERS_HERE.includes(s.intent) && isReady(s) ? resultsPath(s, locale, strictIata) : null),
+    [locale],
+  );
   const takeFollowUp = useCallback(
     (from: CompanionState, f: FollowUp) => {
       trackCompanion("followup", `${from.intent ?? "typed"}>${f.intent}`);
-      restart(f.intent, f.state);
+      // A follow-up from the first screen (a typed place) starts a trip; one from a finished service continues it.
+      restart(f.intent, from.intent ? carryTrip(from, f.state, places, openedHref(from), true) : f.state);
     },
-    [restart],
+    [restart, places, openedHref],
   );
-  const onTyped = useCallback(
-    (text: string) => {
-      const read = understandLocal(text, companionLexicon(locale), places);
-      trackCompanion("start", "typed");
+  /** What a request was read as (on the device or by the AI): its service, its place's services, or «لم أفهم». */
+  const showReading = useCallback(
+    (read: Reading) => {
       if (read.kind === "service") return restart(read.state.intent, read.state);
       if (read.kind === "place") {
         const from: CompanionState = { ...EMPTY_STATE, slots: { cityRef: read.city } };
@@ -127,7 +152,58 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
       }
       setTypedNote({ kind: "none" });
     },
-    [locale, places, restart],
+    [places, restart],
+  );
+  /**
+   * The AI reads what the device could not (design §7.4): only after «موافق»,
+   * within the site's caps. Off, busy (cap reached), slow or unreadable → the
+   * plain «لم أفهم» line and the tiles, never an error.
+   */
+  const askAi = useCallback(
+    (text: string) => {
+      aiCall.current?.abort();
+      const ctl = new AbortController();
+      aiCall.current = ctl;
+      const timer = window.setTimeout(() => ctl.abort(), 25_000);
+      setTypedNote({ kind: "reading" });
+      fetch("/api/companion/understand", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text.slice(0, 500), locale }),
+        signal: ctl.signal,
+      })
+        .then(async (res) => {
+          const j = (await res.json().catch(() => ({}))) as { ok?: boolean; reading?: AiReading; reason?: string };
+          // He picked something else meanwhile: this reading no longer applies.
+          if (aiCall.current !== ctl) return;
+          if (!j.ok || !j.reading) {
+            trackCompanion("ai", j.reason === "busy" || j.reason === "off" ? j.reason : "error");
+            return setTypedNote({ kind: "none" });
+          }
+          const read = fromAiReading(j.reading, companionLexicon(locale), places, airportAnswer(locale));
+          trackCompanion("ai", read.kind);
+          showReading(read);
+        })
+        .catch(() => {
+          if (aiCall.current !== ctl) return;
+          trackCompanion("ai", "error");
+          setTypedNote({ kind: "none" });
+        })
+        .finally(() => window.clearTimeout(timer));
+    },
+    [locale, places, showReading],
+  );
+  const onTyped = useCallback(
+    (text: string) => {
+      trackCompanion("start", "typed");
+      const read = understandLocal(text, companionLexicon(locale), places);
+      if (read.kind !== "none") return showReading(read);
+      // Not read on the device: the AI only with his «موافق» (Apple 5.1.2(i)), asked once on this device.
+      const consent = readConsent(CONSENT_TEXT);
+      if (consent === "yes") return askAi(text);
+      setTypedNote(consent === "no" ? { kind: "none" } : { kind: "consent", text });
+    },
+    [locale, places, showReading, askAi],
   );
 
   // A service answered here counts as reaching its answer once per set of answers.
@@ -155,6 +231,46 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
           <p className="text-[14px] font-bold text-navy-800">{t.typePlace.replace("{place}", typedNote.from.slots.cityRef?.label ?? "")}</p>
           <FollowUps from={typedNote.from} items={typedNote.items} places={places} onPick={(f) => takeFollowUp(typedNote.from, f)} />
         </div>
+      ) : typedNote?.kind === "reading" ? (
+        <p role="status" aria-live="polite" className="flex items-center gap-2 text-[13.5px] font-bold text-navy-700" data-companion-typed="reading">
+          <span aria-hidden="true" className="inline-block h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-sun-500 border-t-transparent" />
+          {t.aiReading}
+        </p>
+      ) : typedNote?.kind === "consent" ? (
+        <div className="rounded-2xl bg-white p-3.5 ring-1 ring-mist-200 shadow-sm" data-companion-consent="text">
+          <p className="text-[15px] font-extrabold text-navy-900">💬 {t.aiConsentTitle}</p>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-navy-700">
+            {t.aiConsentBody}{" "}
+            <Link href={`/${locale}/privacy#ai`} className="font-bold text-sea-700 underline underline-offset-2">
+              {t.consentPrivacy}
+            </Link>
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                writeConsent(CONSENT_TEXT, "yes");
+                askAi(typedNote.text);
+              }}
+              data-consent="yes"
+              className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-sun-500 px-5 text-[16px] font-extrabold text-navy-950 transition hover:bg-sun-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-700"
+            >
+              {t.aiConsentYes}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                writeConsent(CONSENT_TEXT, "no");
+                trackCompanion("ai", "declined");
+                setTypedNote({ kind: "none" });
+              }}
+              data-consent="no"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl px-4 text-[14px] font-bold text-navy-700 ring-1 ring-mist-300 hover:bg-mist-100"
+            >
+              {t.aiConsentNo}
+            </button>
+          </div>
+        </div>
       ) : null;
     return (
       <div className="rounded-3xl bg-white p-4 ring-1 ring-mist-200 shadow-sm sm:p-6">
@@ -169,6 +285,8 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
   // The next services for the same trip: once the answer is shown here, or once the results were opened.
   const nextSteps = ready && (answersHere || state.done) ? followUps(state, places) : [];
   const href = ready && !answersHere ? resultsPath(state, locale, strictIata) : null;
+  // «ملخص رحلتك»: once this service is finished, what the trip holds so far.
+  const summary = ready && (answersHere || state.done) ? tripSummary(state, places, href, new Date().toISOString().slice(0, 10)) : null;
   // A search the forms' own checks still refuse names the questions to change.
   const errorStep: Record<string, string> = {
     origin: "qOrigin",
@@ -256,7 +374,7 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
         <BudgetAnswer
           state={state}
           locale={locale}
-          onSearch={(next) => restart(next.intent, { ...next, past: [...new Set([...(state.past ?? []), "budget" as const])] })}
+          onSearch={(next) => restart(next.intent, carryTrip(state, { ...next, past: [...new Set([...(state.past ?? []), "budget" as const])] }, places, null, false))}
           onStyle={(s) => setState((x) => answer(x, "style", s))}
           onAdjust={() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
         />
@@ -267,6 +385,8 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
       {ready && state.intent === "seasons" && <SeasonsAnswer state={state} locale={locale} />}
       {ready && state.intent === "visa" && <VisaAnswer state={state} locale={locale} />}
       {ready && state.intent === "currency" && <CurrencyAnswer state={state} locale={locale} />}
+
+      {summary && <TripSummary summary={summary} locale={locale} />}
 
       <FollowUps from={state} items={nextSteps} places={places} onPick={(f) => takeFollowUp(state, f)} />
 

@@ -659,9 +659,29 @@ row in SmartPlanView: 5 across, 3+2 when narrow (was cut at ×1.3).
 Checks: tsc, eslint, npm run check 114/0, e2e companion 13/13 (local),
 layout gate 360/390/1280 ar+en ×1/×1.3 + iOS/Android UA: 0 sideways, 0 cut,
 0 errors (left: 36 px buttons inside the plan sheet, same as the city page).
-**Phase 4:** trip summary of picks on results pages (flight widget = shadow
-root, can't report a pick), free text with AI. **AI caps APPROVED by owner
-9 Dec: 300 requests/day, 6,000/month** (phase 4 starts in a new chat).
+**PHASE 4 BUILT 9 Dec (same branch, NOT merged; plan
+`docs/superpowers/plans/2026-12-09-travel-companion-phase4.md`, Apple: يوافق):**
+(1) typed text the device can't read → consent card (own key
+`sfr-ai-consent-text`; helpers `src/lib/companion/aiConsent.ts`, budget card
+uses them too) → NEW `POST /api/companion/understand` (edge-guard, heavy;
+always HTTP 200; 1-day edge cache; `AI_CAPS.companion` 300/day 6,000/month;
+`aiJson` low effort, no search, 20 s; tokens logged «companion ai usage») →
+fields only, cleaned on the server (`cleanAiAnswer`: our airports/countries,
+future dates ≤400 d) and again on the page (`fromAiReading` → `answer()`).
+Off / cap / error → «لم أفهم» + tiles. Stats `companion_ai` → weekly report.
+Privacy page: section «الذكاء الاصطناعي» (#ai, updated 2026-12-09).
+(2) «ملخص رحلتك» (`summary.ts`, `TripSummary`): city, dates, travellers, each
+finished service (results link again until its day passes), follow-ups
+taken — state `trail`/`fu`/`trip`. No prices, no picks: the flight widget
+(shadow root) and partner pages report nothing; recording «احجز» picks on
+results pages = later, owner decides. Checks: tsc, eslint, npm run check
+123/0, node --test companion 46/0, e2e companion 15/15 (local, no AI call),
+walk 360/390 ar+en ×1/×1.3 + iOS/Android UA: 10/10 clean (44 px taps).
+**NOT verified: a real AI reading + its cost** (no key locally) → on
+staging after merge: type «ابي اسافر مع زوجتي لدبي بعد العيد» etc., read the
+Worker log «companion ai usage» → tokens × price → tell the owner.
+Next: owner reviews preview, approves merge; then DEFAULT_COMPANION=true
+only after all 14 services are tested (owner 9 Dec).
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,

@@ -10,6 +10,7 @@ import { NO_HOTEL_PREFS } from "@/lib/hotelPrefs";
 import { searchFromBudget, toBudgetAsk } from "@/lib/companion/scenarios";
 import type { CompanionState } from "@/lib/companion/types";
 import BudgetEstimateView from "@/components/smart/BudgetEstimateView";
+import { CONSENT_BUDGET, readConsent, subscribeConsent, writeConsent, type Consent } from "@/lib/companion/aiConsent";
 
 /**
  * «ميزانية رحلتي»'s answer, in the conversation (design §6 row 12): flights
@@ -18,32 +19,7 @@ import BudgetEstimateView from "@/components/smart/BudgetEstimateView";
  * first (Apple 5.1.2(i)); kept on this device. Without it, the answer comes
  * with flights and hotels alone.
  */
-const CONSENT_KEY = "sfr-ai-consent";
-type Consent = "yes" | "no" | "";
-
-function readConsent(): Consent {
-  try {
-    const v = window.localStorage.getItem(CONSENT_KEY);
-    return v === "yes" || v === "no" ? v : "";
-  } catch {
-    return "";
-  }
-}
-const listeners = new Set<() => void>();
-function subscribe(on: () => void) {
-  listeners.add(on);
-  return () => {
-    listeners.delete(on);
-  };
-}
-function writeConsent(v: "yes" | "no") {
-  try {
-    window.localStorage.setItem(CONSENT_KEY, v);
-  } catch {
-    /* private mode: asked again next time */
-  }
-  listeners.forEach((l) => l());
-}
+const readBudgetConsent = () => readConsent(CONSENT_BUDGET);
 
 type Load = { kind: "loading" } | { kind: "error" } | { kind: "done"; est: BudgetEstimate };
 
@@ -62,7 +38,7 @@ export default function BudgetAnswer({
   onAdjust: () => void;
 }) {
   const t = useDictionary().companion;
-  const consent = useSyncExternalStore(subscribe, readConsent, () => "" as Consent);
+  const consent = useSyncExternalStore(subscribeConsent, readBudgetConsent, () => "" as Consent);
   const ask = useMemo(() => toBudgetAsk(state), [state]);
   const body = useMemo(() => (ask ? JSON.stringify({ ...ask, locale, daily: consent === "yes" }) : ""), [ask, locale, consent]);
   const [load, setLoad] = useState<Load>({ kind: "loading" });
@@ -98,15 +74,15 @@ export default function BudgetAnswer({
         <p className="text-[15px] font-extrabold text-navy-900">🧾 {t.consentTitle}</p>
         <p className="mt-1.5 text-[13.5px] leading-relaxed text-navy-700">
           {t.consentBody}{" "}
-          <Link href={`/${locale}/privacy`} className="font-bold text-sea-700 underline underline-offset-2">
+          <Link href={`/${locale}/privacy#ai`} className="font-bold text-sea-700 underline underline-offset-2">
             {t.consentPrivacy}
           </Link>
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={() => writeConsent("yes")} className={`${primary} w-auto flex-1`} data-consent="yes">
+          <button type="button" onClick={() => writeConsent(CONSENT_BUDGET, "yes")} className={`${primary} w-auto flex-1`} data-consent="yes">
             {t.consentYes}
           </button>
-          <button type="button" onClick={() => writeConsent("no")} className={`${quiet} flex-1`} data-consent="no">
+          <button type="button" onClick={() => writeConsent(CONSENT_BUDGET, "no")} className={`${quiet} flex-1`} data-consent="no">
             {t.consentNo}
           </button>
         </div>

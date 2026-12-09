@@ -91,7 +91,7 @@ export function countStat(pairs: [string, unknown][]): void {
  * conversation — the service started, a step answered, the results opened or
  * the answer shown, a next step taken. Never what he typed or picked.
  */
-export function trackCompanion(what: "start" | "step" | "handoff" | "followup", key: string): void {
+export function trackCompanion(what: "start" | "step" | "handoff" | "followup" | "ai", key: string): void {
   countStat([[`companion_${what}`, key.replace(/>/g, "-")]]);
 }
 

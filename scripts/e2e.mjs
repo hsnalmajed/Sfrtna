@@ -592,11 +592,57 @@ await check("companion: a typed request opens the right service with the place f
   await p.locator("[data-companion-type-go]").click();
   await p.waitForSelector('[data-companion="plan"]', { timeout: 10_000 });
   if (!(await p.locator('[data-answered="cityRef"]').count())) throw new Error("the city was not taken from the text");
+  return "plan in Istanbul, read on the device";
+});
+// Phase 4 (9 Dec): a request the device cannot read goes to the AI only after
+// «موافق» — this check never presses it, so it spends no AI call.
+await check("companion: an unread request asks consent first; «أكمل بالاختيارات» → «لم أفهم» + tiles, nothing sent", async (p) => {
+  const sent = [];
+  p.on("request", (r) => r.url().includes("/api/companion/understand") && sent.push(r.url()));
   await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.evaluate(() => localStorage.removeItem("sfr-ai-consent-text"));
   await p.locator("[data-companion-type]").fill("كيف الحال");
   await p.locator("[data-companion-type-go]").click();
+  const card = p.locator('[data-companion-consent="text"]');
+  await card.waitFor({ timeout: 10_000 });
+  if (!(await card.locator('a[href="/ar/privacy#ai"]').count())) throw new Error("the consent card does not link the privacy page's AI section");
+  await card.locator('[data-consent="no"]').click();
   await p.locator('[data-companion-typed="none"]').waitFor({ timeout: 10_000 });
-  return "plan in Istanbul; «not understood» said plainly";
+  if (!(await p.locator("button[data-intent]").count())) throw new Error("the tiles are gone after «not understood»");
+  // Declined once on this device: the next unread request is not asked again, and nothing is sent.
+  await p.locator("[data-companion-type]").fill("شي ثاني");
+  await p.locator("[data-companion-type-go]").click();
+  await p.locator('[data-companion-typed="none"]').waitFor({ timeout: 10_000 });
+  if (await card.count()) throw new Error("asked again after «أكمل بالاختيارات»");
+  await p.waitForTimeout(1000);
+  if (sent.length) throw new Error("text was sent to the AI without consent");
+  await p.evaluate(() => localStorage.removeItem("sfr-ai-consent-text"));
+  return "consent card → declined → «not understood» + tiles; nothing sent";
+});
+await check("companion: «ملخص رحلتك» after a follow-up lists both services and keeps the trip", async (p) => {
+  await p.goto(`${BASE}/ar/companion?i=visa`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await cmpQ(p, "nationality");
+  await cmpStep(p, "nationality").locator('[data-chip="sa"]').click();
+  await cmpPick(p, "country", "تركيا");
+  await cmpSettled(p, "visa");
+  const first = p.locator("[data-companion-summary]");
+  await first.waitFor({ timeout: 10_000 });
+  if ((await first.locator("[data-summary-step]").count()) !== 1) throw new Error("the first summary should list the visa only");
+  await p.goto(`${BASE}/ar/companion?i=activities`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await cmpPick(p, "cityRef", "دبي");
+  await cmpQ(p, "budget");
+  await cmpStep(p, "budget").locator("[data-companion-skip]").click();
+  await cmpSettled(p, "activities");
+  await p.locator('[data-follow="services"]').click();
+  await p.waitForSelector('[data-companion="services"]', { timeout: 10_000 });
+  await cmpSettled(p, "services");
+  const sum = p.locator("[data-companion-summary]");
+  await sum.waitFor({ timeout: 10_000 });
+  const steps = await sum.locator("[data-summary-step]").evaluateAll((els) => els.map((e) => e.getAttribute("data-summary-step")));
+  if (steps.join(",") !== "activities,services") throw new Error(`summary steps: ${steps.join(",")}`);
+  if (!(await sum.locator('[data-summary-fact="city"]').innerText()).includes("دبي")) throw new Error("the summary lost the city");
+  if (/d[d,.]*s*(SAR|ر.س|ريال)/.test(await sum.innerText())) throw new Error("a price in the summary");
+  return `summary: ${steps.join(" → ")}, city kept, no price`;
 });
 // Leave the preview off for any later check in this browser.
 await check("companion preview switched off again", async (p) => {

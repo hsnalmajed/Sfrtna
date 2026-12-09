@@ -247,6 +247,34 @@ export interface CompanionState {
    * the next steps offered are the ones he has not done yet (design §7.6).
    */
   past?: Intent[];
+  /**
+   * «ملخص رحلتك» (phase 4): the services finished earlier for this trip, in
+   * order — only what we really hold (no prices, no picks made on partner pages).
+   */
+  trail?: TrailStep[];
+  /** This conversation was opened from a follow-up card. */
+  fu?: true;
+  /** What earlier services of the trip knew (a visa follow-up carries no dates, the summary still has them). */
+  trip?: TripFacts;
+}
+
+/** The trip as told so far: the city, the days, how many travel. */
+export interface TripFacts {
+  city?: CityRefAnswer;
+  depart?: string;
+  ret?: string;
+  pax?: number;
+}
+
+/** One finished service of the trip. */
+export interface TrailStep {
+  i: Intent;
+  /** Its results page on our site, when one was opened. */
+  h?: string;
+  /** Its first day (YYYY-MM-DD): the results link is not offered once it has passed. */
+  d?: string;
+  /** Opened from a follow-up card. */
+  f?: 1;
 }
 
 export type StepInput =
