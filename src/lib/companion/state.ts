@@ -1,0 +1,162 @@
+/**
+ * «رفيق السفر» — where a conversation is kept (owner 9 Dec: in the device's
+ * storage, not packed into the address, so the address stays short as the
+ * conversation grows in later phases).
+ *
+ * The address carries only a short id (`?c=…`); the answers live in
+ * localStorage under that id, so refresh, back and the return pill on the
+ * results pages find them. A conversation not touched for 30 days is
+ * dropped; at most 5 are kept (the oldest goes first). Anything unreadable
+ * (another version, a hand-edited value) is treated as no conversation.
+ *
+ * Pure apart from the `Storage` passed in, so `node --test` covers it.
+ */
+
+import { INTENTS } from "./scenarios.ts";
+import type { CompanionState, Intent, SlotId } from "./types.ts";
+
+export const ID_PARAM = "c";
+const PREFIX = "sfr-companion:";
+const MAX_KEPT = 5;
+const MAX_AGE_MS = 30 * 86_400_000;
+
+/** The part of `Storage` used here (window.localStorage, or a stand-in in tests). */
+export type KeyStore = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
+
+const SLOT_IDS: SlotId[] = [
+  "tripRoute",
+  "origin",
+  "destination",
+  "dates",
+  "legs",
+  "hotelOut",
+  "city",
+  "hotelName",
+  "travelers",
+  "budget",
+  "flightPrefs",
+  "hotelPrefs",
+];
+
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+const isStr = (x: unknown): x is string => typeof x === "string";
+const isDate = (x: unknown) => isStr(x) && (x === "" || /^\d{4}-\d{2}-\d{2}$/.test(x));
+
+/** A cheap shape check per answer: enough that the page never draws from a broken value. */
+function slotOk(id: SlotId, v: unknown): boolean {
+  switch (id) {
+    case "tripRoute":
+      return v === "roundtrip" || v === "oneway" || v === "multicity";
+    case "origin":
+    case "destination":
+      return isObj(v) && isStr(v.code) && isStr(v.label);
+    case "dates":
+      return isObj(v) && isDate(v.depart) && isDate(v.ret);
+    case "legs":
+      return Array.isArray(v) && v.length <= 6 && v.every((l) => isObj(l) && isStr(l.origin) && isStr(l.destination) && isDate(l.date));
+    case "hotelOut":
+      return isDate(v);
+    case "city":
+      return isObj(v) && isStr(v.text) && (v.cityEntry === null || isObj(v.cityEntry)) && (v.agodaCity === null || isObj(v.agodaCity));
+    case "hotelName":
+      return isObj(v) && isStr(v.name) && typeof v.picked === "boolean";
+    case "travelers":
+      return isObj(v) && isObj(v.party) && typeof v.party.adults === "number" && Array.isArray(v.party.childrenAges) && typeof v.rooms === "number";
+    case "budget":
+      return isObj(v) && isStr(v.amount) && isStr(v.currency);
+    case "flightPrefs":
+      return isObj(v) && typeof v.directOnly === "boolean" && Array.isArray(v.depSlots);
+    case "hotelPrefs":
+      return isObj(v) && typeof v.minStars === "number" && isObj(v.prefs);
+  }
+}
+
+/** A stored conversation, or null when it is not one this version can read. */
+export function parseState(raw: string | null): CompanionState | null {
+  if (!raw) return null;
+  let x: unknown;
+  try {
+    x = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!isObj(x) || x.v !== 1 || !isObj(x.slots) || !Array.isArray(x.skipped) || typeof x.done !== "boolean") return null;
+  if (x.intent !== null && !INTENTS.includes(x.intent as Intent)) return null;
+  for (const [k, v] of Object.entries(x.slots)) {
+    if (!SLOT_IDS.includes(k as SlotId) || !slotOk(k as SlotId, v)) return null;
+  }
+  if (!x.skipped.every((k) => SLOT_IDS.includes(k as SlotId))) return null;
+  return { v: 1, intent: x.intent as Intent | null, slots: x.slots as CompanionState["slots"], skipped: x.skipped as SlotId[], done: x.done };
+}
+
+/** A new conversation id: 10 lowercase letters/digits (`rand` = Math.random in the page). */
+export function newConversationId(rand: () => number = Math.random): string {
+  let id = "";
+  for (let i = 0; i < 10; i++) id += "abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(rand() * 36)];
+  return id;
+}
+
+export const isConversationId = (id: string | null | undefined): id is string => !!id && /^[a-z0-9]{10}$/.test(id);
+
+interface Stored {
+  at: number;
+  state: CompanionState;
+}
+
+function readStored(store: KeyStore, key: string): Stored | null {
+  try {
+    const raw = store.getItem(key);
+    if (!raw) return null;
+    const x = JSON.parse(raw) as { at?: unknown; state?: unknown };
+    const state = parseState(JSON.stringify(x.state ?? null));
+    return typeof x.at === "number" && state ? { at: x.at, state } : null;
+  } catch {
+    return null;
+  }
+}
+
+function ourKeys(store: KeyStore): string[] {
+  const keys: string[] = [];
+  for (let i = 0; i < store.length; i++) {
+    const k = store.key(i);
+    if (k?.startsWith(PREFIX)) keys.push(k);
+  }
+  return keys;
+}
+
+/** The conversation kept under this id, or null (missing, too old, unreadable). */
+export function loadConversation(store: KeyStore, id: string, now: number): CompanionState | null {
+  if (!isConversationId(id)) return null;
+  const got = readStored(store, PREFIX + id);
+  return got && now - got.at <= MAX_AGE_MS ? got.state : null;
+}
+
+/** Keeps the conversation; drops expired ones and all but the newest `MAX_KEPT`. Never throws (storage full/blocked). */
+export function saveConversation(store: KeyStore, id: string, state: CompanionState, now: number): void {
+  if (!isConversationId(id)) return;
+  try {
+    store.setItem(PREFIX + id, JSON.stringify({ at: now, state }));
+    const kept = ourKeys(store)
+      .map((k) => ({ k, at: readStored(store, k)?.at ?? 0 }))
+      .sort((a, b) => b.at - a.at);
+    kept.forEach((e, i) => {
+      if (i >= MAX_KEPT || now - e.at > MAX_AGE_MS) store.removeItem(e.k);
+    });
+  } catch {
+    // Storage full or blocked (private mode): the conversation still works for this visit.
+  }
+}
+
+/** The most recently touched conversation's id (the pill's way back without an id), or null. */
+export function latestConversationId(store: KeyStore, now: number): string | null {
+  try {
+    let best: { id: string; at: number } | null = null;
+    for (const k of ourKeys(store)) {
+      const got = readStored(store, k);
+      if (got && now - got.at <= MAX_AGE_MS && (!best || got.at > best.at)) best = { id: k.slice(PREFIX.length), at: got.at };
+    }
+    return best?.id ?? null;
+  } catch {
+    return null;
+  }
+}
