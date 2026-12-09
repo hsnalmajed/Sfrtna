@@ -33,9 +33,13 @@ booking sites** — flights, hotels, activities, transport and every service.
 - Arabic-first (ar default, RTL; also en), Saudi/Gulf travellers, SAR by
   default. **Never books or takes payment**: no carts, passenger forms or card
   fields; every «احجز/اختر» leaves to the partner.
-- **Never state a visa outcome** ("Saudis get visa-free entry"). Visa pages
-  only link to official sources (IATA Travel Centre, Saudi MOFA). Never invent
-  visa URLs.
+- **Visa (owner 9 Dec, decision F2):** show whether a visa is needed and its
+  type ONLY from `src/data/visaStatus.ts` (Saudi passport; every entry has an
+  official source + check date), always with «تأكّد قبل السفر». No status
+  for a country or nationality not in that data («تحقّق من المصادر
+  الرسمية» instead). Where to apply: official sources (IATA Travel Centre,
+  Saudi MOFA, the country's own portal) and the agencies in
+  `src/lib/visaProviders.ts` (Direct). Never invent a status or a visa URL.
 - **No travel-insurance comparison for Saudi residents** — a licensed
   activity in Saudi Arabia. Insurance may appear only as a partner link
   without comparison, unless the owner decides otherwise after a regulatory

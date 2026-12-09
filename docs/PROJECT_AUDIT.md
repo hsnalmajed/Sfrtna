@@ -55,6 +55,8 @@ state a visa outcome… Visa pages only link to official sources». The data is
 sourced and dated (`visaStatus.ts`, 100 entries, each with official URL +
 quote), and pages warn «تأكّد قبل الحجز». Either the rule or the feature must
 change; Claude did not change an approved feature.
+**DECIDED 9 Dec (owner): keep the visa type from the sourced data + where to
+apply (official sites and agencies such as Direct); CLAUDE.md rule amended.**
 
 **F3 — Flight supply is thin and slow (commercial core). NEEDS OWNER DECISION.**
 Verified live, RUH→IST 17–24 Dec, 2 adults + child (7), Business:

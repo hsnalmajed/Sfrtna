@@ -76,14 +76,17 @@ reason to choose Sfrtna over sites that only search.
 ## 3. Constraints (from the project's standing rules)
 
 - Live prices only. The budget range «من – إلى» (row 12) follows the
-  owner's answer to open question Q1 (§9). Fact: today's budget advisor
+  owner's decision Q1 (§9): flights and hotel from live prices only. Fact: today's budget advisor
   (`src/lib/ai/budgetEstimate.ts`) mixes live prices with fallbacks marked
   `live: false` (cached fares, stored typical hotel ranges) and, with no
   destination, cuts its list to 18 (`.slice(0, 18)`).
 - Budget strictness: over budget or unpriced = never shown in suggestion
   lists (`src/lib/budgetStrict.ts`).
-- Visa: never state an outcome beyond the confirmed `visaStatus` data;
-  links only to official sources (IATA Travel Centre, Saudi MOFA).
+- Visa (owner 9 Dec, decision F2): the visa type is shown only from
+  `src/data/visaStatus.ts` (Saudi passport, each entry sourced and dated),
+  with «تأكّد قبل السفر»; links to official sources (IATA Travel Centre,
+  Saudi MOFA, the country's official portal) and the visa agencies in
+  `src/lib/visaProviders.ts` (Direct). Never an invented status or URL.
 - Insurance: partner link only, no comparison.
 - Never name data sources or tools to visitors.
 - Every new `/api` route in `edge-guard.js` ROUTES (`check-guard.mjs`).
@@ -146,10 +149,10 @@ origin airport from `/api/origin`).
 | 6 | ✨ اقترح لي فندق | city R · dates R · travellers + rooms (d) · **budget R** · stars / breakfast / area *o* | **every hotel that fits** (live price, ★, rating, km), drawn as he scrolls, from the existing hotel engines | tap → the hotel's page (every-site prices); «كل النتائج» → `/hotel-results?hsug=1…` | flights · plan · activities |
 | 7 | 🗺️ خطة سياحية | city R (or country → pick city) · days or dates R · who (family, couple, friends, solo) (d) · interests *o* · pace *o* | the plan built by the existing engine (`/api/ai/plan`, guide rules first) shown as a day list | the city page plan tab (`?view=plan`) to save / print / map | hotel · activities of the plan · services |
 | 8 | 🎟️ أنشطة وتذاكر | city R · dates *o* · kind *o* · budget *o* | every priced activity that fits (existing activity lists), drawn as he scrolls | partner page via our `/api/go/*` links; «الكل» → city page activities tab | plan · transfer |
-| 9 | 🧳 خدمات السفر | which service R (eSIM, airport transfer, car, luggage, insurance-link) · city / country R · dates *o* | the service's offers with live prices; services with no priced source follow open question Q2 (§9) | `/services?code=&city=` or the partner link | the other services |
+| 9 | 🧳 خدمات السفر | which service R (eSIM, airport transfer, car, luggage, insurance-link) · city / country R · dates *o* | the service's offers with live prices; a service with no priced source is not offered (Q2, §9) until a price source exists | `/services?code=&city=` or the partner link | the other services |
 | 10 | 🌤️ مواسم السفر | month R (or «الآن») · kind *o* · continent *o* | destinations at their best that month (same data as `/seasons`, filtered in the companion) | the city page (`/seasons` reads only `?city=`) | 5 with those cities · 1 |
-| 11 | 🛂 التأشيرة | nationality (d Saudi) · country R | per open question Q3 (§9): official links (IATA Travel Centre, Saudi MOFA) always; the visa label only if the owner keeps visa labels (decision F2). `visaStatus.ts` covers Saudi passports only → other nationalities get links only | the official site (no commission) | flights · hotels for that country |
-| 12 | 💰 ميزانية متوقعة | what R (destination / country / a hotel) · from (d) · dates or month + nights R · travellers (d) · style (budget / mid / luxury) (d mid) · trip type (one-way / return / multi-city) | a range «من – إلى» per part (flights, hotel, daily spending) and a recommended budget — `/api/budget-estimate`, rules per Q1 (§9). A country → its main gateway city; a hotel → its city's flights + that hotel's own live price (hotel engine) — both NEW inputs to `EstimateRequest`, which today takes an airport/city code and dates only | «ابحث بهذه الميزانية» → 5 or 1 with the budget filled | 1 · 2 · 7 |
+| 11 | 🛂 التأشيرة | nationality (d Saudi) · country R | per Q3 (§9): whether a visa is needed and its type (بدون تأشيرة / عند الوصول / إلكترونية / مسبقة) from `visaStatus.ts` with its check date + «تأكّد قبل السفر»; then where to apply: the country's official portal, Direct (`directVisaUrl`), IATA Travel Centre, Saudi MOFA. `visaStatus.ts` covers Saudi passports only → other nationalities: no type, links only; a country not in the data: «تحقّق من المصادر الرسمية» + links | the official site (no commission) | flights · hotels for that country |
+| 12 | 💰 ميزانية متوقعة | what R (destination / country / a hotel) · from (d) · dates or month + nights R · travellers (d) · style (budget / mid / luxury) (d mid) · trip type (one-way / return / multi-city) | a range «من – إلى» for flights and hotel from LIVE prices only (no cached fares, no stored hotel ranges; a part with no live price says «لا يوجد سعر حي الآن» and shows no number); daily spending separately, labelled «تقدير» with its sources; a recommended budget — `/api/budget-estimate`, changed per Q1 (§9) so its `live: false` fallbacks are never shown (the `/budget` page follows the same rule). A country → its main gateway city; a hotel → its city's flights + that hotel's own live price (hotel engine) — both NEW inputs to `EstimateRequest`, which today takes an airport/city code and dates only | «ابحث بهذه الميزانية» → 5 or 1 with the budget filled | 1 · 2 · 7 |
 | 13 | 💱 العملة | from / to (d SAR → the destination's) · amount *o* | the live rate and the converted amount | `/currency` | — |
 | 14 | ❓ غير ذلك / كتابة حرة | free text | AI picks the intent and fills slots → jumps into that scenario; not travel → a short polite line + the tiles | — | — |
 
@@ -341,12 +344,16 @@ trip summary from recorded picks; the companion tab is first in the home
 tabs and highlighted, but the home page still opens on its current tab
 (no change to the first view); phases above.
 
-**Open — the owner's (asked before building):**
-- Q1 Budget range: §11 (5 Dec) says «live prices only, never estimates»;
-  9 Dec asks for an approximate range «من الأرقام التي لدينا».
-- Q2 Services with no live price (eSIM, cars, luggage, Klook, GYG): hide
-  them (§11 gate «no unpriced exit») or show the partner button.
-- Q3 Visa: show the visa label (open decision F2) or official links only.
+**Owner's answers (9 Dec, after the review):**
+- Q1 Budget range: **live prices only** — flights and hotel from live
+  prices; no cached or stored figures; daily spending shown apart as a
+  labelled estimate with sources.
+- Q2 Services with no live price (eSIM, cars, luggage, Klook, GYG):
+  **hidden** until a price source exists (§11 gate «no unpriced exit»).
+- Q3 Visa (also settles F2 site-wide): show **whether a visa is needed and
+  its type** (from the sourced, dated `visaStatus.ts`) and **where to
+  apply**: official sites (IATA, MOFA, the country's portal) and agencies
+  such as Direct. The repo `CLAUDE.md` visa rule is amended to match.
 
 ## 10. Left to the builder
 
