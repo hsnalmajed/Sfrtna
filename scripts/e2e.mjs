@@ -305,6 +305,107 @@ await check("suggest a route shows routes with tabbed flights", async (p) => {
   return `${n} flight links`;
 }); // A journey that shows nothing, or an error, is still a failure (5 Dec 2026).
 
+// «رفيق السفر» (owner 9 Dec): a preview behind ?companion=1 until approved.
+// The answers are kept on the device under ?c=<id>; the results page opened
+// from it (cmp=1) has a pill back. Nothing here is priced or spends a call.
+const cmpQ = (p, slot) => p.waitForSelector(`[data-question="${slot}"]`, { timeout: 20_000 });
+const cmpStep = (p, slot) => p.locator(`[data-companion-step="${slot}"]`);
+/** Days in the calendar by their place among the pickable ones (the second after the first). */
+async function cmpDays(p, slot, picks) {
+  const dialog = p.locator("[role=dialog]").last();
+  for (const [i, n] of picks.entries()) {
+    if (!(await dialog.isVisible().catch(() => false))) await cmpStep(p, slot).locator("button[aria-expanded]").nth(i).click();
+    await dialog.locator("button[aria-label]:not([disabled])").nth(n).click();
+    await p.waitForTimeout(250);
+  }
+}
+await check("companion stays hidden without the preview", async (p) => {
+  await p.goto(`${BASE}/ar?companion=0`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.locator("[data-home-tab]").first().waitFor({ timeout: 30_000 });
+  await p.waitForTimeout(1000);
+  if (await p.locator('[data-home-tab="companion"]').count()) throw new Error("the companion tab shows without ?companion=1");
+  return "no tab";
+});
+await check("companion: home tab → hotels in a city → results → back to the answers", async (p) => {
+  await p.goto(`${BASE}/ar?companion=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  const tab = p.locator('[data-home-tab="companion"]');
+  await tab.waitFor({ timeout: 30_000 });
+  if ((await tab.getAttribute("aria-pressed")) === "true") throw new Error("the companion is the tab the page opens on");
+  await tab.click();
+  await p.locator('#plan a[data-intent="hotels"]').click();
+  await cmpQ(p, "city");
+  const city = cmpStep(p, "city").locator("input").first();
+  await city.click();
+  await city.fill("المدينة المنورة");
+  await p.locator("[role=option]").first().click({ timeout: 15_000 });
+  await cmpQ(p, "dates");
+  if (!/^\?c=[a-z0-9]{10}$/.test(new URL(p.url()).search)) throw new Error(`address carries more than the id: ${new URL(p.url()).search}`);
+  // A refresh keeps the answers (device storage).
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await cmpQ(p, "dates");
+  await cmpDays(p, "dates", [12, 15]);
+  await cmpStep(p, "dates").locator("[data-companion-next]").click();
+  await cmpQ(p, "travelers");
+  await cmpStep(p, "travelers").locator("[data-companion-next]").click();
+  await cmpQ(p, "budget");
+  await cmpStep(p, "budget").locator("[data-companion-skip]").click();
+  await cmpQ(p, "hotelPrefs");
+  await cmpStep(p, "hotelPrefs").locator("[data-companion-skip]").click();
+  const link = p.locator("[data-companion-results]");
+  const href = (await link.getAttribute("href", { timeout: 15_000 })) || "";
+  if (!href.includes("/hotel-results?") || !href.includes("city=Medina") || !href.includes("cmp=1")) throw new Error(`results link: ${href}`);
+  await link.click();
+  const pill = p.locator("[data-companion-return]");
+  await pill.waitFor({ timeout: 60_000 });
+  await pill.click();
+  await p.locator("[data-companion-results]").waitFor({ timeout: 30_000 });
+  const kept = await p.locator("[data-answered]").count();
+  if (kept !== 5) throw new Error(`${kept} answers came back, not 5`);
+  return "5 answers kept across refresh and the round trip";
+});
+await check("companion: return flight, change of origin keeps the rest", async (p) => {
+  await p.goto(`${BASE}/ar/companion?i=flights`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await cmpQ(p, "tripRoute");
+  await cmpStep(p, "tripRoute").locator('[data-chip="roundtrip"]').click();
+  for (const [slot, code] of [["origin", "RUH"], ["destination", "IST"]]) {
+    await cmpQ(p, slot);
+    const input = cmpStep(p, slot).locator("input").first();
+    await input.click();
+    await input.fill(code);
+    await p.waitForTimeout(600);
+    const row = p.locator(`button:has(span:text-is("${code}"))`).first();
+    if (await row.isVisible().catch(() => false)) await row.click();
+  }
+  await cmpQ(p, "dates");
+  await cmpDays(p, "dates", [10, 16]);
+  await cmpStep(p, "dates").locator("[data-companion-next]").click();
+  await cmpQ(p, "travelers");
+  await cmpStep(p, "travelers").locator("[data-companion-next]").click();
+  await cmpQ(p, "budget");
+  await cmpStep(p, "budget").locator("[data-companion-skip]").click();
+  await cmpQ(p, "flightPrefs");
+  await cmpStep(p, "flightPrefs").locator("[data-companion-skip]").click();
+  const first = (await p.locator("[data-companion-results]").getAttribute("href", { timeout: 15_000 })) || "";
+  await p.locator('[data-answered="origin"] button').click();
+  const input = cmpStep(p, "origin").locator("input").first();
+  await input.click();
+  await input.fill("JED");
+  await p.waitForTimeout(600);
+  const row = p.locator('button:has(span:text-is("JED"))').first();
+  if (await row.isVisible().catch(() => false)) await row.click();
+  const after = (await p.locator("[data-companion-results]").getAttribute("href", { timeout: 15_000 })) || "";
+  const want = (h, k, v) => new URLSearchParams(h.split("?")[1]).get(k) === v;
+  if (!want(first, "origin", "RUH") || !want(first, "destination", "IST") || !want(first, "tripRoute", "roundtrip")) throw new Error(`first link: ${first}`);
+  if (!want(after, "origin", "JED") || !want(after, "destination", "IST") || !first.includes("returnDate=") || !after.includes("returnDate=")) throw new Error(`after the change: ${after}`);
+  return "RUH→IST, then JED→IST with dates kept";
+});
+// Leave the preview off for any later check in this browser.
+await check("companion preview switched off again", async (p) => {
+  await p.goto(`${BASE}/ar?companion=0`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.locator("[data-home-tab]").first().waitFor({ timeout: 30_000 });
+  return "off";
+});
+
 await browser.close();
 
 console.log([...passes, ...notes, ...failures].join("\n"));
