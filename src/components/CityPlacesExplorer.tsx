@@ -234,7 +234,8 @@ export default function CityPlacesExplorer({
       {tabs.length > 1 && (
         <div
           role="tablist"
-          className="mb-3 grid gap-1 rounded-2xl bg-white p-1 shadow-sm ring-1 ring-mist-200"
+          aria-label={ct.filterKind}
+          className="mb-2.5 grid gap-1 rounded-2xl bg-mist-100/80 p-1"
           style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
         >
           {tabs.map((tab) => {
@@ -246,8 +247,10 @@ export default function CityPlacesExplorer({
                 role="tab"
                 onClick={() => pick(tab)}
                 aria-selected={isActive}
-                className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1.5 text-center transition sm:flex-row sm:gap-2 ${
-                  isActive ? "bg-navy-900 text-white shadow-sm" : "text-navy-700 hover:bg-mist-50"
+                // Filters inside «المعالم» (owner 9 Dec), lighter than the
+                // page's navy tabs: the chosen kind in sun on white.
+                className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-center transition sm:flex-row sm:gap-2 ${
+                  isActive ? "bg-white text-navy-950 shadow-sm ring-2 ring-sun-400" : "text-navy-700 hover:bg-white/70"
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-1.5">
@@ -258,9 +261,9 @@ export default function CityPlacesExplorer({
                   >
                     {PIN_STYLES[tab].glyph}
                   </span>
-                  <span className="line-clamp-2 text-[13px] font-bold leading-tight sm:text-sm">{labels[tab]}</span>
+                  <span className="line-clamp-2 text-[12px] font-bold leading-tight sm:text-sm">{labels[tab]}</span>
                 </span>
-                <span className={`text-xs font-bold ${isActive ? "text-sun-300" : "text-navy-400"}`}>{counts[tab]}</span>
+                <span className={`text-[11px] font-bold sm:text-xs ${isActive ? "text-sun-700" : "text-navy-400"}`}>{counts[tab]}</span>
               </button>
             );
           })}

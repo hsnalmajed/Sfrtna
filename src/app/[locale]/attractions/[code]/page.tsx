@@ -10,12 +10,10 @@ import { fetchCountryPhotos } from "@/lib/countryPhotos";
 import { cityCountLabel, placeCountLabel } from "@/lib/format";
 import CityGallery, { type CityCard } from "@/components/CityGallery";
 import { cityCardFacts } from "@/lib/cityCardFacts";
-import VisaQuickCard from "@/components/VisaQuickCard";
 import PageHero from "@/components/ui/PageHero";
 import { pageMetadata, absoluteUrl, touristDestinationJsonLd } from "@/lib/seo";
-import CountryQuickFacts, { type QuickFact } from "@/components/CountryQuickFacts";
+import CountryHeroFacts from "@/components/CountryHeroFacts";
 import { currencyForCountry, findCurrency } from "@/lib/currencies";
-import TripCurrencyInline from "@/components/TripCurrencyInline";
 import BackLink from "@/components/BackLink";
 import GuideTripStrip from "@/components/member/GuideTripStrip";
 import MapInvite from "@/components/visited/MapInvite";
@@ -83,36 +81,10 @@ export default async function CountryAttractionsPage({
   // resolved.
   const heroPhoto = photos.get(country.code);
 
-  /**
-   * The quick-facts row.
-   *
-   * Assembled only from data this page already has or the site already
-   * holds. Anything we cannot answer is omitted — a country page with three
-   * facts on it is more useful than one with five where two are guesses.
-   */
+  // The country's own facts, in its name band (CountryHeroFacts). Only data
+  // the site holds; anything we cannot answer is left out.
   const currency = currencyForCountry(country.code);
   const sar = findCurrency("SAR");
-  const quickFacts: QuickFact[] = [];
-
-  if (currency) {
-    quickFacts.push({
-      icon: "💱",
-      label: dict.attractions.factCurrency,
-      value: `${loc === "ar" ? currency.nameAr : currency.nameEn} (${currency.code})`,
-      // The riyal rate and its converter need a phone's whole width.
-      wide: true,
-      // What one riyal buys there, and the converter over the page — not a
-      // trip to the currency page. Nothing shows until the live rate is back.
-      extra: sar && currency.code !== sar.code ? <TripCurrencyInline from={sar} to={currency} locale={loc} variant="light" /> : undefined,
-    });
-  }
-  if (cities.length > 0) {
-    quickFacts.push({
-      icon: "🏙️",
-      label: dict.attractions.factCities,
-      value: cityCountLabel(cities.length, dict.maps),
-    });
-  }
 
   const jsonLd = touristDestinationJsonLd({
     name: loc === "ar" ? country.nameAr : country.nameEn,
@@ -131,31 +103,31 @@ export default async function CountryAttractionsPage({
         eyebrow={dict.attractions.title}
         title={loc === "ar" ? country.nameAr : country.nameEn}
       >
+        {/* Everything about the country itself, under its name — the visa
+            first. When to go and how long the flight is depend on the city,
+            so they are on each city's page. */}
+        <CountryHeroFacts
+          locale={loc}
+          countryCode={country.code}
+          citiesLabel={cities.length > 0 ? cityCountLabel(cities.length, dict.maps) : undefined}
+          currency={currency}
+          sar={sar}
+        />
         <BackLink
           href={`/${loc}/attractions`}
           label={dict.attractions.backToCountries}
           backLabel={dict.back}
           arrow={loc === "ar" ? "→" : "←"}
-          className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-sm font-semibold text-white/90 ring-1 ring-white/20 backdrop-blur-md transition hover:bg-white/20"
+          className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-2 text-sm font-semibold text-white/90 ring-1 ring-white/20 backdrop-blur-md transition hover:bg-white/20"
         />
       </PageHero>
 
       <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10">
-        {/* Everything about the country itself at the top — the visa first.
-            When to go and how long the flight is depend on the city, so they
-            are on each city's page. */}
-        <CountryQuickFacts
-          locale={loc}
-          facts={quickFacts}
-          heading={dict.attractions.quickFactsHeading}
-          lead={<VisaQuickCard countryCode={country.code} locale={loc} />}
-        />
-
         {/* The one thing this page is for. A country has no attractions of its
             own — its cities do — so choosing one is the whole job, and it
             comes before anything else on the page. */}
         {cityCards.length > 0 && (
-          <section className="mb-10">
+          <section id="cities" className="mb-10 scroll-mt-24">
             <h2 className="text-lg font-bold text-brand-900 mb-1 flex items-center gap-2">
               <span className="h-4 w-1 rounded-full bg-accent-500" aria-hidden="true" />
               {dict.attractions.chooseCityTitle.replace(

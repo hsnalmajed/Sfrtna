@@ -37,8 +37,11 @@ export default function TripCurrencyInline({
   from: Currency;
   to: Currency;
   locale: Locale;
-  /** "dark" for the results band; "light" for a white card (a country page's facts). */
-  variant?: "dark" | "light";
+  /**
+   * "dark" for the results band; "light" for a white card; "glass" for a
+   * country's name band (owner 9 Dec), over its photograph.
+   */
+  variant?: "dark" | "light" | "glass";
 }) {
   const dict = useDictionary();
   const [rate, setRate] = useState<number | null>(null);
@@ -59,6 +62,7 @@ export default function TripCurrencyInline({
   }, [from.code, to.code]);
 
   if (rate == null) return null;
+  const glass = variant === "glass";
   const name = (c: Currency) => (locale === "ar" ? c.nameAr : c.nameEn);
   // In the band's single line: "ريال سعودي", not "الريال السعودي".
   const short = (c: Currency) => (locale === "ar" ? c.nameAr.replace(/(^|\s)ال/g, "$1") : c.nameEn);
@@ -71,14 +75,16 @@ export default function TripCurrencyInline({
         className={
           variant === "light"
             ? "inline-flex max-w-full flex-wrap items-center gap-2 text-[13px] font-bold text-navy-800"
-            : "inline-flex max-w-full items-stretch overflow-hidden whitespace-nowrap rounded-xl bg-white/10 text-[13px] font-bold text-white ring-1 ring-white/15"
+            : glass
+              ? "inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] font-bold text-white"
+              : "inline-flex max-w-full items-stretch overflow-hidden whitespace-nowrap rounded-xl bg-white/10 text-[13px] font-bold text-white ring-1 ring-white/15"
         }
       >
-        <span className={variant === "light" ? "inline-flex items-center gap-2" : "inline-flex min-w-0 items-center gap-2 truncate px-3 py-2"}>
+        <span className={variant === "light" || glass ? "inline-flex items-center gap-2" : "inline-flex min-w-0 items-center gap-2 truncate px-3 py-2"}>
           <Flag currency={to} />
           <span dir={locale === "ar" ? "rtl" : "ltr"}>
             1 {short(from)} ={" "}
-            <span className={variant === "light" ? "text-brand-700" : "text-sun-400"}>
+            <span className={variant === "light" ? "text-brand-700" : glass ? "text-sun-300" : "text-sun-400"}>
               {fmt(rate, to.decimals)} {short(to)}
             </span>
           </span>
@@ -90,7 +96,9 @@ export default function TripCurrencyInline({
           className={
             variant === "light"
               ? "inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-sun-400 px-3.5 py-2 text-xs font-extrabold text-navy-950 transition hover:bg-sun-300"
-              : "inline-flex min-h-[40px] items-center gap-1.5 self-stretch border-s border-white/15 bg-white px-3.5 py-2 font-extrabold text-navy-950 transition hover:bg-sun-100"
+              : glass
+                ? "inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-sun-400 px-3 py-1.5 text-xs font-extrabold text-navy-950 transition hover:bg-sun-300"
+                : "inline-flex min-h-[40px] items-center gap-1.5 self-stretch border-s border-white/15 bg-white px-3.5 py-2 font-extrabold text-navy-950 transition hover:bg-sun-100"
           }
         >
           {dict.results.currencyConvert}

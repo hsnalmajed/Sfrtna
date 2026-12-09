@@ -210,7 +210,16 @@ export default function CityPlacesPlanner({
   onShowOnMap,
   showOnMapLabel,
   restaurants = [],
+  showCard = true,
+  showList = true,
+  onPickStart,
 }: {
+  /** «خطتك السياحية» is the open tab: the card with the ways in (owner 9 Dec). */
+  showCard?: boolean;
+  /** «المعالم» as a list is the open tab: the places' cards (and the picking bar). */
+  showList?: boolean;
+  /** «اختر بنفسك» was tapped: the page opens the list, where picking happens. */
+  onPickStart?: () => void;
   /** The city's slug, for «خطتي الذكية» (src/components/smart). */
   citySlug?: string;
   /**
@@ -356,6 +365,7 @@ export default function CityPlacesPlanner({
       {/* ---- The two ways in ---- */}
       <div
         id="trip-plan"
+        hidden={!showCard}
         aria-label={t.startBody}
         className="print:hidden mb-4 scroll-mt-24 overflow-hidden rounded-3xl bg-gradient-to-br from-navy-800 to-navy-990 p-3.5 text-white shadow-[var(--shadow-card)] sm:p-5"
       >
@@ -364,7 +374,10 @@ export default function CityPlacesPlanner({
           {citySlug && <SmartPlanner locale={locale} code={countryCode} slug={citySlug} cityName={cityName} />}
           <button
             type="button"
-            onClick={() => setMode("pick")}
+            onClick={() => {
+              setMode("pick");
+              onPickStart?.();
+            }}
             aria-pressed={mode === "pick"}
             className={`${card} ${mode === "pick" ? "!bg-sun-400 !text-navy-950 !ring-sun-400" : ""}`}
           >
@@ -387,7 +400,7 @@ export default function CityPlacesPlanner({
       </div>
 
       {/* ---- Picking: the plan so far, kept in view at the top ---- */}
-      {mode === "pick" && (
+      {mode === "pick" && (showList || showCard) && (
         <div
           className={`print:hidden sticky top-[4.75rem] z-30 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 shadow-[var(--shadow-lift)] ring-1 backdrop-blur transition-colors ${
             picked.length ? "bg-emerald-50/95 ring-emerald-200" : "bg-white/95 ring-mist-200"
@@ -446,18 +459,21 @@ export default function CityPlacesPlanner({
         </div>
       )}
 
-      <CityPlacesExplorer
-        places={places}
-        dict={dict}
-        selectedKeys={mode === "pick" ? selectedKeys : undefined}
-        onToggleSelect={mode === "pick" ? toggle : undefined}
-        addLabel={t.add}
-        addedLabel={t.added}
-        onShowOnMap={onShowOnMap}
-        showOnMapLabel={showOnMapLabel}
-        citySlug={citySlug}
-        locale={locale}
-      />
+      {/* Hidden, not removed: the list keeps its tab, filters and scroll. */}
+      <div hidden={!showList}>
+        <CityPlacesExplorer
+          places={places}
+          dict={dict}
+          selectedKeys={mode === "pick" ? selectedKeys : undefined}
+          onToggleSelect={mode === "pick" ? toggle : undefined}
+          addLabel={t.add}
+          addedLabel={t.added}
+          onShowOnMap={onShowOnMap}
+          showOnMapLabel={showOnMapLabel}
+          citySlug={citySlug}
+          locale={locale}
+        />
+      </div>
 
       {/* ---- My plan: the picks, the dates, build ---- */}
       {basketOpen && (
