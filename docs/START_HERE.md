@@ -587,6 +587,14 @@ print/PDF). City plan card 328→184 px. Not checked on a real Android phone.
 (`CountryQuickFacts` phoneRows; `wide` facts = best months, currency take a
 full row); desktop unchanged. City 523→313 px, country 351→271 (360 px);
 ×1.3 text: 0 cut, no holes. Desktop city: 1 empty cell (old, 6 facts/4 cols).
+**DESTINATIONS REDESIGN LIVE 9 Dec (e78f529f):** country = visa/cities/currency
+on a glass plate in the hero (`CountryHeroFacts`), no «قبل أن تقرر»; city =
+«معلومات عن الوجهة» 5 tabs, one answer at a time (`CityInfoTabs`); sections
+= 4 tiles (`CityPlacesView`): المعالم (قائمة|خريطة, kinds + الأبرز/الكل as
+filters) · الأنشطة · الخدمات · خطتك السياحية (planner always mounted,
+`showCard`/`showList`; `src/lib/citySection.ts` event). #trip-plan, ?plan=1,
+?view=plan → plan tab; ?view=map, /maps/… → map. CountryQuickFacts +
+VisaQuickCard now unused (kept). Live Playwright 360/390/1280 ×1.3: all pass.
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,
