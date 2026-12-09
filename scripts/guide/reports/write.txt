@@ -1,7 +1,6 @@
-2026-12-08T20:31:00.266Z
+2026-12-09T23:29:00.645Z
 model: gemini-3.8-flash (then gemini-3.5-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-2.5-flash-lite, gemma-4-31b-it, gemma-4-26b-a4b-it); cities: 679
-nakhon-pathom: done (0 written so far, 1 calls)
-sukhothai: done (1 written so far, 2 calls)
-gemini-3.8-flash: no answer in time after 2 calls — switching to gemini-3.5-flash
-amphawa: done (3 written so far, 3 calls)
-all done; 3 places written in 3 calls
+nakhon-pathom: done (2 written so far, 1 calls)
+sukhothai: done (2 written so far, 2 calls)
+amphawa: done (2 written so far, 3 calls)
+all done; 2 places written in 3 calls
