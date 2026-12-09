@@ -3,7 +3,8 @@
 // address under its own names (h…), so the flight results page can show the
 // hotel too, each held to its own budget and preferences.
 
-import { NO_HOTEL_PREFS, readHotelPrefs, writeHotelPrefs, type HotelPrefs } from "@/lib/hotelPrefs";
+// Relative with its extension so `node --test` can load it (searchUrls.test.ts).
+import { NO_HOTEL_PREFS, readHotelPrefs, writeHotelPrefs, type HotelPrefs } from "./hotelPrefs.ts";
 
 export interface ComboHotel {
   /** A named hotel (its own name, picked from the list), or "" for "suggest hotels in my destination". */
