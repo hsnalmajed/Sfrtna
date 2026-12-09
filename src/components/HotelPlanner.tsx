@@ -18,7 +18,6 @@ import {
   RATING_FLOORS,
   RATING_LABEL,
   readHotelPrefs,
-  writeHotelPrefs,
   NEAR_KMS,
   type Amenity,
   type HotelPrefs,
@@ -26,7 +25,7 @@ import {
   type PlaceKind,
   type RatingFloor,
 } from "@/lib/hotelPrefs";
-import { parseChildrenAges, serializeChildrenAges } from "@/lib/searchParamsUtil";
+import { parseChildrenAges } from "@/lib/searchParamsUtil";
 import { focusFirstError, hasErrors, type FieldErrors } from "@/lib/formErrors";
 import { formStyles, type FormTone } from "@/lib/formTone";
 import { BudgetInput, ChoiceChips, EdgeTabs, FieldLabel, PreferencesPanel, Toggle } from "@/components/PlannerFields";
@@ -36,6 +35,7 @@ import { useProfileOnce } from "@/lib/useMember";
 import { useFormV2 } from "@/lib/formV2";
 import { Caption, Card, Chips, GoButton, Halves, MoreFold, Row, SuggestSwitch, flatInput } from "@/components/SearchV2";
 import type { Profile } from "@/lib/memberItems";
+import { hotelSearchPath, validateHotelSearch, type HotelErrorCode, type HotelErrorKey, type HotelSearch } from "@/lib/searchUrls";
 
 /**
  * The hotel planner.
@@ -144,24 +144,43 @@ export default function HotelPlanner({
   const roomPossible = roomFitsParty(guests);
   const hp = dict.hotelPrefs;
 
+  // The whole search as the shared builders take it (src/lib/searchUrls.ts):
+  // the checks and the results address live there, shared with «رفيق السفر».
+  const search: HotelSearch = {
+    mode,
+    hotel,
+    hotelPicked,
+    hotelArea,
+    hotelLabel,
+    areaLabel,
+    cityText: city,
+    cityEntry: cityEntry ? { nameEn: cityEntry.nameEn, nameAr: cityEntry.nameAr } : null,
+    agodaCity: agodaCity ? { id: agodaCity.id, name: agodaCity.name, nameAr: agodaCity.nameAr, country: agodaCity.country } : null,
+    checkIn,
+    checkOut,
+    travelers,
+    rooms,
+    budget,
+    currency,
+    minStars,
+    breakfast,
+    prefs,
+    suggest,
+    v2,
+  };
+
+  /** Every gap at once — each check's code in this form's words. */
   function validate(): FieldErrors {
+    const words: Record<HotelErrorKey, Partial<Record<HotelErrorCode, string>>> = {
+      hotel: { required: dict.hotelForm.errorHotelName, pickHotel: dict.hotelForm.errorPickHotel },
+      city: { required: dict.hotelForm.errorCity, pickCity: dict.hotelForm.errorPickCity },
+      departDate: { required: dict.hotelForm.errorCheckIn },
+      returnDate: { required: dict.hotelForm.errorCheckOut },
+      budget: { required: dict.form.errorBudget, positive: dict.form.errorBudgetPositive },
+    };
     const next: FieldErrors = {};
-    if (mode === "known") {
-      if (!hotel.trim()) next.hotel = dict.hotelForm.errorHotelName;
-      else if (!hotelPicked) next.hotel = dict.hotelForm.errorPickHotel;
-    }
-    if (mode === "discover") {
-      if (!city.trim()) next.city = dict.hotelForm.errorCity;
-      else if (!cityEntry && !agodaCity) next.city = dict.hotelForm.errorPickCity;
-    }
-    if (!checkIn) next.departDate = dict.hotelForm.errorCheckIn;
-    if (!checkOut) next.returnDate = dict.hotelForm.errorCheckOut;
-    // A city's hotels: the traveller chose the destination, so the budget
-    // only narrows (owner, 3–4 Dec: required only for «اقترح لي وجهة»);
-    // «اقترح لي فندق» picks by it, so there it is required.
-    if (v2 && suggest && mode === "discover") {
-      if (!budget) next.budget = dict.form.errorBudget;
-      else if (Number(budget) <= 0) next.budget = dict.form.errorBudgetPositive;
+    for (const [key, code] of Object.entries(validateHotelSearch(search)) as [HotelErrorKey, HotelErrorCode][]) {
+      next[key] = words[key][code] ?? "";
     }
     return next;
   }
@@ -177,43 +196,10 @@ export default function HotelPlanner({
       return;
     }
 
-    const params = new URLSearchParams({
-      hmode: mode,
-      checkIn,
-      checkOut,
-      adults: String(travelers.adults),
-      childrenAges: serializeChildrenAges(travelers.childrenAges),
-      infants: String(travelers.infants),
-    });
-    if (rooms > 1) params.set("rooms", String(rooms));
-    if (mode === "known") {
-      if (Number(budget) > 0) {
-        params.set("budget", String(Number(budget)));
-        params.set("currency", currency);
-      }
-      params.set("hotel", hotel.trim());
-      if (hotelArea) params.set("hotelArea", hotelArea);
-      if (hotelLabel && hotelLabel !== hotel) params.set("label", hotelLabel);
-      if (areaLabel && areaLabel !== hotelArea) params.set("areaLabel", areaLabel);
-    } else {
-      if (!cityEntry && agodaCity) {
-        params.set("city", agodaCity.country ? `${agodaCity.name}, ${agodaCity.country}` : agodaCity.name);
-        params.set("label", locale === "ar" && agodaCity.nameAr ? agodaCity.nameAr : agodaCity.name);
-        params.set("acid", String(agodaCity.id));
-      }
-      if (cityEntry) {
-        params.set("city", cityEntry.nameEn);
-        params.set("label", locale === "ar" ? cityEntry.nameAr : cityEntry.nameEn);
-      }
-      params.set("budget", String(Number(budget)));
-      params.set("currency", currency);
-      if (minStars) params.set("minStars", String(minStars));
-      if (v2 && suggest) params.set("hsug", "1");
-      writeHotelPrefs(prefs, params);
-      if (breakfast) params.set("breakfast", "true");
-    }
-    trackSearchUrl(`/${locale}/hotel-results?${params.toString()}`);
-    router.push(`/${locale}/hotel-results?${params.toString()}`);
+    // The shared builder (src/lib/searchUrls.ts): the same address «رفيق السفر» sends.
+    const href = hotelSearchPath(search, locale);
+    trackSearchUrl(href);
+    router.push(href);
   }
 
   const st = formStyles(tone);

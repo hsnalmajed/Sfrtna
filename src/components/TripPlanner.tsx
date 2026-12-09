@@ -14,22 +14,23 @@ import AirportInput from "@/components/AirportInput";
 import { currencyForOrigin } from "@/components/CurrencySelect";
 import DateRangeInput from "@/components/DateRangeInput";
 import Icon, { type IconName } from "@/components/ui/Icon";
-import { parseChildrenAges, serializeChildrenAges } from "@/lib/searchParamsUtil";
+import { parseChildrenAges } from "@/lib/searchParamsUtil";
 import { strictIata } from "@/lib/flights";
 import { CONTINENTS, type Continent } from "@/lib/countries";
 import { focusFirstError, hasErrors, type FieldErrors } from "@/lib/formErrors";
 import { formStyles, type FormTone } from "@/lib/formTone";
-import { BudgetInput, ChoiceChips, EdgeTabs, FieldLabel, PreferencesPanel, Toggle, nightsBetween, toDigits } from "@/components/PlannerFields";
+import { BudgetInput, ChoiceChips, EdgeTabs, FieldLabel, PreferencesPanel, Toggle, toDigits } from "@/components/PlannerFields";
 import { useDefaultOrigin } from "@/lib/useOrigin";
 import { useProfileOnce } from "@/lib/useMember";
 import type { Profile } from "@/lib/memberItems";
 import { trackSearchUrl } from "@/lib/analytics";
 import ComboHotelFields from "@/components/ComboHotelFields";
-import { readCombo, writeCombo, type ComboHotel } from "@/lib/combo";
+import { readCombo, type ComboHotel } from "@/lib/combo";
 import { useFormV2 } from "@/lib/formV2";
 import HotelNameInput from "@/components/HotelNameInput";
 import { Caption, Card, Chips, GoButton, Halves, MoreFold, Row, RouteSwitch, SuggestSwitch, flatInput } from "@/components/SearchV2";
 import { MAX_ROOMS } from "@/lib/rooms";
+import { flightSearchPath, validateFlightSearch, type FlightErrorCode, type FlightErrorKey, type FlightSearch } from "@/lib/searchUrls";
 
 /**
  * The flight planner, laid out the way a traveller thinks.
@@ -287,42 +288,48 @@ export default function TripPlanner({
     setErrors((prev) => ({ ...prev, origin: "", destination: "" }));
   }
 
-  /** Every gap at once, rather than one per submit. */
+  // The whole search as the shared builders take it (src/lib/searchUrls.ts):
+  // the checks and the results address live there, shared with «رفيق السفر».
+  const search: FlightSearch = {
+    mode,
+    tripRoute,
+    origin,
+    destination,
+    departDate,
+    returnDate,
+    legs: legs.map(({ origin: o, destination: d, date }) => ({ origin: o, destination: d, date })),
+    travelers,
+    cabin,
+    depSlots,
+    budget,
+    currency: effectiveCurrency,
+    directOnly,
+    baggageIncluded,
+    stopCount,
+    preferenceCategories,
+    continents,
+    seasonKinds,
+    combo: combo ? comboHotel : null,
+    hotelOut,
+    v2,
+  };
+
+  /** Every gap at once, rather than one per submit — each check's code in this form's words. */
   function validate(): FieldErrors {
+    const words: Record<FlightErrorKey, Partial<Record<FlightErrorCode, string>>> = {
+      origin: { required: dict.form.errorOrigin, unknownPlace: dict.form.errorPlaceUnknown },
+      destination: { required: dict.form.errorDestination, unknownPlace: dict.form.errorPlaceUnknown, samePlace: dict.form.errorSamePlace },
+      legs: { legIncomplete: dict.multicity.errorLegIncomplete, legOrder: dict.multicity.errorLegOrder },
+      departDate: { required: dict.form.errorDepartDate },
+      returnDate: { required: dict.form.errorReturnDate, stopsTooShort: dict.form.v2StopsTooShort },
+      budget: { required: dict.form.errorBudget, positive: dict.form.errorBudgetPositive },
+      hotel: { pickHotel: dict.hotelForm.errorPickHotel },
+      hotelBudget: { required: dict.combo.errorHotelBudget },
+      hotelOut: { hotelOutBeforeDepart: dict.form.v2HotelOutError },
+    };
     const next: FieldErrors = {};
-    if (!origin.trim()) next.origin = dict.form.errorOrigin;
-    else if (!strictIata(origin)) next.origin = dict.form.errorPlaceUnknown;
-    if (showDestination && !destination.trim()) next.destination = dict.form.errorDestination;
-    else if (showDestination && !strictIata(destination)) next.destination = dict.form.errorPlaceUnknown;
-    else if (showDestination && strictIata(destination) === strictIata(origin)) next.destination = dict.form.errorSamePlace;
-    if (listsLegs) {
-      // The first flight's from/date are the form's origin and departDate.
-      const flights = legs.map((l, i) =>
-        i === 0 ? { ...l, origin, date: departDate } : l
-      );
-      if (flights.some((l) => !strictIata(l.origin) || !strictIata(l.destination) || !l.date)) {
-        next.legs = dict.multicity.errorLegIncomplete;
-      } else if (flights.some((l, i) => i > 0 && l.date < flights[i - 1].date)) {
-        next.legs = dict.multicity.errorLegOrder;
-      }
-    }
-    if (!departDate) next.departDate = dict.form.errorDepartDate;
-    if (showReturnDate && !returnDate) next.returnDate = dict.form.errorReturnDate;
-    else if (mode === "discover" && tripRoute === "multicity" && tripNights > 0 && tripNights < 4) next.returnDate = dict.form.v2StopsTooShort;
-    // The budget is needed only when we choose for the traveller (owner, 27
-    // Oct): «اقترح لي وجهة» ranks places by it. A flight to a place they
-    // chose shows every live fare anyway; a budget only marks what fits.
-    if (mode === "discover") {
-      if (!budget) next.budget = dict.form.errorBudget;
-      else if (Number(budget) <= 0) next.budget = dict.form.errorBudgetPositive;
-    }
-    if (combo) {
-      if (mode === "known" && comboHotel.name.trim() && !comboHotel.picked) next.hotel = dict.hotelForm.errorPickHotel;
-      // The hotel budget, like the flight's, is required only when we choose
-      // the destination («اقترح لي وجهة»); a destination they chose shows every
-      // hotel with its live price, the budget only narrows (owner 3 Dec).
-      if (mode === "discover" && !(Number(comboHotel.budget) > 0)) next.hotelBudget = dict.combo.errorHotelBudget;
-      if (v2 && mode === "known" && isOneWay && !(hotelOut > departDate)) next.hotelOut = dict.form.v2HotelOutError;
+    for (const [key, code] of Object.entries(validateFlightSearch(search, strictIata)) as [FlightErrorKey, FlightErrorCode][]) {
+      next[key] = words[key][code] ?? "";
     }
     return next;
   }
@@ -339,85 +346,11 @@ export default function TripPlanner({
       return;
     }
 
-    // The trip's length still travels: the discover and multi-city pages use
-    // it to size the stay they plan around the flights. A one-way trip has no
-    // return to measure against, so it goes as the discover default.
-    const stayNights = showReturnDate ? nightsBetween(departDate, returnDate) : 5;
-
-    // Every answer that is the same on both tabs, in one place — so the
-    // three destinations below cannot drift apart.
-    const shared: Record<string, string> = {
-      tripType: "flight",
-      tripRoute,
-      origin,
-      departDate,
-      adults: String(travelers.adults),
-      childrenAges: serializeChildrenAges(travelers.childrenAges),
-      infants: String(travelers.infants),
-      budget: String(Number(budget) || 0),
-      currency: effectiveCurrency,
-      directOnly: String(directOnly),
-      baggageIncluded: String(baggageIncluded),
-      nights: String(stayNights),
-      ...(mode !== "discover" && cabin !== "economy" ? { cabin } : {}),
-      ...(mode !== "discover" && depSlots.length ? { dep: depSlots.join(",") } : {}),
-    };
-
-    if (listsLegs) {
-      const flights = legs.map((l, i) => ({
-        origin: i === 0 ? origin : l.origin,
-        destination: l.destination,
-        date: i === 0 ? departDate : l.date,
-      }));
-      // Straight to the first flight's live results; the other flights are
-      // tabs on that page (owner's decision, 13 Oct).
-      const params = new URLSearchParams({
-        ...shared,
-        tripRoute: "multicity",
-        origin: flights[0].origin,
-        destination: flights[0].destination,
-        departDate: flights[0].date,
-        returnDate: "",
-        legs: JSON.stringify(flights),
-        leg: "0",
-      });
-      if (combo) {
-        writeCombo({ ...comboHotel, name: "", picked: false }, params);
-        if (hotelOut) params.set("hco", hotelOut);
-      }
-      trackSearchUrl(`/${locale}/results?${params.toString()}`);
-      router.push(`/${locale}/results?${params.toString()}`);
-      return;
-    }
-
-    if (mode === "discover") {
-      const params = new URLSearchParams({
-        ...shared,
-        mode: "discover",
-        returnDate: showReturnDate ? returnDate : "",
-        multiDestination: String(tripRoute === "multicity"),
-        stops: String(stopsShown),
-        oneWayOnly: String(isOneWay),
-        preferenceCategory: preferenceCategories.join(","),
-        continents: continents.join(","),
-        seasonKinds: seasonKinds.join(","),
-      });
-      if (combo) writeCombo(comboHotel, params);
-      trackSearchUrl(`/${locale}/discover-results?${params.toString()}`);
-      router.push(`/${locale}/discover-results?${params.toString()}`);
-      return;
-    }
-
-    const params = new URLSearchParams({
-      ...shared,
-      mode: "known",
-      destination,
-      returnDate: showReturnDate ? returnDate : "",
-    });
-    if (combo) writeCombo(comboHotel, params);
-    if (combo && isOneWay && hotelOut) params.set("hco", hotelOut);
-    trackSearchUrl(`/${locale}/results?${params.toString()}`);
-    router.push(`/${locale}/results?${params.toString()}`);
+    // Known, multi-city or suggest: the shared builder picks the page and the
+    // keys (src/lib/searchUrls.ts), the same address «رفيق السفر» sends.
+    const href = flightSearchPath(search, locale);
+    trackSearchUrl(href);
+    router.push(href);
   }
 
   // ── Styles ──────────────────────────────────────────────────────────
