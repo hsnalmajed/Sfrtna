@@ -26,6 +26,7 @@ export const CLIENT_KEYS = {
     "continents", "servicesTitle", "servicesSub", "serviceActivity", "serviceEsim", "serviceTransfer",
     "serviceCar", "serviceLuggage", "serviceCompensation",
     "fromPrice", "perPerson", "reviews", "durationHours", "durationDays", "bookNow", "ticketOffers", "noOffers", "toursCount", "toursMore",
+    "filterKind",
   ],
 } as const satisfies { [S in keyof Dictionary]?: readonly (keyof Dictionary[S])[] };
 

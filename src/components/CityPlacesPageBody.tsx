@@ -20,7 +20,7 @@ import { CITY_NEAR_AIRPORTS } from "@/data/cityNearAirports";
 import { monthName } from "@/lib/seasons";
 import { bestMonths } from "@/lib/travelSeason/site";
 import { CITY_COORDS } from "@/data/cityCoords";
-import CountryQuickFacts, { type QuickFact } from "@/components/CountryQuickFacts";
+import CityInfoTabs, { type InfoTab } from "@/components/CityInfoTabs";
 import { BOOKING_SHORT_LABELS } from "@/lib/countryGuides";
 import { type PlaceListItem } from "@/components/CityPlacesExplorer";
 import TripServices from "@/components/TripServices";
@@ -263,38 +263,25 @@ export default async function CityPlacesPageBody({
     lon: r.x,
   }));
 
-  // What depends on the city rather than the country: when to go there, how
-  // long the flight from Riyadh is, and how much there is to see.
-  const facts: QuickFact[] = [];
+  // «معلومات عن الوجهة» (owner 9 Dec): what depends on the city rather than
+  // the country, as tabs that open one answer at a time (CityInfoTabs).
+  const ta = dict.attractions;
+  const info: InfoTab[] = [];
   // Days the city needs to see its best (owner's friend, 14 Nov), our advice
-  // from the guide. First fact, not a hero chip: among the hero's glass
-  // buttons visitors read past it (owner 2 Dec). Opens the ready plan.
+  // from the guide; the way on opens the ready plan.
   if (guidePlanReady(guide)) {
     const n = cityNeedsDays(guide);
     const w = dict.smart.daysWord;
-    facts.push({
+    info.push({
+      id: "days",
       icon: "⏳",
-      label: dict.attractions.factDays,
-      value: dict.attractions.cityDaysChip.replace("{n}", (n === 1 ? w.one : n === 2 ? w.two : w.few).replace("{n}", String(n))),
-      href: "#trip-plan",
-    });
-  }
-  const best = bestMonths(cityEntry.slug);
-  if (best.length) {
-    facts.push({
-      icon: "🗓️",
-      label: dict.attractions.factBestMonths,
-      // Every month by name (owner 30 Nov: «مارس – نوفمبر» read as two
-      // months), the same list the seasons page shows, in a smaller line.
-      value:
-        best.length === 12
-          ? loc === "ar"
-            ? "طوال العام"
-            : "All year"
-          : best.map((m) => monthName(m, loc)).join(loc === "ar" ? "، " : ", "),
-      small: true,
-      wide: true,
-      href: `/${loc}/seasons?city=${cityEntry.slug}`,
+      label: ta.infoTabDays,
+      lines: [
+        {
+          text: ta.cityDaysChip.replace("{n}", (n === 1 ? w.one : n === 2 ? w.two : w.few).replace("{n}", String(n))),
+          cta: items.length ? { label: ta.infoOpenPlan, section: "plan" } : undefined,
+        },
+      ],
     });
   }
   const point = CITY_COORDS[cityEntry.slug];
@@ -302,31 +289,70 @@ export default async function CityPlacesPageBody({
   const origin = await userOrigin();
   const hours = point && origin.iata !== CITY_AIRPORTS[cityEntry.slug]?.iata ? flightHoursBetween(origin, point) : undefined;
   if (hours) {
-    facts.push({
+    info.push({
+      id: "flight",
       icon: "✈️",
-      label: dict.attractions.factFlightTime.replace("{origin}", loc === "ar" ? origin.cityAr : origin.cityEn),
-      value: countLabel(hours, {
-        one: dict.attractions.factFlightOne,
-        two: dict.attractions.factFlightTwo,
-        few: dict.attractions.factFlightFew,
-        many: dict.attractions.factFlightMany,
+      label: ta.infoTabFlight,
+      lines: [
+        {
+          text: `${ta.factFlightTime.replace("{origin}", loc === "ar" ? origin.cityAr : origin.cityEn)}: ${countLabel(hours, {
+            one: ta.factFlightOne,
+            two: ta.factFlightTwo,
+            few: ta.factFlightFew,
+            many: ta.factFlightMany,
+          })}`,
+        },
+      ],
+    });
+  }
+  const best = bestMonths(cityEntry.slug);
+  if (best.length) {
+    info.push({
+      id: "best",
+      icon: "🗓️",
+      label: ta.infoTabBest,
+      lines: [
+        {
+          // Every month by name (owner 30 Nov: «مارس – نوفمبر» read as two
+          // months), the same list the seasons page shows.
+          text:
+            best.length === 12
+              ? loc === "ar"
+                ? "طوال العام"
+                : "All year"
+              : best.map((m) => monthName(m, loc)).join(loc === "ar" ? "، " : ", "),
+          small: true,
+          cta: { label: ta.infoSeasons, href: `/${loc}/seasons?city=${cityEntry.slug}` },
+        },
+      ],
+    });
+  }
+  // «How to get there»: the two nearest airports with scheduled flights, in
+  // one tab (owner 9 Dec), straight-line distance from the centre; each
+  // opens the trip planner with that airport as the destination.
+  const airports = CITY_NEAR_AIRPORTS[cityEntry.slug] ?? [];
+  if (airports.length) {
+    info.push({
+      id: "airports",
+      icon: "🛬",
+      label: ta.infoTabAirports,
+      lines: airports.map(([iata, kmAway, nameAr, nameEn], i) => {
+        const name = loc === "ar" ? (nameAr ? `${nameAr} (${iata})` : `مطار ${iata}`) : `${nameEn} (${iata})`;
+        return {
+          text: `${i === 0 ? ta.factNearAirport : ta.factNearAirport2}: ${ta.factAirportKm.replace("{name}", name).replace("{km}", String(kmAway))}`,
+          small: true,
+          cta: { label: ta.infoFindFlight, href: `/${loc}?${new URLSearchParams({ destination: iata })}#plan` },
+        };
       }),
     });
   }
-  // «How to get there»: the two nearest airports with scheduled flights,
-  // straight-line distance from the centre; each opens the trip planner
-  // with that airport as the destination (as GuideTripStrip does).
-  (CITY_NEAR_AIRPORTS[cityEntry.slug] ?? []).forEach(([iata, kmAway, nameAr, nameEn], i) => {
-    const name = loc === "ar" ? (nameAr ? `${nameAr} (${iata})` : `مطار ${iata}`) : `${nameEn} (${iata})`;
-    facts.push({
-      icon: i === 0 ? "🛬" : "🛫",
-      label: i === 0 ? dict.attractions.factNearAirport : dict.attractions.factNearAirport2,
-      value: dict.attractions.factAirportKm.replace("{name}", name).replace("{km}", String(kmAway)),
-      href: `/${loc}?${new URLSearchParams({ destination: iata })}#plan`,
-    });
-  });
   if (items.length) {
-    facts.push({ icon: "📍", label: dict.attractions.factPlaces, value: placeCountLabel(items.length, dict.attractions) });
+    info.push({
+      id: "places",
+      icon: "📍",
+      label: ta.infoTabPlaces,
+      lines: [{ text: `${ta.factPlaces}: ${placeCountLabel(items.length, ta)}`, cta: { label: ta.infoSeePlaces, section: "places" } }],
+    });
   }
 
   return (
@@ -364,7 +390,7 @@ export default async function CityPlacesPageBody({
       </PageHero>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
-        <CountryQuickFacts locale={loc} facts={facts} heading={dict.attractions.quickFactsHeading} />
+        <CityInfoTabs heading={ta.cityInfoHeading} tabs={info} idBase={`info-${cityEntry.slug}`} />
         <CityPhotos
           locale={loc}
           cityName={cityName}
@@ -466,9 +492,11 @@ export default async function CityPlacesPageBody({
               labels={{
                 viewList: dict.attractions.viewList,
                 viewMap: dict.attractions.viewMap,
+                modeList: dict.attractions.viewModeList,
+                modeMap: dict.attractions.viewModeMap,
                 showOnMap: dict.attractions.showOnMap,
                 downloadAll: dict.attractions.downloadAll,
-                plan: dict.attractions.tabPlan,
+                plan: dict.attractions.tabYourPlan,
                 activities: dict.attractions.tabActivities,
                 services: dict.attractions.tabServices,
               }}
