@@ -583,6 +583,10 @@ order: continent first; combo continent→stars; hotels stars→breakfast
 (new in v2). Plan «قبل أن تسافر» = `ServiceTabs` tiles (one need at a time,
 Viator prices inside), route cities folded, tips accordion (full in
 print/PDF). City plan card 328→184 px. Not checked on a real Android phone.
+**«قبل أن تقرر» tiles LIVE 9 Dec (efb1de83):** phones = two small facts a row
+(`CountryQuickFacts` phoneRows; `wide` facts = best months, currency take a
+full row); desktop unchanged. City 523→313 px, country 351→271 (360 px);
+×1.3 text: 0 cut, no holes. Desktop city: 1 empty cell (old, 6 facts/4 cols).
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,
