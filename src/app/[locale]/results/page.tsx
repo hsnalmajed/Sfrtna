@@ -31,6 +31,7 @@ import { track } from "@/lib/analytics";
 import { comboParams, readCombo } from "@/lib/combo";
 import { setMyTrip } from "@/lib/myTrip";
 import SaveTripCard from "@/components/member/SaveTripCard";
+import ReturnPill from "@/components/companion/ReturnPill";
 
 
 export default function ResultsPage() {
@@ -41,6 +42,7 @@ export default function ResultsPage() {
   return (
     <Suspense fallback={null}>
       <ResultsContent />
+      <ReturnPill />
     </Suspense>
   );
 }

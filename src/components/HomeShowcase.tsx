@@ -14,6 +14,9 @@ import RecentSearches from "@/components/RecentSearches";
 import HotelPlanner from "@/components/HotelPlanner";
 import VisaBadge, { VISA_STYLES } from "@/components/VisaBadge";
 import { useFormV2 } from "@/lib/formV2";
+import { useCompanionPreview } from "@/lib/companionPreview";
+import { useDictionary } from "@/lib/dict/context";
+import CompanionStart from "@/components/companion/CompanionStart";
 import VisaRequirementsDialog from "@/components/VisaRequirementsDialog";
 import type { VisaCategory } from "@/data/visaStatus";
 
@@ -124,7 +127,7 @@ interface ShowcaseDict {
   stepsTitle: string;
 }
 
-type TabKey = "season" | "tools" | "how" | "plan";
+type TabKey = "season" | "tools" | "how" | "plan" | "companion";
 
 /**
  * Everything the site is, on one screen.
@@ -199,6 +202,11 @@ export default function HomeShowcase({
   const [planPreset, setPlanPreset] = useState<string | undefined>(undefined);
   const [planKey, setPlanKey] = useState(0);
   const formV2 = useFormV2();
+  // «رفيق السفر» (owner 9 Dec): a tab of its own, first and highlighted, only
+  // in the preview (?companion=1) until the owner approves it. Not the tab
+  // the page opens on.
+  const companionOn = useCompanionPreview();
+  const cw = useDictionary().companion;
   // The season city whose summary is open.
   const [openCity, setOpenCity] = useState<ShowcaseCity | null>(null);
   // Its visa details, opened over the summary; closing them returns to it.
@@ -279,6 +287,7 @@ export default function HomeShowcase({
   // "Book your trip" first: it is the site's search now, and on a phone
   // the strip scrolls, so a tab at the far end is a tab nobody finds.
   const tabs: { key: TabKey; label: string; short: string; icon: IconName; hidden?: boolean }[] = [
+    { key: "companion", label: cw.title, short: cw.tabShort, icon: "route", hidden: !companionOn },
     { key: "plan", label: dict.tabPlan, short: dict.tabShort.plan, icon: "plane" },
     { key: "season", label: dict.tabSeason, short: dict.tabShort.season, icon: "sun", hidden: seasonCities.length === 0 },
     { key: "tools", label: dict.tabTools, short: dict.tabShort.tools, icon: "check" },
@@ -290,6 +299,7 @@ export default function HomeShowcase({
     tools: dict.toolsSubtitle,
     how: dict.stepsTitle,
     plan: dict.planSubtitle,
+    companion: cw.pageDescription,
   };
 
   // One look for every tab (owner, 21 Nov 2026): the open tab alone is the
@@ -551,7 +561,7 @@ export default function HomeShowcase({
         {/* Not in the phone app: there the bottom bar's "Home" and "Book"
             are these two tabs, and a second set here only repeats them. */}
         <div className="web-only rounded-t-[2rem] border-b border-white/10 bg-white/[0.04]">
-          <div className="grid grid-cols-4 gap-1 p-2 sm:flex sm:items-center sm:gap-2 sm:px-5 sm:py-3">
+          <div className={`grid ${companionOn ? "grid-cols-5" : "grid-cols-4"} gap-1 p-2 sm:flex sm:items-center sm:gap-2 sm:px-5 sm:py-3`}>
             {tabs
               .filter((t) => !t.hidden)
               .map((t) => (
@@ -561,7 +571,8 @@ export default function HomeShowcase({
                   onClick={() => setActive(t.key)}
                   aria-pressed={active === t.key}
                   aria-label={t.label}
-                  className={tabClass(active === t.key)}
+                  data-home-tab={t.key}
+                  className={`${tabClass(active === t.key)} ${t.key === "companion" && active !== t.key ? "ring-1 ring-sun-400/70" : ""}`}
                 >
                   <Icon
                     name={t.icon}
@@ -789,6 +800,8 @@ export default function HomeShowcase({
                 )}
               </div>
             )}
+
+            {active === "companion" && <CompanionStart tone="dark" hrefFor={(i) => `/${locale}/companion?i=${i}`} />}
 
             {active === "how" && (
               <ol className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">

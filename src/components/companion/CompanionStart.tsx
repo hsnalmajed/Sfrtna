@@ -35,8 +35,8 @@ export default function CompanionStart({
   }`;
   return (
     <div>
+      {/* The how-it-works line sits above it already (the tab's blurb, the page's hero). */}
       <p className={`text-lg font-extrabold leading-snug ${dark ? "text-white" : "text-navy-900"}`}>🧭 {t.greeting}</p>
-      <p className={`mt-1 text-[13px] leading-relaxed ${dark ? "text-white/70" : "text-navy-600"}`}>{t.greetingSub}</p>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {INTENTS.map((i) => {
           const body = (

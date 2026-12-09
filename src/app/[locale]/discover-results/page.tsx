@@ -22,11 +22,13 @@ import { CONTINENTS, findCountry, type Continent } from "@/lib/countries";
 import { comboParams } from "@/lib/combo";
 import { track } from "@/lib/analytics";
 import { routeFits, suggestionFits } from "@/lib/budgetStrict";
+import ReturnPill from "@/components/companion/ReturnPill";
 
 export default function DiscoverResultsPage() {
   return (
     <Suspense fallback={null}>
       <DiscoverResultsContent />
+      <ReturnPill />
     </Suspense>
   );
 }

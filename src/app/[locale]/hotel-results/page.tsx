@@ -18,6 +18,7 @@ import { findAreaCity, findHotelCity, hotelCityPlace } from "@/components/HotelC
 import NextStepTabs, { markStep, tripCityFrom } from "@/components/NextStepTabs";
 import { RATING_LABEL, readHotelPrefs } from "@/lib/hotelPrefs";
 import ShareButton from "@/components/ShareButton";
+import ReturnPill from "@/components/companion/ReturnPill";
 import QuickFeedback from "@/components/feedback/QuickFeedback";
 
 /**
@@ -40,6 +41,7 @@ export default function HotelResultsPage() {
   return (
     <Suspense fallback={null}>
       <HotelResultsContent />
+      <ReturnPill />
     </Suspense>
   );
 }
