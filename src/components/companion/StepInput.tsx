@@ -1,0 +1,489 @@
+"use client";
+
+import { useState } from "react";
+import { useDictionary } from "@/lib/dict/context";
+import type { Locale } from "@/lib/types";
+import { CABINS, type Cabin } from "@/lib/types";
+import { DEP_SLOTS, type DepSlot } from "@/lib/flightPrefs";
+import { NO_HOTEL_PREFS, PLACE_KINDS, type PlaceKind } from "@/lib/hotelPrefs";
+import { airportLabel } from "@/lib/airports";
+import { MAX_ROOMS } from "@/lib/rooms";
+import AirportInput from "@/components/AirportInput";
+import DateRangeInput from "@/components/DateRangeInput";
+import TravelersPicker from "@/components/TravelersPicker";
+import HotelCityInput from "@/components/HotelCityInput";
+import HotelNameInput from "@/components/HotelNameInput";
+import { BudgetInput } from "@/components/PlannerFields";
+import { currencyForOrigin } from "@/components/CurrencySelect";
+import { Caption, Chips, flatInput } from "@/components/SearchV2";
+import { useDefaultOrigin } from "@/lib/useOrigin";
+import { checkAnswer } from "@/lib/companion/scenarios";
+import type { AnswerError, CompanionState, SlotId, SlotValues, Step } from "@/lib/companion/types";
+
+const MAX_LEGS = 5;
+
+/** The visitor's own airport (as the forms prefill it), offered as a one-tap answer — never answered for them. */
+function NearestAirport({ locale, template, onPick }: { locale: Locale; template: string; onPick: (code: string) => void }) {
+  const [code, setCode] = useState("");
+  useDefaultOrigin(code, setCode);
+  if (!code) return null;
+  return (
+    <button
+      type="button"
+      data-nearest={code}
+      onClick={() => onPick(code)}
+      className="mb-2 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-sun-100 px-3.5 text-[14px] font-bold text-navy-900 ring-1 ring-sun-400 hover:bg-sun-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-700"
+    >
+      🛫 {template.replace("{place}", airportLabel(code, locale))}
+    </button>
+  );
+}
+
+/**
+ * One question's answer, drawn with the search forms' own pickers so a date,
+ * an airport or the party behaves exactly as on the forms. A pick from a list
+ * answers at once; fields with several parts (dates, travellers, budget,
+ * preferences, the flights of a multi-city trip) answer with «التالي».
+ */
+export default function StepInput({
+  step,
+  state,
+  locale,
+  onAnswer,
+  onSkip,
+}: {
+  step: Step;
+  state: CompanionState;
+  locale: Locale;
+  onAnswer: <K extends SlotId>(slot: K, value: SlotValues[K]) => void;
+  onSkip: () => void;
+}) {
+  const dict = useDictionary();
+  const t = dict.companion;
+  const f = dict.form;
+  const hp = dict.hotelPrefs;
+  const x = state.slots;
+  const flights = state.intent === "flights" || state.intent === "combo";
+  const [error, setError] = useState<AnswerError | null>(null);
+
+  const errorText: Record<AnswerError, string> = {
+    pickPlace: t.errPickPlace,
+    samePlace: t.errSamePlace,
+    pickCity: t.errPickCity,
+    pickHotel: t.errPickHotel,
+    dates: t.errDates,
+    legs: t.errLegs,
+    hotelOut: t.errHotelOut,
+    budget: t.errBudget,
+  };
+
+  /** Checks first: a refused answer keeps the step open with its reason. */
+  function give<K extends SlotId>(slot: K, value: SlotValues[K]) {
+    const why = checkAnswer(state, slot, value);
+    setError(why);
+    if (!why) onAnswer(slot, value);
+  }
+
+  // Drafts for the fields answered with «التالي»; they start from the earlier answer when editing.
+  const [dates, setDates] = useState(() => ({ departDate: x.dates?.depart ?? "", returnDate: x.dates?.ret ?? "" }));
+  const [hotelOut, setHotelOut] = useState(x.hotelOut ?? "");
+  const [party, setParty] = useState(() => x.travelers?.party ?? { adults: 2, childrenAges: [], infants: 0 });
+  const [cabin, setCabin] = useState<Cabin>(x.travelers?.cabin ?? "economy");
+  const [rooms, setRooms] = useState(x.travelers?.rooms ?? 1);
+  const [amount, setAmount] = useState(x.budget?.amount ?? "");
+  const [currency, setCurrency] = useState(x.budget?.currency ?? (currencyForOrigin(x.origin?.code ?? "") || "SAR"));
+  const [fp, setFp] = useState(() => x.flightPrefs ?? { directOnly: false, baggageIncluded: false, depSlots: [] as DepSlot[] });
+  const [hpd, setHpd] = useState(() => x.hotelPrefs ?? { minStars: 0, breakfast: false, prefs: NO_HOTEL_PREFS, hotelBudget: "" });
+  const [legs, setLegs] = useState(() =>
+    x.legs?.length ? x.legs.map((l) => ({ destination: l.destination, date: l.date })) : [{ destination: "", date: "" }, { destination: "", date: "" }],
+  );
+  const [cityText, setCityText] = useState(x.city?.text ?? "");
+  const [hotelText, setHotelText] = useState(x.hotelName?.label || x.hotelName?.name || "");
+
+  const dark = false;
+  const flat = flatInput(dark);
+  const box = "rounded-2xl bg-white p-3 ring-1 ring-mist-200 shadow-sm";
+  const nextBtn =
+    "inline-flex min-h-11 items-center justify-center rounded-xl bg-sun-500 px-5 text-[15px] font-bold text-navy-950 transition hover:bg-sun-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-700";
+  const skipBtn =
+    "inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-[14px] font-semibold text-navy-600 ring-1 ring-mist-300 transition hover:bg-mist-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-500";
+
+  const actions = (onNext?: () => void) => (
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      {onNext && (
+        <button type="button" onClick={onNext} className={nextBtn} data-companion-next>
+          {t.next}
+        </button>
+      )}
+      {step.skippable && (
+        <button type="button" onClick={onSkip} className={skipBtn} data-companion-skip>
+          {t.skip}
+        </button>
+      )}
+    </div>
+  );
+
+  let body: React.ReactNode = null;
+  switch (step.input) {
+    case "chips":
+      body = (
+        <div className="flex flex-wrap gap-2">
+          {(step.chips ?? []).map((c) => (
+            <button
+              key={c.value}
+              type="button"
+              data-chip={c.value}
+              onClick={() => give(step.slot as "tripRoute", c.value as SlotValues["tripRoute"])}
+              className={`min-h-11 rounded-full px-4 text-[14px] font-bold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-500 ${
+                x.tripRoute === c.value ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-800 ring-mist-300 hover:ring-sun-500"
+              }`}
+            >
+              {t[c.labelKey as keyof typeof t]}
+            </button>
+          ))}
+        </div>
+      );
+      break;
+    case "airport": {
+      const slot = step.slot as "origin" | "destination";
+      body = (
+        <div className={box}>
+          {slot === "origin" && !x.origin && (
+            <NearestAirport
+              locale={locale}
+              template={t.legFrom}
+              onPick={(code) => give("origin", { code, label: airportLabel(code, locale) })}
+            />
+          )}
+          <AirportInput
+            locale={locale}
+            value={x[slot]?.code ?? ""}
+            onChange={(code) => {
+              if (/^[A-Z]{3}$/.test(code)) give(slot, { code, label: airportLabel(code, locale) });
+            }}
+            placeholder={f.v2PlacePh}
+            className={flat}
+            twoLine={{ dark }}
+            ariaLabel={slot === "origin" ? f.origin : f.destination}
+            required
+          />
+        </div>
+      );
+      break;
+    }
+    case "dateRange":
+    case "date": {
+      const single = step.input === "date";
+      const isHotelOut = step.slot === "hotelOut";
+      const value = isHotelOut ? { departDate: hotelOut, returnDate: "" } : dates;
+      body = (
+        <>
+          <div className={box}>
+            <DateRangeInput
+              locale={locale}
+              departDate={value.departDate}
+              returnDate={value.returnDate}
+              withReturn={!single}
+              required
+              purpose={flights && !isHotelOut ? "flight" : "hotel"}
+              minDate={isHotelOut ? x.dates?.depart : undefined}
+              flat={flights && !isHotelOut ? { depart: f.v2CapDepart, ret: f.v2CapReturn } : { depart: f.v2CheckIn, ret: f.v2CheckOut }}
+              onChange={(d) => {
+                setError(null);
+                if (isHotelOut) setHotelOut(d.departDate);
+                else setDates(d);
+              }}
+            />
+          </div>
+          {actions(() =>
+            isHotelOut ? give("hotelOut", hotelOut) : give("dates", { depart: dates.departDate, ret: single ? "" : dates.returnDate }),
+          )}
+        </>
+      );
+      break;
+    }
+    case "legs": {
+      const from = (i: number) => (i === 0 ? x.origin?.code ?? "" : legs[i - 1].destination);
+      body = (
+        <>
+          <ol className="space-y-2">
+            {legs.map((l, i) => (
+              <li key={i} className={box} data-leg={i}>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <p className="text-[12px] font-bold text-navy-700">
+                    {t.legN.replace("{n}", String(i + 1))}
+                    {from(i) && <span className="ms-1.5 font-semibold text-navy-500">· {t.legFrom.replace("{place}", airportLabel(from(i), locale))}</span>}
+                  </p>
+                  {legs.length > 2 && (
+                    <button
+                      type="button"
+                      onClick={() => setLegs((p) => p.filter((_, j) => j !== i))}
+                      className="min-h-9 rounded-lg px-2 text-[12px] font-semibold text-rose-700 hover:bg-rose-50"
+                    >
+                      {t.removeLeg}
+                    </button>
+                  )}
+                </div>
+                <AirportInput
+                  locale={locale}
+                  value={l.destination}
+                  onChange={(code) => {
+                    setError(null);
+                    setLegs((p) => p.map((q, j) => (j === i ? { ...q, destination: /^[A-Z]{3}$/.test(code) ? code : "" } : q)));
+                  }}
+                  placeholder={f.v2PlacePh}
+                  className={flat}
+                  twoLine={{ dark }}
+                  ariaLabel={f.destination}
+                  required
+                />
+                <DateRangeInput
+                  locale={locale}
+                  departDate={l.date}
+                  returnDate=""
+                  withReturn={false}
+                  minDate={i > 0 ? legs[i - 1].date || undefined : undefined}
+                  title={t.legN.replace("{n}", String(i + 1))}
+                  flat={{ depart: f.v2CapDepart, ret: f.v2CapReturn }}
+                  onChange={(d) => {
+                    setError(null);
+                    setLegs((p) => p.map((q, j) => (j === i ? { ...q, date: d.departDate } : q)));
+                  }}
+                />
+              </li>
+            ))}
+          </ol>
+          {legs.length < MAX_LEGS && (
+            <button
+              type="button"
+              onClick={() => setLegs((p) => [...p, { destination: "", date: "" }])}
+              className="mt-2 min-h-11 rounded-xl px-3 text-[14px] font-bold text-sea-700 ring-1 ring-mist-300 hover:bg-mist-100"
+            >
+              + {t.addLeg}
+            </button>
+          )}
+          {actions(() => give("legs", legs.map((l, i) => ({ origin: from(i), destination: l.destination, date: l.date }))))}
+        </>
+      );
+      break;
+    }
+    case "hotelCity":
+      body = (
+        <div className={box}>
+          <HotelCityInput
+            id="companion-city"
+            locale={locale}
+            className={flat}
+            value={cityText}
+            placeholder={f.v2CityPh}
+            invalid={error === "pickCity"}
+            emptyText={dict.hotelForm.noCityMatch}
+            onType={(text) => {
+              setCityText(text);
+              setError(null);
+            }}
+            onPick={(c) => {
+              const text = locale === "ar" ? c.nameAr : c.nameEn;
+              setCityText(text);
+              give("city", { text, cityEntry: { nameEn: c.nameEn, nameAr: c.nameAr }, agodaCity: null });
+            }}
+            onPickAgoda={(c) => {
+              const text = locale === "ar" && c.nameAr ? c.nameAr : c.name;
+              setCityText(text);
+              give("city", { text, cityEntry: null, agodaCity: { id: c.id, name: c.name, nameAr: c.nameAr, country: c.country } });
+            }}
+          />
+        </div>
+      );
+      break;
+    case "hotelName":
+      body = (
+        <div className={box}>
+          <HotelNameInput
+            id="companion-hotel"
+            className={flat}
+            value={hotelText}
+            placeholder={f.v2HotelPh}
+            invalid={error === "pickHotel"}
+            loadingText={dict.hotelForm.searchingHotels}
+            arabic={locale === "ar"}
+            emptyText={dict.hotelForm.noHotelMatch}
+            onType={(text) => {
+              setHotelText(text);
+              setError(null);
+            }}
+            onPick={(h) => {
+              const label = locale === "ar" && h.nameAr ? h.nameAr : "";
+              setHotelText(label || h.name);
+              give("hotelName", { name: h.name, area: h.area, label, areaLabel: locale === "ar" && h.areaAr ? h.areaAr : "", picked: true });
+            }}
+          />
+        </div>
+      );
+      break;
+    case "travelers":
+      body = (
+        <>
+          <div className={box}>
+            <TravelersPicker
+              locale={locale}
+              value={party}
+              onChange={setParty}
+              flat={flights ? f.v2CapPaxCabin : f.v2CapPax}
+              sheetTitle={flights ? f.v2PaxTitle : f.v2CapPax}
+              cabin={flights ? { value: cabin, label: f.v2Cabin, options: CABINS.map((c) => ({ value: c, label: f.cabins[c] })), onChange: (v) => setCabin(v as Cabin) } : undefined}
+              rooms={
+                state.intent !== "flights"
+                  ? { value: Math.min(rooms, Math.max(1, party.adults)), max: Math.min(MAX_ROOMS, Math.max(1, party.adults)), onChange: setRooms }
+                  : undefined
+              }
+            />
+          </div>
+          {actions(() => give("travelers", { party, cabin, rooms: Math.min(rooms, Math.max(1, party.adults)) }))}
+        </>
+      );
+      break;
+    case "budget":
+      body = (
+        <>
+          <div className={box}>
+            <BudgetInput
+              id="companion-budget"
+              flat={f.v2CapBudget}
+              locale={locale}
+              dark={dark}
+              label={f.v2CapBudget}
+              placeholder={f.v2Optional}
+              currencyLabel={f.currency}
+              value={amount}
+              onChange={(v) => {
+                setAmount(v);
+                setError(null);
+              }}
+              currency={currency}
+              onCurrencyChange={setCurrency}
+            />
+          </div>
+          {actions(() => give("budget", { amount, currency }))}
+        </>
+      );
+      break;
+    case "flightPrefs":
+      body = (
+        <>
+          <div className={`${box} space-y-3`}>
+            <Chips<"direct" | "bag">
+              dark={dark}
+              options={[
+                { value: "direct", label: f.directShort },
+                { value: "bag", label: f.baggageShort },
+              ]}
+              isOn={(v) => (v === "direct" ? fp.directOnly : fp.baggageIncluded)}
+              onPick={(v) => setFp((p) => (v === "direct" ? { ...p, directOnly: !p.directOnly } : { ...p, baggageIncluded: !p.baggageIncluded }))}
+            />
+            <div>
+              <Caption dark={dark} icon="clock">
+                {f.depLabel}
+              </Caption>
+              <Chips<DepSlot | "">
+                dark={dark}
+                options={[{ value: "" as const, label: f.depAny }, ...DEP_SLOTS.map((d) => ({ value: d, label: f.depSlots[d] }))]}
+                isOn={(v) => (v === "" ? fp.depSlots.length === 0 : fp.depSlots.includes(v))}
+                onPick={(v) =>
+                  setFp((p) => ({ ...p, depSlots: v === "" ? [] : p.depSlots.includes(v) ? p.depSlots.filter((s) => s !== v) : [...p.depSlots, v] }))
+                }
+              />
+            </div>
+          </div>
+          {actions(() => give("flightPrefs", fp))}
+        </>
+      );
+      break;
+    case "hotelPrefs":
+      body = (
+        <>
+          <div className={`${box} space-y-3`}>
+            <div>
+              <Caption dark={dark} icon="star">
+                {f.minStars}
+              </Caption>
+              <Chips<number>
+                dark={dark}
+                options={[{ value: 0, label: f.anyStars }, ...[2, 3, 4, 5].map((n) => ({ value: n, label: "★".repeat(n) }))]}
+                isOn={(v) => v === hpd.minStars}
+                onPick={(v) => setHpd((p) => ({ ...p, minStars: v }))}
+              />
+            </div>
+            <div>
+              <Caption dark={dark} icon="coffee">
+                {hp.breakfastLabel}
+              </Caption>
+              <Chips<"any" | "yes">
+                dark={dark}
+                options={[
+                  { value: "any", label: hp.breakfastAny },
+                  { value: "yes", label: `☕ ${hp.breakfastYes}` },
+                ]}
+                isOn={(v) => (v === "yes") === hpd.breakfast}
+                onPick={(v) => setHpd((p) => ({ ...p, breakfast: v === "yes" }))}
+              />
+            </div>
+            <div>
+              <Caption dark={dark} icon="bed">
+                {hp.placeLabel}
+              </Caption>
+              <Chips<PlaceKind>
+                dark={dark}
+                options={PLACE_KINDS.map((k) => ({ value: k, label: hp.place[k] }))}
+                isOn={(v) => v === hpd.prefs.place}
+                onPick={(v) => setHpd((p) => ({ ...p, prefs: { ...p.prefs, place: v } }))}
+              />
+            </div>
+            <Chips<"fc">
+              dark={dark}
+              options={[{ value: "fc", label: `🛡 ${hp.freeCancel}` }]}
+              isOn={() => hpd.prefs.freeCancel}
+              onPick={() => setHpd((p) => ({ ...p, prefs: { ...p.prefs, freeCancel: !p.prefs.freeCancel } }))}
+            />
+            {state.intent === "combo" && (
+              <BudgetInput
+                id="companion-hotel-budget"
+                flat={t.hotelBudget}
+                locale={locale}
+                dark={dark}
+                label={t.hotelBudget}
+                placeholder={f.v2Optional}
+                currencyLabel={f.currency}
+                value={hpd.hotelBudget}
+                onChange={(v) => setHpd((p) => ({ ...p, hotelBudget: v }))}
+                currency={x.budget?.currency ?? currency}
+                onCurrencyChange={() => {}}
+              />
+            )}
+          </div>
+          {actions(() => give("hotelPrefs", hpd))}
+        </>
+      );
+      break;
+  }
+
+  return (
+    <div data-companion-step={step.slot}>
+      {body}
+      {step.input !== "dateRange" &&
+        step.input !== "date" &&
+        step.input !== "legs" &&
+        step.input !== "travelers" &&
+        step.input !== "budget" &&
+        step.input !== "flightPrefs" &&
+        step.input !== "hotelPrefs" &&
+        step.skippable &&
+        actions()}
+      {error && (
+        <p role="alert" className="mt-2 text-[13px] font-semibold text-rose-700">
+          {errorText[error]}
+        </p>
+      )}
+    </div>
+  );
+}
