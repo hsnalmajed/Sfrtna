@@ -95,7 +95,10 @@ export default function TripCurrencyInline({
           <span dir={locale === "ar" ? "rtl" : "ltr"}>
             1 {word(from)} = <span className="text-sun-300">{fmt(rate, to.decimals)} {word(to)}</span>
           </span>
-          <span className="text-[11px] font-semibold text-sun-300/90">{dict.results.currencyConvert}</span>
+          {/* Framed in the brand's gold: it is a button (owner 9 Dec). */}
+          <span className="mt-0.5 inline-block rounded-full border border-sun-400 px-1.5 py-px text-[11px] font-bold leading-snug text-sun-300">
+            {dict.results.currencyConvert}
+          </span>
         </button>
         {open && <ConverterDialog from={from} to={to} rate={rate} name={name} fmt={fmt} onClose={() => setOpen(false)} />}
       </>

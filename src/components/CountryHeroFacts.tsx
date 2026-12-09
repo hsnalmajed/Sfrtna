@@ -41,9 +41,12 @@ export default function CountryHeroFacts({
   };
   // Equal room on a phone, their own width from 640 px up.
   const chip =
-    "flex min-h-[3.25rem] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-center text-[12px] font-bold leading-tight ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 sm:flex-none sm:px-4 sm:text-[13px]";
+    "flex min-h-[3.25rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-center text-[12px] font-bold leading-tight ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 sm:flex-none sm:px-4 sm:text-[13px]";
   const glass = "bg-white/10 text-white ring-white/15 backdrop-blur-md hover:bg-white/20";
   const hint = "text-[11px] font-semibold";
+  // What a tap does, framed in the brand's gold (owner 9 Dec: «so the
+  // traveller knows it can be pressed»).
+  const action = "mt-0.5 inline-block rounded-full border border-sun-400 px-1.5 py-px text-[11px] font-bold leading-snug";
   const showRate = currency && sar && currency.code !== sar.code;
 
   return (
@@ -51,12 +54,12 @@ export default function CountryHeroFacts({
       <VisaDetailsButton
         countryCode={countryCode}
         locale={locale}
-        className={`${chip} ${visa ? `${VISA_STYLES[visa.category].chip} hover:brightness-95` : glass}`}
+        className={`${chip} flex-[1.15] ${visa ? `${VISA_STYLES[visa.category].chip} hover:brightness-95` : glass}`}
       >
         <span>
           <span aria-hidden="true">{visa ? VISA_STYLES[visa.category].icon : "🛂"}</span> {visa ? visaLabels[visa.category] : dict.results.visaCheckTitle}
         </span>
-        <span className={`${hint} ${visa ? "opacity-75" : "text-sun-300"}`}>
+        <span className={`${action} ${visa ? "border-sun-500 bg-white/70 text-navy-900" : "text-sun-300"}`}>
           <span className="hidden sm:inline" aria-hidden="true">
             📋{" "}
           </span>
@@ -64,7 +67,7 @@ export default function CountryHeroFacts({
         </span>
       </VisaDetailsButton>
       {citiesLabel && (
-        <a href="#cities" className={`${chip} ${glass}`}>
+        <a href="#cities" className={`${chip} flex-[0.85] ${glass}`}>
           <span>
             <span aria-hidden="true">🏙️</span> {citiesLabel}
           </span>
