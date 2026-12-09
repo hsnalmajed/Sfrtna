@@ -213,7 +213,10 @@ export default function CityPlacesPlanner({
   showCard = true,
   showList = true,
   onPickStart,
+  filter,
 }: {
+  /** What «المعالم» shows: set above the places, shared with the map. */
+  filter: React.ComponentProps<typeof CityPlacesExplorer>["filter"];
   /** «خطتك السياحية» is the open tab: the card with the ways in (owner 9 Dec). */
   showCard?: boolean;
   /** «المعالم» as a list is the open tab: the places' cards (and the picking bar). */
@@ -463,6 +466,7 @@ export default function CityPlacesPlanner({
       <div hidden={!showList}>
         <CityPlacesExplorer
           places={places}
+          filter={filter}
           dict={dict}
           selectedKeys={mode === "pick" ? selectedKeys : undefined}
           onToggleSelect={mode === "pick" ? toggle : undefined}

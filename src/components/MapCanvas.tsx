@@ -201,12 +201,19 @@ export default function MapCanvas({
   dict,
   focusKey,
   onShowList,
+  visibleKeys,
 }: {
   locale: Locale;
   countryCode: string;
   citySlug?: string;
   pins: MapPin[];
   dict: MapDict;
+  /**
+   * The places the page's own filters let through (a city's «المعالم», owner
+   * 9 Dec): the map then shows only those, with no kinds or search of its
+   * own — one set of filters for the list and the map.
+   */
+  visibleKeys?: Set<string>;
   /** Open on this place: its pin shown, selected and its card open. */
   focusKey?: string | null;
   /**
@@ -259,11 +266,12 @@ export default function MapCanvas({
   const [me, setMe] = useState<{ lat: number; lon: number } | null>(null);
 
   const visible = useMemo(() => {
+    if (visibleKeys) return pins.filter((p) => visibleKeys.has(p.key));
     const q = query.trim();
     return pins.filter(
       (p) => enabled[p.category] && (!q || searchMatches([p.name], q))
     );
-  }, [pins, enabled, query]);
+  }, [pins, enabled, query, visibleKeys]);
 
   // The frame is computed once from every pin, not from what survives the
   // filters — otherwise toggling a category would jump the map somewhere else
@@ -327,7 +335,7 @@ export default function MapCanvas({
     <div className="space-y-3">
       {/* ── Controls ──────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-2">
-        {CATEGORY_ORDER.filter((c) => counts[c]).map((c) => (
+        {!visibleKeys && CATEGORY_ORDER.filter((c) => counts[c]).map((c) => (
           <button
             key={c}
             type="button"
@@ -346,6 +354,7 @@ export default function MapCanvas({
         ))}
 
         <div className="ms-auto flex items-center gap-2">
+          {!visibleKeys && (
           <input
             type="search"
             value={query}
@@ -354,6 +363,7 @@ export default function MapCanvas({
             aria-label={dict.placeSearchPlaceholder}
             className="w-40 rounded-full border border-mist-300 bg-white px-3.5 py-1.5 text-xs text-navy-900 outline-none transition focus:border-sun-400 focus:ring-2 focus:ring-sun-400/25 sm:w-52"
           />
+          )}
           <button
             type="button"
             onClick={locate}

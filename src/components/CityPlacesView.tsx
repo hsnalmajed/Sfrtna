@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Locale } from "@/lib/types";
 import type { MapPin } from "@/lib/mapPins";
-import type { PlaceListItem } from "@/components/CityPlacesExplorer";
+import { filterPlaces, placeKinds, type PlaceFilter, type PlaceListItem } from "@/components/CityPlacesExplorer";
+import PlaceFilters from "@/components/PlaceFilters";
 import CityPlacesPlanner, { type PlanRestaurant } from "@/components/CityPlacesPlanner";
 import AttractionsMap from "@/components/AttractionsMap";
 import MapDownloads from "@/components/MapDownloads";
@@ -89,6 +90,17 @@ export default function CityPlacesView({
   const [mode, setMode] = useState<PlacesMode>(initialView === "map" ? "map" : "list");
   const [focusKey, setFocusKey] = useState<string | null>(null);
   const top = useRef<HTMLDivElement | null>(null);
+  // One filter for the list and the map: the city's first kind, our guide's
+  // best-known first, no search.
+  const [filter, setFilter] = useState<PlaceFilter>(() => ({
+    kind: placeKinds(places)[0]?.kind ?? "historic",
+    featured: true,
+    query: "",
+  }));
+  const visibleKeys = useMemo(
+    () => new Set(filterPlaces(places, filter, Boolean(plannerDict.guide)).map((p) => p.key)),
+    [places, filter, plannerDict.guide],
+  );
 
   const pins: MapPin[] = useMemo(
     () =>
@@ -242,33 +254,59 @@ export default function CityPlacesView({
         })}
       </div>
 
-      {/* «المعالم»: a list or a map, chosen at the top of the tab. */}
+      {/* «المعالم» (owner 9 Dec): the filters first, then the list or the
+          map with the search, then the places — the same filters for both. */}
       {section === "places" && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div role="radiogroup" aria-label={labels.viewList} className="inline-flex shrink-0 rounded-full bg-white p-1 shadow-sm ring-1 ring-mist-200">
-            <button type="button" role="radio" aria-checked={mode === "list"} onClick={backToList} className={modeBtn("list")}>
-              <span aria-hidden="true">📋</span>
-              {labels.modeList}
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={mode === "map"}
-              onClick={() => {
-                setFocusKey(null);
-                show("places", "map");
-              }}
-              className={modeBtn("map")}
-            >
-              <span aria-hidden="true">🗺️</span>
-              {labels.modeMap}
-            </button>
+        <>
+          <PlaceFilters
+            places={places}
+            filter={filter}
+            onChange={setFilter}
+            kindLabels={{
+              historic: plannerDict.attractionsHeading,
+              activity: plannerDict.activitiesHeading,
+              food: plannerDict.cuisineHeading,
+              place: plannerDict.otherHeading,
+            }}
+            featuredLabel={plannerDict.guide?.featured}
+            allLabel={plannerDict.guide?.all}
+          />
+          <div className="mb-4 flex items-center gap-2">
+            <div role="radiogroup" aria-label={labels.viewList} className="inline-flex shrink-0 rounded-full bg-white p-1 shadow-sm ring-1 ring-mist-200">
+              <button type="button" role="radio" aria-checked={mode === "list"} onClick={backToList} className={modeBtn("list")}>
+                <span aria-hidden="true">📋</span>
+                {labels.modeList}
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={mode === "map"}
+                onClick={() => {
+                  setFocusKey(null);
+                  show("places", "map");
+                }}
+                className={modeBtn("map")}
+              >
+                <span aria-hidden="true">🗺️</span>
+                {labels.modeMap}
+              </button>
+            </div>
+            <input
+              type="search"
+              value={filter.query}
+              onChange={(e) => setFilter((f) => ({ ...f, query: e.target.value }))}
+              placeholder={plannerDict.searchPlaceholder}
+              aria-label={plannerDict.searchPlaceholder}
+              className="min-h-11 min-w-0 flex-1 rounded-full border border-mist-200 bg-white px-4 text-sm text-navy-900 shadow-sm outline-none transition focus:border-sun-400 focus:ring-4 focus:ring-sun-400/20 placeholder:text-navy-400 sm:max-w-sm"
+            />
           </div>
           {/* Taking every place to a maps app belongs with the map. */}
           {mode === "map" && pins.length > 0 && (
-            <MapDownloads pins={pins} title={mapTitle} fileBase={fileBase} dict={downloadsDict} compactLabel={labels.downloadAll} />
+            <div className="mb-3 flex justify-end">
+              <MapDownloads pins={pins} title={mapTitle} fileBase={fileBase} dict={downloadsDict} compactLabel={labels.downloadAll} />
+            </div>
           )}
-        </div>
+        </>
       )}
 
       {section === "activities" && activities}
@@ -291,6 +329,7 @@ export default function CityPlacesView({
         showCard={section === "plan"}
         showList={section === "places" && mode === "list"}
         onPickStart={startPicking}
+        filter={filter}
       />
 
       {/* The map is built when it is shown: Leaflet cannot size itself while hidden. */}
@@ -304,6 +343,7 @@ export default function CityPlacesView({
           dict={mapDict}
           focusKey={focusKey}
           onShowList={backToList}
+          visibleKeys={visibleKeys}
         />
       )}
     </div>
