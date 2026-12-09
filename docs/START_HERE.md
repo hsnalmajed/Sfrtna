@@ -660,8 +660,8 @@ Checks: tsc, eslint, npm run check 114/0, e2e companion 13/13 (local),
 layout gate 360/390/1280 ar+en ×1/×1.3 + iOS/Android UA: 0 sideways, 0 cut,
 0 errors (left: 36 px buttons inside the plan sheet, same as the city page).
 **Phase 4:** trip summary of picks on results pages (flight widget = shadow
-root, can't report a pick), free text with AI (caps need owner OK: proposed
-300/day, 6,000/month).
+root, can't report a pick), free text with AI. **AI caps APPROVED by owner
+9 Dec: 300 requests/day, 6,000/month** (phase 4 starts in a new chat).
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,
