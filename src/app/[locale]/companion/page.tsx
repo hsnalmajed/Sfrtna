@@ -10,8 +10,8 @@ import { sectionHero } from "@/lib/sectionHero";
 
 /**
  * «رفيق السفر»'s own page (owner 9 Dec). Kept out of search engines while it
- * is a preview: nothing links here except the home tab shown with
- * `?companion=1`. `?i=` opens a service straight away; `?c=` is the
+ * is a preview: nothing links here except the floating button shown with
+ * `?companion=1` (CompanionFab). `?i=` opens a service straight away; `?c=` is the
  * conversation kept on this device.
  */
 export async function generateMetadata({ params }: PageProps<"/[locale]/companion">): Promise<Metadata> {

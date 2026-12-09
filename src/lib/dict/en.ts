@@ -2414,6 +2414,8 @@ const en = {
     title: "Travel companion",
     tabShort: "Companion",
     pageDescription: "Your companion asks step by step and opens every option with its live price.",
+    fabHint: "Plan your trip step by step",
+    fabAria: "Open the travel companion",
     greeting: "Hi! How can I help with your trip?",
     greetingSub: "Pick what you need; I ask step by step, then open every option with its live price.",
     tileFlights: "Flights",

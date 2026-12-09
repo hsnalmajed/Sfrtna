@@ -14,9 +14,6 @@ import RecentSearches from "@/components/RecentSearches";
 import HotelPlanner from "@/components/HotelPlanner";
 import VisaBadge, { VISA_STYLES } from "@/components/VisaBadge";
 import { useFormV2 } from "@/lib/formV2";
-import { useCompanionPreview } from "@/lib/companionPreview";
-import { useDictionary } from "@/lib/dict/context";
-import CompanionStart from "@/components/companion/CompanionStart";
 import VisaRequirementsDialog from "@/components/VisaRequirementsDialog";
 import type { VisaCategory } from "@/data/visaStatus";
 
@@ -127,7 +124,7 @@ interface ShowcaseDict {
   stepsTitle: string;
 }
 
-type TabKey = "season" | "tools" | "how" | "plan" | "companion";
+type TabKey = "season" | "tools" | "how" | "plan";
 
 /**
  * Everything the site is, on one screen.
@@ -202,11 +199,6 @@ export default function HomeShowcase({
   const [planPreset, setPlanPreset] = useState<string | undefined>(undefined);
   const [planKey, setPlanKey] = useState(0);
   const formV2 = useFormV2();
-  // «رفيق السفر» (owner 9 Dec): a tab of its own, first and highlighted, only
-  // in the preview (?companion=1) until the owner approves it. Not the tab
-  // the page opens on.
-  const companionOn = useCompanionPreview();
-  const cw = useDictionary().companion;
   // The season city whose summary is open.
   const [openCity, setOpenCity] = useState<ShowcaseCity | null>(null);
   // Its visa details, opened over the summary; closing them returns to it.
@@ -287,7 +279,6 @@ export default function HomeShowcase({
   // "Book your trip" first: it is the site's search now, and on a phone
   // the strip scrolls, so a tab at the far end is a tab nobody finds.
   const tabs: { key: TabKey; label: string; short: string; icon: IconName; hidden?: boolean }[] = [
-    { key: "companion", label: cw.title, short: cw.tabShort, icon: "route", hidden: !companionOn },
     { key: "plan", label: dict.tabPlan, short: dict.tabShort.plan, icon: "plane" },
     { key: "season", label: dict.tabSeason, short: dict.tabShort.season, icon: "sun", hidden: seasonCities.length === 0 },
     { key: "tools", label: dict.tabTools, short: dict.tabShort.tools, icon: "check" },
@@ -299,7 +290,6 @@ export default function HomeShowcase({
     tools: dict.toolsSubtitle,
     how: dict.stepsTitle,
     plan: dict.planSubtitle,
-    companion: cw.pageDescription,
   };
 
   // One look for every tab (owner, 21 Nov 2026): the open tab alone is the
@@ -561,7 +551,7 @@ export default function HomeShowcase({
         {/* Not in the phone app: there the bottom bar's "Home" and "Book"
             are these two tabs, and a second set here only repeats them. */}
         <div className="web-only rounded-t-[2rem] border-b border-white/10 bg-white/[0.04]">
-          <div className={`grid ${companionOn ? "grid-cols-5" : "grid-cols-4"} gap-1 p-2 sm:flex sm:items-center sm:gap-2 sm:px-5 sm:py-3`}>
+          <div className="grid grid-cols-4 gap-1 p-2 sm:flex sm:items-center sm:gap-2 sm:px-5 sm:py-3">
             {tabs
               .filter((t) => !t.hidden)
               .map((t) => (
@@ -572,7 +562,7 @@ export default function HomeShowcase({
                   aria-pressed={active === t.key}
                   aria-label={t.label}
                   data-home-tab={t.key}
-                  className={`${tabClass(active === t.key)} ${t.key === "companion" && active !== t.key ? "ring-1 ring-sun-400/70" : ""}`}
+                  className={tabClass(active === t.key)}
                 >
                   <Icon
                     name={t.icon}
@@ -595,30 +585,6 @@ export default function HomeShowcase({
 
         {/* ── The panel ─────────────────────────────────────────────── */}
         <div className="p-4 sm:p-7">
-          {/* In the apps the tab strip is hidden (the bottom bar replaces it),
-              so «رفيق السفر» gets its own card at the top of the home panel
-              (owner 9 Dec: «في الصفحة الرئيسية في مكان مميز»). Preview only. */}
-          {/* .app-only restores the element's own display: a div, so the card stays a block. */}
-          {companionOn && (
-            <div className="app-only mb-5">
-            <Link
-              href={`/${locale}/companion`}
-              data-companion-card
-              className="block rounded-2xl bg-gradient-to-l from-sun-500/25 to-white/[0.06] p-4 ring-2 ring-sun-400 transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4"
-            >
-              <span className="flex items-center gap-3">
-                <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sun-400 text-2xl">
-                  🧭
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[17px] font-extrabold leading-snug text-white">{cw.title}</span>
-                  <span className="mt-0.5 block text-[13px] leading-snug text-white/75">{cw.pageDescription}</span>
-                </span>
-                <span className="shrink-0 rounded-full bg-sun-400 px-3.5 py-2 text-[14px] font-extrabold text-navy-950">{cw.startCta}</span>
-              </span>
-            </Link>
-            </div>
-          )}
           <div className="mb-5 flex items-center justify-between gap-3">
             <div className="min-w-0 max-w-2xl">
               {/* In the app the tab strip is gone, so the panel names itself. */}
@@ -824,8 +790,6 @@ export default function HomeShowcase({
                 )}
               </div>
             )}
-
-            {active === "companion" && <CompanionStart tone="dark" hrefFor={(i) => `/${locale}/companion?i=${i}`} />}
 
             {active === "how" && (
               <ol className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">

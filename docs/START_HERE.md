@@ -619,16 +619,18 @@ on results (`cmp=1`, flights: in `#`). All behind `?companion=1` (key
 fixes done (one currency `tripCurrency`, past dates, multi-city kept on
 origin change, 44 px taps, airport answers only on a list pick `onPick`).
 Checks: npm run check 95/0, e2e companion 4/4 (local), walks 360/390/1280
-ar+en. **OWNER 9 Dec: the home-panel card is REJECTED** («لا أريد بهذا
-الشكل»). Entry must be EITHER in the phone's top icon row (الخطة، الميزانية،
-التأشيرة… on the home hero) OR a floating button at the screen's edge like
-other sites' help assistants, with a distinctive look. FIRST STEP of the next
-chat: show both as mockups (phone, ar), owner picks, replace the card
-(HomeShowcase `data-companion-card`); a floating button must not cover the
-«رأيك» feedback button or the app's bottom bar. **Then WAITING: owner reviews
-preview, approves merge.** In the apps the
-preview cannot be switched on (no deep links) → card shows only after merge
-+ DEFAULT_COMPANION=true. **Phase 2 next:** suggest destination/hotel
+ar+en. **ENTRY = FLOATING BUTTON (owner 9 Dec, picked from 2 mockups; home
+card + home tab REMOVED):** `CompanionFab` (layout, preview only): gold pill
+at the START edge (right in ar), «رفيق السفر / خطّط رحلتك خطوة بخطوة»,
+folds to a compass circle after 160 px scroll, pulses 3× once a visit;
+«رأيك» keeps the END edge; in the app both rise over the bottom bar. Hidden
+on /companion, results pages (ReturnPill there), my-map, maps. Checked
+(Playwright, local dev): 360/390 ar, 390 en, app UA — no overlap with «رأيك»
+or the bar, no cut text, tap → /companion; e2e companion flow via the
+button ✓. **WAITING: owner reviews preview (sfrtna.com/ar?companion=1 after
+merge), approves merge.** In the apps the preview cannot be switched on (no
+deep links) → button shows there only after merge + DEFAULT_COMPANION=true.
+**Phase 2 next:** suggest destination/hotel
 (budget required), plan, activities, services, seasons, visa (F2), budget
 range (live flight+hotel only), free text with AI (consent first, 5.1.2(i)).
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`

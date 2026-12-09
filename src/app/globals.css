@@ -1020,8 +1020,15 @@ html.in-app .sit-on-tabbar {
   100% { filter: drop-shadow(0 0 0 rgb(248 184 64 / 0)); }
 }
 .sfr-glow { animation: beenGlow 1.6s ease-out 2; }
+/* «رفيق السفر»'s floating button: a soft gold ring, three beats, once a visit. */
+@keyframes sfrCompanionPulse {
+  0% { box-shadow: 0 0 0 0 rgb(248 184 64 / 0.55), 0 12px 28px -10px rgb(0 0 0 / 0.6); }
+  70% { box-shadow: 0 0 0 14px rgb(248 184 64 / 0), 0 12px 28px -10px rgb(0 0 0 / 0.6); }
+  100% { box-shadow: 0 0 0 0 rgb(248 184 64 / 0), 0 12px 28px -10px rgb(0 0 0 / 0.6); }
+}
+.sfr-pulse { animation: sfrCompanionPulse 2.4s ease-out 3; }
 @media (prefers-reduced-motion: reduce) {
-  .sfr-sheet, .sfr-glow { animation: none; }
+  .sfr-sheet, .sfr-glow, .sfr-pulse { animation: none; }
 }
 
 /* Phones (owner, 24 Nov 2026: «the page moves left and right, sometimes I

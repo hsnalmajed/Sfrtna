@@ -323,16 +323,22 @@ await check("companion stays hidden without the preview", async (p) => {
   await p.goto(`${BASE}/ar?companion=0`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await p.locator("[data-home-tab]").first().waitFor({ timeout: 30_000 });
   await p.waitForTimeout(1000);
-  if (await p.locator('[data-home-tab="companion"]').count()) throw new Error("the companion tab shows without ?companion=1");
-  return "no tab";
+  if (await p.locator("[data-companion-fab]").count()) throw new Error("the companion button shows without ?companion=1");
+  return "no button";
 });
-await check("companion: home tab → hotels in a city → results → back to the answers", async (p) => {
+// Its way in (owner 9 Dec): a floating button, not a home tab or card.
+await check("companion: floating button → hotels in a city → results → back to the answers", async (p) => {
   await p.goto(`${BASE}/ar?companion=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
-  const tab = p.locator('[data-home-tab="companion"]');
-  await tab.waitFor({ timeout: 30_000 });
-  if ((await tab.getAttribute("aria-pressed")) === "true") throw new Error("the companion is the tab the page opens on");
-  await tab.click();
-  await p.locator('#plan a[data-intent="hotels"]').click();
+  const fab = p.locator("[data-companion-fab]");
+  await fab.waitFor({ timeout: 30_000 });
+  if ((await fab.getAttribute("data-companion-fab")) !== "open") throw new Error("the button is folded at the top of the page");
+  if (await p.locator('[data-home-tab="companion"]').count()) throw new Error("the old companion home tab is back");
+  await p.mouse.wheel(0, 900);
+  await p.waitForFunction(() => document.querySelector("[data-companion-fab]")?.getAttribute("data-companion-fab") === "folded", null, { timeout: 5_000 });
+  await fab.click();
+  await p.waitForURL(/\/ar\/companion/, { timeout: 30_000 });
+  await p.locator('[data-intent="hotels"]').click();
+  if (await p.locator("[data-companion-fab]").count()) throw new Error("the button shows on the companion's own page");
   await cmpQ(p, "city");
   const city = cmpStep(p, "city").locator("input").first();
   await city.click();
@@ -357,6 +363,7 @@ await check("companion: home tab → hotels in a city → results → back to th
   await link.click();
   const pill = p.locator("[data-companion-return]");
   await pill.waitFor({ timeout: 60_000 });
+  if (await p.locator("[data-companion-fab]").count()) throw new Error("the button shows on the results page beside the way back");
   await pill.click();
   await p.locator("[data-companion-results]").waitFor({ timeout: 30_000 });
   const kept = await p.locator("[data-answered]").count();

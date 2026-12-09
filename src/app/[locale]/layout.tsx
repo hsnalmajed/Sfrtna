@@ -18,6 +18,7 @@ import AppInstallBanner from "@/components/AppInstallBanner";
 import AppWelcome from "@/components/AppWelcome";
 import JoinHost from "@/components/member/JoinHost";
 import FeedbackHost from "@/components/feedback/FeedbackHost";
+import CompanionFab from "@/components/companion/CompanionFab";
 import FirstTips from "@/components/FirstTips";
 import AppAutoSignIn from "@/components/member/AppAutoSignIn";
 import { DictionaryProvider } from "@/lib/dict/context";
@@ -127,6 +128,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <AppWelcome />
           <JoinHost locale={loc} />
           <FeedbackHost locale={loc} />
+          <CompanionFab />
           <FirstTips />
           <AppAutoSignIn />
           <NavTracker />
