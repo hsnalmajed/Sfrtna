@@ -601,6 +601,13 @@ TripCurrencyInline `chip`, 52 px at 360). City tabs: مدة الطيران / م�
 المدينة / عدد المعالم. المعالم = `PlaceFilters` first (kinds | الأبرز/الكل,
 one line) → قائمة|خريطة + search → places; ONE filter for list AND map
 (`filterPlaces`, MapCanvas `visibleKeys` hides the map's own kinds/search).
+**«رفيق السفر» (owner 9 Dec, APPROVED design):** spec
+`docs/superpowers/specs/2026-12-09-travel-companion-design.md`, phase 1 plan
+`docs/superpowers/plans/2026-12-09-travel-companion-phase1.md` (branch
+`claude/travel-companion-design`). Guided companion, every service its own
+scenario, AI only reads typed text, live prices only, unpriced services
+hidden, preview `?companion=1`. F2 DECIDED: visa type from visaStatus.ts +
+where to apply (official + Direct); CLAUDE.md visa rule amended.
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,
