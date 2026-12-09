@@ -141,12 +141,51 @@ export function score(p: PlaceListItem): number {
   return n;
 }
 
+/**
+ * What «المعالم» is showing (owner 9 Dec): one kind of place, our guide's
+ * best-known only or all, and the search. Set once above the places and
+ * applied to the list and the map alike (CityPlacesView → PlaceFilters).
+ */
+export type PlaceFilter = { kind: PinCategory; featured: boolean; query: string };
+
+/** «الأبرز» only means something when the kind has enough of our guide's places. */
+export const FEATURED_MIN = 4;
+
+/** The kinds this city has, in the site's order, with their counts. */
+export function placeKinds(places: PlaceListItem[]): { kind: PinCategory; count: number }[] {
+  const c: Record<string, number> = {};
+  for (const p of places) c[p.category] = (c[p.category] ?? 0) + 1;
+  return TAB_ORDER.filter((k) => (c[k] ?? 0) > 0).map((k) => ({ kind: k, count: c[k] }));
+}
+
+export function featuredCountOf(places: PlaceListItem[], kind: PinCategory): number {
+  return places.filter((p) => p.category === kind && p.guide).length;
+}
+
+/**
+ * The places the filter lets through, best-documented first.
+ *
+ * We have no popularity data and will not invent a ranking. Curated
+ * landmarks, which we checked ourselves, come first; then places we know
+ * more about — how to get in, a photograph, a name in the reader's language.
+ */
+export function filterPlaces(places: PlaceListItem[], f: PlaceFilter, hasGuide: boolean): PlaceListItem[] {
+  const onlyFeatured = f.featured && hasGuide && featuredCountOf(places, f.kind) >= FEATURED_MIN;
+  const q = f.query.trim();
+  return places
+    .filter((p) => p.category === f.kind)
+    .filter((p) => !onlyFeatured || p.guide)
+    .filter((p) => searchMatches([p.name, p.description], q))
+    .sort((a, b) => score(b) - score(a));
+}
+
 // The three sections the site has always had — sights, things to do, places
 // to eat — plus the honest fourth: mapped places whose tags didn't put them
 // in any of them. They'd otherwise be dropped, and
 // they're often the most interesting finds in a city.
 export default function CityPlacesExplorer({
   places,
+  filter,
   dict,
   selectedKeys,
   onToggleSelect,
@@ -160,6 +199,8 @@ export default function CityPlacesExplorer({
   // Names and descriptions arrive already resolved to the reader's language,
   // so this component never needs to know which language that is.
   places: PlaceListItem[];
+  /** The kind, «الأبرز / الكل» and the search, chosen above the places. */
+  filter: PlaceFilter;
   dict: ExplorerDict;
   /**
    * The traveller's picks. Optional, because this list is a perfectly good
@@ -179,130 +220,19 @@ export default function CityPlacesExplorer({
   locale?: Locale;
 }) {
   const picking = Boolean(onToggleSelect && selectedKeys);
-  const labels: Record<PinCategory, string> = {
-    historic: dict.attractionsHeading,
-    activity: dict.activitiesHeading,
-    food: dict.cuisineHeading,
-    place: dict.otherHeading,
-  };
-
-  const counts = useMemo(() => {
-    const c: Record<string, number> = {};
-    for (const p of places) c[p.category] = (c[p.category] ?? 0) + 1;
-    return c;
-  }, [places]);
-
-  const tabs = TAB_ORDER.filter((t) => (counts[t] ?? 0) > 0);
-  const [active, setActive] = useState<PinCategory>(tabs[0] ?? "historic");
-  const [query, setQuery] = useState("");
-  const [shown, setShown] = useState(PAGE);
   const [offersOpen, setOffersOpen] = useState<Set<string>>(new Set());
   const ct = useDictionary().attractions;
-  // «الأبرز»: only the places in our guide, when the tab has enough of them;
-  // «الكل» keeps every mapped place one tap away (never a shorter list).
-  const featuredCount = useMemo(() => places.filter((p) => p.category === active && p.guide).length, [places, active]);
-  const [featuredOnly, setFeaturedOnly] = useState(true);
-  const onlyFeatured = featuredOnly && featuredCount >= 4 && Boolean(dict.guide);
 
-  const visible = useMemo(() => {
-    const q = query.trim();
-    return places
-      .filter((p) => p.category === active)
-      .filter((p) => !onlyFeatured || p.guide)
-      .filter((p) => searchMatches([p.name, p.description], q))
-      // Best-documented first.
-      //
-      // We have no popularity data and will not invent a ranking. Curated
-      // landmarks, which we checked ourselves, come first; then places we
-      // know more about — how to get in, a photograph, a name in the
-      // reader's language.
-      .sort((a, b) => score(b) - score(a));
-  }, [places, active, query, onlyFeatured]);
+  const visible = useMemo(() => filterPlaces(places, filter, Boolean(dict.guide)), [places, filter, dict.guide]);
 
-  function pick(tab: PinCategory) {
-    setActive(tab);
-    // A fresh tab starts at the top of its own list rather than inheriting
-    // however far the visitor had scrolled the previous one.
-    setShown(PAGE);
-  }
+  // A new filter starts at the top of its own list rather than inheriting
+  // however far the visitor had scrolled the previous one.
+  const filterKey = `${filter.kind}|${filter.featured}|${filter.query}`;
+  const [paged, setPaged] = useState({ key: filterKey, n: PAGE });
+  const shown = paged.key === filterKey ? paged.n : PAGE;
 
   return (
     <div>
-      {/* The kinds of place as one row split evenly — every choice in view,
-          never a second line or a hidden swipe (owner, 22 Oct: «why are
-          places on one line and activities on another?»). */}
-      {tabs.length > 1 && (
-        <div
-          role="tablist"
-          aria-label={ct.filterKind}
-          className="mb-2.5 grid gap-1 rounded-2xl bg-mist-100/80 p-1"
-          style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
-        >
-          {tabs.map((tab) => {
-            const isActive = tab === active;
-            return (
-              <button
-                key={tab}
-                type="button"
-                role="tab"
-                onClick={() => pick(tab)}
-                aria-selected={isActive}
-                // Filters inside «المعالم» (owner 9 Dec), lighter than the
-                // page's navy tabs: the chosen kind in sun on white.
-                className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1 text-center transition sm:flex-row sm:gap-2 ${
-                  isActive ? "bg-white text-navy-950 shadow-sm ring-2 ring-sun-400" : "text-navy-700 hover:bg-white/70"
-                }`}
-              >
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <span
-                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px]"
-                    style={{ backgroundColor: PIN_STYLES[tab].color }}
-                    aria-hidden="true"
-                  >
-                    {PIN_STYLES[tab].glyph}
-                  </span>
-                  <span className="line-clamp-2 text-[12px] font-bold leading-tight sm:text-sm">{labels[tab]}</span>
-                </span>
-                <span className={`text-[11px] font-bold sm:text-xs ${isActive ? "text-sun-700" : "text-navy-400"}`}>{counts[tab]}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* «الأبرز / الكل» and the search on one line. */}
-      <div className="mb-5 flex items-center gap-2">
-        {dict.guide && featuredCount >= 4 && (
-          <div className="inline-flex shrink-0 rounded-full bg-white p-1 ring-1 ring-mist-200" role="tablist">
-            {[true, false].map((f) => (
-              <button
-                key={String(f)}
-                type="button"
-                role="tab"
-                aria-selected={featuredOnly === f}
-                onClick={() => {
-                  setFeaturedOnly(f);
-                  setShown(PAGE);
-                }}
-                className={`min-h-9 whitespace-nowrap rounded-full px-3 text-[13px] font-bold sm:px-4 sm:text-sm ${
-                  featuredOnly === f ? "bg-sun-400 text-navy-950" : "text-navy-600"
-                }`}
-              >
-                {f ? `⭐ ${dict.guide?.featured} ${featuredCount}` : `${dict.guide?.all} ${counts[active] ?? 0}`}
-              </button>
-            ))}
-          </div>
-        )}
-        <input
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setShown(PAGE);
-          }}
-          placeholder={dict.searchPlaceholder}
-          className="min-h-11 min-w-0 flex-1 rounded-full border border-gray-200 bg-white px-4 text-sm text-gray-800 outline-none transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100 placeholder:text-gray-400 sm:max-w-sm"
-        />
-      </div>
 
       {visible.length === 0 ? (
         <p className="rounded-xl bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">
@@ -529,7 +459,7 @@ export default function CityPlacesExplorer({
           {shown < visible.length && (
             <button
               type="button"
-              onClick={() => setShown((n) => n + PAGE)}
+              onClick={() => setPaged({ key: filterKey, n: shown + PAGE })}
               className="mx-auto mt-6 block rounded-full bg-white px-6 py-3 text-sm font-bold text-brand-800 shadow-sm ring-1 ring-brand-100 transition hover:-translate-y-0.5 hover:shadow-md"
             >
               {dict.loadMore} ({visible.length - shown})

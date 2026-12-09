@@ -57,6 +57,8 @@ export default function AttractionsMap(props: {
   focusKey?: string | null;
   /** Shown instead of the link to the list page when the list is on the same page. */
   onShowList?: () => void;
+  /** Only these places (the page's own filters); the map's kinds and search are then hidden. */
+  visibleKeys?: Set<string>;
 }) {
   return <MapCanvas {...props} />;
 }
