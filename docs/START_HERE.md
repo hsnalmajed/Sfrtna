@@ -643,9 +643,25 @@ no stored ranges/costs), + one-way, multi-city (every leg priced or none),
 named hotel. Checks: tsc, eslint, npm run check 104/0, Playwright 390 ar,
 360 en, 360 app UA (0 sideways, 0 cut, 0 errors), 3 new e2e checks (no
 price spent). Locally no price keys → «لا يوجد سعر حي الآن» (correct).
-**Phase 3 next:** intents 7–11, 13, 14 (plan, activities, services,
-seasons, visa F2), follow-ups, measurement. Phase 4: free text with AI
-(caps need owner OK: proposed 300/day, 6,000/month).
+**PHASE 3 BUILT 9 Dec (same branch, NOT merged; plan
+`docs/superpowers/plans/2026-12-09-travel-companion-phase3.md`):** 13 tiles
+in 3 groups (احجز / اقترح لي / جهّز رحلتك) + a typed box read ON THE DEVICE
+(`understand.ts`, no AI: «خطة 4 أيام في إسطنبول» → plan with the city).
+Answered in the chat: الخطة السياحية (`/api/ai/plan` `guideOnly` = our guide
+only, never the AI; SmartPlanView), الأنشطة (Viator, budget via live rate),
+خدمات السفر (only priced = airport transfer, Q2), مواسم السفر (new
+`/api/companion/seasons`, in edge-guard), التأشيرة (F2: visaStatus.ts +
+source + «تأكّد», IATA/MOFA/portal/Direct; other passports → official
+sources only), العملة (/api/rates; no rate → said). Follow-ups «ماذا بعد
+لرحلتك؟» carry city + dates + travellers (`followups.ts`). Measurement: stats
+companion_start/step/handoff/followup → weekly report «رفيق السفر». Prayer
+row in SmartPlanView: 5 across, 3+2 when narrow (was cut at ×1.3).
+Checks: tsc, eslint, npm run check 114/0, e2e companion 13/13 (local),
+layout gate 360/390/1280 ar+en ×1/×1.3 + iOS/Android UA: 0 sideways, 0 cut,
+0 errors (left: 36 px buttons inside the plan sheet, same as the city page).
+**Phase 4:** trip summary of picks on results pages (flight widget = shadow
+root, can't report a pick), free text with AI (caps need owner OK: proposed
+300/day, 6,000/month).
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,

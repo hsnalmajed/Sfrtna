@@ -20,6 +20,8 @@ export default function ViatorOffers({
   compact = false,
   hideEmpty = false,
   onEmpty,
+  filter,
+  emptyText,
 }: {
   locale: Locale;
   city: string;
@@ -30,6 +32,10 @@ export default function ViatorOffers({
   hideEmpty?: boolean;
   /** Told when Viator has nothing, so the caller can say so or hide. */
   onEmpty?: () => void;
+  /** Only the offers that pass (e.g. «رفيق السفر»'s budget per person). */
+  filter?: (o: ViatorTour) => boolean;
+  /** Said when nothing is left to show (instead of nothing at all). */
+  emptyText?: React.ReactNode;
 }) {
   const t = useDictionary().attractions;
   const [offers, setOffers] = useState<ViatorTour[] | null>(null);
@@ -66,7 +72,9 @@ export default function ViatorOffers({
       </div>
     );
   }
-  if (!offers.length) return compact && !hideEmpty ? <p className="text-xs text-navy-500">{t.noOffers}</p> : null;
+  const shown = filter ? offers.filter(filter) : offers;
+  if (!shown.length && emptyText) return <>{emptyText}</>;
+  if (!shown.length) return compact && !hideEmpty ? <p className="text-xs text-navy-500">{t.noOffers}</p> : null;
 
   const money = (o: ViatorTour) =>
     typeof o.priceFrom === "number"
@@ -76,7 +84,7 @@ export default function ViatorOffers({
   if (compact) {
     return (
       <ul className="space-y-2">
-        {offers.map((o) => (
+        {shown.map((o) => (
           <li key={o.code}>
             <a
               href={o.url}
@@ -119,7 +127,7 @@ export default function ViatorOffers({
     );
   }
 
-  return <AllTours offers={offers} locale={locale} dict={t} />;
+  return <AllTours offers={shown} locale={locale} dict={t} />;
 }
 
 /** The city's whole list, drawn 24 at a time as the traveller scrolls (no wall of hundreds). */

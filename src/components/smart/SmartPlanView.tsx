@@ -676,13 +676,15 @@ export default function SmartPlanView({
           </div>
           {dd.prayers && (
             // Five equal boxes, name over time: always inside the frame (owner, 14 Nov).
-            <div className="mt-2 rounded-2xl bg-emerald-50 px-3 py-2 text-emerald-950 ring-1 ring-emerald-100">
+            <div className="@container mt-2 rounded-2xl bg-emerald-50 px-3 py-2 text-emerald-950 ring-1 ring-emerald-100">
               <p className="text-[13px] font-extrabold">🕌 {t.prayersTitle}</p>
-              <ul className="mt-1.5 grid grid-cols-5 gap-1 text-center">
+              {/* Five across while each name and time fit whole; a narrow frame or a large text size
+                  gives three over two (wider boxes) instead of cutting «المغرب» or splitting «19:17». */}
+              <ul className="mt-1.5 grid grid-cols-6 gap-1 text-center @min-[15rem]:grid-cols-5">
                 {(["fajr", "dhuhr", "asr", "maghrib", "isha"] as const).map((k) => (
-                  <li key={k} className="min-w-0 rounded-xl bg-white/70 px-0.5 py-1">
-                    <span className="block truncate text-[11px] font-bold text-emerald-800">{t.prayers[k]}</span>
-                    <span className="block text-[13px] font-extrabold tabular-nums" dir="ltr">
+                  <li key={k} className="col-span-2 min-w-0 rounded-xl bg-white/70 py-1 @max-[15rem]:[&:nth-child(4)]:col-start-2 @min-[15rem]:col-span-1">
+                    <span className="block whitespace-nowrap text-[11px] font-bold text-emerald-800">{t.prayers[k]}</span>
+                    <span className="block whitespace-nowrap text-[13px] font-extrabold tabular-nums" dir="ltr">
                       {dd.prayers?.[k]}
                     </span>
                   </li>

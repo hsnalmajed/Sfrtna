@@ -38,6 +38,9 @@ export async function POST(request: Request) {
     if (!plan) return NextResponse.json({ ok: false, reason: "bad_request" }, { status: 400 });
     return NextResponse.json({ ok: true, plan, fresh: true, ...extra(plan) }, { headers: { "Cache-Control": "no-store" } });
   }
+  // «رفيق السفر» asks for our guide's plan only: no AI call (and no consent
+  // asked) from there — a city without a guide opens the city's own planner.
+  if ((body as { guideOnly?: unknown }).guideOnly === true) return NextResponse.json({ ok: false, reason: "noguide" }, { status: 200 });
   if (!aiConfigured()) return NextResponse.json({ ok: false, reason: "off" }, { status: 503 });
   // The same city, dates and answers get the same plan for a day: no second
   // bill for a reload or a shared link.

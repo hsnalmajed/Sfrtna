@@ -66,6 +66,13 @@ const PAGE_AR = {
 };
 const SOURCE_AR = { direct: "مباشر (كتب الرابط أو من المفضلة)", app: "التطبيق", "google.com": "جوجل", "bing.com": "بينغ", instagram: "إنستغرام", tiktok: "تيك توك", snapchat: "سناب شات", x: "X", "t.co": "X", youtube: "يوتيوب", facebook: "فيسبوك", whatsapp: "واتساب" };
 
+/** «رفيق السفر»'s services (src/lib/companion/types.ts Intent), in Arabic. */
+const COMPANION_AR = {
+  flights: "طيران", hotels: "فنادق في مدينة", hotel: "فندق معيّن", combo: "طيران + فندق", suggest: "اقترح لي وجهة",
+  suggestHotel: "اقترح لي فندق", budget: "ميزانية رحلتي", plan: "خطة سياحية", activities: "أنشطة وتذاكر",
+  services: "خدمات السفر", seasons: "مواسم السفر", visa: "التأشيرة", currency: "العملة", typed: "طلب مكتوب",
+};
+
 /** Flight sellers we already route through our own programme (FlightResultsGuide OUR_FLIGHT_SELLERS). */
 const OUR_SELLERS = ["Trip.com", "Expedia", "Kiwi.com"];
 
@@ -305,6 +312,16 @@ ${h2("نقرات الحجز عند الشركاء")}
 ${table(k("partner"), pk("partner"), "الشريك", 15)}
 <div style="height:10px"></div>
 ${table(k("partner_page"), pk("partner_page"), "من أي صفحة", 8, PAGE_AR)}
+
+${h2("رفيق السفر")}
+<p style="margin:0 0 8px;color:#475467;font-size:13px">بدأ محادثة: <b>${total(k("companion_start"))}</b> · وصل للنتائج أو الإجابة: <b>${total(k("companion_handoff"))}</b> · أخذ خطوة تالية: <b>${total(k("companion_followup"))}</b>. (المعاينة فقط حتى يعتمده المالك.)</p>
+${table(k("companion_start"), pk("companion_start"), "الخدمة التي بدأ بها", 14, COMPANION_AR)}
+<div style="height:10px"></div>
+${table(k("companion_handoff"), pk("companion_handoff"), "وصل إلى النتائج / الإجابة", 14, COMPANION_AR)}
+<div style="height:10px"></div>
+${table(k("companion_followup"), pk("companion_followup"), "الخطوة التالية (من-إلى)", 10)}
+<div style="height:10px"></div>
+${table(k("companion_step"), pk("companion_step"), "الأسئلة المُجابة (الخدمة.السؤال)", 15)}
 
 ${h2("بائعو تذاكر الطيران في نتائجنا")}
 <p style="margin:0 0 8px;color:#475467;font-size:13px">كم بحثاً ظهر فيه كل بائع (الأكثر ظهوراً أولاً). ابدأ الانضمام لبرامج الأكثر ظهوراً؛ القائمة والحالة في docs/PARTNERS.md «Flight sellers seen». لدينا برنامج الآن: ${esc(OUR_SELLERS.join("، "))}.</p>

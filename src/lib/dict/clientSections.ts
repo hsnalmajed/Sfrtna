@@ -28,6 +28,8 @@ export const CLIENT_KEYS = {
     "fromPrice", "perPerson", "reviews", "durationHours", "durationDays", "bookNow", "ticketOffers", "noOffers", "toursCount", "toursMore",
     "filterKind",
   ],
+  // «رفيق السفر»: the month question and answer («مواسم السفر»).
+  citySeasons: ["monthNames"],
 } as const satisfies { [S in keyof Dictionary]?: readonly (keyof Dictionary[S])[] };
 
 type Keys = typeof CLIENT_KEYS;

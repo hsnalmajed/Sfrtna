@@ -59,6 +59,8 @@ export const ROUTES = {
   "/api/ai/understand": { methods: ["POST"], caller: "page", heavy: true },
   "/api/budget-estimate": { methods: ["POST"], caller: "page", heavy: true },
   "/api/viator/offers": { methods: ["GET"], caller: "page" },
+  // «رفيق السفر» → «مواسم السفر»: the month's destinations (stored data, no partner call).
+  "/api/companion/seasons": { methods: ["GET"], caller: "page" },
   "/api/go/expedia": { methods: ["GET"], caller: "link" },
   "/api/go/gyg": { methods: ["GET"], caller: "link" },
   "/api/go/tp": { methods: ["GET"], caller: "link" },

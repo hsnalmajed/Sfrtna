@@ -16,6 +16,11 @@ export const STAT_KINDS = [
   "hotel_city", // hotel search city
   "partner", // partner clicked
   "partner_page", // where the click happened (results, city page…)
+  // «رفيق السفر» (design §7.7): how far conversations go.
+  "companion_start", // the service chosen (tile, typed request, follow-up)
+  "companion_step", // intent.slot answered
+  "companion_handoff", // intent whose results page was opened / answer shown
+  "companion_followup", // from>to: a next step taken
 ] as const;
 export type StatKind = (typeof STAT_KINDS)[number];
 

@@ -1,18 +1,37 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useDictionary } from "@/lib/dict/context";
 import type { Locale } from "@/lib/types";
 import { strictIata } from "@/lib/flights";
-import { trackSearchUrl } from "@/lib/analytics";
-import { EMPTY_STATE, INTENTS, answer, dropPastDates, tripCurrency, isReady, nextStep, resultsPath, searchErrors, skip, startState, stepsFor } from "@/lib/companion/scenarios";
+import { trackCompanion, trackSearchUrl } from "@/lib/analytics";
+import {
+  ANSWERS_HERE,
+  EMPTY_STATE,
+  answer,
+  dropPastDates,
+  tripCurrency,
+  isReady,
+  nextStep,
+  resultsPath,
+  searchErrors,
+  skip,
+  startState,
+  stepsFor,
+} from "@/lib/companion/scenarios";
 import { ID_PARAM, isConversationId, loadConversation, newConversationId, saveConversation } from "@/lib/companion/state";
 import type { CompanionState, Intent, SlotId, SlotValues, Step } from "@/lib/companion/types";
+import { followUps, type FollowUp } from "@/lib/companion/followups";
+import { understandLocal } from "@/lib/companion/understand";
+import { companionLexicon, tripPlaces } from "@/lib/companion/places";
 import { useCompanionPreview } from "@/lib/companionPreview";
-import CompanionStart from "./CompanionStart";
+import CompanionStart, { intentWords } from "./CompanionStart";
 import StepInput from "./StepInput";
 import BudgetAnswer from "./BudgetAnswer";
+import FollowUps from "./FollowUps";
+import { ActivitiesAnswer, PlanAnswer, ServicesAnswer } from "./PlaceAnswers";
+import { CurrencyAnswer, SeasonsAnswer, VisaAnswer } from "./InfoAnswers";
 
 /** The address carries only the conversation's short id (owner 9 Dec); the answers stay on this device. */
 function writeAddress(id: string) {
@@ -54,6 +73,7 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
     setLoaded(true);
     /* eslint-enable react-hooks/set-state-in-effect */
     writeAddress(nextId);
+    if (!kept && startIntent) trackCompanion("start", startIntent);
   }, [startIntent]);
 
   useEffect(() => {
@@ -67,6 +87,10 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
     if (loaded && state.intent) questionRef.current?.focus({ preventScroll: false });
   }, [loaded, askedKey, state.intent]);
 
+  const places = useMemo(() => tripPlaces(locale), [locale]);
+  // The answer to a typed request that opened no service: a line, or the services for the place he named.
+  const [typedNote, setTypedNote] = useState<{ kind: "none" } | { kind: "place"; items: FollowUp[]; from: CompanionState } | null>(null);
+
   const onAnswer = useCallback(<K extends SlotId>(slot: K, value: SlotValues[K]) => {
     setState((s) => answer(s, slot, value));
     setEditing(null);
@@ -78,17 +102,63 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
   const restart = useCallback((intent: Intent | null, from?: CompanionState) => {
     const fresh = newConversationId();
     setId(fresh);
-    setState(from ?? (intent ? startState(intent) : EMPTY_STATE));
+    const next = from ?? (intent ? startState(intent) : EMPTY_STATE);
+    setState(next);
     setEditing(null);
+    setTypedNote(null);
     writeAddress(fresh);
+    if (next.intent) trackCompanion("start", next.intent);
   }, []);
+  const takeFollowUp = useCallback(
+    (from: CompanionState, f: FollowUp) => {
+      trackCompanion("followup", `${from.intent ?? "typed"}>${f.intent}`);
+      restart(f.intent, f.state);
+    },
+    [restart],
+  );
+  const onTyped = useCallback(
+    (text: string) => {
+      const read = understandLocal(text, companionLexicon(locale), places);
+      trackCompanion("start", "typed");
+      if (read.kind === "service") return restart(read.state.intent, read.state);
+      if (read.kind === "place") {
+        const from: CompanionState = { ...EMPTY_STATE, slots: { cityRef: read.city } };
+        return setTypedNote({ kind: "place", items: followUps(from, places), from });
+      }
+      setTypedNote({ kind: "none" });
+    },
+    [locale, places, restart],
+  );
+
+  // A service answered here counts as reaching its answer once per set of answers.
+  const handedOff = useRef("");
+  const answersHere = state.intent !== null && ANSWERS_HERE.includes(state.intent);
+  const readyHere = loaded && answersHere && isReady(state) && !editing;
+  useEffect(() => {
+    if (!readyHere || !state.intent) return;
+    const k = `${state.intent}:${JSON.stringify(state.slots)}`;
+    if (handedOff.current === k) return;
+    handedOff.current = k;
+    trackCompanion("handoff", state.intent);
+  }, [readyHere, state.intent, state.slots]);
 
   if (!loaded) return <div className="min-h-[18rem]" aria-busy="true" />;
 
   if (!state.intent) {
+    const note =
+      typedNote?.kind === "none" ? (
+        <p role="status" className="text-[13px] font-semibold text-rose-700" data-companion-typed="none">
+          {t.typeNone}
+        </p>
+      ) : typedNote?.kind === "place" ? (
+        <div data-companion-typed="place">
+          <p className="text-[14px] font-bold text-navy-800">{t.typePlace.replace("{place}", typedNote.from.slots.cityRef?.label ?? "")}</p>
+          <FollowUps from={typedNote.from} items={typedNote.items} places={places} onPick={(f) => takeFollowUp(typedNote.from, f)} />
+        </div>
+      ) : null;
     return (
       <div className="rounded-3xl bg-white p-4 ring-1 ring-mist-200 shadow-sm sm:p-6">
-        <CompanionStart tone="light" onPick={(i) => setState(startState(i))} />
+        <CompanionStart onPick={(i) => restart(i)} onType={onTyped} note={note} />
       </div>
     );
   }
@@ -96,8 +166,8 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
   const steps = stepsFor(state);
   const done = steps.filter((s) => state.slots[s.slot] !== undefined || state.skipped.includes(s.slot));
   const ready = isReady(state) && !editing;
-  // «ميزانية رحلتي» answers in the conversation; every other service opens a results page.
-  const answersHere = state.intent === "budget";
+  // The next services for the same trip: once the answer is shown here, or once the results were opened.
+  const nextSteps = ready && (answersHere || state.done) ? followUps(state, places) : [];
   const href = ready && !answersHere ? resultsPath(state, locale, strictIata) : null;
   // A search the forms' own checks still refuse names the questions to change.
   const errorStep: Record<string, string> = {
@@ -182,15 +252,23 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
         )}
       </ol>
 
-      {ready && answersHere && (
+      {ready && state.intent === "budget" && (
         <BudgetAnswer
           state={state}
           locale={locale}
-          onSearch={(next) => restart(next.intent, next)}
+          onSearch={(next) => restart(next.intent, { ...next, past: [...new Set([...(state.past ?? []), "budget" as const])] })}
           onStyle={(s) => setState((x) => answer(x, "style", s))}
           onAdjust={() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
         />
       )}
+      {ready && state.intent === "plan" && <PlanAnswer state={state} locale={locale} />}
+      {ready && state.intent === "activities" && <ActivitiesAnswer state={state} locale={locale} />}
+      {ready && state.intent === "services" && <ServicesAnswer state={state} locale={locale} />}
+      {ready && state.intent === "seasons" && <SeasonsAnswer state={state} locale={locale} />}
+      {ready && state.intent === "visa" && <VisaAnswer state={state} locale={locale} />}
+      {ready && state.intent === "currency" && <CurrencyAnswer state={state} locale={locale} />}
+
+      <FollowUps from={state} items={nextSteps} places={places} onPick={(f) => takeFollowUp(state, f)} />
 
       {ready && (
         <div className="mt-4 rounded-2xl bg-white p-3.5 ring-1 ring-mist-200 shadow-sm">
@@ -205,6 +283,7 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
               onClick={() => {
                 // Recent searches keep the plain search: the way-back mark belongs to this visit only.
                 trackSearchUrl(href.replace("&cmp=1", ""));
+                if (state.intent) trackCompanion("handoff", state.intent);
                 setState((s) => ({ ...s, done: true }));
               }}
               data-companion-results
@@ -217,15 +296,14 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
               {t.errSearch.replace("{what}", problems.join("، "))}
             </p>
           )}
+          {/* Every other service is one tap away on the first screen («خدمة أخرى»); the next steps for this trip sit above. */}
           <div className={`${answersHere ? "" : "mt-2.5 "}flex flex-wrap gap-2`}>
             <button type="button" onClick={() => restart(state.intent)} className="min-h-11 rounded-lg px-3 text-[13px] font-semibold text-navy-700 ring-1 ring-mist-300 hover:bg-mist-100">
               {t.restart}
             </button>
-            {INTENTS.filter((i) => i !== state.intent).map((i) => (
-              <button key={i} type="button" onClick={() => restart(i)} className="min-h-11 rounded-lg px-3 text-[13px] font-semibold text-sea-700 ring-1 ring-mist-300 hover:bg-mist-100">
-                {labelOf(i, t)}
-              </button>
-            ))}
+            <button type="button" onClick={() => restart(null)} data-companion-other className="min-h-11 rounded-lg px-3 text-[13px] font-semibold text-sea-700 ring-1 ring-mist-300 hover:bg-mist-100">
+              {t.otherService}
+            </button>
           </div>
         </div>
       )}
@@ -236,15 +314,7 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
 type Words = ReturnType<typeof useDictionary>;
 
 function labelOf(i: Intent, t: Words["companion"]): string {
-  return {
-    flights: t.tileFlights,
-    hotels: t.tileHotels,
-    hotel: t.tileHotel,
-    combo: t.tileCombo,
-    suggest: t.tileSuggest,
-    suggestHotel: t.tileSuggestHotel,
-    budget: t.tileBudget,
-  }[i];
+  return intentWords(t)[i][0];
 }
 
 function day(iso: string, locale: Locale): string {
@@ -313,6 +383,30 @@ function describe(slot: SlotId, s: CompanionState, locale: Locale, dict: Words):
     }
     case "budget":
       return x.budget ? `${Number(x.budget.amount).toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US")} ${x.budget.currency}` : "";
+    case "cityRef":
+      return x.cityRef?.label ?? "";
+    case "company":
+      return x.company ? dict.smart.company[x.company] : "";
+    case "interests":
+      return (x.interests ?? []).map((i) => dict.smart.interests[i]).join(" · ");
+    case "pace":
+      return x.pace ? dict.smart.pace[x.pace] : "";
+    case "service":
+      return x.service ? t[`service_${x.service}`] : "";
+    case "month":
+      return x.month ? dict.citySeasons.monthNames[x.month - 1] : "";
+    case "seasonPrefs": {
+      const p = x.seasonPrefs;
+      if (!p) return "";
+      const on = [...p.continents.map((c) => dict.attractions.continents[c]), ...p.seasonKinds.map((k) => dict.filters.seasonKinds[k])];
+      return on.length ? on.join(" · ") : t.skipped;
+    }
+    case "nationality":
+      return x.nationality === "other" ? t.natOther : t.natSaudi;
+    case "country":
+      return x.country?.label ?? "";
+    case "money":
+      return x.money ? `${Number(x.money.amount).toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US")} ${x.money.from} ${locale === "ar" ? "←" : "→"} ${x.money.to}` : "";
     case "flightPrefs": {
       const p = x.flightPrefs;
       if (!p) return "";

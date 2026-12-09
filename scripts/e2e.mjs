@@ -61,6 +61,8 @@ function why(err) {
  * fix. Remove the flag when the partner's data is back.
  */
 async function check(name, fn, opts = {}) {
+  // Local runs: `E2E_ONLY=companion node scripts/e2e.mjs http://localhost:3000` runs only the checks whose name holds it.
+  if (process.env.E2E_ONLY && !name.includes(process.env.E2E_ONLY)) return;
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -490,6 +492,111 @@ await check("companion: trip budget asks consent before anything is sent", async
   if (sent.length) throw new Error("the estimate was asked before the traveller's answer");
   // Not pressed: «موافق» would spend live price calls.
   return "consent card, nothing sent";
+});
+// Phase 3 (9 Dec): plan, activities, services, seasons, visa, currency, typed
+// requests and follow-ups. Answered in the conversation; nothing is booked.
+/** A name typed in a suggestion box and the first suggestion picked. */
+async function cmpPick(p, slot, text) {
+  await cmpQ(p, slot);
+  const box = cmpStep(p, slot).locator("input").first();
+  await box.click();
+  await box.fill(text);
+  await p.locator("[role=option]").first().click({ timeout: 15_000 });
+}
+/** Waits until the answer card has settled (no longer «working»/busy). */
+async function cmpSettled(p, kind) {
+  const a = p.locator(`[data-companion-answer="${kind}"]`);
+  await a.waitFor({ timeout: 30_000 });
+  await p.waitForFunction((k) => {
+    const el = document.querySelector(`[data-companion-answer="${k}"]`);
+    return el && el.getAttribute("data-status") !== "working" && !el.querySelector("[aria-busy=true]");
+  }, kind, { timeout: 60_000 });
+  return a;
+}
+await check("companion: day plan → built from our guide in the conversation, then a hotel for the same days", async (p) => {
+  const plans = [];
+  p.on("request", (r) => r.url().includes("/api/ai/plan") && plans.push(r.postData() || ""));
+  await p.goto(`${BASE}/ar/companion?i=plan`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await cmpPick(p, "cityRef", "إسطنبول");
+  await cmpQ(p, "dates");
+  await cmpDays(p, "dates", [10, 13]);
+  await cmpStep(p, "dates").locator("[data-companion-next]").click();
+  await cmpQ(p, "company");
+  await cmpStep(p, "company").locator('[data-chip="family_kids"]').click();
+  await cmpQ(p, "interests");
+  await cmpStep(p, "interests").locator("[data-companion-skip]").click();
+  await cmpQ(p, "pace");
+  await cmpStep(p, "pace").locator("[data-companion-skip]").click();
+  const a = await cmpSettled(p, "plan");
+  const status = await a.getAttribute("data-status");
+  if (status === "failed") throw new Error("the plan failed");
+  if (!plans.length || !plans[0].includes('"guideOnly":true')) throw new Error("the plan was not asked from the guide only");
+  if (!(await a.locator("[data-companion-city-page]").getAttribute("href"))?.startsWith("/ar/attractions/TR/istanbul?view=plan")) throw new Error("no way to the city's planner");
+  await p.locator('[data-follow="hotels"]').click();
+  await p.waitForSelector('[data-companion="hotels"]', { timeout: 10_000 });
+  if (!(await p.locator('[data-answered="city"]').count()) || !(await p.locator('[data-answered="dates"]').count())) throw new Error("the hotel follow-up lost the city or the dates");
+  return `plan ${status}; hotel follow-up keeps city + dates`;
+});
+await check("companion: activities and airport transfer answer in the conversation", async (p) => {
+  await p.goto(`${BASE}/ar/companion?i=activities`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await cmpPick(p, "cityRef", "دبي");
+  await cmpQ(p, "budget");
+  await cmpStep(p, "budget").locator("[data-companion-skip]").click();
+  const a = await cmpSettled(p, "activities");
+  const cards = await a.locator("a[data-partner=viator], article, [data-tour]").count();
+  const empty = await a.locator("[data-companion-empty]").count();
+  if (!cards && !empty) throw new Error("neither activities nor the «none» line");
+  await p.goto(`${BASE}/ar/companion?i=services`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await cmpPick(p, "cityRef", "دبي");
+  const s = await cmpSettled(p, "services");
+  const offers = await s.locator("a[data-partner=viator]").count();
+  if (!offers && !(await s.locator("[data-companion-empty]").count())) throw new Error("neither transfers nor the «none» line");
+  return `activities ${cards ? "listed" : "none priced here"}; transfers ${offers || "none priced here"}`;
+});
+await check("companion: seasons → every destination at its best that month", async (p) => {
+  await p.goto(`${BASE}/ar/companion?i=seasons`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await cmpQ(p, "month");
+  await cmpStep(p, "month").locator("[data-chip]").nth(3).click();
+  await cmpQ(p, "seasonPrefs");
+  await cmpStep(p, "seasonPrefs").locator("[data-companion-skip]").click();
+  const a = await cmpSettled(p, "seasons");
+  const n = Number(await a.locator("[data-companion-count]").getAttribute("data-companion-count"));
+  if (!(n > 0)) throw new Error("no destination in that month");
+  if (!(await a.locator('a[href^="/ar/attractions/"]').count())) throw new Error("cards do not open the city");
+  return `${n} destinations`;
+});
+await check("companion: visa for a Saudi passport → type from our data + where to apply", async (p) => {
+  await p.goto(`${BASE}/ar/companion?i=visa`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await cmpQ(p, "nationality");
+  await cmpStep(p, "nationality").locator('[data-chip="sa"]').click();
+  await cmpPick(p, "country", "تركيا");
+  const a = await cmpSettled(p, "visa");
+  const kind = await a.getAttribute("data-visa");
+  if (!(await a.locator("[data-visa-links] a").count())) throw new Error("no place to check or apply");
+  if (kind !== "none" && !(await a.locator('a[href^="http"]').filter({ hasText: /المصدر الرسمي/ }).count())) throw new Error("a visa type without its official source");
+  return `Turkey: ${kind}`;
+});
+await check("companion: currency → live rate or «no rate» (never a made-up number)", async (p) => {
+  await p.goto(`${BASE}/ar/companion?i=currency`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await cmpQ(p, "money");
+  await cmpStep(p, "money").locator('[data-money="to"]').selectOption("TRY");
+  await cmpStep(p, "money").locator("[data-companion-next]").click();
+  const a = await cmpSettled(p, "currency");
+  const shown = await a.locator("[data-companion-converted]").count();
+  if (!shown && !(await a.locator("[role=alert]").count())) throw new Error("neither a rate nor «no rate»");
+  return shown ? (await a.locator("[data-companion-converted]").innerText()).trim() : "no live rate (said)";
+});
+await check("companion: a typed request opens the right service with the place filled", async (p) => {
+  await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.locator("[data-companion-type]").fill("أبي خطة سياحية في إسطنبول");
+  await p.locator("[data-companion-type-go]").click();
+  await p.waitForSelector('[data-companion="plan"]', { timeout: 10_000 });
+  if (!(await p.locator('[data-answered="cityRef"]').count())) throw new Error("the city was not taken from the text");
+  await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.locator("[data-companion-type]").fill("كيف الحال");
+  await p.locator("[data-companion-type-go]").click();
+  await p.locator('[data-companion-typed="none"]').waitFor({ timeout: 10_000 });
+  return "plan in Istanbul; «not understood» said plainly";
 });
 // Leave the preview off for any later check in this browser.
 await check("companion preview switched off again", async (p) => {

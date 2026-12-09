@@ -13,7 +13,7 @@
  */
 
 import { INTENTS } from "./scenarios.ts";
-import type { CompanionState, Intent, SlotId } from "./types.ts";
+import { PLAN_COMPANY, PLAN_INTERESTS, PLAN_MAX_INTERESTS, PLAN_PACE, PRICED_SERVICES, type CompanionState, type Intent, type SlotId } from "./types.ts";
 
 export const ID_PARAM = "c";
 const PREFIX = "sfr-companion:";
@@ -42,7 +42,18 @@ const SLOT_IDS: SlotId[] = [
   "suggestPrefs",
   "target",
   "style",
+  "cityRef",
+  "company",
+  "interests",
+  "pace",
+  "service",
+  "month",
+  "seasonPrefs",
+  "nationality",
+  "country",
+  "money",
 ];
+const inList = (list: readonly string[], v: unknown) => isStr(v) && list.includes(v);
 const isList = (x: unknown) => Array.isArray(x) && x.length <= 12 && x.every(isStr);
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
@@ -87,6 +98,26 @@ function slotOk(id: SlotId, v: unknown): boolean {
       return v === "place" || v === "hotel";
     case "style":
       return v === "budget" || v === "mid" || v === "luxury";
+    case "cityRef":
+      return isObj(v) && isStr(v.country) && isStr(v.slug) && isStr(v.label);
+    case "company":
+      return inList(PLAN_COMPANY, v);
+    case "interests":
+      return Array.isArray(v) && v.length <= PLAN_MAX_INTERESTS && v.every((i) => inList(PLAN_INTERESTS, i));
+    case "pace":
+      return inList(PLAN_PACE, v);
+    case "service":
+      return inList(PRICED_SERVICES, v);
+    case "month":
+      return typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 12;
+    case "seasonPrefs":
+      return isObj(v) && isList(v.continents) && isList(v.seasonKinds);
+    case "nationality":
+      return v === "sa" || v === "other";
+    case "country":
+      return isObj(v) && isStr(v.code) && isStr(v.label);
+    case "money":
+      return isObj(v) && isStr(v.from) && isStr(v.to) && isStr(v.amount) && /^\d{0,9}$/.test(v.amount);
   }
 }
 
@@ -105,7 +136,16 @@ export function parseState(raw: string | null): CompanionState | null {
     if (!SLOT_IDS.includes(k as SlotId) || !slotOk(k as SlotId, v)) return null;
   }
   if (!x.skipped.every((k) => SLOT_IDS.includes(k as SlotId))) return null;
-  return { v: 1, intent: x.intent as Intent | null, slots: x.slots as CompanionState["slots"], skipped: x.skipped as SlotId[], done: x.done };
+  // The services done earlier for this trip (follow-ups): a bad list is dropped, not the conversation.
+  const past = Array.isArray(x.past) ? (x.past.filter((i) => INTENTS.includes(i as Intent)).slice(0, 16) as Intent[]) : [];
+  return {
+    v: 1,
+    intent: x.intent as Intent | null,
+    slots: x.slots as CompanionState["slots"],
+    skipped: x.skipped as SlotId[],
+    done: x.done,
+    ...(past.length ? { past } : {}),
+  };
 }
 
 /** A new conversation id: 10 lowercase letters/digits (`rand` = Math.random in the page). */

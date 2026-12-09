@@ -3,6 +3,7 @@
  * docs/superpowers/specs/2026-12-09-travel-companion-design.md §7.3).
  * Phase 1: flights, hotels in a city, a named hotel, flight + hotel.
  * Phase 2: suggest a destination, suggest a hotel, the budget a trip needs.
+ * Phase 3: a day plan, activities, services, seasons, visa, currency.
  */
 
 import type { Cabin, DestinationCategory, FlightRoute, TravelerCounts } from "../types.ts";
@@ -12,7 +13,60 @@ import type { DepSlot } from "../flightPrefs.ts";
 import type { HotelPrefs } from "../hotelPrefs.ts";
 import type { AgodaCityRef, FlightLeg, HotelCityRef } from "../searchUrls.ts";
 
-export type Intent = "flights" | "hotels" | "hotel" | "combo" | "suggest" | "suggestHotel" | "budget";
+export type Intent =
+  | "flights"
+  | "hotels"
+  | "hotel"
+  | "combo"
+  | "suggest"
+  | "suggestHotel"
+  | "budget"
+  | "plan"
+  | "activities"
+  | "services"
+  | "seasons"
+  | "visa"
+  | "currency";
+
+/** «خطة سياحية»: who travels, how full a day is (the city planner's own answers, src/lib/ai/plan.ts). */
+export const PLAN_COMPANY = ["solo", "couple", "family_kids", "family_adults", "friends", "seniors"] as const;
+export type PlanCompany = (typeof PLAN_COMPANY)[number];
+export const PLAN_INTERESTS = [
+  "famous",
+  "history",
+  "islamic",
+  "museums",
+  "art",
+  "oldtown",
+  "nature",
+  "mountains",
+  "beaches",
+  "relax",
+  "kids",
+  "malls",
+  "souqs",
+  "food",
+  "modern",
+  "photo",
+  "night",
+  "churches",
+] as const;
+export type PlanInterest = (typeof PLAN_INTERESTS)[number];
+export const PLAN_PACE = ["relaxed", "balanced", "packed"] as const;
+export type PlanPace = (typeof PLAN_PACE)[number];
+/** The planner's limit (cleanPlanRequest): 1 to 14 days. */
+export const PLAN_MAX_DAYS = 14;
+/** The planner takes at most this many interests. */
+export const PLAN_MAX_INTERESTS = 8;
+
+/**
+ * «خدمات السفر»: only the services with a live price (owner Q2, 9 Dec);
+ * eSIM, cars, luggage, insurance join once a price source exists.
+ */
+export const PRICED_SERVICES = ["transfer"] as const;
+export type ServiceKind = (typeof PRICED_SERVICES)[number];
+
+export type Nationality = "sa" | "other";
 
 /** «اقترح لي وجهة»: a flight alone, or a flight and a hotel. */
 export type SuggestWith = "flight" | "combo";
@@ -38,7 +92,17 @@ export type SlotId =
   | "hotelBudget"
   | "suggestPrefs"
   | "target"
-  | "style";
+  | "style"
+  | "cityRef"
+  | "company"
+  | "interests"
+  | "pace"
+  | "service"
+  | "month"
+  | "seasonPrefs"
+  | "nationality"
+  | "country"
+  | "money";
 
 /** An airport or city picked from the list: its code and how it reads. */
 export interface PlaceAnswer {
@@ -93,6 +157,32 @@ export interface SuggestPrefsAnswer {
   minStars: number;
 }
 
+/** One of our cities (a city page exists): its country, its slug, how it reads. */
+export interface CityRefAnswer {
+  country: string;
+  slug: string;
+  label: string;
+}
+
+/** A country, by its ISO code. */
+export interface CountryAnswer {
+  code: string;
+  label: string;
+}
+
+/** «مواسم السفر»: what narrows the month's destinations (all optional). */
+export interface SeasonPrefsAnswer {
+  continents: Continent[];
+  seasonKinds: SeasonKind[];
+}
+
+/** «العملة»: the two currencies and the amount, digits. */
+export interface MoneyAnswer {
+  from: string;
+  to: string;
+  amount: string;
+}
+
 export interface CityAnswer {
   /** As typed / shown. */
   text: string;
@@ -131,6 +221,17 @@ export interface SlotValues {
   suggestPrefs: SuggestPrefsAnswer;
   target: BudgetTarget;
   style: SpendStyle;
+  cityRef: CityRefAnswer;
+  company: PlanCompany;
+  interests: PlanInterest[];
+  pace: PlanPace;
+  service: ServiceKind;
+  /** «مواسم السفر»: 1–12. */
+  month: number;
+  seasonPrefs: SeasonPrefsAnswer;
+  nationality: Nationality;
+  country: CountryAnswer;
+  money: MoneyAnswer;
 }
 
 export interface CompanionState {
@@ -141,6 +242,11 @@ export interface CompanionState {
   skipped: SlotId[];
   /** The search was opened (he may come back for the next step). */
   done: boolean;
+  /**
+   * The services already done for this trip (a follow-up carries them on), so
+   * the next steps offered are the ones he has not done yet (design §7.6).
+   */
+  past?: Intent[];
 }
 
 export type StepInput =
@@ -156,7 +262,13 @@ export type StepInput =
   | "flightPrefs"
   | "hotelPrefs"
   | "suggestPrefs"
-  | "hotelBudget";
+  | "hotelBudget"
+  | "ourCity"
+  | "interests"
+  | "month"
+  | "seasonPrefs"
+  | "country"
+  | "money";
 
 export interface Step {
   slot: SlotId;
@@ -170,4 +282,16 @@ export interface Step {
 }
 
 /** Why an answer is not taken: the step stays open with this message. */
-export type AnswerError = "pickPlace" | "samePlace" | "pickCity" | "pickHotel" | "dates" | "legs" | "hotelOut" | "budget" | "stopsShort";
+export type AnswerError =
+  | "pickPlace"
+  | "samePlace"
+  | "pickCity"
+  | "pickHotel"
+  | "dates"
+  | "legs"
+  | "hotelOut"
+  | "budget"
+  | "stopsShort"
+  | "planDays"
+  | "pickCountry"
+  | "currency";

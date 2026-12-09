@@ -23,10 +23,47 @@ import {
   type HotelSearch,
   type IataResolver,
 } from "../searchUrls.ts";
-import type { AnswerError, CompanionState, Intent, SlotId, SlotValues, Step } from "./types.ts";
+import {
+  PLAN_COMPANY,
+  PLAN_INTERESTS,
+  PLAN_MAX_DAYS,
+  PLAN_MAX_INTERESTS,
+  PLAN_PACE,
+  PRICED_SERVICES,
+  type AnswerError,
+  type CompanionState,
+  type Intent,
+  type SlotId,
+  type SlotValues,
+  type Step,
+} from "./types.ts";
 
 /** The tiles, in the order shown. */
-export const INTENTS: Intent[] = ["flights", "hotels", "hotel", "combo", "suggest", "suggestHotel", "budget"];
+export const INTENTS: Intent[] = [
+  "flights",
+  "hotels",
+  "hotel",
+  "combo",
+  "suggest",
+  "suggestHotel",
+  "seasons",
+  "budget",
+  "plan",
+  "activities",
+  "services",
+  "visa",
+  "currency",
+];
+
+/** The tiles in three groups (the first screen): book · suggest · get the trip ready. */
+export const INTENT_GROUPS: { key: "groupBook" | "groupSuggest" | "groupTrip"; intents: Intent[] }[] = [
+  { key: "groupBook", intents: ["flights", "hotels", "hotel", "combo"] },
+  { key: "groupSuggest", intents: ["suggest", "suggestHotel", "seasons", "budget"] },
+  { key: "groupTrip", intents: ["plan", "activities", "services", "visa", "currency"] },
+];
+
+/** Services answered in the conversation itself; the others open a results page. */
+export const ANSWERS_HERE: Intent[] = ["budget", "plan", "activities", "services", "seasons", "visa", "currency"];
 
 export const EMPTY_STATE: CompanionState = { v: 1, intent: null, slots: {}, skipped: [], done: false };
 
@@ -152,6 +189,39 @@ export function stepsFor(s: CompanionState): Step[] {
       ];
     case "hotel":
       return [step("hotelName", "hotelName", "qHotelName"), step("dates", "dateRange", "qStay"), step("travelers", "travelers", "qTravelers")];
+    case "plan":
+      return [
+        step("cityRef", "ourCity", "qPlanCity"),
+        step("dates", "dateRange", "qPlanDates"),
+        { ...step("company", "chips", "qCompany"), chips: PLAN_COMPANY.map((c) => ({ value: c, labelKey: `smart.company.${c}` })) },
+        step("interests", "interests", "qInterests", true),
+        { ...step("pace", "chips", "qPace", true), chips: PLAN_PACE.map((p) => ({ value: p, labelKey: `smart.pace.${p}` })) },
+      ];
+    case "activities":
+      return [step("cityRef", "ourCity", "qActivityCity"), step("budget", "budget", "qBudgetActivity", true)];
+    case "services":
+      return [
+        // Asked only when there is a choice: today one service has live prices (owner Q2).
+        ...(PRICED_SERVICES.length > 1
+          ? [{ ...step("service", "chips", "qService"), chips: PRICED_SERVICES.map((v) => ({ value: v, labelKey: `service_${v}` })) }]
+          : []),
+        step("cityRef", "ourCity", "qServiceCity"),
+      ];
+    case "seasons":
+      return [step("month", "month", "qMonth"), step("seasonPrefs", "seasonPrefs", "qSeasonPrefs", true)];
+    case "visa":
+      return [
+        {
+          ...step("nationality", "chips", "qNationality"),
+          chips: [
+            { value: "sa", labelKey: "natSaudi" },
+            { value: "other", labelKey: "natOther" },
+          ],
+        },
+        step("country", "country", "qVisaCountry"),
+      ];
+    case "currency":
+      return [step("money", "money", "qMoney")];
     default:
       return [];
   }
@@ -194,6 +264,11 @@ export function checkAnswer<K extends SlotId>(s: CompanionState, slot: K, value:
     }
     case "dates": {
       const d = v as SlotValues["dates"];
+      // A day plan: first and last day (the same day is one day), at most 14 (the planner's limit).
+      if (s.intent === "plan") {
+        if (!d.depart || !d.ret || d.ret < d.depart) return "planDays";
+        return nightsOf(d.depart, d.ret) + 1 > PLAN_MAX_DAYS ? "planDays" : null;
+      }
       const route = s.slots.tripRoute ?? "roundtrip";
       const hotelOnly = s.intent === "hotels" || s.intent === "hotel" || s.intent === "suggestHotel";
       // Several countries we choose: a return date, and room for two stops (the form's rule).
@@ -226,6 +301,29 @@ export function checkAnswer<K extends SlotId>(s: CompanionState, slot: K, value:
       const b = v as SlotValues["budget"];
       return Number(b.amount) > 0 ? null : "budget";
     }
+    case "cityRef": {
+      const c = v as SlotValues["cityRef"];
+      return /^[A-Z]{2}$/.test(c.country) && /^[a-z0-9-]{2,60}$/.test(c.slug) ? null : "pickCity";
+    }
+    case "country": {
+      const c = v as SlotValues["country"];
+      if (!/^[A-Z]{2}$/.test(c.code)) return "pickCountry";
+      // A Saudi passport at home needs no visa: not a question to answer.
+      return c.code === "SA" && s.slots.nationality === "sa" ? "pickCountry" : null;
+    }
+    case "money": {
+      const m = v as SlotValues["money"];
+      if (!/^[A-Z]{3}$/.test(m.from) || !/^[A-Z]{3}$/.test(m.to) || m.from === m.to) return "currency";
+      return Number(m.amount) > 0 ? null : "budget";
+    }
+    case "month": {
+      const m = v as number;
+      return Number.isInteger(m) && m >= 1 && m <= 12 ? null : "dates";
+    }
+    case "interests": {
+      const list = v as SlotValues["interests"];
+      return list.length >= 1 && list.length <= PLAN_MAX_INTERESTS && list.every((i) => (PLAN_INTERESTS as readonly string[]).includes(i)) ? null : "budget";
+    }
     default:
       return null;
   }
@@ -238,6 +336,7 @@ export function answer<K extends SlotId>(s: CompanionState, slot: K, value: Slot
   const clear = (...ids: SlotId[]) => ids.forEach((id) => delete slots[id]);
   if (slot === "tripRoute" && s.slots.tripRoute !== value) clear("dates", "legs", "hotelOut", "stops");
   if (slot === "target" && s.slots.target !== value) clear("destination", "hotelName");
+  if (slot === "nationality" && value === "sa" && slots.country?.code === "SA") clear("country");
   // Fewer nights may allow fewer countries than he chose.
   if (slot === "dates" && slots.stops && !stopChoices({ ...s, slots }).includes(slots.stops)) clear("stops");
   // Several cities: a last flight now after the last night asks that night again.
@@ -478,6 +577,89 @@ export function searchFromBudget(s: CompanionState, live: { flights: number | nu
   const next: CompanionState = { v: 1, intent: "combo", slots, skipped: live.flights ? [] : ["budget"], done: false };
   // The hotel budget is part of the hotel's preferences: kept as a default there, the rest still his to choose.
   return live.hotel ? { ...next, slots: { ...slots, hotelPrefs: { minStars: 0, breakfast: false, prefs: NO_HOTEL_PREFS, hotelBudget: String(tidy(live.hotel * 1.1)) } } } : next;
+}
+
+/** A city's own page (our guide, its activities, services and plan tabs). */
+export function cityPagePath(locale: string, city: { country: string; slug: string }, query: Record<string, string> = {}): string {
+  const q = new URLSearchParams(query).toString();
+  return `/${locale}/attractions/${city.country}/${city.slug}${q ? `?${q}` : ""}`;
+}
+
+/**
+ * «خطة سياحية»: what the city planner (/api/ai/plan) is asked — the same
+ * request its own questions send (SmartPlanner), with the planner's defaults
+ * for what the companion does not ask. `guideOnly`: built from our stored
+ * guide by rules only; a city without a guide is never sent to the AI from
+ * here (no consent asked in this phase — Apple 5.1.2(i)).
+ */
+export interface PlanAsk {
+  code: string;
+  slug: string;
+  from: string;
+  to: string;
+  locale: "ar" | "en";
+  guideOnly: true;
+  answers: {
+    company: string;
+    interests: string[];
+    pace: string;
+    start: "normal";
+    lateNights: false;
+    halalOnly: true;
+    food: ["local"];
+    vegetarian: false;
+    move: "taxi";
+    spend: "mid";
+    firstVisit: true;
+    note: "";
+    arrive: "morning";
+    leave: "evening";
+    needs: ["prayer"];
+    route: "single" | "multi";
+  };
+}
+
+export function toPlanAsk(s: CompanionState, locale: string): PlanAsk | null {
+  if (s.intent !== "plan" || !isReady(s)) return null;
+  const x = s.slots;
+  if (!x.cityRef || !x.dates || !x.company) return null;
+  return {
+    code: x.cityRef.country,
+    slug: x.cityRef.slug,
+    from: x.dates.depart,
+    to: x.dates.ret,
+    locale: locale === "en" ? "en" : "ar",
+    guideOnly: true,
+    answers: {
+      company: x.company,
+      interests: x.interests?.length ? x.interests : ["famous"],
+      pace: x.pace ?? "balanced",
+      start: "normal",
+      lateNights: false,
+      halalOnly: true,
+      food: ["local"],
+      vegetarian: false,
+      move: "taxi",
+      spend: "mid",
+      firstVisit: true,
+      note: "",
+      arrive: "morning",
+      leave: "evening",
+      needs: ["prayer"],
+      // His city only: the planner's «several cities» needs its own question (the days per city).
+      route: "single",
+    },
+  };
+}
+
+/** «مواسم السفر»: the query of /api/companion/seasons, once ready. */
+export function seasonsQuery(s: CompanionState, locale: string): string | null {
+  if (s.intent !== "seasons" || !isReady(s) || !s.slots.month) return null;
+  const p = s.slots.seasonPrefs;
+  const q = new URLSearchParams({ m: String(s.slots.month), l: locale === "en" ? "en" : "ar" });
+  if (p?.continents.length) q.set("c", p.continents.join(","));
+  if (p?.seasonKinds.length) q.set("k", p.seasonKinds.join(","));
+  return q.toString();
 }
 
 /** What the forms' own checks still refuse in the finished search ({} = nothing). */

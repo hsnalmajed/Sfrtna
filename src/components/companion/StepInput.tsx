@@ -18,10 +18,22 @@ import { currencyForOrigin } from "@/components/CurrencySelect";
 import { Caption, Chips, flatInput } from "@/components/SearchV2";
 import { useDefaultOrigin } from "@/lib/useOrigin";
 import { checkAnswer, tripCurrency } from "@/lib/companion/scenarios";
+import { trackCompanion } from "@/lib/analytics";
 import type { AnswerError, CompanionState, SlotId, SlotValues, Step, SuggestPrefsAnswer } from "@/lib/companion/types";
 import { CONTINENTS, type Continent } from "@/lib/countries";
 import type { DestinationCategory } from "@/lib/types";
 import { SEASON_KINDS, SEASON_KIND_ICON, type SeasonKind } from "@/lib/travelSeason/kinds";
+import { PLAN_INTERESTS, PLAN_MAX_INTERESTS, type PlanInterest, type SeasonPrefsAnswer } from "@/lib/companion/types";
+import { CURRENCIES } from "@/lib/currencies";
+import CountryInput from "./CountryInput";
+
+/** A chip's words: a key of the companion's own words, or a path into the dictionary («smart.company.solo»). */
+function wordAt(dict: ReturnType<typeof useDictionary>, key: string): string {
+  if (!key.includes(".")) return (dict.companion as Record<string, unknown>)[key] as string;
+  let at: unknown = dict;
+  for (const part of key.split(".")) at = (at as Record<string, unknown> | undefined)?.[part];
+  return typeof at === "string" ? at : key;
+}
 
 const MAX_LEGS = 5;
 /** «اقترح لي وجهة»: the kinds of trip the search form offers (TripPlanner CATEGORY_OPTIONS), same order. */
@@ -86,6 +98,9 @@ export default function StepInput({
     hotelOut: t.errHotelOut,
     budget: t.errBudget,
     stopsShort: t.errStopsShort,
+    planDays: t.errPlanDays,
+    pickCountry: t.errPickCountry,
+    currency: t.errCurrency,
   };
 
   /** A picked airport as an answer; the departure also carries the currency the forms would use from it. */
@@ -99,7 +114,10 @@ export default function StepInput({
   function give<K extends SlotId>(slot: K, value: SlotValues[K]) {
     const why = checkAnswer(state, slot, value);
     setError(why);
-    if (!why) onAnswer(slot, value);
+    if (why) return;
+    // Counted once per answer taken (anonymous: the service and the question, never the answer).
+    if (intent) trackCompanion("step", `${intent}.${slot}`);
+    onAnswer(slot, value);
   }
 
   // Drafts for the fields answered with «التالي»; they start from the earlier answer when editing.
@@ -117,8 +135,12 @@ export default function StepInput({
   const [legs, setLegs] = useState(() =>
     x.legs?.length ? x.legs.map((l) => ({ destination: l.destination, date: l.date })) : [{ destination: "", date: "" }, { destination: "", date: "" }],
   );
-  const [cityText, setCityText] = useState(x.city?.text ?? "");
+  const [cityText, setCityText] = useState(x.city?.text ?? x.cityRef?.label ?? "");
   const [hotelText, setHotelText] = useState(x.hotelName?.label || x.hotelName?.name || "");
+  const [interests, setInterests] = useState<PlanInterest[]>(() => x.interests ?? []);
+  const [seasonP, setSeasonP] = useState<SeasonPrefsAnswer>(() => x.seasonPrefs ?? { continents: [], seasonKinds: [] });
+  const [countryText, setCountryText] = useState(x.country?.label ?? "");
+  const [money, setMoney] = useState(() => x.money ?? { from: "SAR", to: "USD", amount: "100" });
 
   const dark = false;
   const flat = flatInput(dark);
@@ -148,7 +170,7 @@ export default function StepInput({
     case "chips": {
       // One pick answers. «stops» is a number; every other chip step keeps its word.
       const numeric = step.slot === "stops";
-      const current = x[step.slot as "tripRoute" | "stops" | "suggestWith" | "target" | "style"];
+      const current = x[step.slot as "tripRoute" | "stops" | "suggestWith" | "target" | "style" | "company" | "pace" | "service" | "nationality"];
       body = (
         <div className="flex flex-wrap gap-2">
           {(step.chips ?? []).map((c) => (
@@ -164,7 +186,7 @@ export default function StepInput({
                 current !== undefined && String(current) === c.value ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-800 ring-mist-300 hover:ring-sun-500"
               }`}
             >
-              {t[c.labelKey as keyof typeof t]}
+              {wordAt(dict, c.labelKey)}
             </button>
           ))}
         </div>
@@ -216,7 +238,13 @@ export default function StepInput({
               required
               purpose={flights && !isHotelOut ? "flight" : "hotel"}
               minDate={isHotelOut ? lastFlight : undefined}
-              flat={flights && !isHotelOut ? { depart: f.v2CapDepart, ret: f.v2CapReturn } : { depart: f.v2CheckIn, ret: f.v2CheckOut }}
+              flat={
+                intent === "plan"
+                  ? { depart: t.planFirstDay, ret: t.planLastDay }
+                  : flights && !isHotelOut
+                    ? { depart: f.v2CapDepart, ret: f.v2CapReturn }
+                    : { depart: f.v2CheckIn, ret: f.v2CheckOut }
+              }
               onChange={(d) => {
                 setError(null);
                 if (isHotelOut) setHotelOut(d.departDate);
@@ -324,6 +352,193 @@ export default function StepInput({
         </div>
       );
       break;
+    case "ourCity":
+      // One of our cities only (a plan, activities and services live on its page).
+      body = (
+        <div className={box}>
+          <HotelCityInput
+            id="companion-our-city"
+            locale={locale}
+            className={flat}
+            value={cityText}
+            placeholder={f.v2CityPh}
+            invalid={error === "pickCity"}
+            emptyText={dict.hotelForm.noCityMatch}
+            onType={(text) => {
+              setCityText(text);
+              setError(null);
+            }}
+            onPick={(c, country) => {
+              const label = locale === "ar" ? c.nameAr : c.nameEn;
+              setCityText(label);
+              give("cityRef", { country, slug: c.slug, label });
+            }}
+          />
+        </div>
+      );
+      break;
+    case "interests": {
+      const any = interests.length === 0;
+      body = (
+        <>
+          <div className={box}>
+            <Chips<PlanInterest | "">
+              dark={dark}
+              options={[{ value: "" as const, label: t.planAny }, ...PLAN_INTERESTS.map((i) => ({ value: i, label: dict.smart.interests[i] }))]}
+              isOn={(v) => (v ? interests.includes(v) : any)}
+              onPick={(v) =>
+                setInterests((p) => (!v ? [] : p.includes(v) ? p.filter((y) => y !== v) : p.length >= PLAN_MAX_INTERESTS ? p : [...p, v]))
+              }
+            />
+          </div>
+          {/* «بدون تفضيل» is the planner's own start (the city's best-known places). */}
+          {actions(() => (interests.length ? give("interests", interests) : onSkip()))}
+        </>
+      );
+      break;
+    }
+    case "month": {
+      const now = new Date().getUTCMonth() + 1;
+      const names = dict.citySeasons.monthNames;
+      const order = Array.from({ length: 12 }, (_, i) => ((now - 1 + i) % 12) + 1);
+      body = (
+        <div className="flex flex-wrap gap-2">
+          {order.map((m, i) => (
+            <button
+              key={m}
+              type="button"
+              data-chip={m}
+              aria-pressed={x.month === m}
+              onClick={() => give("month", m)}
+              className={`min-h-11 rounded-full px-4 text-[14px] font-bold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-500 ${
+                x.month === m ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-800 ring-mist-300 hover:ring-sun-500"
+              }`}
+            >
+              {i === 0 ? `${t.monthThis} · ${names[m - 1]}` : i === 1 ? `${t.monthNext} · ${names[m - 1]}` : names[m - 1]}
+            </button>
+          ))}
+        </div>
+      );
+      break;
+    }
+    case "seasonPrefs": {
+      const toggle = <T,>(list: T[], v: T | "") => (!v ? [] : list.includes(v) ? list.filter((y) => y !== v) : [...list, v]);
+      body = (
+        <>
+          <div className={`${box} space-y-3`}>
+            <div>
+              <Caption dark={dark} icon="globe">
+                {dict.discoverForm.continentLabel}
+              </Caption>
+              <Chips<Continent | "">
+                dark={dark}
+                options={[{ value: "" as const, label: dict.categories.any }, ...CONTINENTS.map((c) => ({ value: c, label: dict.attractions.continents[c] }))]}
+                isOn={(c) => (c ? seasonP.continents.includes(c) : seasonP.continents.length === 0)}
+                onPick={(c) => setSeasonP((p) => ({ ...p, continents: toggle(p.continents, c) }))}
+              />
+            </div>
+            <div>
+              <Caption dark={dark} icon="calendar">
+                {dict.discoverForm.seasonKindLabel}
+              </Caption>
+              <Chips<SeasonKind | "">
+                dark={dark}
+                options={[{ value: "" as const, label: dict.categories.any }, ...SEASON_KINDS.map((k) => ({ value: k, label: `${SEASON_KIND_ICON[k]} ${dict.filters.seasonKinds[k]}` }))]}
+                isOn={(k) => (k ? seasonP.seasonKinds.includes(k) : seasonP.seasonKinds.length === 0)}
+                onPick={(k) => setSeasonP((p) => ({ ...p, seasonKinds: toggle(p.seasonKinds, k) }))}
+              />
+            </div>
+          </div>
+          {actions(() => give("seasonPrefs", seasonP))}
+        </>
+      );
+      break;
+    }
+    case "country":
+      body = (
+        <div className={box}>
+          <CountryInput
+            id="companion-country"
+            locale={locale}
+            className={flat}
+            value={countryText}
+            placeholder={t.visaCountryPh}
+            exclude={x.nationality === "sa" ? "SA" : undefined}
+            invalid={error === "pickCountry"}
+            emptyText={t.noCountryMatch}
+            onType={(text) => {
+              setCountryText(text);
+              setError(null);
+            }}
+            onPick={(code, label) => {
+              setCountryText(label);
+              give("country", { code, label });
+            }}
+          />
+        </div>
+      );
+      break;
+    case "money": {
+      const sel =
+        "min-h-11 w-full min-w-0 rounded-xl bg-white px-2 text-[14px] font-bold text-navy-900 ring-1 ring-mist-300 focus:outline-none focus:ring-2 focus:ring-sun-500";
+      const options = CURRENCIES.map((c) => (
+        <option key={c.code} value={c.code}>
+          {c.code} · {locale === "ar" ? c.nameAr : c.nameEn}
+        </option>
+      ));
+      body = (
+        <>
+          <div className={`${box} grid grid-cols-2 gap-2`}>
+            <label className="min-w-0">
+              <span className="mb-1 block text-[12px] font-bold text-navy-600">{t.moneyFrom}</span>
+              <select
+                data-money="from"
+                className={sel}
+                value={money.from}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setMoney((p) => ({ ...p, from: v }));
+                  setError(null);
+                }}
+              >
+                {options}
+              </select>
+            </label>
+            <label className="min-w-0">
+              <span className="mb-1 block text-[12px] font-bold text-navy-600">{t.moneyTo}</span>
+              <select
+                data-money="to"
+                className={sel}
+                value={money.to}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setMoney((p) => ({ ...p, to: v }));
+                  setError(null);
+                }}
+              >
+                {options}
+              </select>
+            </label>
+            <label className="col-span-2 min-w-0">
+              <span className="mb-1 block text-[12px] font-bold text-navy-600">{t.moneyAmount}</span>
+              <input
+                data-money="amount"
+                inputMode="decimal"
+                dir="ltr"
+                value={money.amount}
+                onChange={(e) => {
+                  setMoney((p) => ({ ...p, amount: e.target.value.replace(/[^\d]/g, "").slice(0, 9) }));
+                  setError(null);
+                }}
+                className="min-h-11 w-full rounded-xl px-3 text-[15px] font-bold text-navy-950 ring-1 ring-mist-300 focus:outline-none focus:ring-2 focus:ring-sun-500"
+              />
+            </label>
+          </div>
+          {actions(() => give("money", money))}
+        </>
+      );
+      break;
+    }
     case "hotelName":
       body = (
         <div className={box}>
@@ -610,6 +825,9 @@ export default function StepInput({
         step.input !== "hotelPrefs" &&
         step.input !== "hotelBudget" &&
         step.input !== "suggestPrefs" &&
+        step.input !== "interests" &&
+        step.input !== "seasonPrefs" &&
+        step.input !== "money" &&
         step.skippable &&
         actions()}
       {error && (

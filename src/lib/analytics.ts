@@ -86,6 +86,15 @@ export function countStat(pairs: [string, unknown][]): void {
   }
 }
 
+/**
+ * «رفيق السفر» (design §7.7): one anonymous count per moment of a
+ * conversation — the service started, a step answered, the results opened or
+ * the answer shown, a next step taken. Never what he typed or picked.
+ */
+export function trackCompanion(what: "start" | "step" | "handoff" | "followup", key: string): void {
+  countStat([[`companion_${what}`, key.replace(/>/g, "-")]]);
+}
+
 function countEvent(event: string, params: Params): void {
   const s = (v: unknown) => (typeof v === "string" ? v : undefined);
   if (event === "search") {
