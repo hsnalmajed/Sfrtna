@@ -595,6 +595,12 @@ filters) · الأنشطة · الخدمات · خطتك السياحية (plann
 `showCard`/`showList`; `src/lib/citySection.ts` event). #trip-plan, ?plan=1,
 ?view=plan → plan tab; ?view=map, /maps/… → map. CountryQuickFacts +
 VisaQuickCard now unused (kept). Live Playwright 360/390/1280 ×1.3: all pass.
+**Round 2 LIVE 9 Dec (265f9c1b + 7c51a2f2):** country facts = ONE row of 3
+chips (visa→requirements, cities→#cities, riyal rate→converter;
+TripCurrencyInline `chip`, 52 px at 360). City tabs: مدة الطيران / موسم
+المدينة / عدد المعالم. المعالم = `PlaceFilters` first (kinds | الأبرز/الكل,
+one line) → قائمة|خريطة + search → places; ONE filter for list AND map
+(`filterPlaces`, MapCanvas `visibleKeys` hides the map's own kinds/search).
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,
