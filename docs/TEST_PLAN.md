@@ -461,3 +461,23 @@ priced = has an Agoda live rate. The every-site list above adds ~50–60 Google-
   coupon, -75%», API 119.53). API dailyRate = before coupon. → ask Agoda.
 - Dubai gap: agoda.com counts homes/apartments that are not in the affiliate file
   nor returned by the API.
+
+## «رفيق السفر» phase 1 — preview `?companion=1` (9 Dec 2026, branch claude/travel-companion-design)
+Nothing priced by the companion itself: it opens the existing results pages (`cmp=1`).
+Dev server (`next dev`), Chrome via Playwright, dates in Dec 2026.
+
+| Check | Result |
+|---|---|
+| Forms refactor: 8 search addresses + 2 empty-submit errors, before vs after | identical |
+| Unit tests (`npm run check`) | 93 pass, 0 fail |
+| Flights return RUH→IST, direct only (360 ar / 390 en / 1280 ar) | results link OK, page 200 |
+| Change origin to JED after finishing | destination + dates kept, link updated |
+| Hotels in Madinah, budget 2000 | `/hotel-results?…city=Medina…budget=2000…&cmp=1` |
+| Flight + hotel one way RUH→DXB, check-out asked, 4★ | `hco=` + `hs=4` in link |
+| Several cities RUH→IST→CDG | `legs=` with both flights |
+| Named hotel «Hilton Riyadh» (live suggestions) | `hmode=known&hotel=Hilton Riyadh Olaya…` |
+| Refresh mid-conversation | answers back; address = `?c=<10 chars>` only |
+| Home tab: off by default, on with `?companion=1`, off with `?companion=0`; never the opening tab | OK (5 tabs fit at 360, none cut) |
+| Return pill on hotel results (`cmp=1`) and flight results (mark in `#` fragment) | shown, back to the same conversation; none without the mark |
+| Sideways movement / cut text in the conversation | 0 / none |
+| e2e (`scripts/e2e.mjs`, 4 companion checks, local) | 4 passed |

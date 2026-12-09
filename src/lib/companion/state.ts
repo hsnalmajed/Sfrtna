@@ -49,7 +49,7 @@ function slotOk(id: SlotId, v: unknown): boolean {
       return v === "roundtrip" || v === "oneway" || v === "multicity";
     case "origin":
     case "destination":
-      return isObj(v) && isStr(v.code) && isStr(v.label);
+      return isObj(v) && isStr(v.code) && isStr(v.label) && (v.currency === undefined || isStr(v.currency));
     case "dates":
       return isObj(v) && isDate(v.depart) && isDate(v.ret);
     case "legs":

@@ -595,6 +595,30 @@ export default function HomeShowcase({
 
         {/* ── The panel ─────────────────────────────────────────────── */}
         <div className="p-4 sm:p-7">
+          {/* In the apps the tab strip is hidden (the bottom bar replaces it),
+              so «رفيق السفر» gets its own card at the top of the home panel
+              (owner 9 Dec: «في الصفحة الرئيسية في مكان مميز»). Preview only. */}
+          {/* .app-only restores the element's own display: a div, so the card stays a block. */}
+          {companionOn && (
+            <div className="app-only mb-5">
+            <Link
+              href={`/${locale}/companion`}
+              data-companion-card
+              className="block rounded-2xl bg-gradient-to-l from-sun-500/25 to-white/[0.06] p-4 ring-2 ring-sun-400 transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-4"
+            >
+              <span className="flex items-center gap-3">
+                <span aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sun-400 text-2xl">
+                  🧭
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[17px] font-extrabold leading-snug text-white">{cw.title}</span>
+                  <span className="mt-0.5 block text-[13px] leading-snug text-white/75">{cw.pageDescription}</span>
+                </span>
+                <span className="shrink-0 rounded-full bg-sun-400 px-3.5 py-2 text-[14px] font-extrabold text-navy-950">{cw.startCta}</span>
+              </span>
+            </Link>
+            </div>
+          )}
           <div className="mb-5 flex items-center justify-between gap-3">
             <div className="min-w-0 max-w-2xl">
               {/* In the app the tab strip is gone, so the panel names itself. */}

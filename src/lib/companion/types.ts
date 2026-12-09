@@ -29,6 +29,12 @@ export type SlotId =
 export interface PlaceAnswer {
   code: string;
   label: string;
+  /**
+   * Departure only: the currency the forms would use from this airport
+   * (currencyForOrigin), so a search without a budget is shown in the same
+   * currency as from the forms, and a hotel budget reads in it.
+   */
+  currency?: string;
 }
 
 /** Departure and return (`ret` "" for one way). Hotels: check-in and check-out. */

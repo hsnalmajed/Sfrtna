@@ -6,9 +6,10 @@ import { useDictionary } from "@/lib/dict/context";
 import type { Locale } from "@/lib/types";
 import { strictIata } from "@/lib/flights";
 import { trackSearchUrl } from "@/lib/analytics";
-import { EMPTY_STATE, INTENTS, answer, isReady, nextStep, resultsPath, searchErrors, skip, startState, stepsFor } from "@/lib/companion/scenarios";
+import { EMPTY_STATE, INTENTS, answer, dropPastDates, tripCurrency, isReady, nextStep, resultsPath, searchErrors, skip, startState, stepsFor } from "@/lib/companion/scenarios";
 import { ID_PARAM, isConversationId, loadConversation, newConversationId, saveConversation } from "@/lib/companion/state";
 import type { CompanionState, Intent, SlotId, SlotValues, Step } from "@/lib/companion/types";
+import { useCompanionPreview } from "@/lib/companionPreview";
 import CompanionStart from "./CompanionStart";
 import StepInput from "./StepInput";
 
@@ -29,6 +30,8 @@ function writeAddress(id: string) {
 export default function CompanionChat({ locale, startIntent }: { locale: Locale; startIntent: Intent | null }) {
   const dict = useDictionary();
   const t = dict.companion;
+  // Read here too, so opening this page with ?companion=1 turns the preview on for the home tab and the pill.
+  useCompanionPreview();
   const [loaded, setLoaded] = useState(false);
   const [id, setId] = useState("");
   const [state, setState] = useState<CompanionState>(EMPTY_STATE);
@@ -44,7 +47,8 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
     const nextId = kept && fromAddress ? fromAddress : newConversationId();
     /* eslint-disable react-hooks/set-state-in-effect -- the device's storage is only readable here */
     setId(nextId);
-    setState(kept ?? (startIntent ? startState(startIntent) : EMPTY_STATE));
+    // Kept for up to 30 days: dates already past are asked again (review 9 Dec).
+    setState(kept ? dropPastDates(kept, new Date().toISOString().slice(0, 10)) : startIntent ? startState(startIntent) : EMPTY_STATE);
     setLoaded(true);
     /* eslint-enable react-hooks/set-state-in-effect */
     writeAddress(nextId);
@@ -118,7 +122,7 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
           🧭 {t.title} · {labelOf(state.intent, t)}
         </p>
         <div className="flex gap-1.5">
-          <button type="button" onClick={() => restart(null)} className="min-h-10 rounded-lg px-2.5 text-[13px] font-semibold text-navy-700 ring-1 ring-mist-300 hover:bg-white">
+          <button type="button" onClick={() => restart(null)} className="min-h-11 rounded-lg px-2.5 text-[13px] font-semibold text-navy-700 ring-1 ring-mist-300 hover:bg-white">
             {t.otherService}
           </button>
         </div>
@@ -133,19 +137,28 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
                   {question(s)}
                 </p>
                 <StepInput key={`edit-${s.slot}`} step={s} state={state} locale={locale} onAnswer={onAnswer} onSkip={() => onSkip(s.slot)} />
+                {/* Changing one's mind about changing it: the answer stays as it was. */}
+                <button
+                  type="button"
+                  onClick={() => setEditing(null)}
+                  data-companion-keep
+                  className="min-h-11 rounded-xl px-4 text-[14px] font-semibold text-navy-600 ring-1 ring-mist-300 hover:bg-mist-100"
+                >
+                  {t.keep}
+                </button>
               </>
             ) : (
               <>
                 <p className="max-w-[34rem] px-1 text-[12.5px] font-semibold leading-snug text-navy-500">{question(s)}</p>
-                <div className={bubbleA}>
+                <div className={`${bubbleA} items-center`}>
                   <span className="min-w-0 flex-1">{describe(s.slot, state, locale, dict)}</span>
                   <button
                     type="button"
                     onClick={() => setEditing(s.slot)}
-                    className="shrink-0 rounded-md px-1.5 text-[12px] font-bold text-sea-700 underline underline-offset-2"
+                    className="-my-2 -me-2 inline-flex min-h-11 shrink-0 items-center rounded-lg px-3 text-[13px] font-bold text-sea-700 underline underline-offset-2 hover:bg-sun-200/60"
                     aria-label={`${t.edit}: ${question(s)}`}
                   >
-                      {t.edit}
+                    {t.edit}
                   </button>
                 </div>
               </>
@@ -154,7 +167,8 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
         ))}
 
         {current && (
-          <li className="space-y-1.5" aria-live="polite">
+          <li className="space-y-1.5">
+            {/* Focus moves here on each new question: that is what a screen reader reads (no live region on top). */}
             <p ref={questionRef} tabIndex={-1} className={bubbleQ} data-question={current.slot}>
               {question(current)}
             </p>
@@ -164,7 +178,7 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
       </ol>
 
       {ready && (
-        <div className="mt-4 rounded-2xl bg-white p-3.5 ring-1 ring-mist-200 shadow-sm" aria-live="polite">
+        <div className="mt-4 rounded-2xl bg-white p-3.5 ring-1 ring-mist-200 shadow-sm">
           <p ref={questionRef} tabIndex={-1} className="text-[15px] font-extrabold text-navy-900">
             ✅ {t.ready}
           </p>
@@ -172,7 +186,8 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
             <Link
               href={href}
               onClick={() => {
-                trackSearchUrl(href);
+                // Recent searches keep the plain search: the way-back mark belongs to this visit only.
+                trackSearchUrl(href.replace("&cmp=1", ""));
                 setState((s) => ({ ...s, done: true }));
               }}
               data-companion-results
@@ -186,11 +201,11 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
             </p>
           )}
           <div className="mt-2.5 flex flex-wrap gap-2">
-            <button type="button" onClick={() => restart(state.intent)} className="min-h-10 rounded-lg px-3 text-[13px] font-semibold text-navy-700 ring-1 ring-mist-300 hover:bg-mist-100">
+            <button type="button" onClick={() => restart(state.intent)} className="min-h-11 rounded-lg px-3 text-[13px] font-semibold text-navy-700 ring-1 ring-mist-300 hover:bg-mist-100">
               {t.restart}
             </button>
             {INTENTS.filter((i) => i !== state.intent).map((i) => (
-              <button key={i} type="button" onClick={() => restart(i)} className="min-h-10 rounded-lg px-3 text-[13px] font-semibold text-sea-700 ring-1 ring-mist-300 hover:bg-mist-100">
+              <button key={i} type="button" onClick={() => restart(i)} className="min-h-11 rounded-lg px-3 text-[13px] font-semibold text-sea-700 ring-1 ring-mist-300 hover:bg-mist-100">
                 {labelOf(i, t)}
               </button>
             ))}
@@ -265,7 +280,7 @@ function describe(slot: SlotId, s: CompanionState, locale: Locale, dict: Words):
         ...(p.breakfast ? [dict.hotelPrefs.breakfastYes] : []),
         ...(p.prefs.place ? [dict.hotelPrefs.place[p.prefs.place]] : []),
         ...(p.prefs.freeCancel ? [dict.hotelPrefs.freeCancel] : []),
-        ...(p.hotelBudget ? [`${t.hotelBudget.split("(")[0].trim()}: ${p.hotelBudget}`] : []),
+        ...(p.hotelBudget ? [`${t.hotelBudget.split("(")[0].trim()}: ${p.hotelBudget} ${tripCurrency(s)}`] : []),
       ];
       return on.length ? on.join(" · ") : t.skipped;
     }

@@ -60,7 +60,14 @@ export default function AirportInput({
    */
   ariaLabel,
   twoLine,
+  onPick,
 }: {
+  /**
+   * Called only when a place is picked from the list — never for typed text,
+   * which also reaches onChange letter by letter («DUB» on the way to «DUBAI»
+   * is not Dublin). The companion answers on this (review 9 Dec).
+   */
+  onPick?: (code: string) => void;
   locale: Locale;
   value: string;
   onChange: (code: string) => void;
@@ -123,6 +130,7 @@ export default function AirportInput({
 
   const choose = (a: Airport) => {
     onChange(a.iata);
+    onPick?.(a.iata);
     setQuery(airportLabel(a.iata, locale));
     keepRecent(a.iata);
     setOpen(false);

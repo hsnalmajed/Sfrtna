@@ -374,7 +374,7 @@ await check("companion: return flight, change of origin keeps the rest", async (
     await input.fill(code);
     await p.waitForTimeout(600);
     const row = p.locator(`button:has(span:text-is("${code}"))`).first();
-    if (await row.isVisible().catch(() => false)) await row.click();
+    await row.click({ timeout: 10_000 }); // a pick from the list answers; typing alone does not
   }
   await cmpQ(p, "dates");
   await cmpDays(p, "dates", [10, 16]);
@@ -392,7 +392,7 @@ await check("companion: return flight, change of origin keeps the rest", async (
   await input.fill("JED");
   await p.waitForTimeout(600);
   const row = p.locator('button:has(span:text-is("JED"))').first();
-  if (await row.isVisible().catch(() => false)) await row.click();
+  await row.click({ timeout: 10_000 }); // a pick from the list answers; typing alone does not
   const after = (await p.locator("[data-companion-results]").getAttribute("href", { timeout: 15_000 })) || "";
   const want = (h, k, v) => new URLSearchParams(h.split("?")[1]).get(k) === v;
   if (!want(first, "origin", "RUH") || !want(first, "destination", "IST") || !want(first, "tripRoute", "roundtrip")) throw new Error(`first link: ${first}`);

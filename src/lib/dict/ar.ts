@@ -2509,6 +2509,8 @@ const ar = {
     errSearch: "راجع إجاباتك: {what}",
     returnPill: "رفيق السفر",
     returnPillAria: "ارجع إلى رفيق السفر",
+    startCta: "ابدأ",
+    keep: "أبقِ إجابتي",
   },} as const;
 
 export default ar;

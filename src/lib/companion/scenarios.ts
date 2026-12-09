@@ -145,12 +145,44 @@ export function answer<K extends SlotId>(s: CompanionState, slot: K, value: Slot
   const clear = (...ids: SlotId[]) => ids.forEach((id) => delete slots[id]);
   if (slot === "tripRoute" && s.slots.tripRoute !== value) clear("dates", "legs", "hotelOut");
   if (slot === "origin") {
-    clear("legs");
-    if (slots.destination?.code === (value as SlotValues["origin"]).code) clear("destination");
+    const code = (value as SlotValues["origin"]).code;
+    if (slots.destination?.code === code) clear("destination");
+    // Only the first flight leaves from the origin: the list is kept (its
+    // first flight now leaves from the new place) unless it would fly there.
+    if (slots.legs?.length) {
+      if (slots.legs[0].destination === code) clear("legs");
+      else slots.legs = slots.legs.map((l, i) => (i === 0 ? { ...l, origin: code } : l));
+    }
   }
-  if (slot === "destination") clear("legs");
   if (slot === "dates" && slots.hotelOut && !(slots.hotelOut > (value as SlotValues["dates"]).depart)) clear("hotelOut");
   return { ...s, slots, skipped: s.skipped.filter((x) => x !== slot), done: false };
+}
+
+/**
+ * The one currency of a flight search: the budget's when one was given, else
+ * the departure airport's (as the forms do), else riyals. A hotel budget in
+ * flight + hotel is read in this same currency.
+ */
+export function tripCurrency(s: CompanionState): string {
+  return s.slots.budget?.currency || s.slots.origin?.currency || "SAR";
+}
+
+/**
+ * A kept conversation opened again later (the pill, `?c=`): dates already
+ * past are asked again rather than searched (`today` = YYYY-MM-DD).
+ */
+export function dropPastDates(s: CompanionState, today: string): CompanionState {
+  const x = s.slots;
+  const past = (d: string | undefined) => !!d && d < today;
+  const stale: SlotId[] = [
+    ...(past(x.dates?.depart) ? (["dates", "hotelOut"] as SlotId[]) : []),
+    ...(x.legs?.some((l) => past(l.date)) ? (["legs"] as SlotId[]) : []),
+    ...(past(x.hotelOut) ? (["hotelOut"] as SlotId[]) : []),
+  ];
+  if (!stale.length) return s;
+  const slots = { ...x };
+  stale.forEach((id) => delete slots[id]);
+  return { ...s, slots, done: false };
 }
 
 /** Skips an optional step (a required one cannot be skipped). */
@@ -183,7 +215,7 @@ export function toFlightSearch(s: CompanionState): FlightSearch | null {
     cabin: t?.cabin ?? "economy",
     depSlots: x.flightPrefs?.depSlots ?? [],
     budget: x.budget?.amount ?? "",
-    currency: x.budget?.currency ?? "SAR",
+    currency: tripCurrency(s),
     directOnly: x.flightPrefs?.directOnly ?? false,
     baggageIncluded: x.flightPrefs?.baggageIncluded ?? false,
     stopCount: 0,

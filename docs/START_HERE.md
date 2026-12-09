@@ -608,6 +608,22 @@ one line) → قائمة|خريطة + search → places; ONE filter for list AND
 scenario, AI only reads typed text, live prices only, unpriced services
 hidden, preview `?companion=1`. F2 DECIDED: visa type from visaStatus.ts +
 where to apply (official + Direct); CLAUDE.md visa rule amended.
+**PHASE 1 BUILT 9 Dec (branch `claude/travel-companion-design`, NOT merged):**
+`src/lib/searchUrls.ts` (forms' URL builders, forms use them — same URLs, 10
+cases checked), `src/lib/companion/` (scenarios, state kept in localStorage
+`sfr-companion:<id>`, address only `?c=<10>`; 30 days, newest 5; past dates
+asked again), `/[locale]/companion` (noindex), home tab (web, first, gold
+ring, never default) + app-only card at the top of the home panel, pill back
+on results (`cmp=1`, flights: in `#`). All behind `?companion=1` (key
+`sfr-companion`, DEFAULT off). Independent review: no critical; important
+fixes done (one currency `tripCurrency`, past dates, multi-city kept on
+origin change, 44 px taps, airport answers only on a list pick `onPick`).
+Checks: npm run check 95/0, e2e companion 4/4 (local), walks 360/390/1280
+ar+en. **WAITING: owner reviews preview, approves merge.** In the apps the
+preview cannot be switched on (no deep links) → card shows only after merge
++ DEFAULT_COMPANION=true. **Phase 2 next:** suggest destination/hotel
+(budget required), plan, activities, services, seasons, visa (F2), budget
+range (live flight+hotel only), free text with AI (consent first, 5.1.2(i)).
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,

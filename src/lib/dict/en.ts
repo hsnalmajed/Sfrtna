@@ -2469,6 +2469,8 @@ const en = {
     errSearch: "Check your answers: {what}",
     returnPill: "Travel companion",
     returnPillAria: "Back to the travel companion",
+    startCta: "Start",
+    keep: "Keep my answer",
   },} as const;
 
 export default en;

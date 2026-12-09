@@ -1,7 +1,7 @@
 // «رفيق السفر» phase 1: the questions of each service and what an answer does.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { answer, checkAnswer, isReady, nextStep, resultsPath, searchErrors, skip, startState, stepsFor } from "./scenarios.ts";
+import { answer, checkAnswer, dropPastDates, isReady, nextStep, resultsPath, searchErrors, skip, startState, stepsFor, tripCurrency } from "./scenarios.ts";
 import { flightSearchPath } from "../searchUrls.ts";
 import type { CompanionState } from "./types.ts";
 
@@ -55,16 +55,38 @@ test("a required step cannot be skipped", () => {
   assert.equal(skip(s, "city"), s);
 });
 
-test("changing the destination clears the multi-city flights; changing the route clears the dates", () => {
+test("a new origin keeps the multi-city flights (first one leaves from it), unless it flies there; a new route clears the dates", () => {
   let s = answer(answer(startState("flights"), "tripRoute", "multicity"), "origin", RUH);
   s = answer(s, "legs", [
     { origin: "RUH", destination: "IST", date: "2026-12-17" },
     { origin: "IST", destination: "CDG", date: "2026-12-20" },
   ]);
-  assert.ok(s.slots.legs);
-  assert.equal(answer(s, "destination", IST).slots.legs, undefined);
+  const jed = answer(s, "origin", { code: "JED", label: "جدة" });
+  assert.equal(jed.slots.legs?.length, 2);
+  assert.equal(jed.slots.legs?.[0].origin, "JED");
+  assert.equal(jed.slots.legs?.[1].origin, "IST");
+  assert.equal(answer(s, "origin", IST).slots.legs, undefined);
   const r = answer(flightsTo("roundtrip"), "tripRoute", "oneway");
   assert.equal(r.slots.dates, undefined);
+});
+
+test("one currency: the budget's, else the departure airport's, else riyals", () => {
+  let s = startState("combo");
+  assert.equal(tripCurrency(s), "SAR");
+  s = answer(s, "origin", { code: "DXB", label: "دبي", currency: "AED" });
+  assert.equal(tripCurrency(s), "AED");
+  s = answer(s, "budget", { amount: "3000", currency: "USD" });
+  assert.equal(tripCurrency(s), "USD");
+});
+
+test("a conversation opened again later asks past dates again", () => {
+  const s = answer(flightsTo("oneway", "combo"), "hotelOut", "2026-12-21");
+  const later = dropPastDates(s, "2026-12-18");
+  assert.equal(later.slots.dates, undefined);
+  assert.equal(later.slots.hotelOut, undefined);
+  assert.equal(later.slots.destination?.code, "IST");
+  assert.equal(nextStep(later)?.slot, "dates");
+  assert.equal(dropPastDates(s, "2026-12-10"), s);
 });
 
 test("flight + hotel, one way: the hotel check-out is asked and cleared when the departure moves past it", () => {

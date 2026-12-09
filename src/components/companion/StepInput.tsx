@@ -17,7 +17,7 @@ import { BudgetInput } from "@/components/PlannerFields";
 import { currencyForOrigin } from "@/components/CurrencySelect";
 import { Caption, Chips, flatInput } from "@/components/SearchV2";
 import { useDefaultOrigin } from "@/lib/useOrigin";
-import { checkAnswer } from "@/lib/companion/scenarios";
+import { checkAnswer, tripCurrency } from "@/lib/companion/scenarios";
 import type { AnswerError, CompanionState, SlotId, SlotValues, Step } from "@/lib/companion/types";
 
 const MAX_LEGS = 5;
@@ -32,7 +32,7 @@ function NearestAirport({ locale, template, onPick }: { locale: Locale; template
       type="button"
       data-nearest={code}
       onClick={() => onPick(code)}
-      className="mb-2 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-sun-100 px-3.5 text-[14px] font-bold text-navy-900 ring-1 ring-sun-400 hover:bg-sun-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-700"
+      className="mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-sun-100 px-3.5 text-[14px] font-bold text-navy-900 ring-1 ring-sun-400 hover:bg-sun-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy-700"
     >
       🛫 {template.replace("{place}", airportLabel(code, locale))}
     </button>
@@ -77,6 +77,13 @@ export default function StepInput({
     budget: t.errBudget,
   };
 
+  /** A picked airport as an answer; the departure also carries the currency the forms would use from it. */
+  const place = (code: string, origin: boolean) => ({
+    code,
+    label: airportLabel(code, locale),
+    ...(origin ? { currency: currencyForOrigin(code) || "SAR" } : {}),
+  });
+
   /** Checks first: a refused answer keeps the step open with its reason. */
   function give<K extends SlotId>(slot: K, value: SlotValues[K]) {
     const why = checkAnswer(state, slot, value);
@@ -91,7 +98,7 @@ export default function StepInput({
   const [cabin, setCabin] = useState<Cabin>(x.travelers?.cabin ?? "economy");
   const [rooms, setRooms] = useState(x.travelers?.rooms ?? 1);
   const [amount, setAmount] = useState(x.budget?.amount ?? "");
-  const [currency, setCurrency] = useState(x.budget?.currency ?? (currencyForOrigin(x.origin?.code ?? "") || "SAR"));
+  const [currency, setCurrency] = useState(() => tripCurrency(state));
   const [fp, setFp] = useState(() => x.flightPrefs ?? { directOnly: false, baggageIncluded: false, depSlots: [] as DepSlot[] });
   const [hpd, setHpd] = useState(() => x.hotelPrefs ?? { minStars: 0, breakfast: false, prefs: NO_HOTEL_PREFS, hotelBudget: "" });
   const [legs, setLegs] = useState(() =>
@@ -152,15 +159,15 @@ export default function StepInput({
             <NearestAirport
               locale={locale}
               template={t.legFrom}
-              onPick={(code) => give("origin", { code, label: airportLabel(code, locale) })}
+              onPick={(code) => give("origin", place(code, true))}
             />
           )}
           <AirportInput
             locale={locale}
             value={x[slot]?.code ?? ""}
-            onChange={(code) => {
-              if (/^[A-Z]{3}$/.test(code)) give(slot, { code, label: airportLabel(code, locale) });
-            }}
+            // Typed text answers nothing; a place picked from the list does.
+            onChange={() => setError(null)}
+            onPick={(code) => give(slot, place(code, slot === "origin"))}
             placeholder={f.v2PlacePh}
             className={flat}
             twoLine={{ dark }}
@@ -218,7 +225,7 @@ export default function StepInput({
                     <button
                       type="button"
                       onClick={() => setLegs((p) => p.filter((_, j) => j !== i))}
-                      className="min-h-9 rounded-lg px-2 text-[12px] font-semibold text-rose-700 hover:bg-rose-50"
+                      className="min-h-11 rounded-lg px-3 text-[13px] font-semibold text-rose-700 hover:bg-rose-50"
                     >
                       {t.removeLeg}
                     </button>
@@ -227,10 +234,9 @@ export default function StepInput({
                 <AirportInput
                   locale={locale}
                   value={l.destination}
-                  onChange={(code) => {
-                    setError(null);
-                    setLegs((p) => p.map((q, j) => (j === i ? { ...q, destination: /^[A-Z]{3}$/.test(code) ? code : "" } : q)));
-                  }}
+                  // The flight keeps its place while the traveller types; a pick from the list changes it.
+                  onChange={() => setError(null)}
+                  onPick={(code) => setLegs((p) => p.map((q, j) => (j === i ? { ...q, destination: code } : q)))}
                   placeholder={f.v2PlacePh}
                   className={flat}
                   twoLine={{ dark }}
@@ -364,7 +370,8 @@ export default function StepInput({
               onCurrencyChange={setCurrency}
             />
           </div>
-          {actions(() => give("budget", { amount, currency }))}
+          {/* Optional: «التالي» with nothing typed is the same as «تخطّي». */}
+          {actions(() => (amount.trim() ? give("budget", { amount, currency }) : onSkip()))}
         </>
       );
       break;
@@ -445,20 +452,31 @@ export default function StepInput({
               isOn={() => hpd.prefs.freeCancel}
               onPick={() => setHpd((p) => ({ ...p, prefs: { ...p.prefs, freeCancel: !p.prefs.freeCancel } }))}
             />
+            {/* The hotel budget is read in the trip's one currency (tripCurrency):
+                shown as text, not as a switch that would change nothing. */}
             {state.intent === "combo" && (
-              <BudgetInput
-                id="companion-hotel-budget"
-                flat={t.hotelBudget}
-                locale={locale}
-                dark={dark}
-                label={t.hotelBudget}
-                placeholder={f.v2Optional}
-                currencyLabel={f.currency}
-                value={hpd.hotelBudget}
-                onChange={(v) => setHpd((p) => ({ ...p, hotelBudget: v }))}
-                currency={x.budget?.currency ?? currency}
-                onCurrencyChange={() => {}}
-              />
+              <label className="block">
+                <Caption dark={dark} icon="wallet">
+                  {t.hotelBudget}
+                </Caption>
+                <span className="flex min-h-11 items-center gap-2 rounded-xl px-3 ring-1 ring-mist-300 focus-within:ring-2 focus-within:ring-sun-500">
+                  <input
+                    id="companion-hotel-budget"
+                    inputMode="numeric"
+                    dir="ltr"
+                    value={hpd.hotelBudget}
+                    placeholder={f.v2Optional}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/[^\d]/g, "").slice(0, 7);
+                      setHpd((p) => ({ ...p, hotelBudget: digits }));
+                    }}
+                    className="min-w-0 flex-1 bg-transparent text-[15px] font-bold text-navy-950 outline-none placeholder:text-[13px] placeholder:font-semibold placeholder:text-navy-400"
+                  />
+                  <span className="shrink-0 text-[13px] font-bold text-navy-600" dir="ltr">
+                    {tripCurrency(state)}
+                  </span>
+                </span>
+              </label>
             )}
           </div>
           {actions(() => give("hotelPrefs", hpd))}
