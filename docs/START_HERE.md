@@ -619,7 +619,14 @@ on results (`cmp=1`, flights: in `#`). All behind `?companion=1` (key
 fixes done (one currency `tripCurrency`, past dates, multi-city kept on
 origin change, 44 px taps, airport answers only on a list pick `onPick`).
 Checks: npm run check 95/0, e2e companion 4/4 (local), walks 360/390/1280
-ar+en. **WAITING: owner reviews preview, approves merge.** In the apps the
+ar+en. **OWNER 9 Dec: the home-panel card is REJECTED** («لا أريد بهذا
+الشكل»). Entry must be EITHER in the phone's top icon row (الخطة، الميزانية،
+التأشيرة… on the home hero) OR a floating button at the screen's edge like
+other sites' help assistants, with a distinctive look. FIRST STEP of the next
+chat: show both as mockups (phone, ar), owner picks, replace the card
+(HomeShowcase `data-companion-card`); a floating button must not cover the
+«رأيك» feedback button or the app's bottom bar. **Then WAITING: owner reviews
+preview, approves merge.** In the apps the
 preview cannot be switched on (no deep links) → card shows only after merge
 + DEFAULT_COMPANION=true. **Phase 2 next:** suggest destination/hotel
 (budget required), plan, activities, services, seasons, visa (F2), budget
