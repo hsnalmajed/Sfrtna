@@ -704,9 +704,8 @@ shell, LiveCards: Agoda top 3 hotels / flight-fallback top 3 flights inline,
 parts: TripBar, ToolGrid, NextChips, Sheet, ActionBar back/edit/summary/new).
 New route `POST /api/companion/agent` (edge-guard; up to 3 tools + fields,
 never prices; caps AI_CAPS.companion) — OFF until OPENAI_API_KEY is set.
-Checks: e2e «companion v2» ×3 (live: pass). Live e2e on sfrtna.com: 6 v1
-checks fail ONLY because the cookie banner (absent on staging) covers the
-calendar — e2e should decline it first. **NEXT:** owner reviews v2 on his
+Checks: e2e «companion v2» ×3; all 19 companion e2e pass LIVE on sfrtna.com
+(e2e now declines the cookie banner first: production-only, it covered the calendar). **NEXT:** owner reviews v2 on his
 phone → «make v2 the default» decision; then: named hotel / suggest inline
 cards, AI key live test.
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
