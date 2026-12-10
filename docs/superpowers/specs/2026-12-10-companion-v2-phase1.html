@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رفيق السفر v2 — المرحلة 1</title>
+<meta name="claude:search" content="تدقيق شامل وخطة إعادة بناء لمساعد سفر محادثي: جدول يقارن منتجات الموقع بما يغطيه المساعد، معمارية وكيل ذكي يستدعي أدوات حية، ونماذج شاشات جوال بهوية زرقاء داكنة وبرتقالية. يشبه وثيقة تصميم منتج مع نماذج واجهات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a product decision document for the owner, calm and exact
+   IDEA a boarding pass / trip folder from sfrtna.com: navy fields, sunset-orange action
+   PICTURE phone mockups of the new companion, drawn as the shipped product
+   COLOUR navy #0b2d5b ground bands, white paper, sun #ffa630 accent, sea #1976d2 links
+   TYPE Tajawal 800 titles + IBM Plex Sans Arabic text (the site's own pair)
+   LAYOUT finding + journey graphic first; gap table; architecture route; phones in a row; plan */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#071a33);--ink:light-dark(#0d1b2e,#e8eef7);--mut:light-dark(#4a5a70,#a9b8cc);--line:light-dark(#dbe3ee,#1d3657);--navy:#0b2d5b;--navy2:#103463;--sun:#ffa630;--sun7:light-dark(#b74d09,#ffc071);--sea:light-dark(#1976d2,#84d2f3);--tint:light-dark(#eff5fc,#0d2546);--ok:light-dark(#0f7a43,#6fdca0);--bad:light-dark(#b42318,#ff8a80);--mid:light-dark(#9a5b00,#ffc071)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Arabic","Tajawal",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Tajawal,"IBM Plex Sans Arabic",sans-serif;font-weight:800;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(24px,3.2vw,32px);margin-bottom:10px}h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:72ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--navy);color:#fff}
+.hero p{color:#d6e2f2;font-size:17px}
+.hero .ask{background:var(--sun);color:#1a1000;font-weight:700;border-radius:14px;padding:12px 16px;display:inline-block;margin-top:6px}
+.journey{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:26px}
+.stop{background:#ffffff14;border:1px solid #ffffff2a;border-radius:16px;padding:14px}
+.stop b{display:block;font-family:Tajawal;font-size:18px;color:#fff}
+.stop span{font-size:14px;color:#c9d7ea}
+.stop .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sun);color:#1a1000;font-weight:800;margin-bottom:6px}
+.scroll{overflow-x:auto}
+nav.scroll{display:flex;gap:8px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--sea);text-decoration:none;font-weight:600;padding:8px 12px;border-radius:10px;background:var(--tint);font-size:14px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:start;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mut);font-size:13.5px;background:var(--tint)}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.t-miss{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.t-part{background:color-mix(in srgb,var(--mid) 16%,transparent);color:var(--mid)}
+.t-ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.t-wrong{background:color-mix(in srgb,var(--sea) 14%,transparent);color:var(--sea)}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:14px 0 18px}
+.tally div{border-radius:14px;padding:12px 14px;background:var(--tint)}
+.tally b{font-family:Tajawal;font-size:30px;display:block;line-height:1}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px}
+ul{margin:0 0 12px;padding-inline-start:20px}li{margin-bottom:6px}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:18px 0 8px;position:relative}
+.route .st{position:relative;padding:0 6px;text-align:center}
+.route .st::before{content:"";position:absolute;top:21px;inset-inline:0;height:4px;background:var(--sun)}
+.route .st:first-child::before{inset-inline-start:50%}.route .st:last-child::before{inset-inline-end:50%}
+.route .dot{position:relative;width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;margin:0 auto 8px;border:4px solid var(--sun);font-weight:800;font-family:Tajawal}
+.route b{display:block;font-family:Tajawal;font-size:16px}.route span{font-size:13.5px;color:var(--mut)}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:22px;margin-top:18px}
+.ph{background:#f6f8fc;color:#0d1b2e;border-radius:34px;border:9px solid #0d1b2e;overflow:hidden;display:flex;flex-direction:column;min-height:640px;font-size:13.5px;line-height:1.45;color-scheme:light}
+.ph .sb{display:flex;justify-content:space-between;padding:6px 16px 2px;font-size:12px;font-weight:600;direction:ltr}
+.ph .top{background:var(--navy);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px}
+.ph .top b{font-family:Tajawal;font-size:16px;flex:1}
+.ph .ib{width:34px;height:34px;border-radius:10px;background:#ffffff1c;display:grid;place-items:center;color:#fff;font-size:15px;flex:none}
+.ctx{background:#fff;border-bottom:1px solid #dbe3ee;padding:8px 10px;display:flex;gap:6px;overflow-x:auto}
+.chip{flex:none;border:1px solid #b7d1ef;background:#eff5fc;color:#0b2d5b;border-radius:999px;padding:4px 10px;font-weight:600;font-size:12.5px;white-space:nowrap}
+.chip.e{background:#fff;border-style:dashed;color:#1976d2}
+.body{flex:1;padding:10px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.bot{align-self:flex-start;background:#fff;border:1px solid #dbe3ee;border-radius:14px 14px 14px 4px;padding:8px 11px;max-width:90%}
+.me{align-self:flex-end;background:var(--navy);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 11px;max-width:85%}
+.rc{background:#fff;border:1px solid #dbe3ee;border-radius:14px;overflow:hidden}
+.rc .rw{display:flex;gap:9px;padding:9px;align-items:center}
+.rc .im{width:62px;height:56px;border-radius:10px;flex:none;background:linear-gradient(135deg,#84d2f3,#1f5599)}
+.rc .im.h2{background:linear-gradient(135deg,#ffd9a8,#dd6906)}
+.rc .im.h3{background:linear-gradient(135deg,#b7d1ef,#103463)}
+.rc .nm{font-weight:700;font-family:Tajawal;font-size:14px}
+.rc .mt{color:#4a5a70;font-size:12px}
+.rc .pr{margin-inline-start:auto;text-align:end;white-space:nowrap}
+.rc .pr b{display:block;font-size:15px;font-family:Tajawal}
+.rc .pr small{color:#4a5a70;font-size:11px}
+.btn{display:inline-grid;place-items:center;min-height:36px;padding:0 12px;border-radius:10px;font-weight:700;font-size:13px;white-space:nowrap}
+.b-sun{background:var(--sun);color:#1a1000}.b-out{border:1px solid #b7d1ef;color:#0b2d5b;background:#fff}
+.more{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-top:1px solid #eef2f7;background:#fbfcfe}
+.sugg{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 0}
+.comp{display:flex;gap:6px;padding:8px 10px 10px;background:#fff;border-top:1px solid #dbe3ee}
+.comp .in{flex:1;border:1px solid #b7d1ef;border-radius:12px;padding:9px 11px;color:#6b7a90;background:#fff}
+.comp .go{width:42px;border-radius:12px;background:var(--sun);display:grid;place-items:center;font-weight:800}
+.act{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid #dbe3ee}
+.act div{display:grid;place-items:center;padding:7px 0 9px;font-size:11.5px;font-weight:600;color:#0b2d5b;gap:2px}
+.act i{font-style:normal;font-size:17px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.svc{background:#fff;border:1px solid #dbe3ee;border-radius:13px;padding:9px 4px;text-align:center;font-size:11.5px;font-weight:700;color:#0b2d5b}
+.svc i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 4px;border-radius:10px;background:#eff5fc;font-style:normal;font-size:16px}
+.gh{font-family:Tajawal;font-weight:800;color:#0b2d5b;font-size:13px;margin:4px 2px -2px}
+.hero2{background:var(--navy);color:#fff;padding:16px 14px;border-radius:0 0 20px 20px}
+.hero2 b{font-family:Tajawal;font-size:21px;display:block;margin-bottom:8px}
+.hero2 .q{background:#fff;color:#6b7a90;border-radius:13px;padding:11px 12px;display:flex;justify-content:space-between}
+.hero2 .q span:last-child{color:#0b2d5b;font-weight:700}
+.fact{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fact div{background:#fff;border:1px solid #dbe3ee;border-radius:12px;padding:8px;text-align:center}
+.fact b{display:block;font-family:Tajawal;font-size:14px}.fact span{font-size:11px;color:#4a5a70}
+.sum li{list-style:none;display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eef2f7;margin:0}
+.sum ul{padding:0;margin:0}
+.cap{font-size:13.5px;color:var(--mut);margin-top:8px}
+.note{font-size:13.5px;color:var(--mut)}
+.dec{border-inline-start:4px solid var(--sun);background:var(--tint);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.dec b{font-family:Tajawal;font-size:17px}
+.ph-desk{grid-column:1/-1}
+.desk{border:9px solid #0d1b2e;border-radius:18px;overflow:hidden;background:#f6f8fc;color:#0d1b2e;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);min-height:330px;font-size:13.5px;color-scheme:light}
+.desk .l{display:flex;flex-direction:column;border-inline-end:1px solid #dbe3ee}
+.desk .r{padding:14px;display:flex;flex-direction:column;gap:10px}
+@media(max-width:900px){.journey{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.route{grid-template-columns:minmax(0,1fr)}.route .st{display:grid;grid-template-columns:56px minmax(0,1fr);text-align:start;align-items:center;padding:6px 0}.route .st::before{top:0;bottom:0;height:auto;width:4px;inset-inline-start:21px;inset-inline-end:auto}.route .st:first-child::before{top:50%;inset-inline-start:21px}.route .st:last-child::before{bottom:50%;inset-inline-end:auto}.route .dot{margin:0}.desk{grid-template-columns:minmax(0,1fr)}.desk .r{display:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-weight:600;flex:none;max-width:40%}}
+@media(prefers-reduced-motion:no-preference){.route .dot{animation:pop .5s ease-out both}.route .st:nth-child(2) .dot{animation-delay:.12s}.route .st:nth-child(3) .dot{animation-delay:.24s}.route .st:nth-child(4) .dot{animation-delay:.36s}.route .st:nth-child(5) .dot{animation-delay:.48s}}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <h1>رفيق السفر v2: من استمارة بـ13 مربعًا إلى رفيق يبدأ من رحلتك</h1>
+    <p style="margin-top:14px">الخلاصة: النسخة الحالية مبنية حول أقسام الموقع لا حول المسافر. تسأله عن المدينة والتواريخ من جديد في كل خدمة، وتنقله إلى صفحات النتائج بدل أن تعرض له النتائج، ومن 24 منتجًا وزرًّا في الموقع: 4 فقط كما يجب، و9 ناقصة، و9 مفقودة، و2 في غير مكانها. الحل: رفيق يحفظ سياق رحلة واحدة، ويفهم الكلام الطبيعي، ويستدعي محركات الموقع الحية نفسها، ويعرض الأجوبة بطاقات غنية داخل المحادثة.</p>
+    <span class="ask">المطلوب منك: الموافقة على المرحلة 1، وثلاثة قرارات في آخر الصفحة</span>
+    <div class="journey">
+      <div class="stop"><span class="n">1</span><b>وين ودّك تسافر؟</b><span>مدينة، أو دولة، أو «اقترح لي»، أو جملة حرّة</span></div>
+      <div class="stop"><span class="n">2</span><b>متى ومع من؟</b><span>يُسأل مرة واحدة ويُحفظ في شريط الرحلة</span></div>
+      <div class="stop"><span class="n">3</span><b>رحلتك إلى إسطنبول</b><span>طيران، فنادق، أنشطة، خطة، تأشيرة، موسم، عملة، ميزانية، كلها بطاقات حية</span></div>
+      <div class="stop"><span class="n">4</span><b>ملخص رحلتك</b><span>ما اخترته وما بقي، ويُحفظ في «رحلتي»</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="أقسام الصفحة">
+  <a href="#gaps">جدول الفجوات</a><a href="#misplaced">أزرار في غير مكانها</a><a href="#arch">المعمارية</a><a href="#tools">الأدوات</a><a href="#ui">التصميم</a><a href="#plan">خطة التنفيذ</a><a href="#decide">قراراتك</a>
+</nav>
+
+<section class="band" id="gaps">
+  <div class="wrap">
+    <h2>الرفيق الحالي يغطي نصف ما في الموقع، والنصف الآخر مفقود أو ناقص</h2>
+    <p>قارنتُ كل منتج وزر في الموقع (القائمة، أدوات المسافر، تبويبات البحث، صفحات النتائج والمدن) بالنسخة المنشورة على sfrtna.com/ar/companion اليوم.</p>
+    <div class="tally" id="tally"></div>
+    <div class="scroll">
+      <table class="stack" id="gapTable">
+        <thead><tr><th>المنتج أو الخدمة</th><th>في الموقع</th><th>في الرفيق الحالي</th><th>الحالة</th><th>في v2</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="misplaced" style="background:var(--tint)">
+  <div class="wrap two">
+    <div>
+      <h2>أزرار في غير مكانها أو مفقودة</h2>
+      <ul>
+        <li><b>«خدمة أخرى»</b> في رأس المحادثة: تمسح كل شيء بلا تأكيد، وتقع حيث يتوقع المسافر زر «رجوع».</li>
+        <li><b>لا يوجد «رجوع» ولا «تعديل»</b> لجواب سابق. لتصحيح التاريخ تبدأ من الصفر.</li>
+        <li><b>«ابدأ»</b> بجانب مربع الكتابة في الأعلى، ثم 13 مربعًا تحته. المسافر لا يعرف هل يكتب أم يختار.</li>
+        <li><b>«ملخص رحلتك»</b> يظهر فقط بعد إنهاء خدمة، في آخر المحادثة. لا زر ثابت يصل إليه.</li>
+        <li><b>«افتح النتائج»</b> هو الجواب الوحيد للطيران والفنادق: يخرج المسافر من الرفيق إلى صفحة أخرى، ويضيع السياق.</li>
+        <li><b>المتابعة «ماذا بعد لرحلتك؟»</b> تأتي بعد الجواب كقائمة، بدل اقتراحات سريعة فوق مربع الكتابة.</li>
+        <li><b>الزر العائم</b> مخفي في صفحات النتائج، فلا يعود المسافر إلى رفيقه إلا من شريط صغير.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>لماذا التسلسل جامد</h2>
+      <ul>
+        <li>كل خدمة سيناريو مستقل بأسئلة ثابتة. «فندق معيّن» يسأل عن اسم الفندق أولًا، والمسافر غالبًا لم يقرر.</li>
+        <li>السياق لا ينتقل بين الخدمات إلا عبر «ماذا بعد». من يختار «التأشيرة» بعد «الطيران» يُسأل عن الدولة من جديد.</li>
+        <li>قارئ الجهاز يفهم جملًا محدودة، والذكاء الاصطناعي متوقف في الإنتاج (لا رصيد)، فأي جملة طبيعية تنتهي بـ«لم أفهم».</li>
+        <li>الأجوبة نصوص وأزرار خروج، لا بطاقات مقارنة. المسافر لا يرى سعرًا واحدًا داخل المحادثة للطيران أو الفنادق.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="arch">
+  <div class="wrap">
+    <h2>المعمارية: وكيل يستدعي أدوات الموقع الحية، ولا يكتب سعرًا من عنده</h2>
+    <p>نفس محركات الموقع، بلا مصدر أسعار جديد. الذكاء الاصطناعي يقرّر <b>أي أداة</b> و<b>بأي قيم</b>. الأرقام تأتي من الأداة وحدها، والواجهة ترسمها بطاقات.</p>
+    <div class="route" role="img" aria-label="مسار الطلب: المسافر، الفهم، سياق الرحلة، الأدوات، البطاقات">
+      <div class="st"><div class="dot">1</div><div><b>المسافر</b><span>يكتب أو يضغط اقتراحًا</span></div></div>
+      <div class="st"><div class="dot">2</div><div><b>الفهم</b><span>قارئ الجهاز أولًا (مجاني)، ثم الوكيل عند الحاجة</span></div></div>
+      <div class="st"><div class="dot">3</div><div><b>سياق الرحلة</b><span>الوجهة، التواريخ، المسافرون، الميزانية، المنشأ</span></div></div>
+      <div class="st"><div class="dot">4</div><div><b>الأدوات</b><span>13 أداة على محركات الموقع الحية، على الخادم</span></div></div>
+      <div class="st"><div class="dot">5</div><div><b>البطاقات</b><span>نتائج غنية + «احجز» إلى الشريك بوسمنا</span></div></div>
+    </div>
+    <div class="two" style="margin-top:22px">
+      <div class="card">
+        <h3>كيف تعمل المحادثة</h3>
+        <ul>
+          <li><b>مسار جديد واحد</b> <code>/api/companion/agent</code> (في edge-guard): يستقبل الرسالة وسياق الرحلة، ويشغّل حلقة استدعاء أدوات (OpenAI Responses API، أدوات بمخطط صارم)، حدّها 4 أدوات للرسالة الواحدة.</li>
+          <li><b>الجواب = نص قصير + بطاقات.</b> كل بطاقة ناتج أداة كما هو، يتحقق منه الخادم قبل الإرسال. النموذج لا يرى روابط الشركاء ولا يكتبها.</li>
+          <li><b>سياق الرحلة</b> يُحفظ في الجهاز (localStorage كما الآن)، ويُرسل مع كل رسالة بعد تنظيفه. يُعرض في شريط ثابت أعلى المحادثة، وأي جزء فيه قابل للتعديل بلمسة.</li>
+          <li><b>الأزرار السريعة</b> تولّدها الواجهة من السياق (ما ينقص الرحلة)، لا من النموذج. لذلك تبقى في مكانها الصحيح دائمًا.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>الحماية والتكلفة</h3>
+        <ul>
+          <li><b>بلا مفتاح أو عند بلوغ السقف</b>: يعمل الرفيق بنفس الشاشات والبطاقات عبر قارئ الجهاز والأزرار. الوكيل طبقة فوقه، لا شرط لعمله.</li>
+          <li><b>سقف التكلفة</b>: أداة <code>takeAi("companion")</code> نفسها بحد 300 يوميًا و6,000 شهريًا، مع حد OpenAI الصارم على المفتاح. يُحسب التوكن ويُسجَّل.</li>
+          <li><b>الموافقة أولًا</b> (Apple 5.1.2): بطاقة موافقة قبل أول رسالة تُرسل للذكاء الاصطناعي، كما بُنيت في المرحلة 4.</li>
+          <li><b>الأسعار</b>: كل بطاقة سعر من أداة حية أو لا رقم. التأشيرة من <code>visaStatus.ts</code> فقط مع «تأكّد قبل السفر».</li>
+          <li><b>الطلبات الحية للشركاء</b> تمر بنفس الحدود (حد Skyscanner اليومي، ذاكرة Agoda 30 دقيقة)، فلا يزيد الرفيق الصرف.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="tools" style="background:var(--tint)">
+  <div class="wrap">
+    <h2>13 أداة، كل واحدة على محرك موجود في الموقع اليوم</h2>
+    <div class="scroll">
+      <table class="stack" id="toolTable">
+        <thead><tr><th>الأداة</th><th>المحرك الحي</th><th>البطاقة في المحادثة</th><th>الإجراء</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="cap">ملاحظة صادقة عن الطيران: أداة الطيران تعرض أرخص الرحلات الحية من مصدر Skyscanner الاحتياطي، وهو محدود بـ28 طلبًا يوميًا. بعد الحد تعرض البطاقة المسار والتواريخ مع «اعرض كل الرحلات» بلا رقم، حتى يُحسم مصدر الطيران (Wego API أو خطة مدفوعة).</p>
+  </div>
+</section>
+
+<section class="band" id="ui">
+  <div class="wrap">
+    <h2>التصميم: شاشة واحدة ثابتة، والسياق في الأعلى، والإجراءات في الأسفل</h2>
+    <p>هوية sfrtna.com نفسها: أزرق داكن، برتقالي الغروب للإجراء الأساسي، Tajawal للعناوين. الأسماء والأسعار في النماذج أمثلة توضيحية، ليست أسعارًا حقيقية.</p>
+    <div class="phones">
+
+      <figure style="margin:0">
+        <div class="ph">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="hero2">
+            <b>أهلًا، وين ودّك تسافر؟</b>
+            <div class="q"><span>مدينة، دولة، أو اكتب طلبك…</span><span>ابدأ</span></div>
+            <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">
+              <span class="chip" style="background:#ffa630;border-color:#ffa630;color:#1a1000">✨ اقترح لي وجهة</span>
+              <span class="chip" style="background:#ffffff1c;border-color:#ffffff33;color:#fff">رحلة عائلية لدبي</span>
+            </div>
+          </div>
+          <div class="body">
+            <div class="gh">احجز</div>
+            <div class="grid4">
+              <div class="svc"><i>✈</i>طيران</div><div class="svc"><i>🏨</i>فنادق</div><div class="svc"><i>🧳</i>طيران+فندق</div><div class="svc"><i>🎟</i>أنشطة</div>
+            </div>
+            <div class="gh">خطّط</div>
+            <div class="grid4">
+              <div class="svc"><i>🗺</i>خطة سياحية</div><div class="svc"><i>🌤</i>المواسم</div><div class="svc"><i>💰</i>الميزانية</div><div class="svc"><i>🏩</i>اقترح فندقًا</div>
+            </div>
+            <div class="gh">جهّز</div>
+            <div class="grid4">
+              <div class="svc"><i>🛂</i>التأشيرة</div><div class="svc"><i>🚐</i>التوصيل</div><div class="svc"><i>📶</i>eSIM</div><div class="svc"><i>💱</i>العملة</div>
+            </div>
+            <div class="rc" style="margin-top:2px"><div class="rw"><div class="im h2" style="width:44px;height:44px"></div><div><div class="nm">أكمل رحلتك إلى إسطنبول</div><div class="mt">12–18 يناير · 2 بالغين · 3 من 8 جاهزة</div></div><span class="btn b-out" style="margin-inline-start:auto">أكمل</span></div></div>
+          </div>
+        </div>
+        <figcaption class="cap"><b>1. الترحيب.</b> سؤال واحد كبير، و12 خدمة مرتبة في ثلاث مجموعات بأيقونات صغيرة بدل 13 مربعًا طويلًا. آخر رحلة غير مكتملة تظهر للمتابعة.</figcaption>
+      </figure>
+
+      <figure style="margin:0">
+        <div class="ph">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="top"><span class="ib">→</span><b>رحلتك إلى إسطنبول</b><span class="ib">⋯</span></div>
+          <div class="ctx"><span class="chip">📍 إسطنبول</span><span class="chip">📅 12–18 يناير</span><span class="chip">👥 2 بالغين</span><span class="chip">🛫 الرياض</span><span class="chip e">+ ميزانية</span></div>
+          <div class="body">
+            <div class="me">ابي رحلة طيران وفندق قريب من تقسيم</div>
+            <div class="bot">هذه أرخص الرحلات المتاحة الآن من الرياض، وفنادق ضمن 1 كم من تقسيم.</div>
+            <div class="rc">
+              <div class="rw"><div class="im" style="width:44px;height:44px"></div><div><div class="nm">الرياض ⇄ إسطنبول</div><div class="mt">مباشر · 4س 35د · حقيبة 23 كغ</div></div><div class="pr"><b>2,140 ر.س</b><small>للشخصين · 6 بائعين</small></div></div>
+              <div class="more"><span class="btn b-out">كل الأسعار</span><span class="btn b-sun">احجز</span></div>
+            </div>
+            <div class="rc">
+              <div class="rw"><div class="im h3"></div><div><div class="nm">فندق قرب تقسيم ★★★★</div><div class="mt">8.6/10 · 0.4 كم · فطور</div></div><div class="pr"><b>3,980 ر.س</b><small>6 ليالٍ · 5 مواقع</small></div></div>
+              <div class="more"><span class="mt">+ 41 فندقًا آخر</span><span class="btn b-sun">اختر</span></div>
+            </div>
+          </div>
+          <div class="sugg"><span class="chip">🗺 خطة 6 أيام</span><span class="chip">🛂 التأشيرة</span><span class="chip">🎟 أنشطة</span><span class="chip">💰 كم الكلفة؟</span></div>
+          <div class="comp"><div class="in">اكتب أو اختر…</div><div class="go">↑</div></div>
+          <div class="act"><div><i>↩</i>رجوع</div><div><i>✎</i>عدّل الرحلة</div><div><i>🧳</i>الملخص</div><div><i>＋</i>رحلة جديدة</div></div>
+        </div>
+        <figcaption class="cap"><b>2. المحادثة.</b> شريط الرحلة ثابت في الأعلى، وكل جزء فيه يُعدّل بلمسة. الأجوبة بطاقات بأسعار حية. الخطوات التالية اقتراحات فوق مربع الكتابة، وأزرار رجوع وتعديل وملخص ورحلة جديدة ثابتة في الأسفل.</figcaption>
+      </figure>
+
+      <figure style="margin:0">
+        <div class="ph">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="top"><span class="ib">→</span><b>رحلتك إلى إسطنبول</b><span class="ib">⋯</span></div>
+          <div class="ctx"><span class="chip">📍 إسطنبول</span><span class="chip">📅 12–18 يناير</span><span class="chip">👥 2 بالغين</span></div>
+          <div class="body">
+            <div class="me">هل أحتاج تأشيرة؟ ومتى أفضل وقت؟</div>
+            <div class="rc" style="padding:10px">
+              <div class="nm">🛂 تركيا لحامل الجواز السعودي</div>
+              <div style="margin:4px 0"><span class="tag t-ok">تأشيرة إلكترونية</span></div>
+              <div class="mt">المصدر الرسمي مع تاريخ التحقق · تأكّد قبل السفر</div>
+              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><span class="btn b-out">البوابة الرسمية</span><span class="btn b-out">وكالات التأشيرات</span></div>
+            </div>
+            <div class="rc" style="padding:10px">
+              <div class="nm">🌤 يناير في إسطنبول</div>
+              <div class="fact" style="margin-top:7px"><div><b>9°</b><span>متوسط</span></div><div><b>مطير</b><span>الطقس</span></div><div><b>أبريل</b><span>الأفضل</span></div></div>
+            </div>
+            <div class="rc">
+              <div class="rw"><div class="im h2"></div><div><div class="nm">جولة البوسفور بالقارب</div><div class="mt">★ 4.7 · ساعتان · إلغاء مجاني</div></div><div class="pr"><b>96 ر.س</b><small>للشخص</small></div></div>
+              <div class="more"><span class="mt">+ 180 نشاطًا</span><span class="btn b-sun">احجز</span></div>
+            </div>
+          </div>
+          <div class="sugg"><span class="chip">🗺 خطة 6 أيام</span><span class="chip">🚐 توصيل من المطار</span><span class="chip">💱 الليرة الآن</span></div>
+          <div class="comp"><div class="in">اكتب أو اختر…</div><div class="go">↑</div></div>
+          <div class="act"><div><i>↩</i>رجوع</div><div><i>✎</i>عدّل الرحلة</div><div><i>🧳</i>الملخص</div><div><i>＋</i>رحلة جديدة</div></div>
+        </div>
+        <figcaption class="cap"><b>3. سؤالان في جملة.</b> الرفيق يجيب بالتأشيرة والموسم معًا من نفس السياق، دون أن يسأل عن الدولة أو الشهر. كل بطاقة تحمل مصدرها.</figcaption>
+      </figure>
+
+      <figure style="margin:0">
+        <div class="ph">
+          <div class="sb"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="top"><span class="ib">→</span><b>ملخص رحلتك</b><span class="ib">⤴</span></div>
+          <div class="body">
+            <div class="rc" style="padding:12px;background:#0b2d5b;color:#fff;border:0">
+              <div class="nm" style="font-size:17px">إسطنبول · 6 ليالٍ</div>
+              <div style="color:#c9d7ea;font-size:12.5px">12–18 يناير · 2 بالغين · من الرياض</div>
+              <div style="height:6px;background:#ffffff26;border-radius:9px;margin-top:9px"><div style="width:62%;height:100%;background:#ffa630;border-radius:9px"></div></div>
+              <div style="font-size:12px;color:#ffd9a8;margin-top:4px">5 من 8 جاهزة</div>
+            </div>
+            <div class="sum rc" style="padding:4px 12px">
+              <ul>
+                <li><span>✈ الطيران</span><span class="tag t-ok">اخترت · افتح</span></li>
+                <li><span>🏨 الفندق</span><span class="tag t-ok">اخترت · افتح</span></li>
+                <li><span>🛂 التأشيرة</span><span class="tag t-ok">تأشيرة إلكترونية</span></li>
+                <li><span>🗺 الخطة السياحية</span><span class="tag t-ok">6 أيام</span></li>
+                <li><span>🎟 الأنشطة</span><span class="tag t-ok">1 محفوظ</span></li>
+                <li><span>🚐 التوصيل من المطار</span><span class="tag t-part">لم يُختر</span></li>
+                <li><span>📶 eSIM</span><span class="tag t-part">لم يُختر</span></li>
+                <li><span>💱 العملة</span><span class="tag t-part">لم يُطّلع</span></li>
+              </ul>
+            </div>
+            <div style="display:flex;gap:6px"><span class="btn b-sun" style="flex:1">احفظ في «رحلتي»</span><span class="btn b-out">شارك</span></div>
+            <div class="note" style="color:#4a5a70">«اخترت» تعني أنك فتحت العرض من الرفيق. الحجز والدفع عند الشريك.</div>
+          </div>
+          <div class="act"><div><i>↩</i>المحادثة</div><div><i>✎</i>عدّل الرحلة</div><div><i>🧳</i>الملخص</div><div><i>＋</i>رحلة جديدة</div></div>
+        </div>
+        <figcaption class="cap"><b>4. ملخص الرحلة.</b> قائمة تقدّم بكل ما يحتاجه المسافر، وما بقي يُكمَل بلمسة. يُحفظ في «رحلتي» لمن سجّل الدخول.</figcaption>
+      </figure>
+
+      <figure style="margin:0" class="ph-desk">
+        <div class="desk">
+          <div class="l">
+            <div class="top" style="background:#0b2d5b;color:#fff;padding:10px 12px;display:flex;gap:8px"><b style="font-family:Tajawal;flex:1">رحلتك إلى إسطنبول</b></div>
+            <div class="ctx"><span class="chip">📍 إسطنبول</span><span class="chip">📅 12–18 يناير</span><span class="chip">👥 2</span></div>
+            <div class="body"><div class="me">ابي فندق قريب من تقسيم</div><div class="bot">42 فندقًا ضمن 1 كم، الأرخص أولًا. الخريطة والتفاصيل بجانبك.</div></div>
+            <div class="comp"><div class="in">اكتب أو اختر…</div><div class="go">↑</div></div>
+          </div>
+          <div class="r">
+            <div class="nm" style="font-family:Tajawal;font-weight:800;font-size:16px">فنادق قرب تقسيم · 42</div>
+            <div class="rc"><div class="rw"><div class="im h3"></div><div><div class="nm">فندق قرب تقسيم ★★★★</div><div class="mt">8.6/10 · 0.4 كم</div></div><div class="pr"><b>3,980 ر.س</b><small>6 ليالٍ</small></div></div></div>
+            <div class="rc"><div class="rw"><div class="im"></div><div><div class="nm">فندق بوتيك ★★★</div><div class="mt">8.9/10 · 0.7 كم</div></div><div class="pr"><b>3,420 ر.س</b><small>6 ليالٍ</small></div></div></div>
+            <div class="rc"><div class="rw"><div class="im h2"></div><div><div class="nm">فندق على البوسفور ★★★★★</div><div class="mt">9.1/10 · 0.9 كم</div></div><div class="pr"><b>7,150 ر.س</b><small>6 ليالٍ</small></div></div></div>
+          </div>
+        </div>
+        <figcaption class="cap"><b>5. الكمبيوتر.</b> المحادثة على جهة، والنتائج الكاملة (قائمة، خريطة، ملخص) على الجهة الأخرى، كما في Kayak Ask AI وMindtrip. على الجوال تفتح النتائج الكاملة في لوحة تنزلق من الأسفل، ثم يعود المسافر إلى نفس المحادثة.</figcaption>
+      </figure>
+
+    </div>
+  </div>
+</section>
+
+<section class="band" id="plan" style="background:var(--tint)">
+  <div class="wrap">
+    <h2>خطة التنفيذ: 5 خطوات على الفرع الجديد، ولا دمج قبل موافقتك</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>الخطوة</th><th>ما يُبنى</th><th>الملفات</th><th>كيف نتحقق</th></tr></thead>
+        <tbody>
+          <tr><td>1. سياق الرحلة والهيكل</td><td>نموذج «رحلة» واحد بدل 13 سيناريو، وشريط الرحلة، وشريط الإجراءات، والترحيب الجديد</td><td>src/lib/companion2/trip.ts، src/components/companion2/*، صفحة /companion?v=2</td><td>اختبارات node للسياق، ولقطات 360/390/1280</td></tr>
+          <tr><td>2. الأدوات على الخادم</td><td>13 أداة تغلّف المحركات الحالية، بتحقق من المدخلات والمخرجات</td><td>src/lib/companion2/tools/*، /api/companion/tool (edge-guard)</td><td>اختبار كل أداة بلا صرف (وضع الفحص)، وفحص check-guard</td></tr>
+          <tr><td>3. البطاقات الغنية</td><td>بطاقة لكل أداة، و«كل النتائج» في لوحة منزلقة على الجوال ولوحة جانبية على الكمبيوتر</td><td>src/components/companion2/cards/*</td><td>Playwright: كل زر يُضغط، صفر تمرير جانبي، ×1.3 للنص</td></tr>
+          <tr><td>4. الوكيل</td><td>حلقة استدعاء الأدوات مع السقف والموافقة، وقارئ الجهاز أولًا، وعمل كامل بلا مفتاح</td><td>/api/companion/agent، src/lib/companion2/agent.ts</td><td>e2e بلا استدعاء AI (نموذج وهمي)، وقياس التكلفة على staging بعد الشحن</td></tr>
+          <tr><td>5. الملخص والحفظ</td><td>ملخص الرحلة بالتقدّم، وحفظه في «رحلتي»، والمشاركة</td><td>src/components/companion2/Summary.tsx، member/*</td><td>لقطات لكل شاشة وعرضها عليك قبل الدمج</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="two" style="margin-top:18px">
+      <div class="card"><h3>فحص Apple: يوافق</h3><p class="note">مقارنة أسعار ودليل، وكل «احجز» يخرج إلى الشريك (5.1.1(ix)، 3.1.1). الموافقة قبل أي إرسال للذكاء الاصطناعي، والإفصاح في سياسة الخصوصية (5.1.2(i)). قيمة حقيقية لا غلاف ويب (4.2). لا تغيير في التطبيق الأصلي، فلا مراجعة جديدة.</p></div>
+      <div class="card"><h3>ما لا يتغير</h3><p class="note">النسخة الحالية تبقى منشورة للمختبرين كما هي. v2 تُعرض بالرابط <code>?companion=2</code> فقط حتى توافق على الاستبدال. لا خدمة بلا سعر حي (eSIM والسيارات والأمتعة تبقى مخفية حتى تصل واجهات بيانات الشركاء).</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="decide">
+  <div class="wrap">
+    <h2>ثلاثة قرارات منك قبل التنفيذ</h2>
+    <div class="dec"><b>1. رصيد OpenAI.</b> الوكيل يحتاج رصيدًا ليعمل بالكلام الطبيعي. بدونه يعمل v2 بالأزرار وقارئ الجهاز، وهو أفضل من الحالي بكثير، لكن بلا «فهم» حقيقي. توصيتي: شحن رصيد صغير مع الحد الصارم الذي وضعته على المفتاح، ثم نقيس التكلفة الفعلية على staging.</div>
+    <div class="dec"><b>2. الطيران داخل المحادثة.</b> البطاقة تعرض أرخص الرحلات الحية من Skyscanner (28 طلبًا يوميًا للموقع كله). توصيتي: أبدأ بها كما هي، وتأخذ الأولوية في الحصة، حتى يصل رد Wego أو تقرر خطة مدفوعة.</div>
+    <div class="dec"><b>3. الاستبدال.</b> توصيتي: عند موافقتك على اللقطات، يحل v2 محل الحالي في نفس الزر العائم، وتُحذف النسخة القديمة من الكود بعد أسبوع من التشغيل.</div>
+    <p class="cap">مصادر المقارنة: <a href="https://jotform.com/ai/best-ai-trip-planner/">Jotform: أفضل مخططات السفر بالذكاء الاصطناعي 2026</a> · <a href="https://www.afar.com/magazine/we-tested-ai-travel-planning-apps-here-are-the-3-that-actually-worked?country=85">AFAR: تجربة 4 تطبيقات</a> · <a href="https://www.kayak.co.uk/news/ask-ai/">KAYAK Ask AI</a> · <a href="https://www.agoda.com/press/1509063/">مساعد Agoda</a> · <a href="https://skift.com/2026/04/13/skyscanner-almosafer-open-ai-chatgpt-middle-east/">Skift: Skyscanner والمسافر في ChatGPT</a> · <a href="https://www.webpronews.com/mindtrips-ai-tackles-the-chaos-of-flight-booking-that-search-engines-ignore">Mindtrip والطيران</a>. الخلاصة منها: النتائج بجانب المحادثة (Kayak، Mindtrip)، والمسافر يثق بالمقارنة أكثر من قرار الذكاء الاصطناعي وحده (12% فقط يثقون بقراره).</p>
+  </div>
+</section>
+
+<script>
+{
+  const G=[
+    ["طيران: ذهاب وعودة، ذهاب فقط، وجهات متعددة","نموذج كامل + نتائج بكل البائعين","يسأل ثم يفتح صفحة النتائج","part","بطاقة أرخص الرحلات الحية + «كل الأسعار»"],
+    ["درجة السفر، مباشر فقط، أوقات الإقلاع","في النموذج والفلاتر","غير موجود","miss","تُفهم من الكلام أو من شريط الرحلة"],
+    ["فنادق في مدينة (فلاتر، خريطة، سعر الإقامة/الليلة)","قائمة كاملة بكل المواقع","يسأل ثم يفتح صفحة النتائج","part","بطاقات فنادق حية + الخريطة في اللوحة"],
+    ["فندق معيّن بالاسم","مقارنة كل المواقع","موجود، لكنه يسأل عن الاسم أولًا","wrong","يُفهم من الجملة، أو يُقترح بعد اختيار المدينة"],
+    ["طيران + فندق","نموذج واحد بغرف ونجوم","يسأل ثم يفتح صفحة النتائج","part","بطاقتان في جواب واحد + الإجمالي"],
+    ["اقترح لي وجهة (ميزانية، قارة، موسم، عدة دول)","صفحة اقتراحات حية","موجود، يفتح صفحة أخرى","part","بطاقات وجهات بسعرها داخل المحادثة"],
+    ["اقترح لي فندقًا","ضمن الميزانية","موجود، يفتح صفحة أخرى","part","بطاقات داخل المحادثة"],
+    ["صفحة المدينة: معلومات، معالم، خريطة، صور","دليل كامل لـ679 مدينة","غير موجود","miss","بطاقة «عن الوجهة» + المعالم بالصور"],
+    ["الدولة: التأشيرة، المدن، العملة","صفحة لكل دولة","غير موجود","miss","بطاقة الدولة عند اختيار دولة"],
+    ["مواسم السفر وأفضل الشهور","صفحة المواسم + موسم المدينة","موجود (لشهر)","ok","بطاقة موسم الوجهة نفسها"],
+    ["الخطة السياحية (حفظ، طباعة، خريطة، صلاة)","مخطط كامل","نص الخطة فقط","part","بطاقة أيام + خريطة + حفظ ومشاركة"],
+    ["الأنشطة والتذاكر","Viator حتى 500 + Klook/GYG","Viator فقط","part","بطاقات أنشطة بسعرها"],
+    ["التوصيل من المطار","سعر Viator","موجود","ok","بطاقة توصيل بسعرها"],
+    ["eSIM، السيارات، الأمتعة، التعويض","روابط شركاء في «خدمات رحلتك»","مخفية (بلا سعر)","miss","تبقى مخفية حتى تصل أسعار حية (قاعدة الموقع)"],
+    ["التأشيرة","متطلبات السفر + المصادر الرسمية","موجود","ok","بطاقة التأشيرة من نفس السياق"],
+    ["العملة: سعر الصرف وتحويل مبلغ","محوّل كامل","سعر الصرف فقط","part","بطاقة تحويل مبلغ بعملة الوجهة"],
+    ["مستشار الميزانية","تقدير حي","موجود","ok","بطاقة الميزانية بالأرقام الحية"],
+    ["رحلتي (حفظ الرحلة، الرحلة القادمة، البريد)","للأعضاء","غير موجود","miss","حفظ ملخص الرحلة في «رحلتي»"],
+    ["عمليات البحث الأخيرة","في الرئيسية","غير موجود","miss","«أكمل رحلتك» في الترحيب"],
+    ["المشاركة والطباعة","في الخطة والنتائج","غير موجود","miss","مشاركة الملخص والخطة"],
+    ["الخرائط السياحية للتنزيل","صفحة الخرائط","غير موجود","miss","رابط من بطاقة الوجهة"],
+    ["رجوع وتعديل جواب","—","غير موجود","miss","أزرار ثابتة + شريط الرحلة"],
+    ["ملخص الرحلة","—","في آخر المحادثة فقط","wrong","زر ثابت + شاشة تقدّم"],
+    ["فهم الكلام الطبيعي","—","جمل محدودة، والذكاء الاصطناعي متوقف","part","وكيل بالأدوات، مع عمل كامل بدونه"]
+  ];
+  const L={ok:["موجود","t-ok"],part:["ناقص","t-part"],miss:["مفقود","t-miss"],wrong:["في غير مكانه","t-wrong"]};
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  document.querySelector("#gapTable tbody").innerHTML=G.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><span class="tag ${L[r[3]][1]}">${L[r[3]][0]}</span></td><td>${esc(r[4])}</td></tr>`).join("");
+  const n=k=>G.filter(r=>r[3]===k).length;
+  document.getElementById("tally").innerHTML=[["miss","مفقود"],["part","ناقص"],["wrong","في غير مكانه"],["ok","موجود كما يجب"]].map(([k,t])=>`<div><b class="${L[k][1]}" style="background:none">${n(k)}</b>${t}</div>`).join("")+`<div><b>${G.length}</b>منتجًا وزرًّا قُورن</div>`;
+  const T=[
+    ["search_flights","/api/flight-fallback (Skyscanner، بحد يومي) + رابط النتائج","أرخص 3 رحلات، البائعون، الحقيبة","احجز · كل الأسعار"],
+    ["search_hotels","/api/agoda-hotels + /api/agoda-rates + قائمة كل المواقع","أرخص الفنادق بالصور والتقييم والمسافة","اختر · كل الفنادق · الخريطة"],
+    ["hotel_prices","/api/hotel-prices (فندق بالاسم)","الفندق وكل المواقع بأسعارها","اختر الأرخص"],
+    ["suggest_destinations","محرك «اقترح لي وجهة» (Explore + الميزانية الصارمة)","وجهات تناسب الميزانية بسعر الطيران","خطّط لها"],
+    ["suggest_hotel","hsug=1 ضمن الميزانية","فنادق ضمن الميزانية","اختر"],
+    ["destination_info","بيانات المدن والدول (الدليل، الصور، كيف تصل)","بطاقة الوجهة: صورة، حقائق، معالم","المعالم · الخريطة"],
+    ["plan_trip","/api/ai/plan guideOnly (دليلنا فقط)","الأيام بالأماكن + الخريطة","احفظ · شارك"],
+    ["activities","Viator (حتى 500)","أنشطة بسعرها وتقييمها","احجز"],
+    ["airport_transfer","Viator للتوصيل","توصيل بسعره","احجز"],
+    ["visa","src/data/visaStatus.ts + visaProviders.ts","النوع + المصدر + «تأكّد قبل السفر»","البوابة الرسمية"],
+    ["season","/api/companion/seasons + مواسم المدينة","الطقس وأفضل الشهور","—"],
+    ["currency","/api/rates","السعر وتحويل مبلغ","—"],
+    ["trip_budget","budgetEstimate.ts (أسعار حية فقط)","الطيران + الفندق + اليومي","ابحث بهذه الميزانية"]
+  ];
+  document.querySelector("#toolTable tbody").innerHTML=T.map(r=>`<tr><td><code>${esc(r[0])}</code></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
