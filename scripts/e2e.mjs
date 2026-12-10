@@ -29,10 +29,12 @@ const notes = [];
 
 const browser = await chromium.launch();
 const context = await browser.newContext({ locale: "ar-SA", viewport: { width: 390, height: 844 } });
-// First-visit tips (FirstTips.tsx) sit over the bottom of the page: seen.
+// First-visit tips (FirstTips.tsx) sit over the bottom of the page: seen. Same for the cookie banner.
 await context.addInitScript(() => {
   try {
     localStorage.setItem("sfr-tips-v1", JSON.stringify(["home", "results", "hotels", "city", "discover", "trip"]));
+    // The cookie banner shows only on the measured site (production), over the calendar: declined, as a visitor would.
+    localStorage.setItem("sfrtna-consent-v1", "denied");
   } catch {}
 });
 await context.route("**/*", (route) => {
