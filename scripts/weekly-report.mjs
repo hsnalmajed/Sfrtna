@@ -318,7 +318,7 @@ ${table(k("partner"), pk("partner"), "الشريك", 15)}
 ${table(k("partner_page"), pk("partner_page"), "من أي صفحة", 8, PAGE_AR)}
 
 ${h2("رفيق السفر")}
-<p style="margin:0 0 8px;color:#475467;font-size:13px">بدأ محادثة: <b>${total(k("companion_start"))}</b> · وصل للنتائج أو الإجابة: <b>${total(k("companion_handoff"))}</b> · أخذ خطوة تالية: <b>${total(k("companion_followup"))}</b>. (المعاينة فقط حتى يعتمده المالك.)</p>
+<p style="margin:0 0 8px;color:#475467;font-size:13px">بدأ محادثة: <b>${total(k("companion_start"))}</b> · وصل للنتائج أو الإجابة: <b>${total(k("companion_handoff"))}</b> · أخذ خطوة تالية: <b>${total(k("companion_followup"))}</b>. (مفعّل للجميع منذ 9 ديسمبر 2026.)</p>
 ${table(k("companion_start"), pk("companion_start"), "الخدمة التي بدأ بها", 14, COMPANION_AR)}
 <div style="height:10px"></div>
 ${table(k("companion_handoff"), pk("companion_handoff"), "وصل إلى النتائج / الإجابة", 14, COMPANION_AR)}

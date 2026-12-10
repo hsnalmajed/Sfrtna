@@ -307,7 +307,7 @@ await check("suggest a route shows routes with tabbed flights", async (p) => {
   return `${n} flight links`;
 }); // A journey that shows nothing, or an error, is still a failure (5 Dec 2026).
 
-// «رفيق السفر» (owner 9 Dec): a preview behind ?companion=1 until approved.
+// «رفيق السفر» (owner 9 Dec): on for everyone; ?companion=0 hides it on one device.
 // The answers are kept on the device under ?c=<id>; the results page opened
 // from it (cmp=1) has a pill back. Nothing here is priced or spends a call.
 const cmpQ = (p, slot) => p.waitForSelector(`[data-question="${slot}"]`, { timeout: 20_000 });
@@ -321,12 +321,17 @@ async function cmpDays(p, slot, picks) {
     await p.waitForTimeout(250);
   }
 }
-await check("companion stays hidden without the preview", async (p) => {
+await check("companion shows for everyone; ?companion=0 hides it on this device", async (p) => {
+  await p.goto(`${BASE}/ar`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.evaluate(() => localStorage.removeItem("sfr-companion-on"));
+  await p.goto(`${BASE}/ar`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.locator("[data-companion-fab]").waitFor({ timeout: 30_000 });
   await p.goto(`${BASE}/ar?companion=0`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await p.locator("[data-home-tab]").first().waitFor({ timeout: 30_000 });
   await p.waitForTimeout(1000);
-  if (await p.locator("[data-companion-fab]").count()) throw new Error("the companion button shows without ?companion=1");
-  return "no button";
+  if (await p.locator("[data-companion-fab]").count()) throw new Error("the companion button shows after ?companion=0");
+  await p.evaluate(() => localStorage.removeItem("sfr-companion-on"));
+  return "button by default; hidden after ?companion=0";
 });
 // Its way in (owner 9 Dec): a floating button, not a home tab or card.
 await check("companion: floating button → hotels in a city → results → back to the answers", async (p) => {
@@ -645,10 +650,13 @@ await check("companion: «ملخص رحلتك» after a follow-up lists both ser
   return `summary: ${steps.join(" → ")}, city kept, no price`;
 });
 // Leave the preview off for any later check in this browser.
-await check("companion preview switched off again", async (p) => {
-  await p.goto(`${BASE}/ar?companion=0`, { waitUntil: "domcontentloaded", timeout: 60_000 });
-  await p.locator("[data-home-tab]").first().waitFor({ timeout: 30_000 });
-  return "off";
+// Back to the default (on) for any later check in this browser.
+await check("companion back to its default", async (p) => {
+  await p.goto(`${BASE}/ar`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.evaluate(() => localStorage.removeItem("sfr-companion-on"));
+  await p.reload({ waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.locator("[data-companion-fab]").waitFor({ timeout: 30_000 });
+  return "on";
 });
 
 await browser.close();

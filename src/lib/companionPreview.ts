@@ -3,13 +3,14 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * «رفيق السفر» is a preview until the owner approves it (owner 9 Dec): its
- * home tab and the way back from the results pages appear only for whoever
- * opened the site once with `?companion=1` (kept on this device);
- * `?companion=0` hides them again. Everyone else sees the site unchanged.
+ * «رفيق السفر» is ON for everyone (owner 9 Dec, launched with phase 4): its
+ * floating button and the way back from the results pages show on the site
+ * and in the apps. `?companion=0` hides them on this device (kept),
+ * `?companion=1` brings them back. A new key, so an «off» saved while it
+ * was a preview does not hide the launch.
  */
-export const DEFAULT_COMPANION = false;
-const KEY = "sfr-companion";
+export const DEFAULT_COMPANION = true;
+const KEY = "sfr-companion-on";
 
 function read(): boolean {
   try {
