@@ -680,8 +680,19 @@ walk 360/390 ar+en ×1/×1.3 + iOS/Android UA: 10/10 clean (44 px taps).
 **NOT verified: a real AI reading + its cost** (no key locally) → on
 staging after merge: type «ابي اسافر مع زوجتي لدبي بعد العيد» etc., read the
 Worker log «companion ai usage» → tokens × price → tell the owner.
-Next: owner reviews preview, approves merge; then DEFAULT_COMPANION=true
-only after all 14 services are tested (owner 9 Dec).
+**LAUNCHED 10 Dec (owner: merge + on for everyone, c73ddba8 + 32f5eb57,
+release green):** `DEFAULT_COMPANION=true` (key `sfr-companion-on`;
+`?companion=0` hides it on one device) → floating button on site + apps
+(checked live: web, iOS/Android UA). **Production has NO AI key** (`/api/ai/
+status` ai:false; owner's only OpenAI key revoked, account 0 credit) → AI
+features off: companion free text = device reader only, no consent card
+while off (status checked once a visit); plan AI + budget daily costs off too.
+To turn on: owner tops up OpenAI, creates a key, Cloudflare sfrtna Runtime
+secret `OPENAI_API_KEY` (caps 300/6,000 already in code) → then test one
+typed request live + read «companion ai usage» tokens. Owner asked 10 Dec
+why OpenAI not Gemini: his 21 Oct decision (Gemini paid tier not open to
+individuals in KSA then) — recheck if he wants to switch. Still open: consent
+card on the live /budget and plan pages (spec §7.4).
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,
