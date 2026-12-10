@@ -5,6 +5,7 @@ import type { Locale } from "@/lib/types";
 import { INTENTS } from "@/lib/companion/scenarios";
 import type { Intent } from "@/lib/companion/types";
 import CompanionChat from "@/components/companion/CompanionChat";
+import Companion2 from "@/components/companion2/Companion2";
 import PageHero from "@/components/ui/PageHero";
 import { sectionHero } from "@/lib/sectionHero";
 
@@ -25,16 +26,25 @@ export default async function CompanionPage({ params, searchParams }: PageProps<
   const { locale } = await params;
   const loc = (locale === "en" ? "en" : "ar") as Locale;
   const t = getDictionary(loc).companion;
-  const i = (await searchParams).i;
+  const sp = await searchParams;
+  const i = sp.i;
+  // «رفيق السفر» v2 (owner 10 Dec): a preview at ?v=2 until the owner approves it; the testers keep v1.
+  const v2 = sp.v === "2";
   const startIntent = typeof i === "string" && INTENTS.includes(i as Intent) ? (i as Intent) : null;
   // Every page opens on a hero that runs under the fixed header (layout.tsx); the planner's photograph fits a trip being shaped.
   const hero = await sectionHero("itinerary", loc);
   return (
     <div>
       <PageHero {...hero} size="sm" align="center" title={`🧭 ${t.title}`} subtitle={t.greetingSub} />
-      <div className="mx-auto w-full max-w-3xl px-3 py-5 sm:px-5 sm:py-8">
-        <CompanionChat locale={loc} startIntent={startIntent} />
-      </div>
+      {v2 ? (
+        <div className="mx-auto w-full max-w-5xl px-2 py-4 sm:px-5 sm:py-8">
+          <Companion2 locale={loc} />
+        </div>
+      ) : (
+        <div className="mx-auto w-full max-w-3xl px-3 py-5 sm:px-5 sm:py-8">
+          <CompanionChat locale={loc} startIntent={startIntent} />
+        </div>
+      )}
     </div>
   );
 }

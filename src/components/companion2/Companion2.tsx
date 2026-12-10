@@ -1,0 +1,641 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useDictionary } from "@/lib/dict/context";
+import type { Locale } from "@/lib/types";
+import { strictIata } from "@/lib/flights";
+import { trackCompanion, trackSearchUrl } from "@/lib/analytics";
+import { ANSWERS_HERE, answer, isReady, nextStep, resultsPath, skip, startState, toFlightSearch } from "@/lib/companion/scenarios";
+import type { CompanionState, Intent, SlotId, SlotValues, Step } from "@/lib/companion/types";
+import { airportAnswer, companionLexicon } from "@/lib/companion/places";
+import { CONSENT_TEXT, readConsent, writeConsent } from "@/lib/companion/aiConsent";
+import { intentWords } from "@/components/companion/CompanionStart";
+import StepInput from "@/components/companion/StepInput";
+import BudgetAnswer from "@/components/companion/BudgetAnswer";
+import { ActivitiesAnswer, PlanAnswer, ServicesAnswer } from "@/components/companion/PlaceAnswers";
+import { CurrencyAnswer, SeasonsAnswer, VisaAnswer } from "@/components/companion/InfoAnswers";
+import Icon from "@/components/ui/Icon";
+import { TRIP_NEEDS, covered, fillFrom, nextTools, rebase, stateFor, tripFrom, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
+import { EMPTY_CONV, dropPastTrip, isConvId, latestConv, loadConv, newId, saveConv, type Conv, type Turn } from "@/lib/companion2/conv";
+import { hearAgent, hearLocal, type AgentReading, type Heard } from "@/lib/companion2/read";
+import { tripPlaces2 } from "@/lib/companion2/places";
+import { ActionBar, NextChips, Sheet, ToolGrid, TOOL_ICON, TripBar, fill, partText, placeOf } from "./parts";
+import { CardFrame, FlightsCard, HotelsCard, ResultsCard, btnLine, btnSun } from "./LiveCards";
+
+const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+/** The address carries only the conversation's id and the v2 switch; the trip stays on this device. */
+function writeAddress(id: string) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("v", "2");
+  url.searchParams.set("c", id);
+  window.history.replaceState(window.history.state, "", url.toString());
+}
+
+/** Synthetic steps for the trip bar's parts, each with the engine state whose checks it uses. */
+function partStep(part: TripPart, trip: Trip): { step: Step; state: CompanionState } {
+  switch (part) {
+    case "place":
+      return { step: { slot: "cityRef", input: "ourCity", questionKey: "qPlanCity", skippable: false }, state: startState("plan") };
+    case "dates": {
+      const s = answer(startState("flights"), "tripRoute", "roundtrip");
+      return { step: { slot: "dates", input: "dateRange", questionKey: "qDates", skippable: false }, state: trip.dates ? { ...s, slots: { ...s.slots, dates: trip.dates } } : s };
+    }
+    case "travelers":
+      return { step: { slot: "travelers", input: "travelers", questionKey: "qTravelers", skippable: false }, state: { ...startState("hotels"), slots: trip.travelers ? { travelers: trip.travelers } : {} } };
+    case "origin":
+      return { step: { slot: "origin", input: "airport", questionKey: "qOrigin", skippable: false }, state: startState("flights") };
+    case "budget":
+      return { step: { slot: "budget", input: "budget", questionKey: "qBudgetFlights", skippable: false }, state: startState("suggest") };
+  }
+}
+
+/**
+ * «رفيق السفر» v2 (owner 10 Dec): one trip told once, every service filled
+ * from it, live answers as cards in the conversation, and the same four
+ * actions always at the bottom. Behind ?v=2 until the owner approves it.
+ */
+export default function Companion2({ locale }: { locale: Locale }) {
+  const dict = useDictionary();
+  const t = dict.companion2;
+  const t1 = dict.companion;
+  const words = intentWords(t1);
+  const places = tripPlaces2(locale);
+  const lex = companionLexicon(locale);
+
+  const [loaded, setLoaded] = useState(false);
+  const [id, setId] = useState("");
+  const [conv, setConv] = useState<Conv>(EMPTY_CONV);
+  const [other, setOther] = useState<{ id: string; conv: Conv } | null>(null);
+  const [sheet, setSheet] = useState<null | { kind: "part"; part: TripPart } | { kind: "trip" } | { kind: "summary" } | { kind: "new" }>(null);
+  const [note, setNote] = useState<null | "none" | "thinking" | "place" | { consent: string }>(null);
+  const [text, setText] = useState("");
+  const [shared, setShared] = useState(false);
+  const turnRefs = useRef(new Map<string, HTMLLIElement>());
+  const scrollTo = useRef<string | null>(null);
+  const aiCall = useRef<AbortController | null>(null);
+  const aiOn = useRef<Promise<boolean> | null>(null);
+
+  useEffect(() => {
+    const now = Date.now();
+    const fromAddress = new URLSearchParams(window.location.search).get("c");
+    const kept = isConvId(fromAddress) ? loadConv(window.localStorage, fromAddress, now) : null;
+    const nextId = kept && fromAddress ? fromAddress : newId();
+    const today = todayIso();
+    /* eslint-disable react-hooks/set-state-in-effect -- the device's storage is only readable here */
+    setId(nextId);
+    if (kept) {
+      const trip = dropPastTrip(kept.trip, today);
+      setConv({ ...kept, trip, turns: trip === kept.trip ? kept.turns : kept.turns.map((x) => ({ ...x, state: rebase(x.state, trip, places) })) });
+    }
+    setOther(latestConv(window.localStorage, now, nextId));
+    setLoaded(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+    writeAddress(nextId);
+    return () => aiCall.current?.abort();
+    // read once, on arrival
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (loaded && id) saveConv(window.localStorage, id, conv, Date.now());
+  }, [loaded, id, conv]);
+
+  // A new turn is brought into view (under the sticky header), once drawn.
+  useEffect(() => {
+    const k = scrollTo.current;
+    if (!k) return;
+    scrollTo.current = null;
+    turnRefs.current.get(k)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [conv.turns]);
+
+  const done = useMemo(() => conv.turns.filter((x) => isReady(x.state)).map((x) => x.state.intent!).filter(Boolean), [conv.turns]);
+  const next = useMemo(() => (conv.trip.city || conv.trip.country ? nextTools(conv.trip, done, places) : []), [conv.trip, done, places]);
+
+  /** Starts services for the trip (a tap, a chip, or what a message asked for). */
+  const start = useCallback(
+    (intents: Intent[], trip: Trip, u?: string, hint: Hint = {}) => {
+      const turns: Turn[] = intents.map((i, n) => ({ k: newId(8), ...(u && n === 0 ? { u } : {}), state: stateFor(i, trip, places, hint) }));
+      intents.forEach((i) => trackCompanion("start", i));
+      if (turns[0]) scrollTo.current = turns[0].k;
+      setConv((c) => ({ ...c, trip, turns: [...c.turns, ...turns] }));
+      setNote(null);
+    },
+    [places],
+  );
+
+  const pick = (i: Intent) => start([i], conv.trip);
+
+  /** A message's meaning applied: services opened, or the place taken in. */
+  const apply = (h: Heard, u: string) => {
+    if (h.intents.length) return start(h.intents, h.trip, u, { month: h.month });
+    if (placeOf(h.trip) !== placeOf(conv.trip) || h.trip !== conv.trip) {
+      setConv((c) => ({ ...c, trip: h.trip, turns: c.turns.map((x) => (isReady(x.state) ? x : { ...x, state: fillFrom(x.state, h.trip, places) })) }));
+      setNote("place");
+      return;
+    }
+    setNote("none");
+  };
+
+  const aiAvailable = () =>
+    (aiOn.current ??= fetch("/api/ai/status")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { ai?: boolean } | null) => j?.ai === true)
+      .catch(() => false));
+
+  const askAgent = (u: string) => {
+    aiCall.current?.abort();
+    const ctl = new AbortController();
+    aiCall.current = ctl;
+    setNote("thinking");
+    const timer = setTimeout(() => ctl.abort(), 25_000);
+    const context = [placeOf(conv.trip), conv.trip.dates ? `${conv.trip.dates.depart}..${conv.trip.dates.ret}` : "", conv.trip.origin?.code ?? ""].filter(Boolean).join(" | ");
+    fetch("/api/companion/agent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: u, locale, context }),
+      signal: ctl.signal,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { ok?: boolean; reading?: AgentReading; reason?: string } | null) => {
+        if (aiCall.current !== ctl) return;
+        trackCompanion("ai", j?.ok ? "read" : (j?.reason ?? "error"));
+        if (!j?.ok || !j.reading) return setNote("none");
+        const h = hearAgent(j.reading, conv.trip, lex, places, airportAnswer(locale));
+        if (!h.understood) return setNote("none");
+        apply(h, u);
+      })
+      .catch(() => aiCall.current === ctl && setNote("none"))
+      .finally(() => clearTimeout(timer));
+  };
+
+  const send = (raw: string) => {
+    const u = raw.replace(/\s+/g, " ").trim().slice(0, 500);
+    if (u.length < 2) return;
+    setText("");
+    const local = hearLocal(u, conv.trip, lex);
+    if (local.understood) return apply(local, u);
+    const consent = readConsent(CONSENT_TEXT);
+    if (consent === "no") return setNote("none");
+    setNote("thinking");
+    void aiAvailable().then((on) => {
+      if (!on) {
+        trackCompanion("ai", "off");
+        return setNote("none");
+      }
+      if (consent === "yes") askAgent(u);
+      else setNote({ consent: u });
+    });
+  };
+
+  /** An answer given inside a turn: checked by the engine, then taught to the trip and to the turns still asking. */
+  const onAnswer = (k: string) => <K extends SlotId>(slot: K, value: SlotValues[K]) => {
+    setConv((c) => {
+      const turn = c.turns.find((x) => x.k === k);
+      if (!turn) return c;
+      const answered = answer(turn.state, slot, value);
+      const trip = tripFrom(c.trip, answered, places);
+      trackCompanion("step", `${answered.intent}:${slot}`);
+      return {
+        ...c,
+        trip,
+        // The answered turn too goes through the filling again: optional steps are never stopped on.
+        turns: c.turns.map((x) => (x.k === k ? { ...x, state: fillFrom(answered, trip, places) } : isReady(x.state) ? x : { ...x, state: fillFrom(x.state, trip, places) })),
+      };
+    });
+  };
+
+  const onSkip = (k: string) => (slot: SlotId) =>
+    setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === k ? { ...x, state: fillFrom(skip(x.state, slot), c.trip, places) } : x)) }));
+
+  /** The bar's edit: the trip changes, and every service with it. */
+  const editTrip = <K extends SlotId>(part: TripPart, slot: K, value: SlotValues[K]) => {
+    setConv((c) => {
+      const trip: Trip = { ...c.trip };
+      if (part === "place") {
+        trip.city = value as SlotValues["cityRef"];
+        delete trip.country;
+      } else if (part === "dates") trip.dates = value as SlotValues["dates"];
+      else if (part === "travelers") trip.travelers = value as SlotValues["travelers"];
+      else if (part === "origin") trip.origin = value as SlotValues["origin"];
+      else if (part === "budget") trip.budget = value as SlotValues["budget"];
+      return { ...c, trip, turns: c.turns.map((x) => ({ ...x, state: rebase(x.state, trip, places) })) };
+    });
+    setSheet(null);
+    setNote(null);
+  };
+
+  const onOpen = (i: Intent) => (href: string, ours: boolean) => {
+    trackCompanion("handoff", i);
+    if (ours) trackSearchUrl(href);
+    setConv((c) => ({ ...c, picks: [...c.picks.filter((p) => !(p.i === i && p.h === (ours && href.startsWith("/") ? href : undefined))), { i, ...(ours && href.startsWith("/") ? { h: href } : {}), ...(c.trip.dates?.depart ? { d: c.trip.dates.depart } : {}) }] }));
+  };
+
+  const back = () => {
+    if (note) return setNote(null);
+    setConv((c) => ({ ...c, turns: c.turns.slice(0, -1) }));
+  };
+
+  const newTrip = () => {
+    const nid = newId();
+    setOther(conv.trip.city || conv.trip.country ? { id, conv } : other);
+    setId(nid);
+    setConv(EMPTY_CONV);
+    setNote(null);
+    setSheet(null);
+    writeAddress(nid);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const resume = (o: { id: string; conv: Conv }) => {
+    setOther(conv.trip.city || conv.trip.country ? { id, conv } : null);
+    setId(o.id);
+    setConv({ ...o.conv, trip: dropPastTrip(o.conv.trip, todayIso()) });
+    writeAddress(o.id);
+  };
+
+  const share = async () => {
+    const lines = [fill(t.tripTitle, { place: placeOf(conv.trip) }), partText("dates", conv.trip, locale, t), partText("travelers", conv.trip, locale, t)].filter(Boolean);
+    const url = `${window.location.origin}/${locale}/companion?v=2`;
+    const body = `${lines.join(" · ")}\n${url}`;
+    try {
+      if (navigator.share) await navigator.share({ title: t.title, text: body });
+      else {
+        await navigator.clipboard.writeText(body);
+        setShared(true);
+      }
+    } catch {
+      // He closed the share sheet.
+    }
+  };
+
+  // —— what a trip still needs, for the summary ——————————————————————————
+  const have = covered(done);
+  const opened = new Set(conv.picks.map((p) => p.i));
+  const needs = TRIP_NEEDS.map((i) => {
+    const pickHere = conv.picks.filter((p) => p.i === i || (i === "hotels" && p.i === "combo") || (i === "flights" && p.i === "combo")).at(-1);
+    const status: "opened" | "answered" | "todo" = opened.has(i) || pickHere ? "opened" : have.has(i) && ANSWERS_HERE.includes(i) ? "answered" : "todo";
+    const live = pickHere?.h && (!pickHere.d || pickHere.d >= todayIso()) ? pickHere.h : null;
+    return { i, status, href: live };
+  });
+  const readyCount = needs.filter((n) => n.status !== "todo").length;
+  const place = placeOf(conv.trip);
+  const empty = !conv.turns.length && !place;
+
+  if (!loaded) return <div className="h-[60svh] animate-pulse rounded-3xl bg-white/60" aria-busy="true" />;
+
+  const summaryList = (
+    <ul className="divide-y divide-mist-200 rounded-2xl bg-white ring-1 ring-mist-200" data-c2-summary>
+      {needs.map((n) => (
+        <li key={n.i} className="flex items-center gap-3 px-3.5 py-2.5" data-summary-need={n.i} data-status={n.status}>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-navy-50 text-navy-700">
+            <Icon name={TOOL_ICON[n.i]} className="h-[18px] w-[18px]" />
+          </span>
+          <span className="min-w-0 flex-1 text-[14px] font-bold text-navy-900">{words[n.i][0]}</span>
+          {n.status === "todo" ? (
+            <button
+              type="button"
+              onClick={() => {
+                setSheet(null);
+                pick(n.i);
+              }}
+              className="min-h-[40px] rounded-xl px-3 text-[13px] font-semibold text-navy-700 ring-1 ring-navy-200 hover:bg-navy-50"
+              data-summary-start={n.i}
+            >
+              {t.stTodo} ·{" "}
+              <span className="text-sun-700">{t1.next}</span>
+            </button>
+          ) : n.href ? (
+            <Link href={n.href} className="min-h-[40px] content-center rounded-xl bg-emerald-50 px-3 text-[13px] font-bold text-emerald-800 ring-1 ring-emerald-200" data-summary-open>
+              {t.stOpened} · {t.open}
+            </Link>
+          ) : (
+            <span className="rounded-xl bg-emerald-50 px-3 py-2 text-[13px] font-bold text-emerald-800 ring-1 ring-emerald-200">{n.status === "opened" ? t.stOpened : t.stAnswered}</span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+
+  return (
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-6" data-c2>
+      <div className="min-w-0 overflow-hidden rounded-3xl bg-mist-50 shadow-[0_18px_50px_-30px_rgba(4,24,47,0.6)] ring-1 ring-mist-200">
+        {/* —— header: the trip's name and its parts (sticky under the site header) —— */}
+        <div className="sticky top-0 z-20 bg-navy-900 text-white" data-c2-head>
+          <div className="flex items-center gap-2 px-4 pt-3">
+            <Icon name="compass" className="h-5 w-5 text-sun-300" />
+            <h2 className="min-w-0 flex-1 truncate font-display text-[17px] font-extrabold" data-c2-title>
+              {place ? fill(t.tripTitle, { place }) : t.title}
+            </h2>
+          </div>
+          <TripBar trip={conv.trip} locale={locale} onEdit={(p) => setSheet({ kind: "part", part: p })} />
+        </div>
+
+        {/* —— welcome ——————————————————————————————————————————————————— */}
+        {empty && (
+          <div className="space-y-4 p-3.5" data-c2-welcome>
+            <div className="rounded-2xl bg-gradient-to-br from-navy-800 to-navy-950 p-4 text-white">
+              <h3 className="font-display text-[22px] font-extrabold leading-tight">{t.welcome}</h3>
+              <p className="mt-1 text-[13.5px] text-navy-100">{t.welcomeSub}</p>
+              <button type="button" onClick={() => pick("suggest")} className={`${btnSun} mt-3 gap-1.5`} data-intent-main="suggest">
+                <Icon name="compass" className="h-4 w-4" />
+                {words.suggest[0]}
+              </button>
+            </div>
+            {other && placeOf(other.conv.trip) && (
+              <button type="button" onClick={() => resume(other)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-start ring-1 ring-mist-200 hover:ring-navy-300" data-c2-resume>
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sun-100 text-sun-700">
+                  <Icon name="luggage" className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-bold text-navy-900">{fill(t.continueTrip, { place: placeOf(other.conv.trip) })}</span>
+                  <span className="block truncate text-[12px] text-navy-500">{[partText("dates", other.conv.trip, locale, t), partText("travelers", other.conv.trip, locale, t)].filter(Boolean).join(" · ")}</span>
+                </span>
+                <span className={`${btnLine} min-h-[40px] px-3 text-[13px]`}>{t.continueBtn}</span>
+              </button>
+            )}
+            <ToolGrid onPick={pick} />
+          </div>
+        )}
+
+        {/* —— the conversation ——————————————————————————————————————————— */}
+        {!empty && (
+          <ol className="space-y-4 p-3.5" data-c2-thread>
+            {place && !conv.turns.length && (
+              <li className="space-y-3">
+                <p className="max-w-[34rem] rounded-2xl rounded-ss-md bg-white px-3.5 py-2.5 text-[14.5px] font-semibold text-navy-900 ring-1 ring-mist-200">{fill(t.placeHeard, { place })}</p>
+                <ToolGrid onPick={pick} compact />
+              </li>
+            )}
+            {conv.turns.map((turn) => (
+              <li
+                key={turn.k}
+                ref={(el) => {
+                  if (el) turnRefs.current.set(turn.k, el);
+                  else turnRefs.current.delete(turn.k);
+                }}
+                className="scroll-mt-32 space-y-2.5"
+                data-c2-turn={turn.state.intent ?? ""}
+                data-ready={isReady(turn.state) ? "1" : "0"}
+              >
+                {turn.u && <p className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-se-md bg-navy-800 px-3.5 py-2 text-[14px] text-white">{turn.u}</p>}
+                <TurnView turn={turn} trip={conv.trip} locale={locale} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onOpen={onOpen(turn.state.intent!)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} />
+              </li>
+            ))}
+            {note && (
+              <li aria-live="polite" data-c2-note={typeof note === "string" ? note : "consent"}>
+                {note === "thinking" && <p className="w-fit rounded-2xl bg-white px-3.5 py-2 text-[13.5px] font-semibold text-navy-600 ring-1 ring-mist-200">{t.thinking}</p>}
+                {note === "none" && <p className="max-w-[34rem] rounded-2xl rounded-ss-md bg-white px-3.5 py-2.5 text-[14px] text-navy-800 ring-1 ring-mist-200" data-companion-typed="none">{t.notUnderstood}</p>}
+                {note === "place" && <p className="max-w-[34rem] rounded-2xl rounded-ss-md bg-white px-3.5 py-2.5 text-[14px] font-semibold text-navy-900 ring-1 ring-mist-200">{fill(t.placeHeard, { place })}</p>}
+                {typeof note === "object" && (
+                  <div className="max-w-[34rem] rounded-2xl bg-white p-3.5 ring-1 ring-sun-300" data-companion-consent="text">
+                    <p className="font-display text-[15px] font-extrabold text-navy-900">{t1.aiConsentTitle}</p>
+                    <p className="mt-1 text-[13px] leading-relaxed text-navy-700">
+                      {t1.aiConsentBody}{" "}
+                      <Link href={`/${locale}/privacy#ai`} className="font-semibold text-sea-600 underline">
+                        {dict.legal.privacyAiTitle}
+                      </Link>
+                    </p>
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      <button type="button" className={btnSun} data-consent="yes" onClick={() => (writeConsent(CONSENT_TEXT, "yes"), askAgent(note.consent))}>
+                        {t1.aiConsentYes}
+                      </button>
+                      <button type="button" className={btnLine} data-consent="no" onClick={() => (writeConsent(CONSENT_TEXT, "no"), setNote("none"))}>
+                        {t1.aiConsentNo}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </li>
+            )}
+          </ol>
+        )}
+
+        {/* —— the box, the next steps over it, the four actions under it (always here) —— */}
+        <div className="sit-on-tabbar sticky bottom-0 z-20 border-t border-mist-200 bg-mist-50/95 backdrop-blur" data-c2-dock>
+          <NextChips tools={next} examples={place ? [] : t.examples} onPick={pick} onExample={send} />
+          <form
+            className="flex gap-2 px-3 py-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(text);
+            }}
+          >
+            <label htmlFor="c2-box" className="sr-only">
+              {t.placeholder}
+            </label>
+            <input
+              id="c2-box"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              maxLength={500}
+              autoComplete="off"
+              enterKeyHint="send"
+              placeholder={empty ? t.placeholder : t.composer}
+              className="min-h-[46px] min-w-0 flex-1 rounded-xl bg-white px-3.5 text-[16px] text-navy-900 ring-1 ring-navy-200 placeholder:text-navy-400 focus:outline-none focus:ring-2 focus:ring-sun-400"
+              data-c2-box
+            />
+            <button type="submit" aria-label={t.send} className="grid min-h-[46px] w-12 shrink-0 place-items-center rounded-xl bg-sun-400 text-navy-990 hover:bg-sun-300 disabled:opacity-40" disabled={text.trim().length < 2} data-c2-send>
+              <span aria-hidden className="text-[18px] font-black leading-none">{locale === "ar" ? "←" : "→"}</span>
+            </button>
+          </form>
+          <ActionBar
+            canBack={conv.turns.length > 0 || note !== null}
+            onBack={back}
+            onEdit={() => setSheet({ kind: "trip" })}
+            onSummary={() => setSheet({ kind: "summary" })}
+            onNew={() => (conv.turns.length || place ? setSheet({ kind: "new" }) : newTrip())}
+            summaryBadge={readyCount ? `${readyCount}` : ""}
+          />
+        </div>
+      </div>
+
+      {/* —— computer: the summary stays beside the conversation —— */}
+      <aside className="hidden lg:block" data-c2-side>
+        <div className="sticky top-24 space-y-3">
+          <p className="font-display text-[16px] font-extrabold text-navy-900">{t.summaryTitle}</p>
+          <p className="text-[13px] text-navy-500">{fill(t.summaryProgress, { done: readyCount, all: needs.length })}</p>
+          {summaryList}
+        </div>
+      </aside>
+
+      {/* —— sheets ———————————————————————————————————————————————————————— */}
+      {sheet?.kind === "trip" && (
+        <Sheet title={t.editTripTitle} onClose={() => setSheet(null)}>
+          <ul className="space-y-2">
+            {(["place", "dates", "travelers", "origin", "budget"] as TripPart[]).map((p) => (
+              <li key={p}>
+                <button type="button" onClick={() => setSheet({ kind: "part", part: p })} className="flex min-h-[52px] w-full items-center gap-3 rounded-2xl bg-white px-3.5 text-start ring-1 ring-mist-200 hover:ring-navy-300" data-c2-edit={p}>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[12px] text-navy-500">{({ place: t.partPlace, dates: t.partDates, travelers: t.partTravelers, origin: t.partOrigin, budget: t.partBudget } as const)[p]}</span>
+                    <span className="block truncate text-[14.5px] font-bold text-navy-900">{partText(p, conv.trip, locale, t) || "—"}</span>
+                  </span>
+                  <span className="text-[13px] font-semibold text-sea-600">{t.change}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Sheet>
+      )}
+      {sheet?.kind === "part" &&
+        (() => {
+          const { step, state } = partStep(sheet.part, conv.trip);
+          return (
+            <Sheet title={t1[step.questionKey as keyof typeof t1] as string} onClose={() => setSheet(null)}>
+              <StepInput step={step} state={state} locale={locale} onAnswer={(slot, value) => editTrip(sheet.part, slot, value)} onSkip={() => setSheet(null)} />
+            </Sheet>
+          );
+        })()}
+      {sheet?.kind === "summary" && (
+        <Sheet title={t.summaryTitle} onClose={() => setSheet(null)}>
+          <div className="mb-3 rounded-2xl bg-navy-900 p-3.5 text-white">
+            <p className="font-display text-[17px] font-extrabold">{place ? fill(t.tripTitle, { place }) : t.tripTitleNone}</p>
+            <p className="text-[12.5px] text-navy-100">{[partText("dates", conv.trip, locale, t), partText("travelers", conv.trip, locale, t), partText("origin", conv.trip, locale, t)].filter(Boolean).join(" · ")}</p>
+            <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/20">
+              <div className="h-full rounded-full bg-sun-400" style={{ width: `${Math.round((readyCount / needs.length) * 100)}%` }} />
+            </div>
+            <p className="mt-1 text-[12px] text-sun-200">{fill(t.summaryProgress, { done: readyCount, all: needs.length })}</p>
+          </div>
+          {summaryList}
+          <p className="mt-3 text-[12px] leading-relaxed text-navy-500">{t.summaryNote}</p>
+          {place && (
+            <button type="button" onClick={share} className={`${btnLine} mt-3 w-full`} data-c2-share>
+              {shared ? t.copied : t.share}
+            </button>
+          )}
+        </Sheet>
+      )}
+      {sheet?.kind === "new" && (
+        <Sheet title={t.newTrip} onClose={() => setSheet(null)}>
+          <p className="text-[14px] text-navy-700">{t.newTripAsk}</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <button type="button" className={btnSun} onClick={newTrip} data-c2-new-yes>
+              {t.newTripYes}
+            </button>
+            <button type="button" className={btnLine} onClick={() => setSheet(null)}>
+              {t.cancel}
+            </button>
+          </div>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+/** One service in the conversation: what it still needs from him, or its answer as a card. */
+function TurnView({
+  turn,
+  trip,
+  locale,
+  onAnswer,
+  onSkip,
+  onOpen,
+  onSearch,
+  onStyle,
+}: {
+  turn: Turn;
+  trip: Trip;
+  locale: Locale;
+  onAnswer: <K extends SlotId>(slot: K, value: SlotValues[K]) => void;
+  onSkip: (slot: SlotId) => void;
+  onOpen: (href: string, ours: boolean) => void;
+  onSearch: (s: CompanionState) => void;
+  onStyle: (v: SlotValues["style"]) => void;
+}) {
+  const dict = useDictionary();
+  const t = dict.companion2;
+  const t1 = dict.companion;
+  const s = turn.state;
+  const intent = s.intent!;
+  const [title] = intentWords(t1)[intent];
+  const step = nextStep(s);
+  const places = tripPlaces2(locale);
+
+  if (step) {
+    return (
+      <CardFrame icon={TOOL_ICON[intent]} title={title} sub={t.needFromYou}>
+        <div className="space-y-2.5 p-3.5" data-c2-ask={step.slot}>
+          <p className="text-[14.5px] font-bold text-navy-900">{t1[step.questionKey as keyof typeof t1] as string}</p>
+          <StepInput key={`${turn.k}-${step.slot}`} step={step} state={s} locale={locale} onAnswer={onAnswer} onSkip={() => onSkip(step.slot)} />
+        </div>
+      </CardFrame>
+    );
+  }
+
+  const href = !ANSWERS_HERE.includes(intent) ? resultsPath(s, locale, strictIata) : null;
+  const flight = (intent === "flights" || intent === "combo") && s.slots.tripRoute !== "multicity" ? toFlightSearch(s) : null;
+  const hotelCity = s.slots.city?.cityEntry ? places.cityByName(s.slots.city.cityEntry.nameEn) : null;
+  const pax = s.slots.travelers;
+  const lines = [placeOf(trip), partText("dates", trip, locale, t), partText("travelers", trip, locale, t)];
+
+  switch (intent) {
+    case "flights":
+      return flight && href ? <FlightsCard search={flight} resultsHref={href} locale={locale} onOpen={onOpen} /> : href ? <ResultsCard icon="plane" title={title} lines={lines} href={href} onOpen={onOpen} /> : null;
+    case "hotels":
+      return hotelCity && s.slots.dates && pax && href ? (
+        <HotelsCard
+          citySlug={hotelCity.slug}
+          cityEn={s.slots.city!.cityEntry!.nameEn}
+          cityLabel={hotelCity.label}
+          checkIn={s.slots.dates.depart}
+          checkOut={s.slots.dates.ret}
+          adults={pax.party.adults}
+          childrenAges={pax.party.childrenAges}
+          infants={pax.party.infants}
+          rooms={pax.rooms}
+          resultsHref={href}
+          locale={locale}
+          onOpen={onOpen}
+        />
+      ) : href ? (
+        <ResultsCard icon="hotel" title={title} lines={lines} href={href} onOpen={onOpen} />
+      ) : null;
+    case "combo": {
+      const city = s.slots.destination ? places.cityOfAirport(s.slots.destination.code) : null;
+      const out = s.slots.dates?.ret || s.slots.hotelOut || "";
+      return (
+        <div className="space-y-2.5">
+          {flight && href && <FlightsCard search={flight} resultsHref={href} locale={locale} onOpen={onOpen} />}
+          {city && s.slots.dates?.depart && out && pax && href ? (
+            <HotelsCard
+              citySlug={city.slug}
+              cityEn={places.hotelCity(city).cityEntry?.nameEn ?? city.label}
+              cityLabel={city.label}
+              checkIn={s.slots.dates.depart}
+              checkOut={out}
+              adults={pax.party.adults}
+              childrenAges={pax.party.childrenAges}
+              infants={pax.party.infants}
+              rooms={pax.rooms}
+              resultsHref={href}
+              locale={locale}
+              onOpen={onOpen}
+            />
+          ) : null}
+        </div>
+      );
+    }
+    case "hotel":
+    case "suggest":
+    case "suggestHotel":
+      return href ? <ResultsCard icon={TOOL_ICON[intent]} title={title} lines={[...lines, s.slots.hotelName?.label ?? "", s.slots.budget ? `${s.slots.budget.amount} ${s.slots.budget.currency}` : ""]} href={href} onOpen={onOpen} /> : null;
+    case "budget":
+      return <BudgetAnswer state={s} locale={locale} onSearch={onSearch} onStyle={onStyle} onAdjust={() => undefined} />;
+    case "plan":
+      return <PlanAnswer state={s} locale={locale} />;
+    case "activities":
+      return <ActivitiesAnswer state={s} locale={locale} />;
+    case "services":
+      return <ServicesAnswer state={s} locale={locale} />;
+    case "seasons":
+      return <SeasonsAnswer state={s} locale={locale} />;
+    case "visa":
+      return <VisaAnswer state={s} locale={locale} />;
+    case "currency":
+      return <CurrencyAnswer state={s} locale={locale} />;
+  }
+}

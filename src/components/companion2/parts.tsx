@@ -1,0 +1,207 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { useDictionary } from "@/lib/dict/context";
+import type { Locale } from "@/lib/types";
+import type { Intent } from "@/lib/companion/types";
+import { intentWords } from "@/components/companion/CompanionStart";
+import Icon, { type IconName } from "@/components/ui/Icon";
+import { TOOL_GROUPS, type Trip, type TripPart } from "@/lib/companion2/trip";
+
+export const TOOL_ICON: Record<Intent, IconName> = {
+  flights: "plane",
+  hotels: "hotel",
+  hotel: "bell",
+  combo: "luggage",
+  suggest: "compass",
+  suggestHotel: "bed",
+  budget: "wallet",
+  plan: "map",
+  activities: "ticket",
+  services: "car",
+  seasons: "sun",
+  visa: "idCard",
+  currency: "coins",
+};
+
+export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
+
+const day = (iso: string, locale: Locale) =>
+  new Date(`${iso}T00:00:00`).toLocaleDateString(locale === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB", { day: "numeric", month: "short" });
+
+export function placeOf(trip: Trip): string {
+  return trip.city?.label ?? trip.country?.label ?? "";
+}
+
+/** One part of the trip as the bar reads it ("" = not known). */
+export function partText(part: TripPart, trip: Trip, locale: Locale, t: ReturnType<typeof useDictionary>["companion2"]): string {
+  switch (part) {
+    case "place":
+      return placeOf(trip);
+    case "dates":
+      return trip.dates?.depart ? `${day(trip.dates.depart, locale)}${trip.dates.ret ? ` – ${day(trip.dates.ret, locale)}` : ""}` : "";
+    case "travelers": {
+      const p = trip.travelers?.party;
+      return p ? fill(t.paxN, { n: p.adults + p.childrenAges.length + p.infants }) : "";
+    }
+    case "origin":
+      return trip.origin?.label ?? "";
+    case "budget":
+      return trip.budget ? `${Number(trip.budget.amount).toLocaleString(locale === "ar" ? "ar-SA-u-nu-latn" : "en-US")} ${trip.budget.currency}` : "";
+  }
+}
+
+export const PART_ICON: Record<TripPart, IconName> = { place: "pin", dates: "calendar", travelers: "users", origin: "takeoff", budget: "wallet" };
+
+/** The trip, always in view under the title: each part changes with one tap; a missing one is offered. */
+export function TripBar({ trip, locale, onEdit }: { trip: Trip; locale: Locale; onEdit: (p: TripPart) => void }) {
+  const t = useDictionary().companion2;
+  const label: Record<TripPart, string> = { place: t.partPlace, dates: t.partDates, travelers: t.partTravelers, origin: t.partOrigin, budget: t.partBudget };
+  const parts: TripPart[] = ["place", "dates", "travelers", "origin", "budget"];
+  return (
+    <div className="rail flex gap-1.5 overflow-x-auto px-3 py-2" data-c2-tripbar>
+      {parts.map((p) => {
+        const text = partText(p, trip, locale, t);
+        return (
+          <button
+            key={p}
+            type="button"
+            onClick={() => onEdit(p)}
+            data-c2-part={p}
+            data-known={text ? "1" : "0"}
+            className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition ${
+              text ? "bg-white/12 text-white ring-1 ring-white/25 hover:bg-white/20" : "border border-dashed border-sun-300/70 text-sun-200 hover:bg-white/10"
+            }`}
+          >
+            <Icon name={PART_ICON[p]} className="h-3.5 w-3.5 shrink-0" />
+            <span className="max-w-[11rem] truncate">{text || fill(t.partMissing, { part: label[p] })}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Every service, in the three groups of a trip: book · plan · get ready. */
+export function ToolGrid({ onPick, compact = false }: { onPick: (i: Intent) => void; compact?: boolean }) {
+  const d = useDictionary();
+  const t = d.companion2;
+  const words = intentWords(d.companion);
+  const group = { book: t.groupBook, plan: t.groupPlan, ready: t.groupReady };
+  return (
+    <div className="space-y-3" data-c2-tools>
+      {TOOL_GROUPS.map((g) => (
+        <div key={g.key}>
+          <p className="mb-1.5 px-1 font-display text-[13.5px] font-extrabold text-navy-800">{group[g.key]}</p>
+          <ul className="grid grid-cols-4 gap-2">
+            {g.tools.map((i) => (
+              <li key={i}>
+                <button
+                  type="button"
+                  onClick={() => onPick(i)}
+                  data-intent={i}
+                  className={`flex w-full flex-col items-center gap-1.5 rounded-2xl bg-white px-1 text-center ring-1 ring-mist-200 transition hover:-translate-y-0.5 hover:ring-navy-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sun-400/50 ${compact ? "py-2.5" : "py-3"}`}
+                >
+                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-navy-50 text-navy-700">
+                    <Icon name={TOOL_ICON[i]} className="h-5 w-5" />
+                  </span>
+                  <span className="line-clamp-2 min-h-[2.4em] text-[12px] font-bold leading-tight text-navy-900">{words[i][0]}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Next steps for this trip, just over the box (the right place for them: where the next thing is typed). */
+export function NextChips({ tools, examples, onPick, onExample }: { tools: Intent[]; examples: readonly string[]; onPick: (i: Intent) => void; onExample: (s: string) => void }) {
+  const d = useDictionary();
+  const words = intentWords(d.companion);
+  if (!tools.length && !examples.length) return null;
+  const chip =
+    "inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-white px-3 text-[13px] font-semibold text-navy-800 ring-1 ring-navy-200 hover:bg-navy-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sun-400/50";
+  return (
+    <div className="rail flex gap-1.5 overflow-x-auto px-3 pt-2" data-c2-next>
+      {tools.map((i) => (
+        <button key={i} type="button" className={chip} onClick={() => onPick(i)} data-next={i}>
+          <Icon name={TOOL_ICON[i]} className="h-4 w-4 text-navy-600" />
+          {words[i][0]}
+        </button>
+      ))}
+      {!tools.length &&
+        examples.map((e) => (
+          <button key={e} type="button" className={chip} onClick={() => onExample(e)} data-example>
+            {e}
+          </button>
+        ))}
+    </div>
+  );
+}
+
+/** A sheet from the bottom on a phone, a centred panel on a computer; Escape and the backdrop close it. */
+export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  const t = useDictionary().companion2;
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    ref.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      prev?.focus?.();
+    };
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-[70] flex items-end justify-center bg-navy-990/55 sm:items-center" onClick={onClose} data-c2-sheet>
+      <div
+        ref={ref}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+        className="app-sheet max-h-[88svh] w-full overflow-y-auto rounded-t-3xl bg-mist-50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl outline-none sm:max-w-lg sm:rounded-3xl"
+      >
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="font-display text-[18px] font-extrabold text-navy-900">{title}</h2>
+          <button type="button" onClick={onClose} aria-label={t.close} className="grid h-11 w-11 place-items-center rounded-xl text-navy-600 hover:bg-navy-100" data-c2-close>
+            ✕
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** The fixed actions at the bottom: always the same four, always in the same place. */
+export function ActionBar({ canBack, onBack, onEdit, onSummary, onNew, summaryBadge }: { canBack: boolean; onBack: () => void; onEdit: () => void; onSummary: () => void; onNew: () => void; summaryBadge: string }) {
+  const t = useDictionary().companion2;
+  const item =
+    "flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold text-navy-700 hover:bg-navy-50 disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sun-400";
+  return (
+    <nav className="grid grid-cols-4 border-t border-mist-200 bg-white" aria-label={t.title} data-c2-actions>
+      <button type="button" className={item} onClick={onBack} disabled={!canBack} data-c2-action="back">
+        <span aria-hidden className="text-[17px] leading-none">↩</span>
+        {t.back}
+      </button>
+      <button type="button" className={item} onClick={onEdit} data-c2-action="edit">
+        <Icon name="calendar" className="h-[18px] w-[18px]" />
+        {t.editTrip}
+      </button>
+      <button type="button" className={`${item} relative`} onClick={onSummary} data-c2-action="summary">
+        <Icon name="luggage" className="h-[18px] w-[18px]" />
+        {t.summary}
+        {summaryBadge && <span className="absolute top-1.5 start-[58%] rounded-full bg-sun-400 px-1.5 text-[10px] font-bold text-navy-990">{summaryBadge}</span>}
+      </button>
+      <button type="button" className={item} onClick={onNew} data-c2-action="new">
+        <span aria-hidden className="text-[18px] leading-none">＋</span>
+        {t.newTrip}
+      </button>
+    </nav>
+  );
+}

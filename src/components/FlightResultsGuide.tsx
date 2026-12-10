@@ -3,6 +3,7 @@
 import ShareButton from "@/components/ShareButton";
 import FlightRecovery, { useFallbackFares, type FallbackAnswer, type FallbackFlight, type FallbackRoute } from "@/components/FallbackFlights";
 import { flightSites } from "@/lib/suppliers";
+import { OUR_FLIGHT_SELLERS } from "@/lib/flightSellers";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Locale } from "@/lib/types";
@@ -1404,12 +1405,6 @@ type Dict = Dictionary["results"];
  * round trip by its way out), its stops and waits, local times as given.
  * Nothing is added that Google did not say — no bag, no seller list.
  */
-/** Sellers (as Skyscanner names them) we have a flight programme with → our link's id in flightSites. */
-const OUR_FLIGHT_SELLERS: [string, string][] = [
-  ["Trip.com", "trip-com-flights"],
-  ["Expedia", "expedia-flights"],
-  ["Kiwi.com", "kiwi-flights"],
-];
 
 /**
  * The same flight in both lists: each way's airports, departure and arrival

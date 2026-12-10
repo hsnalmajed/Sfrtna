@@ -93,6 +93,42 @@ export function intentOf(text: string): Intent | null {
   return null;
 }
 
+/**
+ * Every service a request names, in the order a trip needs them (v2: «هل
+ * أحتاج تأشيرة؟ ومتى أفضل وقت؟» = visa + seasons). Same words as `intentOf`;
+ * flight + hotel together stay one service (combo).
+ */
+export function intentsOf(text: string): Intent[] {
+  const t = plain(text);
+  const w = plainWords;
+  const hotel = has(t, w.hotel);
+  const suggest = has(t, w.suggest);
+  const flight = has(t, w.flight);
+  const activity = has(t, w.activities) && !has(t, ["طيران", "flight", "flights"]);
+  const out: Intent[] = [];
+  if (suggest && hotel) out.push("suggestHotel");
+  else if (suggest) out.push("suggest");
+  else if (flight && hotel) out.push("combo");
+  else if (flight && !activity) out.push("flights");
+  else if (hotel) out.push("hotels");
+  if (has(t, w.visa)) out.push("visa");
+  if (has(t, w.plan)) out.push("plan");
+  if (activity) out.push("activities");
+  if (has(t, w.services)) out.push("services");
+  if (has(t, w.seasons)) out.push("seasons");
+  if (has(t, w.currency)) out.push("currency");
+  if (has(t, w.budget)) out.push("budget");
+  return out.slice(0, 3);
+}
+
+/** The city (else the country) a request names, by the longest name found. */
+export function placeIn(text: string, lex: Lexicon): { city: CityRefAnswer | null; country: { code: string; label: string } | null } {
+  const t = plain(text);
+  const city = longest(t, lex.cities, (c) => c.names)?.ref ?? null;
+  const c = city ? null : longest(t, lex.countries, (x) => x.names);
+  return { city, country: c ? { code: c.code, label: c.label } : null };
+}
+
 /** The longest place name in the text (so «المدينة المنورة» wins over «المدينة»). */
 function longest<T>(t: string, items: T[], names: (x: T) => string[]): T | null {
   let best: { item: T; len: number } | null = null;

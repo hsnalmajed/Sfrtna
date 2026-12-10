@@ -61,7 +61,7 @@ const isStr = (x: unknown): x is string => typeof x === "string";
 const isDate = (x: unknown) => isStr(x) && (x === "" || /^\d{4}-\d{2}-\d{2}$/.test(x));
 
 /** A cheap shape check per answer: enough that the page never draws from a broken value. */
-function slotOk(id: SlotId, v: unknown): boolean {
+export function slotOk(id: SlotId, v: unknown): boolean {
   switch (id) {
     case "tripRoute":
       return v === "roundtrip" || v === "oneway" || v === "multicity";

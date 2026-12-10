@@ -9,7 +9,7 @@ import type { Dictionary } from "@/lib/dictionaries";
  * that reads a section (or a picked key) missing here fails `tsc` — add it.
  */
 export const CLIENT_SECTIONS = [
-  "account", "companion", "feedback", "tripMode", "myTrip", "tips", "member", "smart", "budgetAdvisor", "appInstall", "appWelcome", "recent", "share", "back", "categories", "combo", "consent", "currency", "discoverForm", "discoverResults",
+  "account", "companion", "companion2", "feedback", "tripMode", "myTrip", "tips", "member", "smart", "budgetAdvisor", "appInstall", "appWelcome", "recent", "share", "back", "categories", "combo", "consent", "currency", "discoverForm", "discoverResults",
   "filters", "footer", "form", "hotelForm", "hotelPrefs", "hotelResults", "itinerary", "modeSelect", "multicity",
   "nav", "nextSteps", "notFound", "plan", "productSelect", "results", "siteName", "siteNameAr",
   "siteNameEn", "stayType", "travelSeasons", "travelers", "tripPlan", "visa", "visited",
@@ -20,7 +20,7 @@ export const CLIENT_SECTIONS = [
  * texts, of which the app menu shows four titles).
  */
 export const CLIENT_KEYS = {
-  legal: ["aboutTitle", "contactTitle", "privacyTitle", "termsTitle"],
+  legal: ["aboutTitle", "contactTitle", "privacyTitle", "termsTitle", "privacyAiTitle"],
   home: ["cardVisaUnknown", "seasonRainFew", "seasonRainMany", "seasonRainNone", "seasonRainOne", "seasonRainTwo", "summaryClose"],
   attractions: [
     "continents", "servicesTitle", "servicesSub", "serviceActivity", "serviceEsim", "serviceTransfer",
