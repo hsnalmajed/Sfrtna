@@ -220,28 +220,32 @@ export function HotelsCard({
   onOpen: (href: string, ours: boolean) => void;
 }) {
   const t = useDictionary().companion2;
-  const [rows, setRows] = useState<AgodaHotel[] | null | "none">(null);
   const nights = Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86_400_000);
   const ages = childrenAges.join(",");
+  const query = new URLSearchParams({ city: citySlug, checkIn, checkOut, adults: String(adults), rooms: String(rooms), sort: "popular", ...(ages ? { childrenAges: ages } : {}) }).toString();
+  // Each answer is kept with the search it answers: other dates or travellers show «loading», never the old prices.
+  const [answer, setAnswer] = useState<{ q: string; rows: AgodaHotel[] | "none" } | null>(null);
+  const rows = answer?.q === query ? answer.rows : null;
   useEffect(() => {
     const ctl = new AbortController();
-    const q = new URLSearchParams({ city: citySlug, checkIn, checkOut, adults: String(adults), rooms: String(rooms), sort: "popular" });
-    if (ages) q.set("childrenAges", ages);
+    let gone = false;
     // Never wait for ever (older iPhones lack AbortSignal.any): one controller, one timer.
     const timer = setTimeout(() => ctl.abort(), 30_000);
-    fetch(`/api/agoda-hotels?${q}`, { signal: ctl.signal })
+    fetch(`/api/agoda-hotels?${query}`, { signal: ctl.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((j: { result?: { hotels?: AgodaHotel[] } | null } | null) => {
         const priced = (j?.result?.hotels ?? []).filter((h) => typeof h.perNight === "number" && h.perNight > 0);
-        setRows(priced.length ? priced.sort((a, b) => (a.perNight ?? 0) - (b.perNight ?? 0)).slice(0, 3) : "none");
+        if (!gone) setAnswer({ q: query, rows: priced.length ? priced.sort((a, b) => (a.perNight ?? 0) - (b.perNight ?? 0)).slice(0, 3) : "none" });
       })
-      .catch(() => setRows((r) => (r === null ? "none" : r)))
+      // Left (a new search or the card closed): nothing to say. Timed out or failed: no live price.
+      .catch(() => !gone && setAnswer({ q: query, rows: "none" }))
       .finally(() => clearTimeout(timer));
     return () => {
+      gone = true;
       clearTimeout(timer);
       ctl.abort();
     };
-  }, [citySlug, checkIn, checkOut, adults, rooms, ages]);
+  }, [query]);
 
   const hotelHref = (h: AgodaHotel) => {
     const shown = locale === "ar" && h.nameAr ? h.nameAr : h.name;

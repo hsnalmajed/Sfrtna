@@ -18,7 +18,7 @@ import { CurrencyAnswer, SeasonsAnswer, VisaAnswer } from "@/components/companio
 import Icon from "@/components/ui/Icon";
 import SaveTripCard from "@/components/member/SaveTripCard";
 import type { Trip as SavedTrip, TripStep } from "@/lib/memberItems";
-import { TRIP_NEEDS, covered, fillFrom, nextTools, rebase, stateFor, tripFrom, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
+import { TRIP_NEEDS, fillFrom, nextTools, rebase, stateFor, tripFrom, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
 import { EMPTY_CONV, dropPastTrip, isConvId, latestConv, loadConv, newId, saveConv, type Conv, type Turn } from "@/lib/companion2/conv";
 import { hearAgent, hearLocal, type AgentReading, type Heard } from "@/lib/companion2/read";
 import { tripPlaces2 } from "@/lib/companion2/places";
@@ -116,7 +116,9 @@ export default function Companion2({ locale }: { locale: Locale }) {
   }, [conv.turns]);
 
   const done = useMemo(() => conv.turns.filter((x) => isReady(x.state)).map((x) => x.state.intent!).filter(Boolean), [conv.turns]);
-  const next = useMemo(() => (conv.trip.city || conv.trip.country ? nextTools(conv.trip, done, places) : []), [conv.trip, done, places]);
+  // A service already opened in this conversation (answered or still asking) is not offered again.
+  const opened = useMemo(() => conv.turns.map((x) => x.state.intent!).filter(Boolean), [conv.turns]);
+  const next = useMemo(() => (conv.trip.city || conv.trip.country ? nextTools(conv.trip, opened, places) : []), [conv.trip, opened, places]);
 
   /** Starts services for the trip (a tap, a chip, or what a message asked for). */
   const start = useCallback(
@@ -276,15 +278,22 @@ export default function Companion2({ locale }: { locale: Locale }) {
   };
 
   // —— what a trip still needs, for the summary ——————————————————————————
-  const have = covered(done);
-  const opened = new Set(conv.picks.map((p) => p.i));
+  // Each need: opened at a partner or on our results, answered here in the conversation, still asking, or not started.
+  const serves = (need: Intent, i: Intent | null) =>
+    i === need || (need === "flights" && i === "combo") || (need === "hotels" && (i === "combo" || i === "hotel" || i === "suggestHotel"));
   const needs = TRIP_NEEDS.map((i) => {
-    const pickHere = conv.picks.filter((p) => p.i === i || (i === "hotels" && p.i === "combo") || (i === "flights" && p.i === "combo")).at(-1);
-    const status: "opened" | "answered" | "todo" = opened.has(i) || pickHere ? "opened" : have.has(i) && ANSWERS_HERE.includes(i) ? "answered" : "todo";
+    const pickHere = conv.picks.filter((p) => serves(i, p.i)).at(-1);
+    const turn = conv.turns.filter((x) => serves(i, x.state.intent)).at(-1);
+    const answered = turn && isReady(turn.state);
+    const status: "opened" | "answered" | "asking" | "todo" = pickHere ? "opened" : answered ? "answered" : turn ? "asking" : "todo";
     const live = pickHere?.h && (!pickHere.d || pickHere.d >= todayIso()) ? pickHere.h : null;
-    return { i, status, href: live };
+    return { i, status, href: live, turn: turn?.k ?? null };
   });
-  const readyCount = needs.filter((n) => n.status !== "todo").length;
+  const readyCount = needs.filter((n) => n.status === "opened" || n.status === "answered").length;
+  const goTo = (k: string) => {
+    setSheet(null);
+    turnRefs.current.get(k)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   // «احفظ في رحلتي»: the account's own saved trip (sign-in inside the card), once the trip has a way there.
   const arrival = conv.trip.city ? places.airportOfCity(conv.trip.city) : null;
@@ -359,15 +368,23 @@ export default function Companion2({ locale }: { locale: Locale }) {
               className="min-h-[40px] rounded-xl px-3 text-[13px] font-semibold text-navy-700 ring-1 ring-navy-200 hover:bg-navy-50"
               data-summary-start={n.i}
             >
-              {t.stTodo} ·{" "}
-              <span className="text-sun-700">{t1.next}</span>
+              {t.stTodo}
             </button>
           ) : n.href ? (
             <Link href={n.href} className="min-h-[40px] content-center rounded-xl bg-emerald-50 px-3 text-[13px] font-bold text-emerald-800 ring-1 ring-emerald-200" data-summary-open>
               {t.stOpened} · {t.open}
             </Link>
+          ) : n.turn ? (
+            <button
+              type="button"
+              onClick={() => goTo(n.turn!)}
+              className={`min-h-[40px] rounded-xl px-3 text-[13px] font-bold ring-1 ${n.status === "asking" ? "bg-sun-50 text-sun-800 ring-sun-300" : "bg-emerald-50 text-emerald-800 ring-emerald-200"}`}
+              data-summary-go={n.i}
+            >
+              {n.status === "asking" ? t.stAsking : n.status === "opened" ? t.stOpened : t.stAnswered}
+            </button>
           ) : (
-            <span className="rounded-xl bg-emerald-50 px-3 py-2 text-[13px] font-bold text-emerald-800 ring-1 ring-emerald-200">{n.status === "opened" ? t.stOpened : t.stAnswered}</span>
+            <span className="rounded-xl bg-emerald-50 px-3 py-2 text-[13px] font-bold text-emerald-800 ring-1 ring-emerald-200">{t.stOpened}</span>
           )}
         </li>
       ))}

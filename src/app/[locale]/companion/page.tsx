@@ -35,7 +35,7 @@ export default async function CompanionPage({ params, searchParams }: PageProps<
   const hero = await sectionHero("itinerary", loc);
   return (
     <div>
-      <PageHero {...hero} size="sm" align="center" title={`🧭 ${t.title}`} subtitle={t.greetingSub} />
+      <PageHero {...hero} size="sm" align="center" title={`🧭 ${t.title}`} subtitle={v2 ? getDictionary(loc).companion2.heroSub : t.greetingSub} />
       {v2 ? (
         <div className="mx-auto w-full max-w-5xl px-2 py-4 sm:px-5 sm:py-8">
           <Companion2 locale={loc} />

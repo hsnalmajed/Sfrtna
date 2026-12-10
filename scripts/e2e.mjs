@@ -706,6 +706,8 @@ await check("companion v2: welcome → a typed plan fills the trip → edit, sum
   await p.locator('[data-c2-action="summary"]').click();
   await p.locator("[data-c2-sheet] [data-c2-summary]").waitFor({ timeout: 5_000 });
   if ((await p.locator("[data-c2-sheet] [data-summary-need]").count()) < 8) throw new Error("the summary lists fewer than 8 needs");
+  for (const i of ["plan", nextIntent])
+    if ((await p.locator(`[data-c2-sheet] [data-summary-need="${i}"]`).getAttribute("data-status")) === "todo") throw new Error(`the summary shows ${i} as not started`);
   await p.keyboard.press("Escape");
   // Back removes the last service.
   const before = await p.locator("[data-c2-turn]").count();
