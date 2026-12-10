@@ -693,6 +693,22 @@ typed request live + read «companion ai usage» tokens. Owner asked 10 Dec
 why OpenAI not Gemini: his 21 Oct decision (Gemini paid tier not open to
 individuals in KSA then) — recheck if he wants to switch. Still open: consent
 card on the live /budget and plan pages (spec §7.4).
+**«رفيق السفر» v2 LIVE AS PREVIEW 10 Dec (owner approved merge; b156da93,
+release green):** `sfrtna.com/ar/companion?v=2` only — v1 stays the default
+(floating button, testers). Phase 1 doc `docs/superpowers/specs/2026-12-10-
+companion-v2-phase1.html`; owner screenshots https://claude.ai/artifact/U3evh34P98vZYPSbQy7g8S.
+Code: `src/lib/companion2/` (trip.ts one Trip fills every service, optional
+steps skipped, `rebase` on edit; conv.ts store `sfr-companion2:<id>`; read.ts
+device/agent readings; agent.ts) + `src/components/companion2/` (Companion2
+shell, LiveCards: Agoda top 3 hotels / flight-fallback top 3 flights inline,
+parts: TripBar, ToolGrid, NextChips, Sheet, ActionBar back/edit/summary/new).
+New route `POST /api/companion/agent` (edge-guard; up to 3 tools + fields,
+never prices; caps AI_CAPS.companion) — OFF until OPENAI_API_KEY is set.
+Checks: e2e «companion v2» ×3 (live: pass). Live e2e on sfrtna.com: 6 v1
+checks fail ONLY because the cookie banner (absent on staging) covers the
+calendar — e2e should decline it first. **NEXT:** owner reviews v2 on his
+phone → «make v2 the default» decision; then: named hotel / suggest inline
+cards, AI key live test.
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,
