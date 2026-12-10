@@ -601,9 +601,26 @@ await check("companion: a typed request opens the right service with the place f
 });
 // Phase 4 (9 Dec): a request the device cannot read goes to the AI only after
 // «موافق» — this check never presses it, so it spends no AI call.
+/** The site's AI shown as on or off to this page only (no key needed, nothing spent). */
+const cmpAiStatus = (p, ai) =>
+  p.route("**/api/ai/status*", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ on: ai, ai, guide: false }) }));
+await check("companion: AI off → an unread request says «لم أفهم» at once, no consent card, nothing sent", async (p) => {
+  const sent = [];
+  p.on("request", (r) => r.url().includes("/api/companion/understand") && sent.push(r.url()));
+  await cmpAiStatus(p, false);
+  await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.evaluate(() => localStorage.removeItem("sfr-ai-consent-text"));
+  await p.locator("[data-companion-type]").fill("كيف الحال");
+  await p.locator("[data-companion-type-go]").click();
+  await p.locator('[data-companion-typed="none"]').waitFor({ timeout: 10_000 });
+  if (await p.locator("[data-companion-consent]").count()) throw new Error("a consent card while the AI is off");
+  if (sent.length) throw new Error("text sent while the AI is off");
+  return "«not understood» + tiles, no card";
+});
 await check("companion: an unread request asks consent first; «أكمل بالاختيارات» → «لم أفهم» + tiles, nothing sent", async (p) => {
   const sent = [];
   p.on("request", (r) => r.url().includes("/api/companion/understand") && sent.push(r.url()));
+  await cmpAiStatus(p, true);
   await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await p.evaluate(() => localStorage.removeItem("sfr-ai-consent-text"));
   await p.locator("[data-companion-type]").fill("كيف الحال");

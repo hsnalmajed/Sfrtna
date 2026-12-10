@@ -98,6 +98,18 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
     { kind: "none" } | { kind: "place"; items: FollowUp[]; from: CompanionState } | { kind: "consent"; text: string } | { kind: "reading" } | null
   >(null);
   const aiCall = useRef<AbortController | null>(null);
+  // Each typed request (and each restart) gets a number: an older answer arriving late is ignored.
+  const typedSeq = useRef(0);
+  // Whether the site's AI is on (key set), asked once a visit: while it is off, no consent card is shown.
+  const aiOn = useRef<Promise<boolean> | null>(null);
+  const aiAvailable = useCallback(
+    () =>
+      (aiOn.current ??= fetch("/api/ai/status")
+        .then((r) => r.json() as Promise<{ ai?: unknown }>)
+        .then((j) => j.ai === true)
+        .catch(() => false)),
+    [],
+  );
   useEffect(
     () => () => {
       const c = aiCall.current;
@@ -117,6 +129,7 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
   }, []);
   const restart = useCallback((intent: Intent | null, from?: CompanionState) => {
     // A request still being read must not open its service over the one he picked.
+    typedSeq.current++;
     const pending = aiCall.current;
     aiCall.current = null;
     pending?.abort();
@@ -198,12 +211,23 @@ export default function CompanionChat({ locale, startIntent }: { locale: Locale;
       trackCompanion("start", "typed");
       const read = understandLocal(text, companionLexicon(locale), places);
       if (read.kind !== "none") return showReading(read);
-      // Not read on the device: the AI only with his «موافق» (Apple 5.1.2(i)), asked once on this device.
+      // Not read on the device: the AI only with his «موافق» (Apple 5.1.2(i)), asked once on this device —
+      // and only while the site's AI is on (no card that ends in «لم أفهم» anyway).
       const consent = readConsent(CONSENT_TEXT);
-      if (consent === "yes") return askAi(text);
-      setTypedNote(consent === "no" ? { kind: "none" } : { kind: "consent", text });
+      if (consent === "no") return setTypedNote({ kind: "none" });
+      const seq = ++typedSeq.current;
+      setTypedNote({ kind: "reading" });
+      void aiAvailable().then((on) => {
+        if (seq !== typedSeq.current) return;
+        if (!on) {
+          trackCompanion("ai", "off");
+          return setTypedNote({ kind: "none" });
+        }
+        if (consent === "yes") askAi(text);
+        else setTypedNote({ kind: "consent", text });
+      });
     },
-    [locale, places, showReading, askAi],
+    [locale, places, showReading, askAi, aiAvailable],
   );
 
   // A service answered here counts as reaching its answer once per set of answers.
