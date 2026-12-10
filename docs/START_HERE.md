@@ -684,7 +684,7 @@ Worker log «companion ai usage» → tokens × price → tell the owner.
 release green):** `DEFAULT_COMPANION=true` (key `sfr-companion-on`;
 `?companion=0` hides it on one device) → floating button on site + apps
 (checked live: web, iOS/Android UA). **Production has NO AI key** (`/api/ai/
-status` ai:false; owner's only OpenAI key revoked, account 0 credit) → AI
+status` ai:false; OpenAI account 0 credit; NEW key «Sfrtna» created 10 Dec with a hard monthly limit, kept by the owner, NOT linked on purpose) → AI
 features off: companion free text = device reader only, no consent card
 while off (status checked once a visit); plan AI + budget daily costs off too.
 To turn on: owner tops up OpenAI, creates a key, Cloudflare sfrtna Runtime
