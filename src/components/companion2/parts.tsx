@@ -6,6 +6,7 @@ import type { Locale } from "@/lib/types";
 import type { Intent } from "@/lib/companion/types";
 import { intentWords } from "@/components/companion/CompanionStart";
 import Icon, { type IconName } from "@/components/ui/Icon";
+import ScrollRow from "@/components/ui/ScrollRow";
 import { TOOL_GROUPS, type Trip, type TripPart } from "@/lib/companion2/trip";
 
 export const TOOL_ICON: Record<Intent, IconName> = {
@@ -59,7 +60,7 @@ export function TripBar({ trip, locale, onEdit }: { trip: Trip; locale: Locale; 
   const label: Record<TripPart, string> = { place: t.partPlace, dates: t.partDates, travelers: t.partTravelers, origin: t.partOrigin, budget: t.partBudget };
   const parts: TripPart[] = ["place", "dates", "travelers", "origin", "budget"];
   return (
-    <div className="rail flex gap-1.5 overflow-x-auto px-3 py-2" data-c2-tripbar>
+    <ScrollRow tone="dark" className="flex gap-1.5 px-3 py-2" data-c2-tripbar>
       {parts.map((p) => {
         const text = partText(p, trip, locale, t);
         return (
@@ -78,7 +79,7 @@ export function TripBar({ trip, locale, onEdit }: { trip: Trip; locale: Locale; 
           </button>
         );
       })}
-    </div>
+    </ScrollRow>
   );
 }
 
@@ -124,7 +125,7 @@ export function NextChips({ tools, examples, onPick, onExample }: { tools: Inten
   const chip =
     "inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-white px-3 text-[13px] font-semibold text-navy-800 ring-1 ring-navy-200 hover:bg-navy-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sun-400/50";
   return (
-    <div className="rail flex gap-1.5 overflow-x-auto px-3 pt-2" data-c2-next>
+    <ScrollRow className="flex gap-1.5 px-3 pt-2" data-c2-next>
       {tools.map((i) => (
         <button key={i} type="button" className={chip} onClick={() => onPick(i)} data-next={i}>
           <Icon name={TOOL_ICON[i]} className="h-4 w-4 text-navy-600" />
@@ -137,7 +138,7 @@ export function NextChips({ tools, examples, onPick, onExample }: { tools: Inten
             {e}
           </button>
         ))}
-    </div>
+    </ScrollRow>
   );
 }
 
