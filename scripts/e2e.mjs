@@ -668,6 +668,73 @@ await check("companion: «ملخص رحلتك» after a follow-up lists both ser
 });
 // Leave the preview off for any later check in this browser.
 // Back to the default (on) for any later check in this browser.
+// «رفيق السفر» v2 (owner 10 Dec, preview ?v=2): one trip, every service filled from it,
+// four fixed actions. Live prices are blocked here: nothing is spent.
+const c2Block = (p) =>
+  Promise.all(["**/api/flight-fallback*", "**/api/agoda-hotels*", "**/api/companion/agent*"].map((u) => p.route(u, (r) => r.abort())));
+await check("companion v2: welcome → a typed plan fills the trip → edit, summary, back, new trip", async (p) => {
+  await c2Block(p);
+  await cmpAiStatus(p, false);
+  await p.goto(`${BASE}/ar/companion?v=2`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("sfr-companion2:")).forEach((k) => localStorage.removeItem(k)));
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.locator("[data-c2-welcome]").waitFor({ timeout: 30_000 });
+  const tiles = await p.locator("[data-c2-welcome] button[data-intent]").count();
+  if (tiles < 12) throw new Error(`only ${tiles} services on the welcome`);
+  if (!/[?&]c=[a-z0-9]{10}/.test(p.url())) throw new Error("the address has no conversation id");
+  await p.locator("[data-c2-box]").fill("خطة 4 أيام في إسطنبول");
+  await p.locator("[data-c2-send]").click();
+  await p.locator('[data-c2-turn="plan"]').waitFor({ timeout: 15_000 });
+  if (!(await p.locator('[data-c2-part="place"]').textContent())?.includes("إسطنبول")) throw new Error("the trip bar did not take the city");
+  // The trip is kept on the device: a refresh shows the same conversation.
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.locator('[data-c2-turn="plan"]').waitFor({ timeout: 20_000 });
+  // A next step offered from the trip starts a service already filled.
+  const chip = p.locator("[data-next]").first();
+  await chip.waitFor({ timeout: 10_000 });
+  const nextIntent = await chip.getAttribute("data-next");
+  await chip.click();
+  await p.locator(`[data-c2-turn="${nextIntent}"]`).waitFor({ timeout: 10_000 });
+  if (await p.locator(`[data-c2-turn="${nextIntent}"] [data-c2-ask="city"], [data-c2-turn="${nextIntent}"] [data-c2-ask="cityRef"]`).count())
+    throw new Error(`${nextIntent} asks the city again`);
+  // Edit the trip: a sheet with the five parts.
+  await p.locator('[data-c2-action="edit"]').click();
+  await p.locator("[data-c2-sheet]").waitFor({ timeout: 5_000 });
+  if ((await p.locator("[data-c2-edit]").count()) !== 5) throw new Error("the edit sheet does not list the five parts");
+  await p.locator("[data-c2-close]").click();
+  // Summary: every need of a trip, with its state.
+  await p.locator('[data-c2-action="summary"]').click();
+  await p.locator("[data-c2-sheet] [data-c2-summary]").waitFor({ timeout: 5_000 });
+  if ((await p.locator("[data-c2-sheet] [data-summary-need]").count()) < 8) throw new Error("the summary lists fewer than 8 needs");
+  await p.keyboard.press("Escape");
+  // Back removes the last service.
+  const before = await p.locator("[data-c2-turn]").count();
+  await p.locator('[data-c2-action="back"]').click();
+  if ((await p.locator("[data-c2-turn]").count()) !== before - 1) throw new Error("«رجوع» did not remove the last service");
+  // New trip asks first, then starts clean.
+  await p.locator('[data-c2-action="new"]').click();
+  await p.locator("[data-c2-new-yes]").click();
+  await p.locator("[data-c2-welcome]").waitFor({ timeout: 5_000 });
+  await p.locator("[data-c2-resume]").waitFor({ timeout: 5_000 });
+  return `plan + ${nextIntent} without asking the city; edit, summary, back, new trip, resume`;
+});
+await check("companion v2: AI off → an unread message says «لم أفهم», nothing sent", async (p) => {
+  const sent = [];
+  p.on("request", (r) => r.url().includes("/api/companion/") && sent.push(r.url()));
+  await cmpAiStatus(p, false);
+  await p.goto(`${BASE}/ar/companion?v=2`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.locator("[data-c2-box]").fill("كيف الحال");
+  await p.locator("[data-c2-send]").click();
+  await p.locator('[data-companion-typed="none"]').waitFor({ timeout: 10_000 });
+  if (sent.length) throw new Error("text sent while the AI is off");
+  return "not understood, nothing sent";
+});
+await check("companion v1 stays the default without ?v=2", async (p) => {
+  await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.locator("[data-companion-type]").waitFor({ timeout: 30_000 });
+  if (await p.locator("[data-c2]").count()) throw new Error("v2 shows without ?v=2");
+  return "v1";
+});
 await check("companion back to its default", async (p) => {
   await p.goto(`${BASE}/ar`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await p.evaluate(() => localStorage.removeItem("sfr-companion-on"));

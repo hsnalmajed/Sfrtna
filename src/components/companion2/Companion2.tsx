@@ -16,6 +16,8 @@ import BudgetAnswer from "@/components/companion/BudgetAnswer";
 import { ActivitiesAnswer, PlanAnswer, ServicesAnswer } from "@/components/companion/PlaceAnswers";
 import { CurrencyAnswer, SeasonsAnswer, VisaAnswer } from "@/components/companion/InfoAnswers";
 import Icon from "@/components/ui/Icon";
+import SaveTripCard from "@/components/member/SaveTripCard";
+import type { Trip as SavedTrip, TripStep } from "@/lib/memberItems";
 import { TRIP_NEEDS, covered, fillFrom, nextTools, rebase, stateFor, tripFrom, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
 import { EMPTY_CONV, dropPastTrip, isConvId, latestConv, loadConv, newId, saveConv, type Conv, type Turn } from "@/lib/companion2/conv";
 import { hearAgent, hearLocal, type AgentReading, type Heard } from "@/lib/companion2/read";
@@ -283,8 +285,59 @@ export default function Companion2({ locale }: { locale: Locale }) {
     return { i, status, href: live };
   });
   const readyCount = needs.filter((n) => n.status !== "todo").length;
+
+  // «احفظ في رحلتي»: the account's own saved trip (sign-in inside the card), once the trip has a way there.
+  const arrival = conv.trip.city ? places.airportOfCity(conv.trip.city) : null;
+  const names = conv.trip.city ? places.hotelCity(conv.trip.city).cityEntry : null;
+  const stepOf: Partial<Record<Intent, TripStep>> = { hotels: "hotel", combo: "hotel", hotel: "hotel", services: "services", plan: "plan", visa: "visa" };
+  const saved: SavedTrip | null =
+    conv.trip.origin && arrival && conv.trip.dates?.depart && arrival.code !== conv.trip.origin.code
+      ? {
+          origin: conv.trip.origin.code,
+          destination: arrival.code,
+          depart: conv.trip.dates.depart,
+          back: conv.trip.dates.ret || undefined,
+          code: conv.trip.city?.country,
+          slug: conv.trip.city?.slug,
+          cityAr: names?.nameAr,
+          cityEn: names?.nameEn,
+          adults: Math.max(1, conv.trip.travelers?.party.adults ?? 1),
+          childrenAges: conv.trip.travelers?.party.childrenAges ?? [],
+          infants: conv.trip.travelers?.party.infants ?? 0,
+          booked: false,
+          done: [...new Set([...done, ...conv.picks.map((x) => x.i)].map((i) => stepOf[i]).filter((x): x is TripStep => Boolean(x)))],
+        }
+      : null;
   const place = placeOf(conv.trip);
   const empty = !conv.turns.length && !place;
+
+  // What the companion says back to a message: drawn under the welcome or at the end of the conversation.
+  const noteBody = note && (
+    <>
+      {note === "thinking" && <p className="w-fit rounded-2xl bg-white px-3.5 py-2 text-[13.5px] font-semibold text-navy-600 ring-1 ring-mist-200">{t.thinking}</p>}
+      {note === "none" && <p className="max-w-[34rem] rounded-2xl rounded-ss-md bg-white px-3.5 py-2.5 text-[14px] text-navy-800 ring-1 ring-mist-200" data-companion-typed="none">{t.notUnderstood}</p>}
+      {note === "place" && <p className="max-w-[34rem] rounded-2xl rounded-ss-md bg-white px-3.5 py-2.5 text-[14px] font-semibold text-navy-900 ring-1 ring-mist-200">{fill(t.placeHeard, { place })}</p>}
+      {typeof note === "object" && (
+        <div className="max-w-[34rem] rounded-2xl bg-white p-3.5 ring-1 ring-sun-300" data-companion-consent="text">
+          <p className="font-display text-[15px] font-extrabold text-navy-900">{t1.aiConsentTitle}</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-navy-700">
+            {t1.aiConsentBody}{" "}
+            <Link href={`/${locale}/privacy#ai`} className="font-semibold text-sea-600 underline">
+              {dict.legal.privacyAiTitle}
+            </Link>
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <button type="button" className={btnSun} data-consent="yes" onClick={() => (writeConsent(CONSENT_TEXT, "yes"), askAgent(note.consent))}>
+              {t1.aiConsentYes}
+            </button>
+            <button type="button" className={btnLine} data-consent="no" onClick={() => (writeConsent(CONSENT_TEXT, "no"), setNote("none"))}>
+              {t1.aiConsentNo}
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
 
   if (!loaded) return <div className="h-[60svh] animate-pulse rounded-3xl bg-white/60" aria-busy="true" />;
 
@@ -358,6 +411,11 @@ export default function Companion2({ locale }: { locale: Locale }) {
                 <span className={`${btnLine} min-h-[40px] px-3 text-[13px]`}>{t.continueBtn}</span>
               </button>
             )}
+            {note && (
+              <div aria-live="polite" data-c2-note={typeof note === "string" ? note : "consent"}>
+                {noteBody}
+              </div>
+            )}
             <ToolGrid onPick={pick} />
           </div>
         )}
@@ -388,28 +446,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
             ))}
             {note && (
               <li aria-live="polite" data-c2-note={typeof note === "string" ? note : "consent"}>
-                {note === "thinking" && <p className="w-fit rounded-2xl bg-white px-3.5 py-2 text-[13.5px] font-semibold text-navy-600 ring-1 ring-mist-200">{t.thinking}</p>}
-                {note === "none" && <p className="max-w-[34rem] rounded-2xl rounded-ss-md bg-white px-3.5 py-2.5 text-[14px] text-navy-800 ring-1 ring-mist-200" data-companion-typed="none">{t.notUnderstood}</p>}
-                {note === "place" && <p className="max-w-[34rem] rounded-2xl rounded-ss-md bg-white px-3.5 py-2.5 text-[14px] font-semibold text-navy-900 ring-1 ring-mist-200">{fill(t.placeHeard, { place })}</p>}
-                {typeof note === "object" && (
-                  <div className="max-w-[34rem] rounded-2xl bg-white p-3.5 ring-1 ring-sun-300" data-companion-consent="text">
-                    <p className="font-display text-[15px] font-extrabold text-navy-900">{t1.aiConsentTitle}</p>
-                    <p className="mt-1 text-[13px] leading-relaxed text-navy-700">
-                      {t1.aiConsentBody}{" "}
-                      <Link href={`/${locale}/privacy#ai`} className="font-semibold text-sea-600 underline">
-                        {dict.legal.privacyAiTitle}
-                      </Link>
-                    </p>
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      <button type="button" className={btnSun} data-consent="yes" onClick={() => (writeConsent(CONSENT_TEXT, "yes"), askAgent(note.consent))}>
-                        {t1.aiConsentYes}
-                      </button>
-                      <button type="button" className={btnLine} data-consent="no" onClick={() => (writeConsent(CONSENT_TEXT, "no"), setNote("none"))}>
-                        {t1.aiConsentNo}
-                      </button>
-                    </div>
-                  </div>
-                )}
+                {noteBody}
               </li>
             )}
           </ol>
@@ -502,6 +539,11 @@ export default function Companion2({ locale }: { locale: Locale }) {
           </div>
           {summaryList}
           <p className="mt-3 text-[12px] leading-relaxed text-navy-500">{t.summaryNote}</p>
+          {saved && (
+            <div className="mt-3" data-c2-save>
+              <SaveTripCard locale={locale} trip={saved} cityName={place} />
+            </div>
+          )}
           {place && (
             <button type="button" onClick={share} className={`${btnLine} mt-3 w-full`} data-c2-share>
               {shared ? t.copied : t.share}
