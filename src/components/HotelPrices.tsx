@@ -16,6 +16,7 @@ import { useDictionary } from "@/lib/dict/context";
 import { TRANSPORT_AR, durationLabel, topicLabel } from "@/lib/hotelFacets";
 import { sameHotel } from "@/lib/sameHotel";
 import { CITY_COORDS } from "@/data/cityCoords";
+import { hotelScore, pinScore } from "@/lib/hotelScore";
 
 const HotelMap = dynamic(() => import("@/components/HotelMap"), {
   ssr: false,
@@ -31,7 +32,8 @@ const SNAP = "sfrtna:hotel:";
 export function rememberHotel(h: HotelResult) {
   if (!h.token) return;
   try {
-    sessionStorage.setItem(SNAP + h.token, JSON.stringify(h));
+    // Its rating as the list showed it travels with it (hotelScore.ts).
+    sessionStorage.setItem(SNAP + h.token, JSON.stringify(pinScore(h)));
   } catch {
     /* private mode / full: the page just loads without the preview */
   }
@@ -45,6 +47,16 @@ function recallHotel(token: string | undefined): HotelResult | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * The hotel's sellers on its page: the full answer's, plus any site the
+ * list priced minutes ago that this answer lacks — the card's «from» price
+ * keeps its seller (and its «احجز») on the page. Same site: the newer price.
+ */
+function withListOffers(page: HotelResult["offers"], list: HotelResult["offers"]): HotelResult["offers"] {
+  const have = new Set(page.map((o) => o.source.trim().toLowerCase()));
+  return [...page, ...list.filter((o) => !have.has(o.source.trim().toLowerCase()))];
 }
 
 function kmBetween(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
@@ -129,6 +141,10 @@ async function fetchSearch(url: string): Promise<HotelSearch | null> {
 /** Every site's offer with a total, cheapest first, each with the link that opens it. */
 export interface SiteOffer {
   label: string;
+  /** The site's name as the price answer gives it (matches a room's `source`). */
+  source: string;
+  /** The site offers free cancellation for this stay. */
+  freeCancel: boolean;
   /** For the GA4 partner_click event: our partner's name, or the site's. */
   partner: string;
   total: number;
@@ -173,6 +189,8 @@ export function siteOffers(hotel: HotelResult, c: Common): SiteOffer[] {
     const partnerLink = p ? links.find((l) => l.partner === p.partner) : undefined;
     const base = o.official ? `${o.source} · ${c.t.officialSite}` : p?.label ?? o.source;
     out.push({
+      source: o.source,
+      freeCancel: Boolean(o.freeCancel),
       beforeTax,
       label: beforeTax ? `${base} · ${c.locale === "ar" ? "قبل الضرائب والرسوم" : "before taxes and fees"}` : base,
       partner: p?.partner ?? o.source,
@@ -189,11 +207,51 @@ export function siteOffers(hotel: HotelResult, c: Common): SiteOffer[] {
   return out.sort((a, b) => Number(Boolean(a.beforeTax)) - Number(Boolean(b.beforeTax)) || a.total - b.total);
 }
 
-export function ratingWord(r: number, t: T) {
-  if (r >= 4.5) return t.ratingExcellent;
-  if (r >= 4) return t.ratingVeryGood;
-  if (r >= 3.5) return t.ratingGood;
+/** The word for a rating on its own scale (Google out of 5, Agoda out of 10). */
+export function ratingWord(r: number, t: T, scale: 5 | 10 = 5) {
+  const x = scale === 10 ? r : r * 2;
+  if (x >= 9) return t.ratingExcellent;
+  if (x >= 8) return t.ratingVeryGood;
+  if (x >= 7) return t.ratingGood;
   return "";
+}
+
+/**
+ * The hotel's one rating (src/lib/hotelScore.ts) on its own scale, with its
+ * word, its reviews and its source: the same badge on the card and the page.
+ */
+export function ScoreBadge({
+  hotel,
+  t,
+  locale,
+  size = "md",
+}: {
+  hotel: Pick<HotelResult, "rating" | "reviews" | "score">;
+  t: T;
+  locale: "ar" | "en";
+  size?: "sm" | "md" | "lg";
+}) {
+  const s = hotelScore(hotel);
+  if (!s) return null;
+  const word = ratingWord(s.value, t, s.scale);
+  const source = s.source === "google" ? t.scoreGoogle : t.scoreAgoda;
+  const box = size === "lg" ? "px-2.5 py-1 text-base" : size === "md" ? "px-2 py-0.5 text-sm" : "px-1.5 py-0.5 text-[13px]";
+  const text = size === "lg" ? "text-sm" : "text-[12.5px]";
+  return (
+    <span
+      className={`inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5 ${text}`}
+      title={t.scoreAria.replace("{source}", source).replace("{value}", s.value.toFixed(1)).replace("{scale}", String(s.scale))}
+      data-score-source={s.source}
+    >
+      <span className={`rounded-md rounded-es-none bg-navy-700 font-extrabold text-white ${box}`} dir="ltr">
+        {s.value.toFixed(1)}
+        <span className="text-[0.72em] font-semibold text-white/75">/{s.scale}</span>
+      </span>
+      {word && <span className="font-bold text-navy-950">{word}</span>}
+      {s.count ? <span className="text-navy-500">{t.reviews.replace("{count}", s.count.toLocaleString(nf(locale)))}</span> : null}
+      <span className="text-navy-500">· {source}</span>
+    </span>
+  );
 }
 
 /* ───────────────────────────── small pieces ───────────────────────────── */
@@ -203,25 +261,6 @@ export function Stars({ count, className = "" }: { count: number | null; classNa
   return (
     <span className={`tracking-tight text-sun-500 ${className}`} aria-label={`${count}★`}>
       {"★".repeat(count)}
-    </span>
-  );
-}
-
-export function Rating({ hotel, c, size = "md" }: { hotel: HotelResult; c: Common; size?: "md" | "lg" }) {
-  if (!hotel.rating) return null;
-  const word = ratingWord(hotel.rating, c.t);
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span
-        className={`rounded-lg bg-navy-900 font-extrabold text-white ${size === "lg" ? "px-2.5 py-1 text-base" : "px-2 py-0.5 text-sm"}`}
-        dir="ltr"
-      >
-        {hotel.rating.toFixed(1)}
-      </span>
-      <span className="text-sm font-bold text-navy-900">{word}</span>
-      {hotel.reviews ? (
-        <span className="text-xs text-navy-500">{c.t.reviews.replace("{count}", hotel.reviews.toLocaleString(nf(c.locale)))}</span>
-      ) : null}
     </span>
   );
 }
@@ -258,94 +297,95 @@ export function Shimmer({ className }: { className: string }) {
 
 /* ───────────────────────────── prices ───────────────────────────── */
 
-export function PriceRows({
-  hotel,
+type RoomOpt = { key: string; source: string; link: string | null; total: number; freeCancel: boolean; cancelUntil: string | null; breakfast: boolean; logo: string };
+type RoomRow = { name: string; image: string; guests: number | null; opts: RoomOpt[] };
+
+/** Google's rooms grouped by name, each room's options cheapest first, rooms cheapest first. */
+function groupRooms(rooms: NonNullable<HotelResult["rooms"]>, c: Common): RoomRow[] {
+  const byName = new Map<string, RoomRow>();
+  for (const r of rooms) {
+    const row = byName.get(r.name) ?? { name: r.name, image: "", guests: null, opts: [] };
+    row.image ||= r.image;
+    row.guests ??= r.guests;
+    const rates = r.rates?.length ? r.rates : [{ total: r.total, perNight: r.perNight, guests: r.guests, freeCancel: false, cancelUntil: null, cancelUntilTime: null, breakfast: false }];
+    rates.forEach((x, i) => {
+      const one = x.total ?? (x.perNight ? x.perNight * c.nights : null);
+      if (!one) return;
+      row.opts.push({ key: `${r.source}-${i}`, source: r.source, link: r.link, total: forRooms(one, c), freeCancel: x.freeCancel, cancelUntil: x.cancelUntil, breakfast: x.breakfast, logo: r.logo ?? "" });
+    });
+    byName.set(r.name, row);
+  }
+  return [...byName.values()]
+    .filter((r) => r.opts.length)
+    .map((r) => ({ ...r, opts: r.opts.sort((a, b) => a.total - b.total) }))
+    .sort((a, b) => a.opts[0].total - b.opts[0].total);
+}
+
+const siteKey = (s: string) => s.trim().toLowerCase();
+
+/**
+ * The page's one price summary (owner, 10 Dec 2026): the lowest stay on any
+ * site, room or hotel price, taxes included first — a price before taxes
+ * (Agoda direct) only when no taxed one exists — and how many sites sell it.
+ * No seller is named here: the sellers are listed once, in the rooms section.
+ */
+function stayLowest(rows: RoomRow[], offers: SiteOffer[]) {
+  const taxed = [...rows.flatMap((r) => r.opts.map((o) => o.total)), ...offers.filter((o) => !o.beforeTax).map((o) => o.total)];
+  const before = offers.filter((o) => o.beforeTax).map((o) => o.total);
+  const sites = new Set([...rows.flatMap((r) => r.opts.map((o) => siteKey(o.source))), ...offers.map((o) => siteKey(o.source))]).size;
+  if (taxed.length) return { total: Math.min(...taxed), beforeTax: false, sites };
+  if (before.length) return { total: Math.min(...before), beforeTax: true, sites };
+  return null;
+}
+
+/** One seller's line: its logo, price, what it includes and «احجز» to its site. */
+function SellerRow({
+  logo,
+  name,
+  total,
+  notes,
+  url,
+  partner,
+  first,
   c,
-  checkedAt,
-  compact,
-  expanded,
 }: {
-  hotel: HotelResult;
+  logo: string;
+  name: string;
+  total: number;
+  notes: string[];
+  url: string | null;
+  partner: string;
+  first: boolean;
   c: Common;
-  checkedAt: string;
-  compact?: boolean;
-  /** Every site in view from the start (the hotel page's prices section). */
-  expanded?: boolean;
 }) {
   const { t, locale } = c;
-  const offers = siteOffers(hotel, c);
-  // In view: the cheapest, our partners and the well-known names; the rest
-  // a tap away. Order stays by price either way.
-  const [all, setAll] = useState(Boolean(expanded));
-  const pinned = offers.filter((o, i) => i === 0 || o.earns || o.known);
-  const shown = all ? offers : pinned;
-  const hiddenCount = offers.length - pinned.length;
-  const time = new Date(checkedAt).toLocaleTimeString(nf(locale), { hour: "2-digit", minute: "2-digit" });
-  if (!offers.length) {
-    return (
-      <div>
-        <p className="text-sm font-semibold text-navy-700">{t.noPartnerPrice}</p>
-      </div>
-    );
-  }
-  const strictlyCheapest = offers.length > 1 && offers[0].total < offers[1].total;
   return (
-    <div className="space-y-2">
-      {shown.map((o, i) => {
-        const best = o === offers[0];
-        const over = c.budget > 0 ? o.total - c.budget : 0;
-        const button = `inline-flex shrink-0 items-center justify-center gap-1 rounded-xl font-extrabold transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 ${
-          compact ? "px-3 py-2 text-xs" : "px-4 py-2.5 text-sm"
-        } ${best ? "bg-sun-400 text-navy-950 shadow-[var(--shadow-sun)] hover:bg-sun-300" : "bg-white text-navy-900 ring-1 ring-mist-200 hover:ring-navy-300"}`;
-        return (
-          <div
-            key={`${o.label}-${i}`}
-            className={`flex items-center justify-between gap-3 rounded-xl ring-1 ${compact ? "p-2.5" : "p-3.5"} ${
-              best ? "bg-sun-50 ring-sun-300" : "bg-mist-50 ring-mist-200"
-            }`}
-          >
-            <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-navy-800">
-                <bdi className="truncate">{o.label}</bdi>
-                {best && strictlyCheapest && (
-                  <span className="rounded-full bg-sun-400 px-2 py-0.5 text-[11px] font-extrabold text-navy-950">{t.cheapest}</span>
-                )}
-              </p>
-              <p className={`font-display font-extrabold text-navy-950 ${compact ? "text-base" : "text-xl"}`}>{money(o.total, locale)}</p>
-              {!compact && c.nights > 1 && (
-                <p className="text-xs text-navy-600">{t.perNight.replace("{amount}", money(o.total / c.nights, locale))}</p>
-              )}
-              {c.budget > 0 && (
-                <p className={`mt-0.5 text-xs font-bold ${over > 0 ? "text-rose-700" : "text-sea-700"}`}>
-                  {over > 0 ? t.overBudget.replace("{amount}", money(over, locale)) : `✓ ${t.withinBudget}`}
-                </p>
-              )}
-            </div>
-            {o.url ? (
-              <PartnerLink partner={o.partner} href={o.url} className={button}>
-                {t.viewPrice}
-                <span aria-hidden="true">{locale === "ar" ? "←" : "→"}</span>
-              </PartnerLink>
-            ) : null}
-          </div>
-        );
-      })}
-      {hiddenCount > 0 && (
-        <button
-          type="button"
-          onClick={() => setAll((v) => !v)}
-          aria-expanded={all}
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-navy-800 ring-1 ring-mist-200 transition hover:ring-navy-300"
+    <li className="flex items-center justify-between gap-3 rounded-xl px-1 py-2.5" data-seller={name}>
+      <div className="flex min-w-0 items-center gap-3">
+        <SiteLogo src={logo} name={name} />
+        <div className="min-w-0">
+          <p className="whitespace-nowrap font-display text-lg font-black leading-tight text-navy-950">{money(total, locale)}</p>
+          <p className="truncate text-xs font-semibold text-navy-600">
+            <bdi>{name}</bdi>
+          </p>
+          {notes.length > 0 && <p className="mt-0.5 text-[11px] font-bold text-sea-700">{notes.join(" · ")}</p>}
+          {c.budget > 0 && (
+            <p className={`mt-0.5 text-[11px] font-bold ${total > c.budget ? "text-rose-700" : "text-sea-700"}`}>
+              {total > c.budget ? t.overBudget.replace("{amount}", money(total - c.budget, locale)) : `✓ ${t.withinBudget}`}
+            </p>
+          )}
+        </div>
+      </div>
+      {url && (
+        <PartnerLink
+          partner={partner}
+          href={url}
+          className={`inline-flex min-h-11 min-w-[104px] shrink-0 items-center justify-center rounded-full px-5 text-sm font-extrabold transition ${first ? "bg-sun-400 text-navy-950 hover:bg-sun-300" : "bg-mist-200 text-navy-900 hover:bg-mist-300"}`}
         >
-          {all ? t.fewerPartners : t.moreSites.replace("{count}", String(hiddenCount))}
-          <span aria-hidden="true">{all ? "▴" : "▾"}</span>
-        </button>
+          {t.bookShort}
+        </PartnerLink>
       )}
-      <p className="text-[11px] leading-relaxed text-navy-500">
-        {c.nights === 1 ? t.stayTotalOne : t.stayTotal.replace("{nights}", nightsLabel(c.nights, t))}
-        {(c.rooms ?? 1) > 1 && ` · ${t.roomsPriced.replace(/\{count\}/g, String(c.rooms))}`} · {t.checkedAtAll.replace("{time}", time)}
-      </p>
-    </div>
+    </li>
   );
 }
 
@@ -489,6 +529,13 @@ function Gallery({ hotel, t }: { hotel: HotelResult; t: T }) {
   );
 }
 
+/**
+ * The hotel's page (owner, 10 Dec 2026 — one rating, one price summary, the
+ * sellers listed once): name, stars, place and the hotel's one rating; the
+ * photos; «يبدأ من» the lowest stay with «اختر الغرفة»; the hotel's facts,
+ * facilities and rules in one card; then the rooms, each opening every
+ * site's price for it, and under them the sites that price the hotel only.
+ */
 function HotelDetail({
   hotel,
   c,
@@ -505,15 +552,18 @@ function HotelDetail({
   checking?: boolean;
 }) {
   const { t, locale } = c;
+  const [readAll, setReadAll] = useState(false);
+  const [allFacilities, setAllFacilities] = useState(false);
   const amenities = amenityLabels(hotel.amenities, locale, 40);
   const key = keyAmenities(hotel.amenities, locale);
   const offers = siteOffers(hotel, c);
-  const best = offers[0];
+  const rows = groupRooms(hotel.rooms ?? [], c);
+  const low = stayLowest(rows, offers);
+  const score = hotelScore(hotel);
   const hasMap = hotel.lat != null && hotel.lng != null;
   const km = hasMap && centre ? kmBetween(centre, { lat: hotel.lat!, lon: hotel.lng! }) : null;
   const kmText = km == null ? "" : km < 10 ? km.toFixed(1) : String(Math.round(km));
   const nearby = hotel.nearby ?? [];
-  const rooms = hotel.rooms ?? [];
   // Google's own groups (Internet, Food & drink…), in the page's language;
   // an item with no Arabic name is left out rather than shown in English.
   const groups = (hotel.amenityGroups ?? [])
@@ -532,22 +582,48 @@ function HotelDetail({
       else acc.push(g);
       return acc;
     }, []);
-  const hasReviews = Boolean((hotel.topics ?? []).some((x) => x.positive + x.negative > 0) || (hotel.ratingsHist ?? []).some((r) => r.count > 0));
+  const facilityCount = groups.length ? groups.reduce((n, g) => n + g.items.length, 0) : amenities.length;
+  const hasTimes = Boolean(hotel.checkInTime || hotel.checkOutTime);
+  const hasAbout = Boolean(hotel.description || hasTimes || facilityCount);
+  // Google's review details sit under Google's rating only: under Agoda's
+  // they would read as a second rating (owner, 10 Dec).
+  const googleScore = score?.source !== "agoda";
+  const hasReviews = googleScore && Boolean((hotel.topics ?? []).some((x) => x.positive + x.negative > 0) || (hotel.ratingsHist ?? []).some((r) => r.count > 0));
   const nav = [
     { id: "hotel-overview", label: t.navOverview, show: true },
-    { id: "hotel-prices", label: rooms.length ? t.navRooms : t.navPrices, show: true },
+    { id: "hotel-about", label: t.descriptionTitle, show: hasAbout },
+    { id: "hotel-rooms", label: rows.length ? t.navRooms : t.navPrices, show: true },
     { id: "hotel-reviews", label: t.navReviews, show: hasReviews },
     { id: "hotel-location", label: t.navLocation, show: nearby.length > 0 || hasMap },
-    { id: "hotel-facilities", label: t.navFacilities, show: amenities.length > 0 || groups.length > 0 },
   ].filter((n) => n.show);
   const box = "scroll-mt-32 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6";
   const h3 = "font-display text-lg font-extrabold text-navy-950";
-  const arrow = <span aria-hidden="true">{locale === "ar" ? "←" : "→"}</span>;
   const mapsHref = hasMap ? `https://www.google.com/maps/search/?api=1&query=${hotel.lat},${hotel.lng}` : "";
+  const sitesText = low ? countLabel(low.sites, { one: t.bkSiteOne, two: t.bkSiteTwo, few: t.bkSitesFew, many: t.bkSitesMany }) : "";
+  const stayNote = low ? `${nightsLabel(c.nights, t)} · ${low.beforeTax ? t.bkBeforeTax : t.bkTaxes}` : "";
+  // To the rooms when the answer has them, else to every site's price.
+  const goLabel = rows.length ? t.bkChooseRoom : t.bkSeePrices;
+  const spinner = (
+    <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-navy-600">
+      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-navy-200 border-t-sun-500" aria-hidden="true" />
+      {t.checking}
+    </p>
+  );
+  const timeTile = (icon: string, label: string, time: string) => (
+    <div className="flex items-center gap-3 rounded-xl bg-mist-50 p-3.5 ring-1 ring-mist-200">
+      <span aria-hidden="true" className="text-xl">{icon}</span>
+      <div>
+        <dt className="text-xs font-bold text-navy-500">{label}</dt>
+        <dd className="font-display text-base font-extrabold text-navy-950">
+          <bdi>{time}</bdi>
+        </dd>
+      </div>
+    </div>
+  );
   return (
-    <div>
+    <div data-hotel-page>
       {/* Jump to a part of the page, as Booking does under its photos. */}
-      <nav aria-label={t.navOverview} className="sticky top-16 z-20 -mx-4 mb-4 hidden border-b sm:block border-mist-200 bg-mist-50/95 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:bg-white/95">
+      <nav aria-label={t.navOverview} className="sticky top-16 z-20 -mx-4 mb-4 hidden border-b border-mist-200 bg-mist-50/95 backdrop-blur sm:mx-0 sm:block sm:rounded-xl sm:border sm:bg-white/95">
         <ScrollRow className="flex gap-1 px-4">
           {nav.map((n) => (
             <a key={n.id} href={`#${n.id}`} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-3 text-sm font-bold text-navy-700 hover:text-navy-950">
@@ -557,53 +633,44 @@ function HotelDetail({
         </ScrollRow>
       </nav>
 
-      {/* 1 · Name, then photos with the side column (rating, map, best price) — Booking's top. */}
+      {/* 1 · Name, stars, place and the one rating; photos beside the price summary. */}
       <div id="hotel-overview" className="scroll-mt-32">
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="mb-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <Stars count={hotel.stars} className="text-sm" />
             <h2 className="font-display text-h3 font-extrabold text-navy-950">
               <bdi>{(locale === "ar" && hotel.nameAr) || hotel.name}</bdi>
             </h2>
-            {locale === "ar" && hotel.nameAr && (
+            {locale === "ar" && hotel.nameAr && hotel.nameAr !== hotel.name && (
               <p className="text-sm font-semibold text-navy-500" dir="ltr">
                 {hotel.name}
               </p>
             )}
-            {hotel.address && (
+            {(hotel.address || km != null) && (
               <p className="mt-1.5 flex items-start gap-1.5 text-sm text-navy-600">
                 <Icon name="pin" className="mt-0.5 h-4 w-4 shrink-0 text-navy-400" />
-                <bdi>{hotel.address}</bdi>
-                {km != null && <span className="whitespace-nowrap font-bold text-navy-700">· {t.fromCentreShort.replace("{km}", kmText)}</span>}
+                <span>
+                  {hotel.address && <bdi>{hotel.address}</bdi>}
+                  {km != null && <span className="whitespace-nowrap font-bold text-navy-700">{hotel.address ? " · " : ""}{t.fromCentreShort.replace("{km}", kmText)}</span>}
+                </span>
               </p>
             )}
-          </div>
-          <div className="flex items-center gap-2">
-            <FavButton locale={c.locale} fav={{ type: "hotel", name: hotel.name, area: "", label: hotel.nameAr || undefined }} />
-            {best?.url && (
-              <a href="#hotel-prices" className="hidden min-h-11 items-center gap-1.5 rounded-xl bg-sun-400 sm:inline-flex px-5 text-sm font-extrabold text-navy-950 shadow-[var(--shadow-sun)] hover:bg-sun-300">
-                {t.bookNow}
-              </a>
+            {score && (
+              <div className="mt-2">
+                <ScoreBadge hotel={hotel} t={t} locale={locale} size="lg" />
+              </div>
             )}
           </div>
+          <FavButton locale={c.locale} fav={{ type: "hotel", name: hotel.name, area: "", label: hotel.nameAr || undefined }} />
         </div>
 
-        {/* Phone: photos, price, map, then what the hotel offers. Wide: photos
-            and the offers in one column, price and map beside them, same height. */}
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:grid-rows-[auto_1fr]">
-          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0 space-y-4">
             <Gallery hotel={hotel} t={t} />
-          </div>
-            {/* 3 · What the hotel offers, under the photos: it fills the column
-                beside the rating and the map (owner, 8 Nov: «الفراغ»). */}
-            {(key.length > 0 || hotel.locationRating) && (
-              <section className="flex flex-col rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 sm:p-5 lg:order-none lg:col-start-1 lg:row-start-2">
+            {key.length > 0 && (
+              <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 sm:p-5">
                 <p className="mb-3 text-sm font-extrabold text-navy-950">{t.highlightsTitle}</p>
-                <ScrollRow
-                  role="list"
-                  outerClassName="-mx-4 sm:mx-0 sm:flex-1"
-                  className="flex gap-2 px-4 pb-1 sm:grid sm:h-full sm:grid-cols-3 sm:content-start sm:overflow-visible sm:px-0 xl:grid-cols-4"
-                >
+                <ScrollRow role="list" outerClassName="-mx-4 sm:mx-0" className="flex gap-2 px-4 pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 xl:grid-cols-4">
                   {key.map((k) => (
                     <li
                       key={k.label}
@@ -613,72 +680,41 @@ function HotelDetail({
                       <span className="leading-tight">{k.label}</span>
                     </li>
                   ))}
-                  {hotel.locationRating ? (
-                    <li className="flex min-h-12 shrink-0 items-center gap-2.5 rounded-xl bg-mist-50 px-3 py-2 text-sm font-bold text-navy-800 ring-1 ring-mist-200">
-                      <span aria-hidden="true" className="text-base">🗺️</span>
-                      <span className="leading-tight">
-                        {t.locationLabel}: {hotel.locationRating.toFixed(1)} / 5
-                      </span>
-                    </li>
-                  ) : null}
                 </ScrollRow>
-                {(hotel.checkInTime || hotel.checkOutTime) && (
-                  <p className="mt-3 border-t border-mist-100 pt-3 text-xs font-semibold text-navy-600">
-                    {hotel.checkInTime && (
-                      <>
-                        🛎️ {t.checkInLabel}: <bdi>{hotel.checkInTime}</bdi>
-                      </>
-                    )}
-                    {hotel.checkInTime && hotel.checkOutTime && "  ·  "}
-                    {hotel.checkOutTime && (
-                      <>
-                        🧳 {t.checkOutLabel}: <bdi>{hotel.checkOutTime}</bdi>
-                      </>
-                    )}
-                  </p>
-                )}
               </section>
             )}
-          <div className="flex flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-              <Rating hotel={hotel} c={c} size="lg" />
-              {best && (
-                <div className="mt-4 border-t border-mist-100 pt-4">
-                  <p className="text-xs font-bold text-navy-500">{t.bestPriceTitle}</p>
-                  <p className="mt-0.5 text-sm font-bold text-navy-800">
-                    <bdi>{t.atSite.replace("{site}", best.label)}</bdi>
+          </div>
+          {/* The price summary: one figure, no seller named, one button to the
+              rooms (phones get the same in the bar at the bottom). */}
+          <div className="flex flex-col gap-4 lg:sticky lg:top-36 lg:self-start">
+            {low ? (
+              <div className="hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 sm:block" data-hotel-summary>
+                <p className="text-xs font-bold text-navy-500">{t.startsFrom}</p>
+                <p className="font-display text-3xl font-black leading-tight text-navy-950">{money(low.total, locale)}</p>
+                <p className="text-xs text-navy-600">{stayNote}</p>
+                {low.sites > 1 && <p className="mt-1 text-xs font-bold text-emerald-700">✓ {t.lowestOfSites.replace("{sites}", sitesText)}</p>}
+                {hotel.dealPct ? (
+                  <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-sea-600 px-2.5 py-0.5 text-xs font-extrabold text-white">
+                    <span aria-hidden="true">🔥</span>
+                    {t.dealLess.replace("{pct}", String(hotel.dealPct))}
                   </p>
-                  <p className="font-display text-2xl font-black text-navy-950">{money(best.total, locale)}</p>
-                  {hotel.dealPct ? (
-                    <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-sea-600 px-2.5 py-0.5 text-xs font-extrabold text-white">
-                      <span aria-hidden="true">🔥</span>
-                      {t.dealLess.replace("{pct}", String(hotel.dealPct))}
-                    </p>
-                  ) : null}
-                  <p className="text-xs text-navy-600">{c.nights === 1 ? t.stayTotalOne : t.stayTotal.replace("{nights}", nightsLabel(c.nights, t))}</p>
-                  {hotel.typical && (
-                    <p className="mt-1 text-xs font-semibold text-navy-500">
-                      {t.typicalRange.replace("{low}", money(hotel.typical.low, locale)).replace("{high}", money(hotel.typical.high, locale))}
-                    </p>
-                  )}
-                  {offers.length > 1 && (
-                    <a href="#hotel-prices" className="mt-3 flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-navy-900 px-4 text-sm font-extrabold text-white hover:bg-navy-800">
-                      {rooms.length ? t.seeRoomsCount.replace("{n}", String(new Set(rooms.map((r) => r.name)).size)) : t.compareSites.replace("{count}", String(offers.length))}
-                    </a>
-                  )}
-                  {checking && (
-                    <p className="mt-2 flex items-center gap-2 text-xs font-semibold text-navy-600">
-                      <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-navy-200 border-t-sun-500" aria-hidden="true" />
-                      {t.checking}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-            {/* 2 · The map, small, beside the photos. */}
+                ) : null}
+                {c.budget > 0 && (
+                  <p className={`mt-1 text-xs font-bold ${low.total > c.budget ? "text-rose-700" : "text-emerald-700"}`}>
+                    {low.total > c.budget ? t.overBudget.replace("{amount}", money(low.total - c.budget, locale)) : `✓ ${t.withinBudget}`}
+                  </p>
+                )}
+                <a href="#hotel-rooms" className="mt-3 flex min-h-12 items-center justify-center rounded-xl bg-sun-500 px-4 text-base font-extrabold text-white transition hover:bg-sun-600">
+                  {goLabel}
+                </a>
+                {checking && spinner}
+              </div>
+            ) : checking ? (
+              <div className="hidden rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 sm:block">{spinner}</div>
+            ) : null}
             {hasMap && (
-              <div className="flex flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-                <div className="relative min-h-44 flex-1">
+              <div className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
+                <div className="relative h-44">
                   <HotelMap lat={hotel.lat!} lng={hotel.lng!} centre={centre} attribution={t.mapAttribution} small />
                 </div>
                 <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center gap-1.5 text-sm font-extrabold text-sea-800 hover:underline">
@@ -717,82 +753,115 @@ function HotelDetail({
         </p>
       </section>
 
-      {/* Booking's phone bar: always in reach, opens the rooms. */}
-      {best && (
-        <div className="fixed inset-x-0 bottom-[var(--app-tabbar,0px)] z-30 border-t border-mist-200 bg-white px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_-12px_rgb(10_30_60/0.25)] sm:hidden">
-          <p className="mb-1.5 text-xs font-bold text-emerald-700">
-            ✓ {t.bkLiveFrom.replace("{sites}", countLabel(offers.length, { one: t.bkSiteOne, two: t.bkSiteTwo, few: t.bkSitesFew, many: t.bkSitesMany }))}
-          </p>
-          <a href="#hotel-prices" className="flex min-h-12 items-center justify-center rounded-xl bg-sun-500 text-base font-extrabold text-white active:bg-sun-600">
-            {t.bkChooseRoom}
-          </a>
+      {/* Phones: the price summary as Booking's bar, always in reach, opens the rooms. */}
+      {(low || checking) && (
+        <div className="fixed inset-x-0 bottom-[var(--app-tabbar,0px)] z-30 border-t border-mist-200 bg-white px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_-12px_rgb(10_30_60/0.25)] sm:hidden" data-hotel-bar>
+          {low ? (
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold text-navy-500">{t.startsFrom}</p>
+                <p className="font-display text-lg font-black leading-tight text-navy-950">{money(low.total, locale)}</p>
+                <p className="truncate text-[11px] text-navy-500">{low.sites > 1 ? t.lowestOfSites.replace("{sites}", sitesText) : stayNote}</p>
+              </div>
+              <a href="#hotel-rooms" className="flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-sun-500 px-5 text-base font-extrabold text-white active:bg-sun-600">
+                {goLabel}
+              </a>
+            </div>
+          ) : (
+            spinner
+          )}
         </div>
       )}
 
-      <div className="mt-5 flex flex-col gap-5 pb-28 sm:pb-0">
-        {/* 4 · The hotel's own description. */}
-        {hotel.description && (
-          <section className={box}>
+      <div className="mt-5 flex flex-col gap-5 pb-32 sm:pb-0">
+        {/* 2 · About the hotel: its description, its rules, every facility — one card. */}
+        {hasAbout && (
+          <section id="hotel-about" className={box}>
+            <h3 className={h3}>{t.descriptionTitle}</h3>
             {hotel.description && (
               <>
-                <h3 className={h3}>{t.descriptionTitle}</h3>
                 {locale === "ar" && <p className="mt-1 text-xs font-semibold text-navy-500">{t.descriptionEnglish}</p>}
-                <p className="mt-2 text-sm leading-relaxed text-navy-700" dir="ltr" lang="en">
+                <p className={`mt-2 text-sm leading-relaxed text-navy-700 ${readAll ? "" : "line-clamp-4"}`} dir="ltr" lang="en">
                   {hotel.description}
                 </p>
+                {hotel.description.length > 260 && (
+                  <button type="button" onClick={() => setReadAll((v) => !v)} aria-expanded={readAll} className="mt-1 inline-flex min-h-11 items-center text-sm font-extrabold text-sea-800 hover:underline">
+                    {readAll ? t.readLess : t.readMore}
+                  </button>
+                )}
               </>
             )}
+            {hasTimes && (
+              <div className={hotel.description ? "mt-4 border-t border-mist-100 pt-4" : "mt-3"}>
+                <p className="text-sm font-extrabold text-navy-950">{t.policiesTitle}</p>
+                <dl className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
+                  {hotel.checkInTime && timeTile("🛎️", t.checkInLabel, hotel.checkInTime)}
+                  {hotel.checkOutTime && timeTile("🧳", t.checkOutLabel, hotel.checkOutTime)}
+                </dl>
+              </div>
+            )}
+            {facilityCount > 0 && (
+              <div className={hotel.description || hasTimes ? "mt-4 border-t border-mist-100 pt-2" : "mt-2"}>
+                <button
+                  type="button"
+                  onClick={() => setAllFacilities((v) => !v)}
+                  aria-expanded={allFacilities}
+                  className="flex min-h-11 w-full items-center justify-between gap-2 text-sm font-extrabold text-navy-950"
+                >
+                  <span>{allFacilities ? t.hideAmenities : t.showAllAmenities.replace("{n}", String(facilityCount))}</span>
+                  <span aria-hidden="true">{allFacilities ? "▴" : "▾"}</span>
+                </button>
+                {allFacilities &&
+                  (groups.length > 0 ? (
+                    <div className="mt-3 columns-1 gap-6 sm:columns-2 lg:columns-3">
+                      {groups.map((g) => (
+                        <div key={g.title} className="mb-5 break-inside-avoid">
+                          <p className="mb-2 text-sm font-extrabold text-navy-950">{g.title}</p>
+                          <ul className="space-y-1.5">
+                            {g.items.map((x) => (
+                              <li key={x.name} className="flex items-start gap-2 text-sm font-semibold text-navy-800">
+                                <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-sea-600" />
+                                <span>
+                                  {x.name}
+                                  {x.label && <span className={`ms-1.5 text-xs font-bold ${x.label === "free" ? "text-sea-700" : "text-navy-500"}`}>({x.label === "free" ? t.amenityFree : t.amenityExtra})</span>}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+                      {amenities.map((a) => (
+                        <li key={a} className="flex items-center gap-2 text-sm font-semibold text-navy-800">
+                          <Icon name="check" className="h-4 w-4 shrink-0 text-sea-600" />
+                          {a}
+                        </li>
+                      ))}
+                    </ul>
+                  ))}
+              </div>
+            )}
           </section>
         )}
 
-        {/* 5 · Rooms and prices, once (owner, 7 Nov: two price lists confused).
-            With Google's rooms: each room at its lowest price and «اختر», which
-            opens that room's booking details (every site, «احجز»). Without: the
-            hotel's price on every site. */}
-        {rooms.length > 0 ? (
-          <section id="hotel-prices" className={box}>
-            <RoomsTable rooms={rooms} offers={offers} c={c} hotel={hotel} />
-          </section>
-        ) : (
-          <section id="hotel-prices" className={box}>
-            <h3 className={h3}>{t.pricesTitle}</h3>
-            <p className="mb-4 mt-1 text-sm text-navy-600">{t.allSitesSub}</p>
-            <PriceRows hotel={hotel} c={c} checkedAt={checkedAt} expanded />
-            {!offers.length && c.alternatives && (
-              <a
-                href={c.alternatives.href}
-                className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sun-400 px-4 text-sm font-extrabold text-navy-950 shadow-[var(--shadow-sun)] hover:bg-sun-300"
-              >
-                {t.cityAlternatives.replace("{city}", c.alternatives.city)}
-                {arrow}
-              </a>
-            )}
-            {best?.url && (
-              <PartnerLink
-                partner={best.partner}
-                href={best.url}
-                className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-extrabold text-navy-900 ring-1 ring-mist-300 transition hover:ring-navy-400"
-              >
-                <span aria-hidden="true">🛏️</span>
-                {t.seeRooms}
-                <bdi className="font-semibold text-navy-500">({best.label})</bdi>
-                {arrow}
-              </PartnerLink>
-            )}
-            <p className="mt-2 text-[11px] leading-relaxed text-navy-500">{t.roomsAtSite}</p>
-          </section>
-        )}
+        {/* 3 · Rooms and every site's price, once (owner, 10 Dec: no price above it repeats it). */}
+        <section id="hotel-rooms" className={box}>
+          <RoomsSection rows={rows} offers={offers} c={c} hotel={hotel} checkedAt={checkedAt} />
+        </section>
 
-        {/* 6 · What guests talk about. */}
-        <HotelInsights hotel={hotel} locale={locale} part="reviews" />
+        {/* 4 · What guests talk about (under Google's rating only). */}
+        {googleScore && <HotelInsights hotel={hotel} locale={locale} part="reviews" />}
 
-        {/* 7 · Around the hotel. */}
+        {/* 5 · Around the hotel. */}
         {(nearby.length > 0 || hasMap) && (
           <section id="hotel-location" className={box}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className={h3}>{t.mapTitle}</h3>
               {km != null && <p className="text-sm font-bold text-navy-600">{t.fromCentreShort.replace("{km}", kmText)}</p>}
             </div>
+            {hotel.locationRating ? <p className="mt-1 text-sm font-semibold text-navy-600">{t.locationScoreGoogle.replace("{r}", hotel.locationRating.toFixed(1))}</p> : null}
             {nearby.length > 0 ? (
               <NearbyList nearby={nearby} locale={locale} />
             ) : (
@@ -805,213 +874,187 @@ function HotelDetail({
             )}
           </section>
         )}
-
-        {/* 8 · Every facility. */}
-        {groups.length > 0 ? (
-          <section id="hotel-facilities" className={box}>
-            <h3 className={h3}>{t.allAmenitiesTitle}</h3>
-            <div className="mt-4 columns-1 gap-6 sm:columns-2 lg:columns-3">
-              {groups.map((g) => (
-                <div key={g.title} className="mb-5 break-inside-avoid">
-                  <p className="mb-2 text-sm font-extrabold text-navy-950">{g.title}</p>
-                  <ul className="space-y-1.5">
-                    {g.items.map((x) => (
-                      <li key={x.name} className="flex items-start gap-2 text-sm font-semibold text-navy-800">
-                        <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-sea-600" />
-                        <span>
-                          {x.name}
-                          {x.label && <span className={`ms-1.5 text-xs font-bold ${x.label === "free" ? "text-sea-700" : "text-navy-500"}`}>({x.label === "free" ? t.amenityFree : t.amenityExtra})</span>}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : amenities.length > 0 && (
-          <section id="hotel-facilities" className={box}>
-            <h3 className={h3}>{t.allAmenitiesTitle}</h3>
-            <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-              {amenities.map((a) => (
-                <li key={a} className="flex items-center gap-2 text-sm font-semibold text-navy-800">
-                  <Icon name="check" className="h-4 w-4 shrink-0 text-sea-600" />
-                  {a}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
         <HotelInsights hotel={hotel} locale={locale} part="facts" />
-
-        {/* 9 · Check-in and check-out (Booking's «house rules», the part we hold). */}
-        {(hotel.checkInTime || hotel.checkOutTime) && (
-          <section className={box}>
-            <h3 className={h3}>{t.checkTimesTitle}</h3>
-            <dl className="mt-3 grid gap-3 sm:grid-cols-2">
-              {hotel.checkInTime && (
-                <div className="flex items-center gap-3 rounded-xl bg-mist-50 p-3.5 ring-1 ring-mist-200">
-                  <span aria-hidden="true" className="text-xl">🛎️</span>
-                  <div>
-                    <dt className="text-xs font-bold text-navy-500">{t.checkInLabel}</dt>
-                    <dd className="font-display text-base font-extrabold text-navy-950">
-                      <bdi>{hotel.checkInTime}</bdi>
-                    </dd>
-                  </div>
-                </div>
-              )}
-              {hotel.checkOutTime && (
-                <div className="flex items-center gap-3 rounded-xl bg-mist-50 p-3.5 ring-1 ring-mist-200">
-                  <span aria-hidden="true" className="text-xl">🧳</span>
-                  <div>
-                    <dt className="text-xs font-bold text-navy-500">{t.checkOutLabel}</dt>
-                    <dd className="font-display text-base font-extrabold text-navy-950">
-                      <bdi>{hotel.checkOutTime}</bdi>
-                    </dd>
-                  </div>
-                </div>
-              )}
-            </dl>
-          </section>
-        )}
       </div>
     </div>
   );
 }
 
-/** "Dec 5" (Google, English) → the page's own date, in the year of the stay. */
-function cancelDate(d: string, checkIn: string, locale: "ar" | "en"): string {
+/**
+ * "Dec 5" (Google, English) or "2026-12-05" → the page's own date, in the
+ * year of the stay. Null when the date can't be read or is not between
+ * today and check-in (a deadline after the stay or already past is a misread,
+ * never shown: the line then says «free cancellation» alone).
+ */
+function cancelDate(d: string, checkIn: string, locale: "ar" | "en"): string | null {
+  const ci = new Date(`${checkIn}T00:00:00Z`);
+  const fmt = (y: number, m: number, day: number) => {
+    const at = new Date(Date.UTC(y, m, day));
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    if (!Number.isFinite(at.getTime()) || at < today || (Number.isFinite(ci.getTime()) && at > ci)) return null;
+    return at.toLocaleDateString(locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  };
+  const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(d.trim());
+  if (iso) return fmt(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
   const m = /^([A-Za-z]{3})\w*\s+(\d{1,2})$/.exec(d.trim());
   const months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
   const mi = m ? months.indexOf(m[1].toLowerCase()) : -1;
-  if (!m || mi < 0) return d;
-  const ci = new Date(`${checkIn}T00:00:00Z`);
+  if (!m || mi < 0) return null;
   let y = Number.isFinite(ci.getTime()) ? ci.getUTCFullYear() : new Date().getUTCFullYear();
   // Free cancellation ends before the stay: December before a January stay is last year.
   if (Number.isFinite(ci.getTime()) && mi > ci.getUTCMonth()) y -= 1;
-  return new Date(Date.UTC(y, mi, Number(m[2]))).toLocaleDateString(locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  return fmt(y, mi, Number(m[2]));
 }
 
-type RoomOpt = { key: string; source: string; link: string | null; total: number; freeCancel: boolean; cancelUntil: string | null; breakfast: boolean; logo: string };
-type RoomRow = { name: string; image: string; guests: number | null; opts: RoomOpt[] };
-
 /**
- * Rooms as Booking lists them (owner, 7 Nov): one line a room — its photo,
- * who it sleeps, what its cheapest option includes, the lowest price on
- * any site — and «اختر». «اختر» opens the room's booking details, like a
- * flight's: the stay, then every site's price for that room with what it
- * includes and «احجز», which goes to that site.
+ * The rooms and every seller, in one place (owner, 10 Dec 2026). A card a
+ * room — its photo, who it sleeps, what its options include, its lowest
+ * price — and «اختر الغرفة», which opens that room with every site's price
+ * and «احجز». Under the rooms, the sites that price the hotel but not a room
+ * (Agoda direct, TUI, Clicktrip…), each once: a site already selling a room
+ * above is not listed again. No rooms in the answer: every site's price.
  */
-function RoomsTable({ rooms, offers, c, hotel }: { rooms: NonNullable<HotelResult["rooms"]>; offers: SiteOffer[]; c: Common; hotel: HotelResult }) {
-  const hotelPhoto = hotel.images[0]?.thumb ?? "";
+function RoomsSection({ rows, offers, c, hotel, checkedAt }: { rows: RoomRow[]; offers: SiteOffer[]; c: Common; hotel: HotelResult; checkedAt: string }) {
   const { t, locale } = c;
   const [allRooms, setAllRooms] = useState(false);
+  const [moreSites, setMoreSites] = useState(false);
   const [picked, setPicked] = useState<RoomRow | null>(null);
-  const byName = new Map<string, RoomRow>();
-  for (const r of rooms) {
-    const row = byName.get(r.name) ?? { name: r.name, image: "", guests: null, opts: [] };
-    row.image ||= r.image;
-    row.guests ??= r.guests;
-    const rates = r.rates?.length ? r.rates : [{ total: r.total, perNight: r.perNight, guests: r.guests, freeCancel: false, cancelUntil: null, cancelUntilTime: null, breakfast: false }];
-    rates.forEach((x, i) => {
-      const one = x.total ?? (x.perNight ? x.perNight * c.nights : null);
-      if (!one) return;
-      row.opts.push({ key: `${r.source}-${i}`, source: r.source, link: r.link, total: forRooms(one, c), freeCancel: x.freeCancel, cancelUntil: x.cancelUntil, breakfast: x.breakfast, logo: r.logo ?? "" });
-    });
-    byName.set(r.name, row);
-  }
-  const rows = [...byName.values()]
-    .filter((r) => r.opts.length)
-    .map((r) => ({ ...r, opts: r.opts.sort((a, b) => a.total - b.total) }))
-    .sort((a, b) => a.opts[0].total - b.opts[0].total);
-  if (!rows.length) return null;
-  // Some sites (TUI, Clicktrip…) give the hotel's price but not the room
-  // (owner, 8 Nov: «833 في الأعلى و956 في الأسفل»). Their offers are one more
-  // row, «أي غرفة», so the page's lowest price is in this list too, and the
-  // order stays by price; «اختر» there shows every site's price for the hotel.
-  const anyRoom: RoomRow | null = offers.length
-    ? {
-        name: t.anyRoomTitle,
-        image: hotelPhoto,
-        guests: null,
-        opts: offers.map((o, i) => ({ key: `any-${i}`, source: o.label, link: o.url, total: o.total, freeCancel: false, cancelUntil: null, breakfast: false, logo: o.logo })),
-      }
-    : null;
-  const all = (anyRoom ? [...rows, anyRoom] : rows).sort((a, b) => a.opts[0].total - b.opts[0].total);
-  const shown = allRooms ? all : all.slice(0, 6);
+  const roomSites = new Set(rows.flatMap((r) => r.opts.map((o) => siteKey(o.source))));
+  const others = rows.length ? offers.filter((o) => !roomSites.has(siteKey(o.source))) : offers;
+  const shown = allRooms ? rows : rows.slice(0, 6);
+  const shownOthers = moreSites ? others : others.slice(0, 8);
+  const time = new Date(checkedAt).toLocaleTimeString(nf(locale), { hour: "2-digit", minute: "2-digit" });
+  const stayText = c.nights === 1 ? t.stayTotalOne : nightsLabel(c.nights, t);
   return (
     <div>
       <div className="mb-1 flex items-baseline justify-between gap-2">
-        <h3 className="font-display text-lg font-extrabold text-navy-950">{t.roomsTitle}</h3>
-        <p className="text-xs font-bold text-navy-500">{t.roomTypesCount.replace("{n}", String(rows.length))}</p>
+        <h3 className="font-display text-lg font-extrabold text-navy-950">{rows.length ? t.roomsPricesTitle : t.pricesTitle}</h3>
+        {rows.length > 0 && <p className="text-xs font-bold text-navy-500">{t.roomTypesCount.replace("{n}", String(rows.length))}</p>}
       </div>
-      <p className="mb-4 text-sm text-navy-600">{t.roomsSub.replace("{nights}", c.nights === 1 ? t.stayTotalOne : nightsLabel(c.nights, t))}</p>
-      {/* Booking's rooms: a card per room, its option box with ✓ lines, the
-          price for the stay and «اختر» → the sites that sell it. */}
-      <ul className="space-y-3">
-        {shown.map((r) => {
-          const low = r.opts[0];
-          const sites = new Set(r.opts.map((o) => o.source)).size;
-          const anyCancel = r.opts.some((o) => o.freeCancel);
-          const anyBreakfast = r.opts.some((o) => o.breakfast);
-          const isAny = r === anyRoom;
-          return (
-            <li key={r.name} className="rounded-2xl bg-white p-3 ring-1 ring-mist-300 sm:p-4">
-              <div className="flex items-start gap-3">
-                <div className="min-w-0 flex-1 space-y-1">
-                  <p className="font-display text-base font-extrabold leading-snug text-navy-500" dir="auto">
-                    <bdi>{r.name}</bdi>
-                  </p>
-                  {isAny && <p className="text-xs leading-snug text-navy-600">{t.anyRoomSub}</p>}
-                  {r.guests ? (
-                    <p className="flex items-center gap-1.5 text-[13px] text-navy-800">
-                      <span aria-hidden="true">👥</span>
-                      {t.roomGuests.replace("{n}", String(r.guests))}
+      <p className="mb-4 text-sm text-navy-600">{rows.length ? t.roomsPricesSub.replace("{nights}", stayText) : t.allSitesSub}</p>
+
+      {rows.length > 0 && (
+        <ul className="space-y-3" data-rooms>
+          {shown.map((r) => {
+            const low = r.opts[0];
+            const sites = new Set(r.opts.map((o) => siteKey(o.source))).size;
+            const anyCancel = r.opts.some((o) => o.freeCancel);
+            const anyBreakfast = r.opts.some((o) => o.breakfast);
+            return (
+              <li key={r.name} className="rounded-2xl bg-white p-3 ring-1 ring-mist-300 sm:p-4" data-room={r.name}>
+                <div className="flex items-start gap-3">
+                  {r.image ? (
+                    <Photo src={r.image} alt="" className="h-16 w-16 shrink-0 rounded-lg sm:h-20 sm:w-24" />
+                  ) : (
+                    <span className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-mist-100 text-xl" aria-hidden="true">🛏️</span>
+                  )}
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="font-display text-base font-extrabold leading-snug text-navy-950" dir="auto">
+                      <bdi>{r.name}</bdi>
                     </p>
-                  ) : null}
+                    {r.guests ? (
+                      <p className="flex items-center gap-1.5 text-[13px] text-navy-800">
+                        <span aria-hidden="true">👥</span>
+                        {t.roomGuests.replace("{n}", String(r.guests))}
+                      </p>
+                    ) : null}
+                    {(anyCancel || anyBreakfast) && (
+                      <ul className="space-y-0.5 text-[13px] font-bold text-emerald-700">
+                        {anyCancel && <li>✓ {t.freeCancelOption}</li>}
+                        {anyBreakfast && <li>✓ {t.breakfastOption}</li>}
+                      </ul>
+                    )}
+                  </div>
                 </div>
-                {r.image ? (
-                  <Photo src={r.image} alt="" className="h-16 w-16 shrink-0 rounded-lg sm:h-20 sm:w-24" />
-                ) : (
-                  <span className="grid h-16 w-16 shrink-0 place-items-center rounded-lg bg-mist-100 text-xl" aria-hidden="true">🛏️</span>
-                )}
-              </div>
-              <div className="mt-3 rounded-xl p-3 ring-1 ring-mist-300">
-                {(anyCancel || anyBreakfast) && (
-                  <ul className="mb-2 space-y-0.5 text-[13px] font-bold text-emerald-700">
-                    {anyCancel && <li>✓ {t.freeCancelOption}</li>}
-                    {anyBreakfast && <li>✓ {t.breakfastOption}</li>}
-                  </ul>
-                )}
-                <p className="text-xs text-navy-600">
-                  {sites === 1 ? t.roomFromOne.replace("{site}", low.source) : t.roomFrom.replace("{n}", String(sites))} · {c.nights === 1 ? t.stayTotalOne : nightsLabel(c.nights, t)}
-                </p>
-                <p className="font-display text-xl font-black leading-tight text-navy-950">{money(low.total, locale)}</p>
-                <p className="text-[11px] text-navy-500">{t.bkTaxes}</p>
-                <button
-                  type="button"
-                  onClick={() => setPicked(r)}
-                  className="mt-2.5 flex min-h-11 w-full items-center justify-center rounded-lg bg-sun-500 text-base font-extrabold text-white transition hover:bg-sun-600 sm:ms-auto sm:w-48"
-                >
-                  {t.choose}
-                </button>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-      {all.length > 6 && (
+                <div className="mt-3 flex flex-wrap items-end justify-between gap-3 border-t border-mist-200 pt-3">
+                  <div>
+                    <p className="text-xs text-navy-600">
+                      {sites === 1 ? t.roomFromOne.replace("{site}", low.source) : t.roomFrom.replace("{n}", String(sites))} · {stayText}
+                    </p>
+                    <p className="font-display text-xl font-black leading-tight text-navy-950">{money(low.total, locale)}</p>
+                    <p className="text-[11px] text-navy-500">{t.bkTaxes}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setPicked(r)}
+                    className="flex min-h-11 w-full items-center justify-center rounded-lg bg-sun-500 px-5 text-base font-extrabold text-white transition hover:bg-sun-600 sm:w-48"
+                  >
+                    {t.bkChooseRoom}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {rows.length > 6 && (
         <button
           type="button"
           onClick={() => setAllRooms((v) => !v)}
           aria-expanded={allRooms}
           className="mt-3 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-xl bg-white text-sm font-extrabold text-navy-900 ring-1 ring-mist-300 hover:ring-navy-400"
         >
-          {allRooms ? t.fewerRoomOptions : t.allRooms.replace("{n}", String(all.length))}
+          {allRooms ? t.fewerRoomOptions : t.allRooms.replace("{n}", String(rows.length))}
           <span aria-hidden="true">{allRooms ? "▴" : "▾"}</span>
         </button>
       )}
-      {picked && <RoomBooking room={picked} offers={offers} c={c} hotel={hotel} anyRoom={picked === anyRoom} onClose={() => setPicked(null)} />}
+
+      {others.length > 0 && (
+        <div className={rows.length ? "mt-6 border-t border-mist-200 pt-5" : ""} data-other-sites>
+          {rows.length > 0 && (
+            <>
+              <p className="font-display text-base font-extrabold text-navy-950">{t.otherSitesTitle}</p>
+              <p className="mt-0.5 text-xs text-navy-600">{t.otherSitesSub}</p>
+            </>
+          )}
+          <ul className="mt-2 divide-y divide-mist-100">
+            {shownOthers.map((o, i) => (
+              <SellerRow
+                key={`${o.source}-${i}`}
+                logo={o.logo}
+                name={o.label}
+                total={o.total}
+                notes={o.freeCancel ? [t.freeCancel] : []}
+                url={o.url}
+                partner={o.partner}
+                first={i === 0 && !rows.length}
+                c={c}
+              />
+            ))}
+          </ul>
+          {others.length > 8 && (
+            <button type="button" onClick={() => setMoreSites((v) => !v)} aria-expanded={moreSites} className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-extrabold text-navy-900 hover:underline">
+              {moreSites ? t.fewer : t.moreSellers.replace("{n}", String(others.length - 8))}
+              <span aria-hidden="true">{moreSites ? "⌃" : "⌄"}</span>
+            </button>
+          )}
+          {!rows.length && <p className="mt-2 text-[11px] leading-relaxed text-navy-500">{t.roomsAtSite}</p>}
+        </div>
+      )}
+
+      {!rows.length && !offers.length && (
+        <div>
+          <p className="text-sm font-semibold text-navy-700">{t.noPartnerPrice}</p>
+          {c.alternatives && (
+            <a
+              href={c.alternatives.href}
+              className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sun-400 px-4 text-sm font-extrabold text-navy-950 shadow-[var(--shadow-sun)] hover:bg-sun-300"
+            >
+              {t.cityAlternatives.replace("{city}", c.alternatives.city)}
+              <span aria-hidden="true">{locale === "ar" ? "←" : "→"}</span>
+            </a>
+          )}
+        </div>
+      )}
+
+      {(rows.length > 0 || offers.length > 0) && (
+        <p className="mt-3 text-[11px] leading-relaxed text-navy-500">
+          {c.nights === 1 ? t.stayTotalOne : t.stayTotal.replace("{nights}", nightsLabel(c.nights, t))}
+          {(c.rooms ?? 1) > 1 && ` · ${t.roomsPriced.replace(/\{count\}/g, String(c.rooms))}`} · {t.checkedAtAll.replace("{time}", time)}
+        </p>
+      )}
+      {picked && <RoomBooking room={picked} offers={offers} c={c} hotel={hotel} onClose={() => setPicked(null)} />}
     </div>
   );
 }
@@ -1049,10 +1092,10 @@ function BookFact({ ok, children }: { ok: boolean | null; children: React.ReactN
  * A room's booking details — the same page as a flight's after «اختر»
  * (owner, 8 Nov, «نفس الطيران بالضبط»): close and share on top; on one side
  * the room (what it includes) and the stay as a timeline (check-in, nights,
- * check-out); on the other every site's price, cheapest first, each with
- * its button to that site, six and «المزيد».
+ * check-out); on the other every site's price for this room, cheapest
+ * first, each with «احجز» to that site, six and «المزيد».
  */
-function RoomBooking({ room, offers, c, hotel, anyRoom, onClose }: { room: RoomRow; offers: SiteOffer[]; c: Common; hotel: HotelResult; anyRoom: boolean; onClose: () => void }) {
+function RoomBooking({ room, offers, c, hotel, onClose }: { room: RoomRow; offers: SiteOffer[]; c: Common; hotel: HotelResult; onClose: () => void }) {
   const { t, locale } = c;
   const [more, setMore] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -1079,8 +1122,9 @@ function RoomBooking({ room, offers, c, hotel, anyRoom, onClose }: { room: RoomR
   const sellers = room.opts.slice(0, 20);
   const shown = more ? sellers : sellers.slice(0, 6);
   const anyCancel = room.opts.find((o) => o.freeCancel);
+  const cancelBy = anyCancel?.cancelUntil ? cancelDate(anyCancel.cancelUntil, c.checkIn, locale) : null;
   const anyBreakfast = room.opts.some((o) => o.breakfast);
-  const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
+  const day =(d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString(locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
   const party = c.party?.adults ?? c.adults;
   const share = async () => {
     const url = window.location.href;
@@ -1096,7 +1140,7 @@ function RoomBooking({ room, offers, c, hotel, anyRoom, onClose }: { room: RoomR
     }
   };
   return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={t.bookingDetails}>
+    <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={t.bookingDetails} data-room-booking>
       <button type="button" aria-label={t.closeMap} onClick={onClose} className="absolute inset-0 bg-navy-950/70 backdrop-blur-[2px]" />
       <div className="relative flex max-h-[94svh] w-full flex-col overflow-hidden rounded-t-3xl bg-mist-100 shadow-2xl sm:max-w-5xl sm:rounded-3xl">
         <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-8">
@@ -1112,42 +1156,31 @@ function RoomBooking({ room, offers, c, hotel, anyRoom, onClose }: { room: RoomR
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 sm:px-8">
           <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
-            {/* The sites: cheapest first, each with its button (the flight page's sellers). */}
+            {/* The sites selling this room: cheapest first, each with «احجز». */}
             <div className="order-1 rounded-2xl bg-white p-4 shadow-sm lg:sticky lg:top-0 lg:order-2">
+              <p className="mb-1 font-display text-base font-extrabold leading-snug text-navy-950" dir="auto">
+                <bdi>{room.name}</bdi>
+              </p>
               <ul className="space-y-1">
                 {shown.map((o, i) => {
                   const go = linkFor(o);
                   return (
-                    <li key={o.key} className="flex items-center justify-between gap-3 rounded-xl px-1 py-2.5">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <SiteLogo src={o.logo} name={go?.label || o.source} />
-                        <div className="min-w-0">
-                          <p className="whitespace-nowrap font-display text-lg font-black leading-tight text-navy-950">{money(o.total, locale)}</p>
-                          <p className="truncate text-xs font-semibold text-navy-600">
-                            <bdi>{go?.label || o.source}</bdi>
-                          </p>
-                          {(o.freeCancel || o.breakfast) && (
-                            <p className="mt-0.5 text-[11px] font-bold text-sea-700">
-                              {[o.freeCancel ? t.freeCancel : "", o.breakfast ? t.breakfastIncluded : ""].filter(Boolean).join(" · ")}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      {go && (
-                        <PartnerLink
-                          partner={go.partner}
-                          href={go.url}
-                          className={`inline-flex min-h-10 min-w-[104px] shrink-0 items-center justify-center rounded-full px-5 text-sm font-extrabold transition ${i === 0 ? "bg-sun-400 text-navy-950 hover:bg-sun-300" : "bg-mist-200 text-navy-900 hover:bg-mist-300"}`}
-                        >
-                          {t.bookShort}
-                        </PartnerLink>
-                      )}
-                    </li>
+                    <SellerRow
+                      key={o.key}
+                      logo={o.logo}
+                      name={go?.label || o.source}
+                      total={o.total}
+                      notes={[o.freeCancel ? t.freeCancel : "", o.breakfast ? t.breakfastIncluded : ""].filter(Boolean)}
+                      url={go?.url ?? null}
+                      partner={go?.partner ?? o.source}
+                      first={i === 0}
+                      c={c}
+                    />
                   );
                 })}
               </ul>
               {sellers.length > 6 && (
-                <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} className="mt-1 inline-flex min-h-10 items-center gap-1.5 px-1 text-sm font-extrabold text-navy-900 hover:underline">
+                <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-extrabold text-navy-900 hover:underline">
                   {more ? t.fewer : t.moreSellers.replace("{n}", String(sellers.length - 6))}
                   <span aria-hidden="true">{more ? "⌃" : "⌄"}</span>
                 </button>
@@ -1165,13 +1198,10 @@ function RoomBooking({ room, offers, c, hotel, anyRoom, onClose }: { room: RoomR
                     </p>
                     <ul className="mt-3 space-y-2">
                       {room.guests ? <BookFact ok>{t.roomGuests.replace("{n}", String(room.guests))}</BookFact> : null}
-                      {anyRoom && <BookFact ok={null}>{t.anyRoomSub}</BookFact>}
-                      {!anyRoom && (
-                        <BookFact ok={anyCancel ? true : null}>
-                          {anyCancel ? (anyCancel.cancelUntil ? t.freeCancelUntil.replace("{date}", cancelDate(anyCancel.cancelUntil, c.checkIn, locale)) : t.freeCancel) + ` · ${t.atSomeSites}` : t.cancelAtSite}
-                        </BookFact>
-                      )}
-                      {!anyRoom && <BookFact ok={anyBreakfast ? true : null}>{anyBreakfast ? `${t.breakfastIncluded} · ${t.atSomeSites}` : t.breakfastAtSite}</BookFact>}
+                      <BookFact ok={anyCancel ? true : null}>
+                        {anyCancel ? (cancelBy ? t.freeCancelUntil.replace("{date}", cancelBy) : t.freeCancel) + ` · ${t.atSomeSites}` : t.cancelAtSite}
+                      </BookFact>
+                      <BookFact ok={anyBreakfast ? true : null}>{anyBreakfast ? `${t.breakfastIncluded} · ${t.atSomeSites}` : t.breakfastAtSite}</BookFact>
                       <BookFact ok>{t.taxesIncludedLong}</BookFact>
                     </ul>
                   </div>
@@ -1444,7 +1474,9 @@ export default function HotelPrices(
   const found = first && (token || sameHotel(first, `${query} ${snap?.name ?? ""}`, at)) ? first : undefined;
   // No search left: the list's own facts and offers (checked minutes ago).
   if (!found && snap) return <HotelDetail hotel={snap} c={c} checkedAt={new Date().toISOString()} centre={centre} />;
-  const hotel = found && snap ? { ...snap, ...found, lat: found.lat ?? snap.lat, lng: found.lng ?? snap.lng, nameAr: found.nameAr || snap.nameAr, images: found.images.length ? found.images : snap.images, agodaId: found.agodaId ?? snap.agodaId } : found;
+  // The rating stays the one the card showed (hotelScore.ts): Google's answer
+  // fills the page, never swaps the figure the traveller tapped.
+  const hotel = found && snap ? { ...snap, ...found, lat: found.lat ?? snap.lat, lng: found.lng ?? snap.lng, nameAr: found.nameAr || snap.nameAr, images: found.images.length ? found.images : snap.images, agodaId: found.agodaId ?? snap.agodaId, score: hotelScore(snap) ?? hotelScore(found), offers: withListOffers(found.offers, snap.offers) } : found;
   if (!result || !hotel) {
     return (
       <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-black/5 sm:p-8">

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useDictionary } from "@/lib/dict/context";
 import ScrollRow from "@/components/ui/ScrollRow";
 import { usePriceMode } from "@/lib/priceMode";
-import { rememberHotel } from "@/components/HotelPrices";
+import { ScoreBadge, rememberHotel } from "@/components/HotelPrices";
+import { agodaScore } from "@/lib/hotelScore";
 import { normalizeSearch } from "@/lib/search";
 import { agodaGoUrl } from "@/lib/affiliateLinks";
 import { fits } from "@/lib/budgetStrict";
@@ -511,8 +512,10 @@ function AgodaRow({
   const name = locale === "ar" && h.nameAr ? h.nameAr : h.name;
   const other = locale === "ar" && h.nameAr && h.nameAr !== h.name ? h.name : null;
   const nf = locale === "ar" ? "ar-SA-u-nu-latn" : "en-US";
-  // Same scale as the cards above (Google's, out of 5): Agoda scores out of 10.
+  // Agoda's own score, out of 10 and named (src/lib/hotelScore.ts); its page
+  // shows the same. `rating` (out of 5) is for sorting only.
   const score = h.rating ? Math.round((h.rating / 2) * 10) / 10 : null;
+  const agScore = agodaScore(h.rating, h.reviews);
   const href = compare ? compare(h.name, name, h.id) : h.url;
   // The hotel's page opens at once with these facts (and Agoda's price as one
   // of the sellers) while every site's prices load.
@@ -524,6 +527,7 @@ function AgodaRow({
       stars: h.stars ? Math.round(h.stars) : null,
       rating: score,
       reviews: h.reviews || null,
+      score: agScore,
       perNight: null,
       total: null,
       offers: h.perNight != null ? [{ source: "Agoda", perNight: null, total: null, perNightBeforeTax: Math.round(h.perNight), official: false, link: h.url }] : [],
@@ -554,8 +558,7 @@ function AgodaRow({
           {other && <p className="truncate text-xs text-navy-500" dir="ltr">{other}</p>}
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-navy-700">
             {h.stars ? <span className="text-sun-500" aria-label={`${h.stars}★`}>{"★".repeat(Math.round(h.stars))}</span> : null}
-            {score ? <span className="rounded-md bg-navy-700 px-1.5 py-0.5 font-bold text-white" dir="ltr">{score.toFixed(1)}</span> : null}
-            {h.reviews ? <span>{t.agodaReviews.replace("{n}", h.reviews.toLocaleString(nf))}</span> : null}
+            <ScoreBadge hotel={{ rating: null, reviews: null, score: agScore }} t={t} locale={locale} size="sm" />
           </div>
           <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-navy-700">
             {h.km != null && <li>📍 {t.agodaKm.replace("{n}", h.km.toLocaleString(nf))}</li>}

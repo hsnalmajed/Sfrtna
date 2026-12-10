@@ -38,7 +38,8 @@ import {
   type Facets,
   type Facility,
 } from "@/lib/hotelFacets";
-import { Photo, Shimmer, Stars, money, forRooms, ratingWord, rememberHotel, type Common } from "@/components/HotelPrices";
+import { Photo, ScoreBadge, Shimmer, Stars, money, forRooms, rememberHotel, type Common } from "@/components/HotelPrices";
+import { agodaScore, hotelScore } from "@/lib/hotelScore";
 import { AMENITY_CODE, BREAKFAST_CODE, NO_HOTEL_PREFS, PLACE_TYPE_CODE, type HotelPrefs } from "@/lib/hotelPrefs";
 import { useDictionary } from "@/lib/dict/context";
 import { countLabel, nightsLabel } from "@/lib/format";
@@ -103,9 +104,11 @@ function fromAgoda(h: AgodaCard, nights: number, soldOut = false): HotelResult |
     // Its page opens from this snapshot (rememberHotel) while every site's prices load.
     token: `ag${h.id}`,
     stars: h.stars ? Math.round(h.stars) : null,
-    // Same scale as Google's cards (out of 5): Agoda scores out of 10.
+    // Sorting and filters compare out of 5; the card shows Agoda's own score
+    // out of 10, named (src/lib/hotelScore.ts).
     rating: h.rating ? Math.round((h.rating / 2) * 10) / 10 : null,
     reviews: h.reviews || null,
+    score: agodaScore(h.rating, h.reviews),
     perNight: h.perNight,
     total: h.perNight != null ? h.perNight * Math.max(1, nights) : null,
     offers: h.perNight != null ? [{ source: "Agoda", perNight: null, total: null, perNightBeforeTax: Math.round(h.perNight), official: false, link: h.url }] : [],
@@ -619,7 +622,7 @@ export default function HotelList({
         lng: h.lng as number,
         price: Number.isFinite(pn) ? amount(perNight && c.nights > 1 ? pn : price(h)) : "",
         name: (locale === "ar" && h.nameAr) || h.name,
-        sub: [h.stars ? "★".repeat(h.stars) : "", h.rating ? `${h.rating.toFixed(1)} / 5` : ""].filter(Boolean).join("  ·  "),
+        sub: [h.stars ? "★".repeat(h.stars) : "", ((s) => (s ? `${s.value.toFixed(1)} / ${s.scale} · ${s.source === "google" ? t.scoreGoogle : t.scoreAgoda}` : ""))(hotelScore(h))].filter(Boolean).join("  ·  "),
         href: pageHref(h),
         thumb: h.images[0]?.thumb,
       };
@@ -944,19 +947,18 @@ function HotelCard({
   };
   const nightly = perNight && c.nights > 1;
   const shownPrice = total == null ? null : nightly ? total / c.nights : total;
-  const word = hotel.rating ? ratingWord(hotel.rating, t) : "";
   const kmText = distance == null ? "" : distance < 10 ? distance.toFixed(1) : String(Math.round(distance));
   const facts = keyAmenities(hotel.amenities, locale).slice(0, 3).map((k) => k.label);
   const sites = new Set(hotel.offers.map((o) => o.source)).size;
   const guests = (c.party?.adults ?? c.adults * (c.rooms ?? 1)) + (c.party?.childrenAges.length ?? c.childrenAges.length * (c.rooms ?? 1));
   const stayLine = `${nightsLabel(c.nights, t)}، ${countLabel(guests, { one: t.bkGuestOne, two: t.bkGuestTwo, few: t.bkGuestsFew, many: t.bkGuestsMany })}`;
   const sitesText = countLabel(sites, { one: t.bkSiteOne, two: t.bkSiteTwo, few: t.bkSitesFew, many: t.bkSitesMany });
-  const nf = locale === "ar" ? "ar-SA-u-nu-latn" : "en-US";
-  const score = hotel.rating ? (
-    <span className="grid h-8 min-w-8 shrink-0 place-items-center rounded-md rounded-es-none bg-navy-700 px-1.5 text-sm font-bold text-white sm:h-10 sm:min-w-10 sm:text-base" dir="ltr">
-      {hotel.rating.toFixed(1)}
-    </span>
-  ) : null;
+  // The one feature worth a line of its own (Booking): free cancellation at
+  // some site, else a free breakfast; the other key facilities follow.
+  const freeCancel = hotel.offers.some((o) => o.freeCancel) || (hotel.rooms ?? []).some((r) => (r.rates ?? []).some((x) => x.freeCancel));
+  const breakfastFree = keyAmenities(hotel.amenities, locale).find((k) => k.free && /إفطار|breakfast/i.test(k.label));
+  const feature = freeCancel ? t.freeCancelAvail : breakfastFree?.label ?? "";
+  const otherFacts = facts.filter((f) => f !== feature);
   return (
     <article
       aria-label={pinned ? `${t.bkSearched}: ${name}` : undefined}
@@ -982,20 +984,15 @@ function HotelCard({
               <Stars count={hotel.stars} className="text-xs" />
               {hotel.eco && <span className="rounded bg-sea-50 px-1.5 py-0.5 text-[10px] font-extrabold text-sea-800 ring-1 ring-sea-200">{hp.ecoBadge}</span>}
             </div>
-            {hotel.rating ? (
-              <p className="flex items-center gap-1.5 text-[13px] sm:hidden">
-                {score}
-                <span className="font-bold text-navy-950">{word}</span>
-                {hotel.reviews ? <span className="text-navy-500">· {t.reviews.replace("{count}", hotel.reviews.toLocaleString(nf))}</span> : null}
-              </p>
-            ) : null}
+            <ScoreBadge hotel={hotel} t={t} locale={locale} size="sm" />
             {distance != null && (
               <p className="flex items-center gap-1 text-[12.5px] text-navy-700">
                 <Icon name="pin" className="h-3.5 w-3.5 shrink-0 text-navy-500" />
                 <span>{distanceText.replace("{km}", kmText)}</span>
               </p>
             )}
-            {facts.length > 0 && <p className="truncate text-[12.5px] text-navy-600">{facts.join(" · ")}</p>}
+            {feature && <p className="text-[12.5px] font-bold text-emerald-700">✓ {feature}</p>}
+            {otherFacts.length > 0 && <p className="truncate text-[12.5px] text-navy-600">{otherFacts.join(" · ")}</p>}
             {hotel.dealPct ? (
               <span className="inline-block rounded-md bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200">
                 {t.dealLess.replace("{pct}", String(hotel.dealPct))}
@@ -1004,16 +1001,6 @@ function HotelCard({
           </div>
 
           <div className="mt-auto flex flex-col items-end text-end sm:mt-0 sm:w-52 sm:shrink-0 sm:border-s sm:border-mist-200 sm:ps-4">
-            {hotel.rating ? (
-              <div className="hidden items-center gap-2 sm:flex">
-                <span>
-                  <span className="block text-sm font-extrabold text-navy-950">{word}</span>
-                  {hotel.reviews ? <span className="block text-[11px] text-navy-500">{t.reviews.replace("{count}", hotel.reviews.toLocaleString(nf))}</span> : null}
-                </span>
-                {score}
-              </div>
-            ) : null}
-            {hotel.locationRating ? <p className="mt-1 hidden text-xs text-navy-600 sm:block">{hp.locationScore.replace("{r}", hotel.locationRating.toFixed(1))}</p> : null}
             {shownPrice != null ? (
               <div className="mt-2 sm:mt-auto">
                 <p className="text-[11.5px] text-navy-500">{nightly ? t.lowestNight : stayLine}</p>

@@ -154,6 +154,7 @@ function hotelOf(h: DfsHotel): HotelResult {
         perNightBeforeTax: null,
         official: p.official_site === true,
         link: https(p.url) || null,
+        freeCancel: Boolean(cancelDate(p.free_cancellation_until)),
       };
     })
     .filter((o) => o.source && o.perNight !== null)

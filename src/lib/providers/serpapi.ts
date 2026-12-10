@@ -3,6 +3,7 @@ import { cachedJson } from "@/lib/edgeCache";
 import { headers } from "next/headers";
 import { areasFor, mergeCheapest } from "@/lib/exploreAreas";
 import type { Continent } from "@/lib/countries";
+import type { HotelScore } from "@/lib/hotelScore";
 
 /**
  * Live hotel prices from Google Hotels, through SerpApi: one named hotel's
@@ -188,6 +189,8 @@ export interface HotelOffer {
   link: string | null;
   /** The site's small logo, as Google shows it (https), or "". */
   logo?: string;
+  /** The site offers free cancellation for this stay (Google's «free cancellation until»). */
+  freeCancel?: boolean;
 }
 
 export interface HotelResult {
@@ -243,6 +246,8 @@ export interface HotelResult {
   agodaId?: number | null;
   /** Priced by Agoda alone: per night BEFORE taxes and fees (labelled so). */
   beforeTax?: boolean;
+  /** The rating the list showed (src/lib/hotelScore.ts): the page shows the same. */
+  score?: HotelScore | null;
 }
 
 export interface HotelRoom {

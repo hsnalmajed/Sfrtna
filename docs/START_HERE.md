@@ -708,6 +708,30 @@ Checks: e2e «companion v2» ×3; all 19 companion e2e pass LIVE on sfrtna.com
 (e2e now declines the cookie banner first: production-only, it covered the calendar). **NEXT:** owner reviews v2 on his
 phone → «make v2 the default» decision; then: named hotel / suggest inline
 cards, AI key live test.
+**10 Dec — HOTEL JOURNEY REDESIGN, branch `claude/hotel-journey` (NOT merged,
+owner reviews screenshots first):** one rating = `src/lib/hotelScore.ts`
+(Google /5 first, Agoda /10 only when Google has none, own scale + source
+named, never ÷2; settled in the list, kept in the hotel's snapshot → page shows
+the card's figure); `ScoreBadge` on cards, page, map, Agoda fallback list.
+Location score moved to «الموقع»; Google's review bars hidden under an Agoda
+rating. Hotel page: «يبدأ من» = one figure (lowest taxed room/site price, Agoda
+before-tax only when nothing taxed) + «اختر الغرفة» (phone bar / desktop
+sticky card), NO seller named above the rooms (old «أفضل سعر عند…» box and
+«احجز الآن» removed). «عن الفندق» = description (4 lines + «اقرأ المزيد») +
+check-in/out + all facilities folded. «الغرف والأسعار»: room cards → sheet
+with that room's sellers + «احجز»; under them «أسعار الفندق في مواقع أخرى» =
+only sites with no room price (old «أي غرفة» row removed). Card: one feature
+line (free cancellation from DataForSEO `free_cancellation_until` per site,
+else free breakfast). Page keeps list sellers the full answer lacks
+(`withListOffers`). Cancel dates outside today..check-in are not shown.
+Links: `siteOffers`/`linkFor` unchanged. Check: `scripts/hotel-journey-shots.mjs`
+(local build + production /api; 360/390/1280 ar, 390/1280 en × Shaza,
+Rove Downtown, an Agoda-only Madinah hotel): rating card = page 15/15, price
+card = page 15/15 (an earlier run: Rove's Agoda twin card before Google's list
+came = 1,051 before tax, page = taxed 1,174; list price without sellers, e.g.
+Caladium 324 vs page 372, is Google's own list figure), 0 duplicate sellers, 0 partner links above rooms, 0 sideways, exits
+captured (Stay22 aid=sfrtna, /api/go/agoda). **NEXT:** owner approves → merge
+→ live check on phone.
 **4 Dec (Claude Code) — PROFESSIONAL AUDIT on branch `claude/professional-audit`
 (merged 8 Dec):** record + roadmap = `docs/PROJECT_AUDIT.md`
 (read §8–§10 only). Fixed there: visa `until` expiry, phone form cut values,
