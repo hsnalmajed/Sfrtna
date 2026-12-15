@@ -694,8 +694,8 @@ why OpenAI not Gemini: his 21 Oct decision (Gemini paid tier not open to
 individuals in KSA then) — recheck if he wants to switch. Still open: consent
 card on the live /budget and plan pages (spec §7.4).
 **«رفيق السفر» v2 = THE JOURNEY (owner 15 Dec, MERGED 15 Dec from branch
-`claude/companion-journey` (owner approved); preview stays `sfrtna.com/ar/companion?v=2`,
-v1 still the default).** Design `docs/superpowers/specs/2026-12-15-companion-journey-design.md`,
+`claude/companion-journey` (owner approved); **DEFAULT on site + apps since 15 Dec (owner)**,
+v1 = `?v=1` (its saved chats + way back keep working)).** Design `docs/superpowers/specs/2026-12-15-companion-journey-design.md`,
 plan `docs/superpowers/plans/2026-12-15-companion-journey.md`. Start screen = every
 service in 3 groups (احجز 3 · خطّط 5 · جهّز 6; `START_GROUPS` in
 `src/lib/companion2/journey.ts`). Flights/hotels/combo open with the forms' first

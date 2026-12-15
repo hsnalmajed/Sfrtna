@@ -352,15 +352,19 @@ await check("companion: floating button → hotels in a city → results → bac
   await p.waitForFunction(() => document.querySelector("[data-companion-fab]")?.getAttribute("data-companion-fab") === "folded", null, { timeout: 5_000 });
   await fab.click();
   await p.waitForURL(/\/ar\/companion/, { timeout: 30_000 });
-  await p.locator('[data-intent="hotels"]').click();
+  // The button opens the journey, the default since 15 Dec (owner).
+  await p.locator("[data-c2-welcome]").waitFor({ timeout: 30_000 });
   if (await p.locator("[data-companion-fab]").count()) throw new Error("the button shows on the companion's own page");
+  // The first conversation (?v=1) still runs, and its way back from the results lands in it.
+  await p.goto(`${BASE}/ar/companion?v=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.locator('[data-intent="hotels"]').click();
   await cmpQ(p, "city");
   const city = cmpStep(p, "city").locator("input").first();
   await city.click();
   await city.fill("المدينة المنورة");
   await p.locator("[role=option]").first().click({ timeout: 15_000 });
   await cmpQ(p, "dates");
-  if (!/^\?c=[a-z0-9]{10}$/.test(new URL(p.url()).search)) throw new Error(`address carries more than the id: ${new URL(p.url()).search}`);
+  if (!/^\?v=1&c=[a-z0-9]{10}$/.test(new URL(p.url()).search)) throw new Error(`address carries more than the version and the id: ${new URL(p.url()).search}`);
   // A refresh keeps the answers (device storage).
   await p.reload({ waitUntil: "domcontentloaded" });
   await cmpQ(p, "dates");
@@ -386,7 +390,7 @@ await check("companion: floating button → hotels in a city → results → bac
   return "5 answers kept across refresh and the round trip";
 });
 await check("companion: return flight, change of origin keeps the rest", async (p) => {
-  await p.goto(`${BASE}/ar/companion?i=flights`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1&i=flights`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await cmpQ(p, "tripRoute");
   await cmpStep(p, "tripRoute").locator('[data-chip="roundtrip"]').click();
   for (const [slot, code] of [["origin", "RUH"], ["destination", "IST"]]) {
@@ -431,7 +435,7 @@ async function cmpAirport(p, slot, code) {
 }
 // Phase 2: the links are read, never opened (opening them would spend price calls).
 await check("companion: suggest a destination (several countries + hotel) → the suggestions address", async (p) => {
-  await p.goto(`${BASE}/ar/companion?i=suggest`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1&i=suggest`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await cmpAirport(p, "origin", "RUH");
   await cmpQ(p, "tripRoute");
   await cmpStep(p, "tripRoute").locator('[data-chip="multicity"]').click();
@@ -462,7 +466,7 @@ await check("companion: suggest a destination (several countries + hotel) → th
   return "discover-results, 2 countries, flights 6000 + hotels 5000";
 });
 await check("companion: suggest a hotel → hotel results with hsug=1", async (p) => {
-  await p.goto(`${BASE}/ar/companion?i=suggestHotel`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1&i=suggestHotel`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await cmpQ(p, "city");
   const city = cmpStep(p, "city").locator("input").first();
   await city.click();
@@ -485,7 +489,7 @@ await check("companion: suggest a hotel → hotel results with hsug=1", async (p
 await check("companion: trip budget asks consent before anything is sent", async (p) => {
   const sent = [];
   p.on("request", (r) => r.url().includes("/api/budget-estimate") && sent.push(r.url()));
-  await p.goto(`${BASE}/ar/companion?i=budget`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1&i=budget`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await p.evaluate(() => localStorage.removeItem("sfr-ai-consent"));
   await cmpQ(p, "tripRoute");
   await cmpStep(p, "tripRoute").locator('[data-chip="roundtrip"]').click();
@@ -529,7 +533,7 @@ async function cmpSettled(p, kind) {
 await check("companion: day plan → built from our guide in the conversation, then a hotel for the same days", async (p) => {
   const plans = [];
   p.on("request", (r) => r.url().includes("/api/ai/plan") && plans.push(r.postData() || ""));
-  await p.goto(`${BASE}/ar/companion?i=plan`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1&i=plan`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await cmpPick(p, "cityRef", "إسطنبول");
   await cmpQ(p, "dates");
   await cmpDays(p, "dates", [10, 13]);
@@ -551,7 +555,7 @@ await check("companion: day plan → built from our guide in the conversation, t
   return `plan ${status}; hotel follow-up keeps city + dates`;
 });
 await check("companion: activities and airport transfer answer in the conversation", async (p) => {
-  await p.goto(`${BASE}/ar/companion?i=activities`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1&i=activities`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await cmpPick(p, "cityRef", "دبي");
   await cmpQ(p, "budget");
   await cmpStep(p, "budget").locator("[data-companion-skip]").click();
@@ -559,7 +563,7 @@ await check("companion: activities and airport transfer answer in the conversati
   const cards = await a.locator("a[data-partner=viator], article, [data-tour]").count();
   const empty = await a.locator("[data-companion-empty]").count();
   if (!cards && !empty) throw new Error("neither activities nor the «none» line");
-  await p.goto(`${BASE}/ar/companion?i=services`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1&i=services`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await cmpPick(p, "cityRef", "دبي");
   const s = await cmpSettled(p, "services");
   const offers = await s.locator("a[data-partner=viator]").count();
@@ -567,7 +571,7 @@ await check("companion: activities and airport transfer answer in the conversati
   return `activities ${cards ? "listed" : "none priced here"}; transfers ${offers || "none priced here"}`;
 });
 await check("companion: seasons → every destination at its best that month", async (p) => {
-  await p.goto(`${BASE}/ar/companion?i=seasons`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1&i=seasons`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await cmpQ(p, "month");
   await cmpStep(p, "month").locator("[data-chip]").nth(3).click();
   await cmpQ(p, "seasonPrefs");
@@ -579,7 +583,7 @@ await check("companion: seasons → every destination at its best that month", a
   return `${n} destinations`;
 });
 await check("companion: visa for a Saudi passport → type from our data + where to apply", async (p) => {
-  await p.goto(`${BASE}/ar/companion?i=visa`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1&i=visa`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await cmpQ(p, "nationality");
   await cmpStep(p, "nationality").locator('[data-chip="sa"]').click();
   await cmpPick(p, "country", "تركيا");
@@ -590,7 +594,7 @@ await check("companion: visa for a Saudi passport → type from our data + where
   return `Turkey: ${kind}`;
 });
 await check("companion: currency → live rate or «no rate» (never a made-up number)", async (p) => {
-  await p.goto(`${BASE}/ar/companion?i=currency`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1&i=currency`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await cmpQ(p, "money");
   await cmpStep(p, "money").locator('[data-money="to"]').selectOption("TRY");
   await cmpStep(p, "money").locator("[data-companion-next]").click();
@@ -600,7 +604,7 @@ await check("companion: currency → live rate or «no rate» (never a made-up n
   return shown ? (await a.locator("[data-companion-converted]").innerText()).trim() : "no live rate (said)";
 });
 await check("companion: a typed request opens the right service with the place filled", async (p) => {
-  await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await p.locator("[data-companion-type]").fill("أبي خطة سياحية في إسطنبول");
   await p.locator("[data-companion-type-go]").click();
   await p.waitForSelector('[data-companion="plan"]', { timeout: 10_000 });
@@ -616,7 +620,7 @@ await check("companion: AI off → an unread request says «لم أفهم» at o
   const sent = [];
   p.on("request", (r) => r.url().includes("/api/companion/understand") && sent.push(r.url()));
   await cmpAiStatus(p, false);
-  await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await p.evaluate(() => localStorage.removeItem("sfr-ai-consent-text"));
   await p.locator("[data-companion-type]").fill("كيف الحال");
   await p.locator("[data-companion-type-go]").click();
@@ -629,7 +633,7 @@ await check("companion: an unread request asks consent first; «أكمل بال�
   const sent = [];
   p.on("request", (r) => r.url().includes("/api/companion/understand") && sent.push(r.url()));
   await cmpAiStatus(p, true);
-  await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await p.evaluate(() => localStorage.removeItem("sfr-ai-consent-text"));
   await p.locator("[data-companion-type]").fill("كيف الحال");
   await p.locator("[data-companion-type-go]").click();
@@ -650,7 +654,7 @@ await check("companion: an unread request asks consent first; «أكمل بال�
   return "consent card → declined → «not understood» + tiles; nothing sent";
 });
 await check("companion: «ملخص رحلتك» after a follow-up lists both services and keeps the trip", async (p) => {
-  await p.goto(`${BASE}/ar/companion?i=visa`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1&i=visa`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await cmpQ(p, "nationality");
   await cmpStep(p, "nationality").locator('[data-chip="sa"]').click();
   await cmpPick(p, "country", "تركيا");
@@ -658,7 +662,7 @@ await check("companion: «ملخص رحلتك» after a follow-up lists both ser
   const first = p.locator("[data-companion-summary]");
   await first.waitFor({ timeout: 10_000 });
   if ((await first.locator("[data-summary-step]").count()) !== 1) throw new Error("the first summary should list the visa only");
-  await p.goto(`${BASE}/ar/companion?i=activities`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.goto(`${BASE}/ar/companion?v=1&i=activities`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await cmpPick(p, "cityRef", "دبي");
   await cmpQ(p, "budget");
   await cmpStep(p, "budget").locator("[data-companion-skip]").click();
@@ -938,11 +942,14 @@ await check("companion journey: iPhone app — no partner flight script on the c
     await ctx.close();
   }
 });
-await check("companion v1 stays the default without ?v=2", async (p) => {
+await check("companion journey is the default; ?v=1 opens the first conversation", async (p) => {
   await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.locator("[data-c2-welcome]").waitFor({ timeout: 30_000 });
+  if (await p.locator("[data-companion-type]").count()) throw new Error("the first conversation shows without ?v=1");
+  await p.goto(`${BASE}/ar/companion?v=1`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await p.locator("[data-companion-type]").waitFor({ timeout: 30_000 });
-  if (await p.locator("[data-c2]").count()) throw new Error("v2 shows without ?v=2");
-  return "v1";
+  if (await p.locator("[data-c2]").count()) throw new Error("the journey shows with ?v=1");
+  return "journey by default, v1 at ?v=1";
 });
 await check("companion back to its default", async (p) => {
   await p.goto(`${BASE}/ar`, { waitUntil: "domcontentloaded", timeout: 60_000 });

@@ -31,7 +31,8 @@ function back(): string {
   const v2 = latestOpenConv(window.localStorage, Date.now());
   if (v2) return `?v=2&c=${v2.id}&from=pill`;
   const id = latestConversationId(window.localStorage, Date.now());
-  return id ? `?${ID_PARAM}=${id}` : "?";
+  // A conversation of the first companion opens in it (?v=1); the journey is the default (owner 15 Dec).
+  return id ? `?v=1&${ID_PARAM}=${id}` : "?";
 }
 
 export default function ReturnPill() {
