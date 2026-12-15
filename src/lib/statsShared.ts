@@ -22,8 +22,23 @@ export const STAT_KINDS = [
   "companion_handoff", // intent whose results page was opened / answer shown
   "companion_followup", // from>to: a next step taken
   "companion_ai", // a typed request read by the AI: service, place, none, busy, off, error, declined
+  // The journey (owner 15 Dec): what comes after a booking.
+  "companion_next", // offered.<tool> / took.<tool>: «التالي لرحلتك»
+  "companion_booked", // yes.<tool> / notyet.<tool>: «حجزت؟»
+  "companion_finish", // services done when he said «انتهيت» (finishKey)
+  "companion_resume", // fab / pill / welcome: back to a kept trip
 ] as const;
 export type StatKind = (typeof STAT_KINDS)[number];
+
+/** A companion key as the cleaner keeps it: «:» and «>» (not kept) become «.» and «-». */
+export function companionKey(key: string): string {
+  return key.replace(/:/g, ".").replace(/>/g, "-");
+}
+
+/** Services done when he said «انتهيت»: 0–8 each, then one row. */
+export function finishKey(done: number): string {
+  return done >= 9 ? "9 or more" : String(Math.max(0, Math.floor(done)));
+}
 
 /** Keys are short plain words: letters, digits, space, - _ . and Arabic. */
 export function cleanStatKey(v: unknown): string {

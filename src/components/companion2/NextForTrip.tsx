@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { trackCompanion } from "@/lib/analytics";
 import { useDictionary } from "@/lib/dict/context";
 import type { Tool } from "@/lib/companion2/journey";
 import Icon from "@/components/ui/Icon";
@@ -18,6 +19,11 @@ export default function NextForTrip({ tools, onPick, onFinish }: { tools: Tool[]
   const [more, setMore] = useState(false);
   const [all, setAll] = useState(false);
   const shown = more ? tools : tools.slice(0, 4);
+  // Counted once per list shown: what we offered after this step.
+  const offered = tools.slice(0, 4).join(",");
+  useEffect(() => {
+    if (offered) offered.split(",").forEach((x) => trackCompanion("next", `offered:${x}`));
+  }, [offered]);
   return (
     <section className="space-y-2.5 rounded-2xl bg-white p-3.5 ring-1 ring-mist-200" data-c2-next-trip>
       <h3 className="font-display text-[15.5px] font-extrabold text-navy-900">{t.nextForTrip}</h3>
@@ -27,7 +33,10 @@ export default function NextForTrip({ tools, onPick, onFinish }: { tools: Tool[]
             <li key={tool}>
               <button
                 type="button"
-                onClick={() => onPick(tool)}
+                onClick={() => {
+                  trackCompanion("next", `took:${tool}`);
+                  onPick(tool);
+                }}
                 className="flex min-h-[48px] w-full items-center gap-2 rounded-xl bg-mist-50 px-3 text-start text-[13.5px] font-bold text-navy-900 ring-1 ring-mist-200 hover:ring-navy-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sun-400/50"
                 data-next-trip={tool}
               >

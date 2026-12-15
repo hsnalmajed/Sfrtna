@@ -29,7 +29,7 @@ function back(): string {
   if (!marked) return "";
   // An open trip of the new conversation (owner 15 Dec) is the way back; else the first one's.
   const v2 = latestOpenConv(window.localStorage, Date.now());
-  if (v2) return `?v=2&c=${v2.id}`;
+  if (v2) return `?v=2&c=${v2.id}&from=pill`;
   const id = latestConversationId(window.localStorage, Date.now());
   return id ? `?${ID_PARAM}=${id}` : "?";
 }

@@ -20,6 +20,7 @@ import Icon from "@/components/ui/Icon";
 import SaveTripCard from "@/components/member/SaveTripCard";
 import type { Trip as SavedTrip, TripStep } from "@/lib/memberItems";
 import { TRIP_NEEDS, covered, fillFrom, nextAfter, rebase, stateFor, tripFrom, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
+import { finishKey } from "@/lib/statsShared";
 import { EMPTY_CONV, answerBooked, dropPastTrip, finish, isConvId, listConvs, loadConv, markExit, newId, reopen, saveConv, shouldAskBooked, type Chosen, type Conv, type OwnTool, type Turn } from "@/lib/companion2/conv";
 import BookedAsk from "./BookedAsk";
 import NextForTrip from "./NextForTrip";
@@ -48,6 +49,7 @@ function writeAddress(id: string) {
   const url = new URL(window.location.href);
   url.searchParams.set("v", "2");
   url.searchParams.set("c", id);
+  url.searchParams.delete("from");
   window.history.replaceState(window.history.state, "", url.toString());
 }
 
@@ -102,7 +104,9 @@ export default function Companion2({ locale }: { locale: Locale }) {
 
   useEffect(() => {
     const now = Date.now();
-    const fromAddress = new URLSearchParams(window.location.search).get("c");
+    const arrived = new URLSearchParams(window.location.search);
+    const fromAddress = arrived.get("c");
+    const via = arrived.get("from");
     const kept = isConvId(fromAddress) ? loadConv(window.localStorage, fromAddress, now) : null;
     const nextId = kept && fromAddress ? fromAddress : newId();
     const today = todayIso();
@@ -114,6 +118,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
     }
     setLoaded(true);
     /* eslint-enable react-hooks/set-state-in-effect */
+    if (kept && (via === "fab" || via === "pill")) trackCompanion("resume", via);
     writeAddress(nextId);
     return () => aiCall.current?.abort();
     // read once, on arrival
@@ -391,6 +396,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
   };
 
   const resume = (o: { id: string; conv: Conv }) => {
+    trackCompanion("resume", "welcome");
     setJustBooked(null);
     setId(o.id);
     setConv({ ...o.conv, trip: dropPastTrip(o.conv.trip, todayIso()) });
@@ -429,6 +435,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
 
   /** «انتهيت»: the trip is closed and its summary opens; the conversation stays to read. */
   const onFinish = () => {
+    trackCompanion("finish", finishKey(readyCount));
     setConv((c) => finish(c, Date.now()));
     setSheet({ kind: "summary" });
   };
@@ -632,10 +639,14 @@ export default function Companion2({ locale }: { locale: Locale }) {
                 <BookedAsk
                   exit={conv.exit}
                   onYes={() => {
+                    trackCompanion("booked", `yes:${conv.exit!.i}`);
                     setJustBooked(conv.exit!.i);
                     setConv((c) => answerBooked(c, true));
                   }}
-                  onNotYet={() => setConv((c) => answerBooked(c, false))}
+                  onNotYet={() => {
+                    trackCompanion("booked", `notyet:${conv.exit!.i}`);
+                    setConv((c) => answerBooked(c, false));
+                  }}
                 />
               </li>
             )}

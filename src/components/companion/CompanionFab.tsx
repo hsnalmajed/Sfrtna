@@ -96,7 +96,7 @@ export default function CompanionFab() {
   if (!shown) return null;
   return (
     <Link
-      href={tripId ? `/${locale}/companion?v=2&c=${tripId}` : `/${locale}/companion`}
+      href={tripId ? `/${locale}/companion?v=2&c=${tripId}&from=fab` : `/${locale}/companion`}
       prefetch={false}
       aria-label={tripId ? d.companion2.fabContinue.replace("{place}", tripPlace) : t.fabAria}
       data-companion-fab-trip={tripId || undefined}

@@ -1,5 +1,6 @@
 import { rememberSearch } from "@/lib/recentSearches";
 import { isIosClean } from "@/lib/iosClean";
+import { companionKey } from "@/lib/statsShared";
 /**
  * Google Analytics 4 — one place for every measurement call on the site.
  *
@@ -91,8 +92,8 @@ export function countStat(pairs: [string, unknown][]): void {
  * conversation — the service started, a step answered, the results opened or
  * the answer shown, a next step taken. Never what he typed or picked.
  */
-export function trackCompanion(what: "start" | "step" | "handoff" | "followup" | "ai", key: string): void {
-  countStat([[`companion_${what}`, key.replace(/>/g, "-")]]);
+export function trackCompanion(what: "start" | "step" | "handoff" | "followup" | "ai" | "next" | "booked" | "finish" | "resume", key: string): void {
+  countStat([[`companion_${what}`, companionKey(key)]]);
 }
 
 function countEvent(event: string, params: Params): void {
