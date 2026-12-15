@@ -693,8 +693,8 @@ typed request live + read «companion ai usage» tokens. Owner asked 10 Dec
 why OpenAI not Gemini: his 21 Oct decision (Gemini paid tier not open to
 individuals in KSA then) — recheck if he wants to switch. Still open: consent
 card on the live /budget and plan pages (spec §7.4).
-**«رفيق السفر» v2 = THE JOURNEY (owner 15 Dec, BUILT on branch
-`claude/companion-journey`, NOT merged; preview stays `sfrtna.com/ar/companion?v=2`,
+**«رفيق السفر» v2 = THE JOURNEY (owner 15 Dec, MERGED 15 Dec from branch
+`claude/companion-journey` (owner approved); preview stays `sfrtna.com/ar/companion?v=2`,
 v1 still the default).** Design `docs/superpowers/specs/2026-12-15-companion-journey-design.md`,
 plan `docs/superpowers/plans/2026-12-15-companion-journey.md`. Start screen = every
 service in 3 groups (احجز 3 · خطّط 5 · جهّز 6; `START_GROUPS` in
@@ -714,7 +714,7 @@ dock covered the last question (overflow-clip); a hotel tapped in the flight + h
 npm run check (171/0), e2e companion 26/26 (7 new «companion journey»), layout gate
 `scripts/companion/journey-layout.mjs` 7 runs / 56 screens, 0 problems.
 NOT checked: live counts/prices chat vs page (needs the site with price keys:
-owner approval). **NEXT:** owner approves merge → live e2e on sfrtna.com → owner
+owner approval). **NEXT:** live e2e + chat-vs-page counts on sfrtna.com → owner
 tests `?v=2` on his phone → «make v2 the default» decision; AI key live test later.
 **10 Dec — HOTEL JOURNEY REDESIGN, MERGED + LIVE (owner approved; 9d8a8f0a,
 Release green; live journey on sfrtna.com 360/390 ar + 1280 en × 3 hotels:
