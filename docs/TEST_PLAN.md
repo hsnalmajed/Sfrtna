@@ -493,4 +493,6 @@ Dev server (`next dev`), Chrome via Playwright, dates in Dec 2026.
 | eSIM tile | card → /ar/services |
 | iPhone app UA | no partner flight script on the conversation |
 | Layout gate (360/390/1280 · ar/en · ×1/×1.15/×1.3 · iOS/Android UA) | 56 screens, 0 sideways / past-edge / cut / errors (after the dock fix) |
-| Live comparison chat vs page (hotels Madinah, suggest MED 5000, flights RUH→IST) | **pending** — needs the site with price keys (staging or production, owner's approval). The chat draws the same page components, so counts should match; to be confirmed live. |
+| Live comparison chat vs page — hotels Madinah (merged + LIVE 15 Dec, release green) | sfrtna.com, 23–26 Dec, 2 adults: the same API requests (hotel list, Agoda city list + sweep), 30 of 30 first cards the same hotels in the same order; every chat card opens `/ar/hotel-results` (hotel page) |
+| Live comparison — suggest MED 5000, flights RUH→IST | **not yet run** (suggest: same component as the page; flights: the chat hands off to the same /results page) |
+| Live e2e, companion (sfrtna.com, 15 Dec) | 26/26 after fixing the «?companion=0» check: the button hides 0.3–0.5 s after the page's load event, which came 2–12 s in (live, 390 px) — the check now waits for the load, then 10 s; 8/8 live |

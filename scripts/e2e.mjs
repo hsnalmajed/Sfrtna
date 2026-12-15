@@ -330,8 +330,14 @@ await check("companion shows for everyone; ?companion=0 hides it on this device"
   await p.locator("[data-companion-fab]").waitFor({ timeout: 30_000 });
   await p.goto(`${BASE}/ar?companion=0`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await p.locator("[data-home-tab]").first().waitFor({ timeout: 30_000 });
-  await p.waitForTimeout(1000);
-  if (await p.locator("[data-companion-fab]").count()) throw new Error("the companion button shows after ?companion=0");
+  // The page is drawn with the button (server default) and hides it once its scripts have run.
+  // Measured live 15 Dec: hidden 0.3–0.5 s after the page's load event, which itself came 2–12 s in.
+  await p.waitForLoadState("load", { timeout: 60_000 });
+  const hidden = await p
+    .waitForFunction(() => !document.querySelector("[data-companion-fab]"), null, { timeout: 10_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!hidden) throw new Error("the companion button shows after ?companion=0");
   await p.evaluate(() => localStorage.removeItem("sfr-companion-on"));
   return "button by default; hidden after ?companion=0";
 });

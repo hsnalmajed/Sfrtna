@@ -713,7 +713,7 @@ closes the trip (kept, «أعد فتح الرحلة»). Floating button / result
 dock covered the last question (overflow-clip); a hotel tapped in the flight + hotel list reopened the flight results (also on main; now src/lib/hotelCardHref.ts). Checks (local): unit 166/0,
 npm run check (171/0), e2e companion 26/26 (7 new «companion journey»), layout gate
 `scripts/companion/journey-layout.mjs` 7 runs / 56 screens, 0 problems.
-NOT checked: live counts/prices chat vs page (needs the site with price keys:
+LIVE 15 Dec: Madinah hotels chat = page (same requests, 30/30 same order; TEST_PLAN); not yet: suggest/flights live compare (was: needs the site with price keys:
 owner approval). **NEXT:** live e2e + chat-vs-page counts on sfrtna.com → owner
 tests `?v=2` on his phone → «make v2 the default» decision; AI key live test later.
 **10 Dec — HOTEL JOURNEY REDESIGN, MERGED + LIVE (owner approved; 9d8a8f0a,
