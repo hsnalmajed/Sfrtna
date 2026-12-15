@@ -425,7 +425,8 @@ export default function Companion2({ locale }: { locale: Locale }) {
   const bookedSet = covered(conv.booked);
   const needs = TRIP_NEEDS.map((i) => {
     const pickHere = conv.picks.filter((p) => serves(i, p.i)).at(-1);
-    const turn = conv.turns.filter((x) => serves(i, x.state.intent)).at(-1);
+    // A service still at its first choice (route, kind of hotel) is already asking.
+    const turn = conv.turns.filter((x) => serves(i, x.state.intent ?? x.entry?.e ?? null)).at(-1);
     const answered = turn && isReady(turn.state);
     const status: "booked" | "opened" | "answered" | "asking" | "todo" = bookedSet.has(i) ? "booked" : pickHere ? "opened" : answered ? "answered" : turn ? "asking" : "todo";
     const live = pickHere?.h && (!pickHere.d || pickHere.d >= todayIso()) ? pickHere.h : null;
