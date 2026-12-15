@@ -12,6 +12,7 @@
 
 import { answer, startState, stepsFor } from "../companion/scenarios.ts";
 import { tripOf, type TripPlaces } from "../companion/followups.ts";
+import type { Tool } from "./journey.ts";
 import type {
   BudgetAnswer,
   CityRefAnswer,
@@ -198,10 +199,46 @@ export function tripParts(trip: Trip): { part: TripPart; known: boolean }[] {
 export const TRIP_NEEDS: Intent[] = ["flights", "hotels", "visa", "plan", "activities", "services", "currency", "seasons"];
 
 /** Services that already cover another (flight + hotel covers both; a named hotel covers hotels). */
-const COVERS: Partial<Record<Intent, Intent[]>> = { combo: ["flights", "hotels"], hotel: ["hotels"], suggestHotel: ["hotels"] };
+const COVERS: Partial<Record<Tool, Tool[]>> = { combo: ["flights", "hotels"], hotel: ["hotels"], suggestHotel: ["hotels"] };
 
-export function covered(done: Intent[]): Set<Intent> {
-  return new Set([...done, ...done.flatMap((i) => COVERS[i] ?? [])]);
+/** What is done, and what that covers; the start screen's own tools cover only themselves. */
+export function covered<T extends Tool>(done: T[]): Set<Tool> {
+  return new Set<Tool>([...done, ...done.flatMap((i) => COVERS[i] ?? [])]);
+}
+
+/** «التالي لرحلتك» (owner 15 Dec): after a flight the hotel first, after a hotel the flight. */
+const AFTER_FLIGHT: Tool[] = ["hotels", "plan", "services", "esim", "car", "activities", "visa", "currency"];
+const AFTER_HOTEL: Tool[] = ["flights", "plan", "services", "esim", "car", "activities", "visa", "currency"];
+const AFTER_OTHER: Tool[] = ["flights", "hotels", "plan", "services", "esim", "car", "activities", "visa", "currency"];
+
+/**
+ * Everything this trip can still use, in the owner's order for what he just
+ * did (the page shows the first four and «المزيد»). Never what is done or
+ * covered; visa only where a Saudi passport is not known to need nothing;
+ * currency only abroad with another currency; city services only with a
+ * city; flights only to a city with an airport we know; eSIM with a country.
+ */
+export function nextAfter(trip: Trip, done: Tool[], last: Tool | null, places: TripPlaces2): Tool[] {
+  const have = covered(done);
+  const country = tripCountry(trip, places);
+  const order = last === "flights" || last === "combo" ? AFTER_FLIGHT : last === "hotels" || last === "hotel" || last === "suggestHotel" ? AFTER_HOTEL : AFTER_OTHER;
+  return order.filter((t) => {
+    if (have.has(t)) return false;
+    switch (t) {
+      case "visa":
+        return Boolean(country && country.code !== "SA" && !places.visaFree(country.code));
+      case "currency": {
+        const cur = country ? places.currencyOf(country.code) : null;
+        return Boolean(cur && cur !== (trip.origin?.currency || "SAR"));
+      }
+      case "esim":
+        return Boolean(country);
+      case "flights":
+        return Boolean(trip.city && places.airportOfCity(trip.city));
+      default:
+        return Boolean(trip.city);
+    }
+  });
 }
 
 /**

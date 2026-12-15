@@ -5,7 +5,7 @@ import { isReady, nextStep, skip, toFlightSearch, toHotelSearch } from "../compa
 import type { AirportAnswer } from "../companion/aiReading.ts";
 import type { Lexicon } from "../companion/understand.ts";
 import type { CityRefAnswer, Intent } from "../companion/types.ts";
-import { nextTools, stateFor, tripFrom, tripParts, type Trip, type TripPlaces2 } from "./trip.ts";
+import { nextAfter, nextTools, stateFor, tripFrom, tripParts, type Trip, type TripPlaces2 } from "./trip.ts";
 import { EMPTY_CONV, dropPastTrip, latestConv, loadConv, parseConv, saveConv, type KeyStore } from "./conv.ts";
 import { hearAgent, hearLocal, type AgentReading } from "./read.ts";
 
@@ -101,6 +101,32 @@ test("next steps: what the trip lacks, in trip order, no visa where none is need
   assert.ok(!dubai.includes("visa"), "UAE is visa-free for a Saudi passport");
   assert.ok(!nextTools(FULL, ["combo"], places, 8).includes("hotels"), "flight + hotel covers hotels");
   assert.deepEqual(tripParts({}).map((p) => p.known), [false, false, false, false, false]);
+});
+
+test("«التالي لرحلتك»: after flights the hotel first, after a hotel the flight, in the owner's order", () => {
+  assert.deepEqual(nextAfter(FULL, ["flights"], "flights", places), ["hotels", "plan", "services", "esim", "car", "activities", "visa", "currency"]);
+  assert.deepEqual(nextAfter(FULL, ["hotels"], "hotels", places), ["flights", "plan", "services", "esim", "car", "activities", "visa", "currency"]);
+  assert.deepEqual(nextAfter(FULL, ["hotel"], "hotel", places)[0], "flights");
+  assert.deepEqual(nextAfter(FULL, ["visa"], "visa", places), ["flights", "hotels", "plan", "services", "esim", "car", "activities", "currency"]);
+  assert.deepEqual(nextAfter(FULL, [], null, places), ["flights", "hotels", "plan", "services", "esim", "car", "activities", "visa", "currency"]);
+});
+
+test("«التالي لرحلتك»: flight + hotel covers both; done services are not offered again", () => {
+  const afterCombo = nextAfter(FULL, ["combo"], "combo", places);
+  assert.equal(afterCombo[0], "plan");
+  assert.ok(!afterCombo.includes("hotels") && !afterCombo.includes("flights"));
+  assert.ok(!nextAfter(FULL, ["flights", "esim", "plan"], "plan", places).some((t) => t === "esim" || t === "plan"));
+});
+
+test("«التالي لرحلتك»: a country alone gives no city services; Saudi Arabia no visa, no currency", () => {
+  const tr = nextAfter({ country: { code: "TR", label: "تركيا" } }, [], null, places);
+  assert.ok(!["plan", "activities", "services", "car", "hotels", "flights"].some((t) => tr.includes(t as never)));
+  assert.ok(tr.includes("visa") && tr.includes("esim") && tr.includes("currency"));
+  const riyadh = { country: "SA", slug: "riyadh", label: "الرياض" };
+  const sa = nextAfter({ ...FULL, city: riyadh }, [], null, places);
+  assert.ok(!sa.includes("visa") && !sa.includes("currency"));
+  assert.ok(!sa.includes("flights"), "no airport known for this city");
+  assert.ok(!nextAfter({ ...FULL, city: DUBAI }, [], null, places).includes("visa"), "UAE is visa-free for a Saudi passport");
 });
 
 test("typed messages: several services, the place and the month", () => {
