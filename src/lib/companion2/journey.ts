@@ -91,3 +91,12 @@ export function entryState(e: Entry, answers: string[]): CompanionState {
   }
   return mark(answer(startState(e), "tripRoute", route));
 }
+
+/**
+ * What the flight card's «احجز» books: a flight, even inside «طيران + فندق» —
+ * the hotel half records its own exit, so «نعم» to the flight never marks the
+ * hotel as booked.
+ */
+export function flightHandoffTool(intent: Intent): Tool {
+  return intent === "combo" ? "flights" : intent;
+}

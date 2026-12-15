@@ -19,7 +19,7 @@ import { CurrencyAnswer, SeasonsAnswer, VisaAnswer } from "@/components/companio
 import Icon from "@/components/ui/Icon";
 import SaveTripCard from "@/components/member/SaveTripCard";
 import type { Trip as SavedTrip, TripStep } from "@/lib/memberItems";
-import { TRIP_NEEDS, covered, fillFrom, nextAfter, rebase, stateFor, tripFrom, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
+import { TRIP_NEEDS, covered, fillFrom, nextAfter, rebase, stateFor, tripFrom, tripWithChoice, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
 import { finishKey } from "@/lib/statsShared";
 import { EMPTY_CONV, answerBooked, dropPastTrip, finish, isConvId, listConvs, loadConv, markExit, newId, reopen, saveConv, shouldAskBooked, type Chosen, type Conv, type OwnTool, type Turn } from "@/lib/companion2/conv";
 import BookedAsk from "./BookedAsk";
@@ -28,7 +28,7 @@ import { ResultParamsProvider } from "@/lib/resultParams";
 import HotelResultsBody from "@/components/results/HotelResultsBody";
 import DiscoverResultsBody from "@/components/results/DiscoverResultsBody";
 import ChosenPlace from "./ChosenPlace";
-import { entryQuestion, entryState, type Entry, type Tool } from "@/lib/companion2/journey";
+import { entryQuestion, entryState, flightHandoffTool, type Entry, type Tool } from "@/lib/companion2/journey";
 import { hearAgent, hearLocal, type AgentReading, type Heard } from "@/lib/companion2/read";
 import { tripPlaces2 } from "@/lib/companion2/places";
 import { ActionBar, NextChips, Sheet, ToolGrid, TOOL_ICON, TripBar, fill, partText, placeOf, toolWord } from "./parts";
@@ -136,9 +136,22 @@ export default function Companion2({ locale }: { locale: Locale }) {
     return () => window.clearTimeout(read);
   }, [loaded, id]);
 
-  // Back from a booking page (same tab, back button, or the partner's tab closed): look again.
+  // The open trip as it is now, for the listener below (it is set up once).
+  const live = useRef({ id, conv });
   useEffect(() => {
-    const seen = () => setSeenAt(Date.now());
+    live.current = { id, conv };
+  }, [id, conv]);
+
+  // Back from a booking page (same tab, back button, or the partner's tab closed): look again.
+  // Another tab of the same trip may have answered or changed it meanwhile: its saved copy
+  // is taken first, so «حجزت؟» is not asked twice and this tab never overwrites that tab's answer.
+  useEffect(() => {
+    const seen = () => {
+      const { id: cid, conv: mine } = live.current;
+      const saved = cid ? loadConv(window.localStorage, cid, Date.now()) : null;
+      if (saved && JSON.stringify(saved) !== JSON.stringify(mine)) setConv(saved);
+      setSeenAt(Date.now());
+    };
     const onVisible = () => document.visibilityState === "visible" && seen();
     const first = window.setTimeout(seen, 0);
     window.addEventListener("pageshow", seen);
@@ -196,6 +209,8 @@ export default function Companion2({ locale }: { locale: Locale }) {
   /** A tap on a service: bookings ask the forms' first choices; eSIM, car hire, destinations are the conversation's own. */
   const pick = (tool: Tool) => {
     setJustBooked(null);
+    // A service started from a finished trip's summary opens the trip again first.
+    if (conv.finished !== undefined) setConv((c) => reopen(c));
     if (tool === "flights" || tool === "hotels" || tool === "combo" || tool === "esim" || tool === "car" || tool === "destinations") {
       const turn: Turn = tool === "esim" || tool === "car" || tool === "destinations" ? { k: newId(8), state: EMPTY_STATE, tool } : entryTurn(tool, [], conv.trip);
       trackCompanion("start", tool);
@@ -223,11 +238,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
   const onChoose = (k: string) => (p: Chosen) => {
     trackCompanion("step", "suggest:choose");
     setConv((c) => {
-      const trip: Trip = { ...c.trip };
-      if (p.country && p.slug) {
-        trip.city = { country: p.country, slug: p.slug, label: p.label };
-        delete trip.country;
-      }
+      const trip = tripWithChoice(c.trip, p, places);
       return { ...c, trip, turns: c.turns.map((x) => (x.k === k ? { ...x, chosen: p } : isReady(x.state) ? x : { ...x, state: fillFrom(x.state, trip, places) })) };
     });
     // The choice is shown over the list: brought into view once drawn.
@@ -558,7 +569,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
               {place ? fill(t.tripTitle, { place }) : t.title}
             </h2>
           </div>
-          <TripBar trip={conv.trip} locale={locale} booked={conv.booked} onEdit={(p) => setSheet({ kind: "part", part: p })} />
+          <TripBar trip={conv.trip} locale={locale} booked={conv.booked} onEdit={(p) => conv.finished === undefined && setSheet({ kind: "part", part: p })} />
         </div>
 
         {/* —— welcome ——————————————————————————————————————————————————— */}
@@ -615,7 +626,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
 
         {/* —— the conversation ——————————————————————————————————————————— */}
         {!empty && (
-          <ol className="space-y-4 p-3.5" data-c2-thread>
+          <ol className="space-y-4 p-3.5" data-c2-thread inert={conv.finished !== undefined /* kept to read until «أعد فتح الرحلة» */}>
             {place && !conv.turns.length && (
               <li className="space-y-3">
                 <p className="max-w-[34rem] rounded-2xl rounded-ss-md bg-white px-3.5 py-2.5 text-[14.5px] font-semibold text-navy-900 ring-1 ring-mist-200">{fill(t.placeHeard, { place })}</p>
@@ -710,7 +721,8 @@ export default function Companion2({ locale }: { locale: Locale }) {
           </>
           )}
           <ActionBar
-            canBack={conv.turns.length > 0 || note !== null}
+            canBack={conv.finished === undefined && (conv.turns.length > 0 || note !== null)}
+            canEdit={conv.finished === undefined}
             onBack={back}
             onEdit={() => setSheet({ kind: "trip" })}
             onSummary={() => setSheet({ kind: "summary" })}
@@ -863,7 +875,7 @@ function TurnView({
     s.slots.tripRoute === "multicity"
       ? [s.slots.origin?.label ?? "", ...(s.slots.legs ?? []).map((l) => l.destination)].filter(Boolean).join(arrow)
       : [s.slots.origin?.label ?? "", s.slots.destination?.label ?? ""].filter(Boolean).join(arrow);
-  const handoff = href ? <FlightHandoff title={title} route={route} lines={[partText("dates", trip, locale, t), partText("travelers", trip, locale, t)]} href={href} onOpen={(h) => onExitTo(intent, route || title, h)} /> : null;
+  const handoff = href ? <FlightHandoff title={title} route={route} lines={[partText("dates", trip, locale, t), partText("travelers", trip, locale, t)]} href={href} onOpen={(h) => onExitTo(flightHandoffTool(intent), route || title, h)} /> : null;
 
   switch (intent) {
     case "flights":

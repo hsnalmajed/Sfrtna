@@ -1,4 +1,4 @@
-// Run: node scripts/companion/journey-layout.mjs http://localhost:3000 (playwright-core + a local Chrome; not part of npm run check).
+// Run from a folder where playwright-core is installed (copy this file there): node journey-layout.mjs http://localhost:3000 — uses the local Chrome; not part of npm run check.
 // Layout gate for the companion journey (15 Dec): start screen, flights hand-off,
 // hotels list in the chat, destinations browse, «حجزت؟» + next + finished, at
 // 360/390/1280, ar + en, text ×1 / ×1.3, iPhone + Android app UAs.

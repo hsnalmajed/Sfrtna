@@ -60,6 +60,20 @@ export function tripCountry(trip: Trip, places: TripPlaces2): CountryAnswer | nu
   return trip.country ?? null;
 }
 
+/**
+ * A suggestion he chose becomes the trip's destination: one of our cities, or —
+ * when it is not one — its country (if known) and no city, never the old city
+ * (his flight would go one way and «التالي» offer another city's hotels).
+ */
+export function tripWithChoice(trip: Trip, p: { country?: string; slug?: string; label: string }, places: TripPlaces2): Trip {
+  const next: Trip = { ...trip };
+  delete next.city;
+  delete next.country;
+  if (p.country && p.slug) next.city = { country: p.country, slug: p.slug, label: p.label };
+  else if (p.country) next.country = { code: p.country, label: places.countryLabel(p.country) };
+  return next;
+}
+
 /** What the trip gives a slot, for this service; undefined = the service asks it. */
 /** What one message said beyond the trip itself («في أبريل» = the month, not days). */
 export interface Hint {

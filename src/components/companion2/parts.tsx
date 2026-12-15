@@ -199,7 +199,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 }
 
 /** The fixed actions at the bottom: always the same four, always in the same place. */
-export function ActionBar({ canBack, onBack, onEdit, onSummary, onNew, onFinish, summaryBadge }: { canBack: boolean; onBack: () => void; onEdit: () => void; onSummary: () => void; onNew: () => void; onFinish?: () => void; summaryBadge: string }) {
+export function ActionBar({ canBack, canEdit = true, onBack, onEdit, onSummary, onNew, onFinish, summaryBadge }: { canBack: boolean; canEdit?: boolean; onBack: () => void; onEdit: () => void; onSummary: () => void; onNew: () => void; onFinish?: () => void; summaryBadge: string }) {
   const t = useDictionary().companion2;
   const item =
     "flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold text-navy-700 hover:bg-navy-50 disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sun-400";
@@ -209,7 +209,7 @@ export function ActionBar({ canBack, onBack, onEdit, onSummary, onNew, onFinish,
         <span aria-hidden className="text-[17px] leading-none">↩</span>
         {t.back}
       </button>
-      <button type="button" className={item} onClick={onEdit} data-c2-action="edit">
+      <button type="button" className={item} onClick={onEdit} disabled={!canEdit} data-c2-action="edit">
         <Icon name="calendar" className="h-[18px] w-[18px]" />
         {t.editTrip}
       </button>

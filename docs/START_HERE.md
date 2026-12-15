@@ -710,8 +710,8 @@ flight: hotel, plan, transfer, eSIM…; after a hotel: flights first) → «ان
 closes the trip (kept, «أعد فتح الرحلة»). Floating button / results pill → «أكمل
 رحلتك إلى …» when a v2 trip is open. Stats: companion_next/_booked/_finish/_resume
 (weekly report). Fixed on the way: stats keys lost «:» (now «.»); in the app the
-dock covered the last question (overflow-clip). Checks (local): unit 166/0,
-npm run check, e2e companion 24/24 (5 new «companion journey»), layout gate
+dock covered the last question (overflow-clip); a hotel tapped in the flight + hotel list reopened the flight results (also on main; now src/lib/hotelCardHref.ts). Checks (local): unit 166/0,
+npm run check (171/0), e2e companion 26/26 (7 new «companion journey»), layout gate
 `scripts/companion/journey-layout.mjs` 7 runs / 56 screens, 0 problems.
 NOT checked: live counts/prices chat vs page (needs the site with price keys:
 owner approval). **NEXT:** owner approves merge → live e2e on sfrtna.com → owner

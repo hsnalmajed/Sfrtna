@@ -5,7 +5,7 @@ import { isReady, nextStep, skip, toFlightSearch, toHotelSearch } from "../compa
 import type { AirportAnswer } from "../companion/aiReading.ts";
 import type { Lexicon } from "../companion/understand.ts";
 import type { CityRefAnswer, Intent } from "../companion/types.ts";
-import { nextAfter, stateFor, tripFrom, tripParts, type Trip, type TripPlaces2 } from "./trip.ts";
+import { nextAfter, stateFor, tripWithChoice, tripFrom, tripParts, type Trip, type TripPlaces2 } from "./trip.ts";
 import { EMPTY_CONV, dropPastTrip, latestConv, loadConv, parseConv, saveConv, type KeyStore } from "./conv.ts";
 import { hearAgent, hearLocal, type AgentReading } from "./read.ts";
 
@@ -231,4 +231,17 @@ test("the agent's answer keeps only our tools, at most three, and the v1 bounds"
   assert.equal(r.depart, null);
   assert.equal(r.adults, null);
   assert.equal(r.month, 4);
+});
+
+test("review fix: a chosen place that is not one of our cities replaces the old city (its country when known)", () => {
+  const ours = tripWithChoice(FULL, { country: "AE", slug: "dubai", label: "دبي" }, places);
+  assert.equal(ours.city?.slug, "dubai");
+  assert.equal(ours.country, undefined);
+  const notOurs = tripWithChoice(FULL, { country: "TR", label: "بودروم" }, places);
+  assert.equal(notOurs.city, undefined, "the old city is not kept");
+  assert.equal(notOurs.country?.code, "TR");
+  const unknown = tripWithChoice(FULL, { label: "Somewhere" }, places);
+  assert.equal(unknown.city, undefined);
+  assert.equal(unknown.country, undefined);
+  assert.equal(unknown.dates, FULL.dates, "the rest of the trip stays");
 });

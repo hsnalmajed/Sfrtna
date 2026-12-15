@@ -46,6 +46,8 @@ export interface Exit {
   at: number;
   label: string;
   h?: string;
+  /** The trip's first day when he left: the page drops a past trip's dates, the question still ends then. */
+  d?: string;
 }
 
 /** A card he opened: the service, our own page or the partner's exit, its first day. */
@@ -129,7 +131,7 @@ function parseChosen(x: unknown): Chosen | undefined {
 function parseExit(x: unknown): Exit | undefined {
   if (!isObj(x) || !BOOKABLE.has(x.i as Tool) || typeof x.at !== "number" || !Number.isFinite(x.at)) return undefined;
   if (!isStr(x.label) || x.label.length > 200) return undefined;
-  return { i: x.i as Tool, at: x.at, label: x.label, ...(isOurPath(x.h) ? { h: x.h } : {}) };
+  return { i: x.i as Tool, at: x.at, label: x.label, ...(isOurPath(x.h) ? { h: x.h } : {}), ...(isDay(x.d) ? { d: x.d } : {}) };
 }
 
 /** A stored conversation; a bad turn or pick is dropped, not the conversation. */
@@ -156,7 +158,8 @@ export function parseConv(raw: unknown): Conv | null {
 /** He opened a page to book: remembered to ask «حجزت؟» when he is back. Other services leave none. */
 export function markExit(conv: Conv, exit: Exit): Conv {
   if (!BOOKABLE.has(exit.i)) return conv;
-  return { ...conv, exit: { i: exit.i, at: exit.at, label: exit.label, ...(isOurPath(exit.h) ? { h: exit.h } : {}) } };
+  const d = exit.d ?? conv.trip.dates?.depart;
+  return { ...conv, exit: { i: exit.i, at: exit.at, label: exit.label, ...(isOurPath(exit.h) ? { h: exit.h } : {}), ...(isDay(d) ? { d } : {}) } };
 }
 
 /**
@@ -166,7 +169,8 @@ export function markExit(conv: Conv, exit: Exit): Conv {
 export function shouldAskBooked(conv: Conv, now: number, today: string): boolean {
   const e = conv.exit;
   if (!e || now - e.at < ASK_AFTER_MS || now - e.at > ASK_WITHIN_MS) return false;
-  return !conv.trip.dates || today <= conv.trip.dates.depart;
+  const first = e.d ?? conv.trip.dates?.depart;
+  return !first || today <= first;
 }
 
 /** His answer: the question is gone either way; «نعم» keeps the service as booked (once). */

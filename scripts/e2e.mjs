@@ -859,9 +859,64 @@ await check("companion journey: hotels in the chat → back from a hotel → «�
   await p.locator("[data-c2-finished]").waitFor({ timeout: 20_000 });
   if (await p.locator("[data-c2-box]").count()) throw new Error("a finished trip still shows the box");
   if (await p.locator("[data-c2-booked-ask]").count()) throw new Error("«حجزت؟» asked again after the answer");
+  // A finished trip is read, not changed: its services, «رجوع» and the edits are shut until «أعد فتح الرحلة».
+  if ((await p.locator("[data-c2-thread]").getAttribute("inert")) === null) throw new Error("a finished trip's services can still be changed");
+  for (const a of ["back", "edit"]) if (!(await p.locator(`[data-c2-action="${a}"]`).isDisabled())) throw new Error(`«${a}» still works on a finished trip`);
+  await p.locator('[data-c2-part="place"]').click();
+  if (await p.locator("[data-c2-sheet]").count()) throw new Error("the trip bar still edits a finished trip");
   await p.locator("[data-c2-reopen]").click();
   await p.locator("[data-c2-box]").waitFor({ timeout: 5_000 });
   return "asked once, ✓ hotels, flights first, finished after reload, reopened";
+});
+await check("companion journey: two tabs of one trip — «حجزت؟» answered in one is gone in the other, nothing overwritten", async (p) => {
+  await c2Fresh(p);
+  await p.locator('[data-c2-welcome] [data-intent="destinations"]').click();
+  await p.locator('[data-c2-continent="asia"]').click();
+  await p.locator('[data-c2-country="TR"]').click();
+  await p.locator('[data-c2-city="istanbul"]').click();
+  await p.locator("[data-c2-make-trip]").click();
+  await p.locator("[data-next-trip]").first().waitFor({ timeout: 10_000 });
+  const id = new URLSearchParams(new URL(p.url()).search).get("c");
+  await p.evaluate((cid) => {
+    const key = `sfr-companion2:${cid}`;
+    const kept = JSON.parse(localStorage.getItem(key));
+    kept.conv.exit = { i: "hotels", at: Date.now() - 10_000, label: "Test Hotel" };
+    localStorage.setItem(key, JSON.stringify(kept));
+  }, id);
+  await p.reload({ waitUntil: "domcontentloaded" });
+  const other = await p.context().newPage();
+  try {
+    await other.goto(`${BASE}/ar/companion?v=2&c=${id}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+    await other.locator("[data-c2-booked-ask]").waitFor({ timeout: 20_000 });
+    await p.locator("[data-c2-booked-ask]").waitFor({ timeout: 20_000 });
+    await p.locator('[data-c2-booked="yes"]').click();
+    await p.locator("[data-c2-booked-chip]").waitFor({ timeout: 5_000 });
+    // The other tab is shown again.
+    await other.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await other.waitForTimeout(800);
+    if (await other.locator("[data-c2-booked-ask]").count()) throw new Error("the other tab still asks «حجزت؟»");
+    if (!(await other.locator("[data-c2-booked-chip]").count())) throw new Error("the other tab does not show the booking");
+    await other.locator('[data-c2-action="summary"]').click();
+    await p.waitForTimeout(500);
+    const saved = await p.evaluate((cid) => JSON.parse(localStorage.getItem(`sfr-companion2:${cid}`)).conv.booked, id);
+    if (!saved.includes("hotels")) throw new Error("the other tab overwrote the booking");
+    return "answered once, both tabs agree";
+  } finally {
+    await other.close();
+  }
+});
+await check("companion journey: no suggestion within the budget → the page's own empty state + «غيّر الميزانية» in the chat", async (p) => {
+  await c2Fresh(p);
+  await p.route("**/api/discover", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ mode: "single", suggestions: [] }) }));
+  await p.locator('[data-c2-welcome] [data-intent="flights"]').click();
+  await p.locator('[data-entry-choice="roundtrip"]').click();
+  await p.locator('[data-entry-choice="suggest"]').click();
+  await c2Walk(p, { budget: "500" });
+  await p.locator("[data-c2-thread] [data-discover-empty]").waitFor({ timeout: 30_000 });
+  await p.locator("[data-c2-change-budget]").click();
+  await p.locator("[data-c2-sheet]").waitFor({ timeout: 5_000 });
+  if (!(await p.locator("[data-c2-sheet] input").count())) throw new Error("«غيّر الميزانية» did not open the budget");
+  return "empty state shown in the chat; budget sheet opens";
 });
 await check("companion journey: iPhone app — no partner flight script on the conversation", async () => {
   const ctx = await browser.newContext({ locale: "ar-SA", viewport: { width: 390, height: 844 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 SfrtnaApp/iOS" });

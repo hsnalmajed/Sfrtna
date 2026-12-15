@@ -1,7 +1,7 @@
 // «رفيق السفر» journey (owner 15 Dec): the start screen and how each booking begins, in the forms' order.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { START_GROUPS, entryQuestion, entryState } from "./journey.ts";
+import { START_GROUPS, entryQuestion, entryState, flightHandoffTool } from "./journey.ts";
 
 test("flights asks the route, then known destination or suggest", () => {
   assert.equal(entryQuestion("flights", [])?.key, "route");
@@ -85,4 +85,9 @@ test("a booking started from the start screen carries the journey mark, kept whe
     currencyOf: () => null,
   };
   assert.equal(rebase(s, { dates: { depart: "2027-03-01", ret: "" } }, places as never).j, 1);
+});
+
+test("review fix: the flight card of «طيران + فندق» is a flight booking (the hotel half has its own)", () => {
+  assert.equal(flightHandoffTool("combo"), "flights");
+  assert.equal(flightHandoffTool("flights"), "flights");
 });

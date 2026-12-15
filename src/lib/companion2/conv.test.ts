@@ -91,7 +91,7 @@ test("stored before the journey (no booked list): read with none; bad parts drop
   assert.equal(bad?.finished, undefined);
   assert.equal(bad?.turns[0].entry, undefined);
   const kept = parseConv({ ...markExit(TRIP, HOTEL_EXIT), turns: [{ k: "a2", state: { v: 1, intent: null, slots: {}, skipped: [], done: false }, entry: { e: "flights", a: ["oneway"] } }] });
-  assert.deepEqual(kept?.exit, HOTEL_EXIT);
+  assert.deepEqual(kept?.exit, { ...HOTEL_EXIT, d: "2027-01-12" });
   assert.deepEqual(kept?.turns[0].entry, { e: "flights", a: ["oneway"] });
 });
 
@@ -144,4 +144,14 @@ test("the device's trips for the welcome: open ones first, then finished, newest
     listConvs(store, T0 + 100).map((x) => x.id),
     ["cccccccccc", "aaaaaaaaaa", "bbbbbbbbbb"],
   );
+});
+
+test("review fix: a past trip's dates dropped on load still close «حجزت؟» (the exit keeps its first day)", () => {
+  const c = markExit(TRIP, HOTEL_EXIT);
+  const stored = parseConv(JSON.parse(JSON.stringify(c)));
+  assert.ok(stored);
+  // The page drops a past trip's dates on load (dropPastTrip): the exit still knows its day.
+  const loaded: Conv = { ...stored, trip: { city: ISTANBUL } };
+  assert.equal(shouldAskBooked(loaded, T0 + 5_000, "2027-01-13"), false, "after the first day, dates gone");
+  assert.equal(shouldAskBooked(loaded, T0 + 5_000, "2027-01-12"), true, "on the first day");
 });
