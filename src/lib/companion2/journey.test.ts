@@ -69,3 +69,20 @@ test("start screen: book, plan, ready — every service once, 14 in all", () => 
   assert.equal(new Set(all).size, all.length);
   assert.equal(all.length, 14);
 });
+
+test("a booking started from the start screen carries the journey mark, kept when the trip changes", async () => {
+  const { rebase } = await import("./trip.ts");
+  const s = entryState("combo", ["oneway", "known"]);
+  assert.equal(s.j, 1);
+  assert.equal(entryState("hotels", ["city"]).j, 1);
+  const places = {
+    cityOfAirport: () => null,
+    cityByName: () => null,
+    airportOfCity: () => null,
+    hotelCity: (c: { label: string }) => ({ text: c.label, cityEntry: null, agodaCity: null }),
+    countryLabel: (c: string) => c,
+    visaFree: () => false,
+    currencyOf: () => null,
+  };
+  assert.equal(rebase(s, { dates: { depart: "2027-03-01", ret: "" } }, places as never).j, 1);
+});

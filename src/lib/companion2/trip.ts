@@ -157,7 +157,7 @@ const TRIP_SLOTS: SlotId[] = ["tripRoute", "origin", "destination", "dates", "le
 export function rebase(s: CompanionState, trip: Trip, places: TripPlaces2): CompanionState {
   if (!s.intent) return s;
   const own = Object.fromEntries(Object.entries(s.slots).filter(([k]) => !TRIP_SLOTS.includes(k as SlotId)));
-  const start: CompanionState = { ...startState(s.intent), slots: own, skipped: s.skipped.filter((k) => !TRIP_SLOTS.includes(k)) };
+  const start: CompanionState = { ...startState(s.intent), ...(s.j ? { j: s.j } : {}), slots: own, skipped: s.skipped.filter((k) => !TRIP_SLOTS.includes(k)) };
   return fillFrom(start, trip, places);
 }
 

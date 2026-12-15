@@ -20,7 +20,13 @@ export interface Turn {
   state: CompanionState;
   /** A booking still at its first choices (route, then known/suggest): the engine starts once they are answered. */
   entry?: { e: Entry; a: string[] };
+  /** A start-screen service the engine does not have: answered by the conversation itself. */
+  tool?: OwnTool;
 }
+
+/** The start screen's services the conversation answers itself (owner 15 Dec). */
+export type OwnTool = "esim" | "car" | "destinations";
+const OWN_TOOLS: readonly string[] = ["esim", "car", "destinations"];
 
 /**
  * The last page he opened to book (owner 15 Dec): asked «حجزت؟» on his return.
@@ -119,9 +125,10 @@ export function parseConv(raw: unknown): Conv | null {
     if (!isObj(t) || !isStr(t.k) || !/^[a-z0-9]{1,12}$/.test(t.k)) continue;
     const state = parseState(JSON.stringify(t.state ?? null));
     const entry = parseEntry(t.entry);
-    // A turn is a service, or a booking still at its first choices.
-    if (!state || (!state.intent && !entry)) continue;
-    turns.push({ k: t.k, state, ...(isStr(t.u) && t.u.length <= 500 ? { u: t.u } : {}), ...(entry ? { entry } : {}) });
+    const tool = OWN_TOOLS.includes(t.tool as string) ? (t.tool as OwnTool) : undefined;
+    // A turn is a service, a booking still at its first choices, or one of the conversation's own.
+    if (!state || (!state.intent && !entry && !tool)) continue;
+    turns.push({ k: t.k, state, ...(isStr(t.u) && t.u.length <= 500 ? { u: t.u } : {}), ...(entry ? { entry } : {}), ...(tool ? { tool } : {}) });
   }
   const picks = (Array.isArray(raw.picks) ? raw.picks : []).map(parseOpened).filter((p): p is Opened => p !== null).slice(-MAX_PICKS);
   const booked = (Array.isArray(raw.booked) ? raw.booked : []).filter((b, i, all): b is Tool => TOOLS.includes(b as string) && all.indexOf(b) === i);

@@ -76,14 +76,18 @@ export function entryQuestion(e: Entry, answers: string[]): EntryQuestion | null
   return questionsOf(e)[taken(e, answers).length] ?? null;
 }
 
-/** The engine's service for these first choices, its first steps answered. */
+/**
+ * The engine's service for these first choices, its first steps answered,
+ * marked as the journey's (`j: 1`: flight + hotel asks «فندقك» like the form).
+ */
 export function entryState(e: Entry, answers: string[]): CompanionState {
   const [first, second] = taken(e, answers);
-  if (e === "hotels") return startState(first === "named" ? "hotel" : first === "suggest" ? "suggestHotel" : "hotels");
+  const mark = (s: CompanionState): CompanionState => ({ ...s, j: 1 });
+  if (e === "hotels") return mark(startState(first === "named" ? "hotel" : first === "suggest" ? "suggestHotel" : "hotels"));
   const route = first === "oneway" || first === "multicity" ? first : "roundtrip";
   if (second === "suggest") {
     const s = answer(startState("suggest"), "tripRoute", route);
-    return answer(s, "suggestWith", e === "combo" ? "combo" : "flight");
+    return mark(answer(s, "suggestWith", e === "combo" ? "combo" : "flight"));
   }
-  return answer(startState(e), "tripRoute", route);
+  return mark(answer(startState(e), "tripRoute", route));
 }

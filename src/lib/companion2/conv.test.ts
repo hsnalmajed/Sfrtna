@@ -100,3 +100,12 @@ test("an exit to another site keeps no address (only our own pages are kept)", (
   assert.equal(c?.exit?.h, undefined);
   assert.equal(c?.exit?.label, "سويس أوتيل");
 });
+
+test("the start screen's own services (eSIM, car hire, destinations) are kept as turns", () => {
+  const empty = { v: 1, intent: null, slots: {}, skipped: [], done: false };
+  const c = parseConv({ v: 2, trip: {}, picks: [], turns: [{ k: "e1", state: empty, tool: "esim" }, { k: "e2", state: empty, tool: "boats" }] });
+  assert.deepEqual(
+    c?.turns.map((t) => t.tool),
+    ["esim"],
+  );
+});

@@ -6,7 +6,7 @@ import { useDictionary } from "@/lib/dict/context";
 import type { Locale } from "@/lib/types";
 import { strictIata } from "@/lib/flights";
 import { trackCompanion, trackSearchUrl } from "@/lib/analytics";
-import { ANSWERS_HERE, answer, isReady, nextStep, resultsPath, skip, startState, toFlightSearch } from "@/lib/companion/scenarios";
+import { ANSWERS_HERE, EMPTY_STATE, answer, isReady, nextStep, resultsPath, skip, startState, toFlightSearch } from "@/lib/companion/scenarios";
 import type { CompanionState, Intent, SlotId, SlotValues, Step } from "@/lib/companion/types";
 import { airportAnswer, companionLexicon } from "@/lib/companion/places";
 import { CONSENT_TEXT, readConsent, writeConsent } from "@/lib/companion/aiConsent";
@@ -19,10 +19,13 @@ import Icon from "@/components/ui/Icon";
 import SaveTripCard from "@/components/member/SaveTripCard";
 import type { Trip as SavedTrip, TripStep } from "@/lib/memberItems";
 import { TRIP_NEEDS, fillFrom, nextTools, rebase, stateFor, tripFrom, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
-import { EMPTY_CONV, dropPastTrip, isConvId, latestConv, loadConv, newId, saveConv, type Conv, type Turn } from "@/lib/companion2/conv";
+import { EMPTY_CONV, dropPastTrip, isConvId, latestConv, loadConv, markExit, newId, saveConv, type Conv, type OwnTool, type Turn } from "@/lib/companion2/conv";
+import { entryQuestion, entryState, type Entry, type Tool } from "@/lib/companion2/journey";
 import { hearAgent, hearLocal, type AgentReading, type Heard } from "@/lib/companion2/read";
 import { tripPlaces2 } from "@/lib/companion2/places";
-import { ActionBar, NextChips, Sheet, ToolGrid, TOOL_ICON, TripBar, fill, partText, placeOf } from "./parts";
+import { ActionBar, NextChips, Sheet, ToolGrid, TOOL_ICON, TripBar, fill, partText, placeOf, toolWord } from "./parts";
+import EntryAsk from "./EntryAsk";
+import ServiceLinkCard from "./ServiceLinkCard";
 import { CardFrame, FlightsCard, HotelsCard, ResultsCard, btnLine, btnSun } from "./LiveCards";
 
 const todayIso = () => {
@@ -132,7 +135,46 @@ export default function Companion2({ locale }: { locale: Locale }) {
     [places],
   );
 
-  const pick = (i: Intent) => start([i], conv.trip);
+  /** A booking that starts with the forms' first choices; done at once when they are given (a chosen city). */
+  const entryTurn = useCallback(
+    (e: Entry, a: string[], trip: Trip): Turn => ({
+      k: newId(8),
+      entry: { e, a },
+      state: entryQuestion(e, a) ? EMPTY_STATE : fillFrom(entryState(e, a), trip, places),
+    }),
+    [places],
+  );
+
+  /** A tap on a service: bookings ask the forms' first choices; eSIM, car hire, destinations are the conversation's own. */
+  const pick = (tool: Tool) => {
+    if (tool === "flights" || tool === "hotels" || tool === "combo" || tool === "esim" || tool === "car" || tool === "destinations") {
+      const turn: Turn = tool === "esim" || tool === "car" || tool === "destinations" ? { k: newId(8), state: EMPTY_STATE, tool } : entryTurn(tool, [], conv.trip);
+      trackCompanion("start", tool);
+      scrollTo.current = turn.k;
+      setConv((c) => ({ ...c, turns: [...c.turns, turn] }));
+      setNote(null);
+      return;
+    }
+    start([tool], conv.trip);
+  };
+
+  /** One first choice answered; the last one starts the engine's questions in the same card. */
+  const onEntry = (k: string) => (value: string) =>
+    setConv((c) => ({
+      ...c,
+      turns: c.turns.map((x) => {
+        if (x.k !== k || !x.entry) return x;
+        const a = [...x.entry.a, value];
+        trackCompanion("step", `${x.entry.e}:entry`);
+        return { ...x, entry: { e: x.entry.e, a }, state: entryQuestion(x.entry.e, a) ? x.state : fillFrom(entryState(x.entry.e, a), c.trip, places) };
+      }),
+    }));
+
+  /** He left for a page of ours or a partner's: remembered to ask «حجزت؟» on his return. */
+  const onExit = (i: Tool, label: string, href: string) => {
+    trackCompanion("handoff", i);
+    setConv((c) => markExit(c, { i, at: Date.now(), label, h: href }));
+  };
 
   /** A message's meaning applied: services opened, or the place taken in. */
   const apply = (h: Heard, u: string) => {
@@ -454,11 +496,11 @@ export default function Companion2({ locale }: { locale: Locale }) {
                   else turnRefs.current.delete(turn.k);
                 }}
                 className="scroll-mt-32 space-y-2.5"
-                data-c2-turn={turn.state.intent ?? ""}
+                data-c2-turn={turn.state.intent ?? turn.tool ?? turn.entry?.e ?? ""}
                 data-ready={isReady(turn.state) ? "1" : "0"}
               >
                 {turn.u && <p className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-se-md bg-navy-800 px-3.5 py-2 text-[14px] text-white">{turn.u}</p>}
-                <TurnView turn={turn} trip={conv.trip} locale={locale} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onOpen={onOpen(turn.state.intent!)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} />
+                <TurnView turn={turn} trip={conv.trip} locale={locale} onEntry={onEntry(turn.k)} onOwnOpen={(tool, href) => onExit(tool, toolWord(tool, dict), href)} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onOpen={onOpen(turn.state.intent!)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} />
               </li>
             ))}
             {note && (
@@ -590,6 +632,8 @@ function TurnView({
   turn,
   trip,
   locale,
+  onEntry,
+  onOwnOpen,
   onAnswer,
   onSkip,
   onOpen,
@@ -599,6 +643,8 @@ function TurnView({
   turn: Turn;
   trip: Trip;
   locale: Locale;
+  onEntry: (value: string) => void;
+  onOwnOpen: (tool: OwnTool, href: string) => void;
   onAnswer: <K extends SlotId>(slot: K, value: SlotValues[K]) => void;
   onSkip: (slot: SlotId) => void;
   onOpen: (href: string, ours: boolean) => void;
@@ -609,10 +655,13 @@ function TurnView({
   const t = dict.companion2;
   const t1 = dict.companion;
   const s = turn.state;
-  const intent = s.intent!;
+  const places = tripPlaces2(locale);
+  if (turn.tool) return <ServiceLinkCard tool={turn.tool} trip={trip} locale={locale} onOpen={(href) => onOwnOpen(turn.tool!, href)} />;
+  if (turn.entry && entryQuestion(turn.entry.e, turn.entry.a)) return <EntryAsk e={turn.entry.e} a={turn.entry.a} onAnswer={onEntry} />;
+  if (!s.intent) return null;
+  const intent = s.intent;
   const [title] = intentWords(t1)[intent];
   const step = nextStep(s);
-  const places = tripPlaces2(locale);
 
   if (step) {
     return (
