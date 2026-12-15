@@ -1,7 +1,7 @@
 // «رفيق السفر» v2: one trip fills every service; the conversation store; typed messages.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isReady, nextStep, toFlightSearch, toHotelSearch } from "../companion/scenarios.ts";
+import { isReady, nextStep, skip, toFlightSearch, toHotelSearch } from "../companion/scenarios.ts";
 import type { AirportAnswer } from "../companion/aiReading.ts";
 import type { Lexicon } from "../companion/understand.ts";
 import type { CityRefAnswer, Intent } from "../companion/types.ts";
@@ -40,15 +40,19 @@ const FULL: Trip = {
   travelers: { party: { adults: 2, childrenAges: [], infants: 0 }, cabin: "economy", rooms: 1 },
 };
 
-test("a whole trip makes flights, hotels and flight + hotel ready at once", () => {
+test("a whole trip leaves flights, hotels and flight + hotel only their optional questions (owner 15 Dec: asked, each with «تخطَّ»)", () => {
   for (const i of ["flights", "hotels", "combo"] as Intent[]) {
     const s = stateFor(i, FULL, places);
-    assert.equal(isReady(s), true, `${i} should be ready, asks ${nextStep(s)?.slot}`);
+    assert.equal(nextStep(s)?.slot, "budget", `${i} asks ${nextStep(s)?.slot}`);
+    assert.equal(nextStep(s)?.skippable, true);
   }
-  const f = toFlightSearch(stateFor("flights", FULL, places));
+  const flights = skip(skip(stateFor("flights", FULL, places), "budget"), "flightPrefs");
+  assert.equal(isReady(flights), true);
+  const hotels = skip(skip(stateFor("hotels", FULL, places), "budget"), "hotelPrefs");
+  const f = toFlightSearch(flights);
   assert.equal(f?.origin, "RUH");
   assert.equal(f?.destination, "IST");
-  assert.equal(toHotelSearch(stateFor("hotels", FULL, places))?.checkIn, "2027-01-12");
+  assert.equal(toHotelSearch(hotels)?.checkIn, "2027-01-12");
 });
 
 test("only what the trip lacks is asked", () => {
@@ -56,9 +60,10 @@ test("only what the trip lacks is asked", () => {
   assert.equal(nextStep(s)?.slot, "tripRoute");
   const h = stateFor("hotels", { city: ISTANBUL }, places);
   assert.equal(nextStep(h)?.slot, "dates");
-  // Optional refinements are skipped, never stopped on.
+  // Optional refinements are asked (with «تخطَّ»), never skipped for him.
   const done = stateFor("hotels", { ...FULL }, places);
-  assert.ok(done.skipped.includes("hotelPrefs"));
+  assert.ok(!done.skipped.includes("hotelPrefs"));
+  assert.equal(nextStep(done)?.slot, "budget");
 });
 
 test("visa, seasons, currency, plan come from the same trip", () => {
@@ -175,7 +180,7 @@ test("editing the trip moves every service with it; its own answers stay", async
   assert.equal(moved.slots.company, "couple");
   // A service under way takes what the trip learnt since.
   const half = stateFor("hotels", { city: DUBAI }, places);
-  assert.equal(isReady(fillFrom(half, { ...FULL, city: DUBAI }, places)), true);
+  assert.equal(nextStep(fillFrom(half, { ...FULL, city: DUBAI }, places))?.slot, "budget");
 });
 
 test("the agent's answer keeps only our tools, at most three, and the v1 bounds", async () => {

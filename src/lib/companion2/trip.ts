@@ -113,9 +113,8 @@ function valueFor(intent: Intent, slot: SlotId, trip: Trip, places: TripPlaces2,
 
 /**
  * A service, started from the trip: every step the trip can answer is
- * answered (through `answer()`, so the same checks), optional refinements
- * are skipped (their choices live on the results pages' filters), and what
- * is left is asked.
+ * answered (through `answer()`, so the same checks), and what is left is
+ * asked — optional steps too, each with «تخطَّ» (owner 15 Dec).
  */
 export function stateFor(intent: Intent, trip: Trip, places: TripPlaces2, hint: Hint = {}): CompanionState {
   return fillFrom(startState(intent), trip, places, hint);
@@ -132,15 +131,9 @@ export function fillFrom(start: CompanionState, trip: Trip, places: TripPlaces2,
     let moved = false;
     for (const st of open) {
       const v = valueFor(intent, st.slot, trip, places, hint);
-      if (v === undefined) {
-        // Optional refinements (budget, preferences, pace) are never stopped on:
-        // the results pages' filters hold them, and the answer comes sooner.
-        if (st.skippable) {
-          s = { ...s, skipped: [...s.skipped, st.slot] };
-          moved = true;
-        }
-        continue;
-      }
+      // What the trip cannot answer is asked; an optional step offers «تخطَّ»
+      // (owner 15 Dec: every question of the form, in its order).
+      if (v === undefined) continue;
       const next = answer(s, st.slot, v as SlotValues[typeof st.slot]);
       if (next.slots[st.slot] !== undefined) {
         s = next;
