@@ -2725,6 +2725,8 @@ const ar = {
     stBooked: "حجزت ✓",
     destinationsPick: "اختر القارة ثم الدولة ثم المدينة",
     makeTrip: "اجعلها وجهة رحلتي",
+    fabContinue: "أكمل رحلتك إلى {place}",
+    fabContinueHint: "رحلتك محفوظة مع الرفيق",
     entryRoute: "كيف رحلتك؟",
     entryMode: "هل عندك وجهة؟",
     entryHotelMode: "كيف تبحث عن فندقك؟",

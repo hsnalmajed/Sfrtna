@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { useDictionary } from "@/lib/dict/context";
 import { useCompanionPreview } from "@/lib/companionPreview";
 import { ID_PARAM, latestConversationId } from "@/lib/companion/state";
+import { latestOpenConv } from "@/lib/companion2/conv";
 import type { Locale } from "@/lib/types";
 
 /**
@@ -26,6 +27,9 @@ function back(): string {
   const { search, hash } = window.location;
   const marked = new URLSearchParams(search).get("cmp") === "1" || new URLSearchParams(hash.slice(1)).get("cmp") === "1";
   if (!marked) return "";
+  // An open trip of the new conversation (owner 15 Dec) is the way back; else the first one's.
+  const v2 = latestOpenConv(window.localStorage, Date.now());
+  if (v2) return `?v=2&c=${v2.id}`;
   const id = latestConversationId(window.localStorage, Date.now());
   return id ? `?${ID_PARAM}=${id}` : "?";
 }

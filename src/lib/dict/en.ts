@@ -2685,6 +2685,8 @@ const en = {
     stBooked: "Booked ✓",
     destinationsPick: "Pick a continent, then a country, then a city",
     makeTrip: "Make it my trip",
+    fabContinue: "Continue your trip to {place}",
+    fabContinueHint: "Your trip is kept with the companion",
     entryRoute: "What kind of trip?",
     entryMode: "Do you have a destination?",
     entryHotelMode: "How are you looking for your hotel?",

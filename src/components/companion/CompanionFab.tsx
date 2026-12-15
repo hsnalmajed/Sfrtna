@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { latestOpenConv } from "@/lib/companion2/conv";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useDictionary } from "@/lib/dict/context";
@@ -23,13 +24,35 @@ import type { Locale } from "@/lib/types";
  */
 const HIDDEN = /^\/(ar|en)\/(companion|results|hotel-results|discover-results|multicity-results|my-map|maps)(\/|$)/;
 const FOLD_AT = 160;
+
+/** The open trip of «رفيق السفر» on this device, as `id|place` ("" = none): the button then leads back to it. */
+function subscribeTrip(on: () => void) {
+  window.addEventListener("storage", on);
+  window.addEventListener("pageshow", on);
+  return () => {
+    window.removeEventListener("storage", on);
+    window.removeEventListener("pageshow", on);
+  };
+}
+function openTrip(): string {
+  try {
+    const o = latestOpenConv(window.localStorage, Date.now());
+    const place = o ? (o.conv.trip.city?.label ?? o.conv.trip.country?.label ?? "") : "";
+    return o && place ? `${o.id}|${place}` : "";
+  } catch {
+    return "";
+  }
+}
 const PULSED = "sfr-companion-pulsed";
 
 export default function CompanionFab() {
   const on = useCompanionPreview();
   const pathname = usePathname() || "";
   const locale: Locale = useParams().locale === "en" ? "en" : "ar";
-  const t = useDictionary().companion;
+  const d = useDictionary();
+  const t = d.companion;
+  const trip = useSyncExternalStore(subscribeTrip, openTrip, () => "");
+  const [tripId, tripPlace] = trip ? [trip.slice(0, trip.indexOf("|")), trip.slice(trip.indexOf("|") + 1)] : ["", ""];
   const [folded, setFolded] = useState(false);
   // The gold ring beats on the first page of a visit only, never on every page.
   const [pulse, setPulse] = useState(() => {
@@ -73,9 +96,10 @@ export default function CompanionFab() {
   if (!shown) return null;
   return (
     <Link
-      href={`/${locale}/companion`}
+      href={tripId ? `/${locale}/companion?v=2&c=${tripId}` : `/${locale}/companion`}
       prefetch={false}
-      aria-label={t.fabAria}
+      aria-label={tripId ? d.companion2.fabContinue.replace("{place}", tripPlace) : t.fabAria}
+      data-companion-fab-trip={tripId || undefined}
       data-companion-fab={folded ? "folded" : "open"}
       className={`lift-over-tabbar fixed bottom-4 start-3 z-[50] inline-flex h-[3.25rem] max-w-[calc(100vw-7.5rem)] items-center gap-2 rounded-full border-2 border-white/85 bg-gradient-to-br from-[#ffd27a] to-[#f2a51f] text-navy-990 shadow-[0_12px_28px_-10px_rgba(0,0,0,0.6)] transition-[padding] duration-200 hover:brightness-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sun-400/60 active:scale-95 print:hidden ${
         folded ? "px-1" : "ps-1.5 pe-4"
@@ -86,8 +110,8 @@ export default function CompanionFab() {
       </span>
       {!folded && (
         <span className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate text-[15px] font-black">{t.title}</span>
-          <span className="truncate text-[11px] font-bold opacity-80">{t.fabHint}</span>
+          <span className="truncate text-[15px] font-black">{tripId ? d.companion2.fabContinue.replace("{place}", tripPlace) : t.title}</span>
+          <span className="truncate text-[11px] font-bold opacity-80">{tripId ? d.companion2.fabContinueHint : t.fabHint}</span>
         </span>
       )}
     </Link>
