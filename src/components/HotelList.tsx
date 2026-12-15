@@ -5,7 +5,7 @@ import type { AgodaCard } from "@/components/AgodaCatalog";
 import { normalizeSearch } from "@/lib/search";
 import { sameHotel } from "@/lib/sameHotel";
 import { usePriceMode } from "@/lib/priceMode";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useResultParams } from "@/lib/resultParams";
 import type { HotelResult, HotelSearch } from "@/lib/providers/serpapi";
 import { keyAmenities } from "@/lib/hotelAmenities";
 import { CITY_COORDS } from "@/data/cityCoords";
@@ -179,8 +179,8 @@ export default function HotelList({
 }) {
   // «اختر»: the hotel's own page, same dates and party, with the way back
   // to this list (and the list's facts, so it opens at once).
-  const sp = useSearchParams();
-  const pathname = usePathname();
+  // Inside «رفيق السفر» the search is the conversation's (useResultParams).
+  const { sp, pathname, embedded } = useResultParams();
   const pageHref = useCallback(
     (h: HotelResult) => {
       const p = new URLSearchParams(sp.toString());
@@ -195,10 +195,12 @@ export default function HotelList({
       p.set("hotelArea", cityQuery);
       p.set("areaLabel", cityName);
       if (citySlug) p.set("hcity", citySlug);
-      p.set("back", `${pathname}?${sp.toString()}`);
+      // From the conversation: the hotel page leads back to it (and shows ReturnPill).
+      if (embedded) p.set("cmp", "1");
+      p.set("back", embedded && typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : `${pathname}?${sp.toString()}`);
       return `${pathname}?${p.toString()}`;
     },
-    [sp, pathname, cityQuery, cityName, citySlug, c.locale]
+    [sp, pathname, embedded, cityQuery, cityName, citySlug, c.locale]
   );
   const { t, locale } = c;
   const hp = useDictionary().hotelPrefs;
@@ -941,7 +943,9 @@ function HotelCard({
   const one = cheapestStay(hotel, c.nights, c.adults + c.childrenAges.length);
   const total = one === null ? null : forRooms(one, c);
   const name = (locale === "ar" && hotel.nameAr) || hotel.name;
+  const { onExit } = useResultParams();
   const choose = () => {
+    onExit?.("hotel", name, href);
     rememberHotel(hotel);
     track("hotel_select", { hotel: hotel.name, pinned: pinned ? 1 : 0 });
   };
