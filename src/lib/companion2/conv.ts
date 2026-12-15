@@ -244,6 +244,23 @@ export function saveConv(store: KeyStore, id: string, conv: Conv, now: number): 
   }
 }
 
+/** Every kept trip of this device for the welcome: open ones first, then finished, newest first; none without a place. */
+export function listConvs(store: KeyStore, now: number, except?: string): { id: string; conv: Conv }[] {
+  try {
+    const all: { id: string; at: number; conv: Conv }[] = [];
+    for (const k of ourKeys(store)) {
+      const id = k.slice(PREFIX.length);
+      if (id === except) continue;
+      const got = readStored(store, k);
+      if (got && now - got.at <= MAX_AGE_MS && (got.conv.trip.city || got.conv.trip.country)) all.push({ id, at: got.at, conv: got.conv });
+    }
+    const open = (c: Conv) => (c.finished === undefined ? 0 : 1);
+    return all.sort((a, b) => open(a.conv) - open(b.conv) || b.at - a.at).map(({ id, conv }) => ({ id, conv }));
+  } catch {
+    return [];
+  }
+}
+
 /** The newest conversation with a trip in it (the welcome's «أكمل رحلتك»), or null. */
 export function latestConv(store: KeyStore, now: number, except?: string): { id: string; conv: Conv } | null {
   return newest(store, now, except, () => true);

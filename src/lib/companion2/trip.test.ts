@@ -5,7 +5,7 @@ import { isReady, nextStep, skip, toFlightSearch, toHotelSearch } from "../compa
 import type { AirportAnswer } from "../companion/aiReading.ts";
 import type { Lexicon } from "../companion/understand.ts";
 import type { CityRefAnswer, Intent } from "../companion/types.ts";
-import { nextAfter, nextTools, stateFor, tripFrom, tripParts, type Trip, type TripPlaces2 } from "./trip.ts";
+import { nextAfter, stateFor, tripFrom, tripParts, type Trip, type TripPlaces2 } from "./trip.ts";
 import { EMPTY_CONV, dropPastTrip, latestConv, loadConv, parseConv, saveConv, type KeyStore } from "./conv.ts";
 import { hearAgent, hearLocal, type AgentReading } from "./read.ts";
 
@@ -92,14 +92,7 @@ test("what a service learnt goes back into the trip", () => {
   assert.equal(moved.country?.code, "FR");
 });
 
-test("next steps: what the trip lacks, in trip order, no visa where none is needed", () => {
-  const next = nextTools(FULL, ["flights"], places);
-  assert.ok(!next.includes("flights"));
-  assert.ok(next.includes("visa"));
-  assert.equal(next.length, 4);
-  const dubai = nextTools({ ...FULL, city: DUBAI }, [], places, 8);
-  assert.ok(!dubai.includes("visa"), "UAE is visa-free for a Saudi passport");
-  assert.ok(!nextTools(FULL, ["combo"], places, 8).includes("hotels"), "flight + hotel covers hotels");
+test("the trip bar: every part unknown on an empty trip", () => {
   assert.deepEqual(tripParts({}).map((p) => p.known), [false, false, false, false, false]);
 });
 

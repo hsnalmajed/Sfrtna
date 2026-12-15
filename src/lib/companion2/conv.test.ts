@@ -126,3 +126,22 @@ test("a destination chosen from the suggestions is kept with its turn; a bad one
   assert.deepEqual(c?.turns[1].chosen, { label: "تبليسي", airport: "TBS" });
   assert.equal(c?.turns[2].chosen, undefined);
 });
+
+test("the device's trips for the welcome: open ones first, then finished, newest first, none without a place", async () => {
+  const { listConvs } = await import("./conv.ts");
+  const store = memStore();
+  const at = (c: Conv, id: string, t: number) => saveConv(store, id, c, t);
+  at(TRIP, "aaaaaaaaaa", T0);
+  at(finish(TRIP, T0), "bbbbbbbbbb", T0 + 10);
+  at({ ...TRIP, trip: { city: { country: "AE", slug: "dubai", label: "دبي" } } }, "cccccccccc", T0 + 20);
+  at(EMPTY_CONV, "dddddddddd", T0 + 30);
+  const list = listConvs(store, T0 + 100, "cccccccccc");
+  assert.deepEqual(
+    list.map((x) => x.id),
+    ["aaaaaaaaaa", "bbbbbbbbbb"],
+  );
+  assert.deepEqual(
+    listConvs(store, T0 + 100).map((x) => x.id),
+    ["cccccccccc", "aaaaaaaaaa", "bbbbbbbbbb"],
+  );
+});

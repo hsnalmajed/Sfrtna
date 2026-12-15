@@ -18,8 +18,10 @@ import { CurrencyAnswer, SeasonsAnswer, VisaAnswer } from "@/components/companio
 import Icon from "@/components/ui/Icon";
 import SaveTripCard from "@/components/member/SaveTripCard";
 import type { Trip as SavedTrip, TripStep } from "@/lib/memberItems";
-import { TRIP_NEEDS, fillFrom, nextTools, rebase, stateFor, tripFrom, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
-import { EMPTY_CONV, dropPastTrip, isConvId, latestConv, loadConv, markExit, newId, saveConv, type Chosen, type Conv, type OwnTool, type Turn } from "@/lib/companion2/conv";
+import { TRIP_NEEDS, covered, fillFrom, nextAfter, rebase, stateFor, tripFrom, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
+import { EMPTY_CONV, answerBooked, dropPastTrip, finish, isConvId, listConvs, loadConv, markExit, newId, reopen, saveConv, shouldAskBooked, type Chosen, type Conv, type OwnTool, type Turn } from "@/lib/companion2/conv";
+import BookedAsk from "./BookedAsk";
+import NextForTrip from "./NextForTrip";
 import { ResultParamsProvider } from "@/lib/resultParams";
 import HotelResultsBody from "@/components/results/HotelResultsBody";
 import DiscoverResultsBody from "@/components/results/DiscoverResultsBody";
@@ -82,7 +84,12 @@ export default function Companion2({ locale }: { locale: Locale }) {
   const [loaded, setLoaded] = useState(false);
   const [id, setId] = useState("");
   const [conv, setConv] = useState<Conv>(EMPTY_CONV);
-  const [other, setOther] = useState<{ id: string; conv: Conv } | null>(null);
+  // The device's other trips (open ones first, then finished: «رحلاتك مع الرفيق»).
+  const [others, setOthers] = useState<{ id: string; conv: Conv }[]>([]);
+  // When the page was last seen again (arrival, back, tab shown): «حجزت؟» is asked then.
+  const [seenAt, setSeenAt] = useState(0);
+  // What he just said he booked: the next steps follow its order.
+  const [justBooked, setJustBooked] = useState<Tool | null>(null);
   const [sheet, setSheet] = useState<null | { kind: "part"; part: TripPart } | { kind: "trip" } | { kind: "summary" } | { kind: "new" }>(null);
   const [note, setNote] = useState<null | "none" | "thinking" | "place" | { consent: string }>(null);
   const [text, setText] = useState("");
@@ -104,7 +111,6 @@ export default function Companion2({ locale }: { locale: Locale }) {
       const trip = dropPastTrip(kept.trip, today);
       setConv({ ...kept, trip, turns: trip === kept.trip ? kept.turns : kept.turns.map((x) => ({ ...x, state: rebase(x.state, trip, places) })) });
     }
-    setOther(latestConv(window.localStorage, now, nextId));
     setLoaded(true);
     /* eslint-enable react-hooks/set-state-in-effect */
     writeAddress(nextId);
@@ -117,6 +123,29 @@ export default function Companion2({ locale }: { locale: Locale }) {
     if (loaded && id) saveConv(window.localStorage, id, conv, Date.now());
   }, [loaded, id, conv]);
 
+  // The device's other trips, read again whenever the open trip changes (its own is saved first).
+  useEffect(() => {
+    if (!loaded || !id) return;
+    const read = window.setTimeout(() => setOthers(listConvs(window.localStorage, Date.now(), id)), 0);
+    return () => window.clearTimeout(read);
+  }, [loaded, id]);
+
+  // Back from a booking page (same tab, back button, or the partner's tab closed): look again.
+  useEffect(() => {
+    const seen = () => setSeenAt(Date.now());
+    const onVisible = () => document.visibilityState === "visible" && seen();
+    const first = window.setTimeout(seen, 0);
+    window.addEventListener("pageshow", seen);
+    window.addEventListener("focus", seen);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearTimeout(first);
+      window.removeEventListener("pageshow", seen);
+      window.removeEventListener("focus", seen);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
   // A new turn is brought into view (under the sticky header), once drawn.
   useEffect(() => {
     const k = scrollTo.current;
@@ -126,9 +155,15 @@ export default function Companion2({ locale }: { locale: Locale }) {
   }, [conv.turns]);
 
   const done = useMemo(() => conv.turns.filter((x) => isReady(x.state)).map((x) => x.state.intent!).filter(Boolean), [conv.turns]);
-  // A service already opened in this conversation (answered or still asking) is not offered again.
-  const opened = useMemo(() => conv.turns.map((x) => x.state.intent!).filter(Boolean), [conv.turns]);
-  const next = useMemo(() => (conv.trip.city || conv.trip.country ? nextTools(conv.trip, opened, places) : []), [conv.trip, opened, places]);
+  // What this trip has: booked, or opened in this conversation (answered or still asking): not offered again.
+  const toolOf = (x: Turn): Tool | null => x.tool ?? x.state.intent ?? x.entry?.e ?? null;
+  const had = [...conv.booked, ...conv.turns.map(toolOf).filter((x): x is Tool => x !== null)];
+  const lastTurn = conv.turns.at(-1);
+  const lastTool = justBooked ?? (lastTurn ? toolOf(lastTurn) : null);
+  const next = conv.trip.city || conv.trip.country ? nextAfter(conv.trip, had, lastTool, places) : [];
+  const askBooked = loaded && seenAt > 0 && conv.finished === undefined && shouldAskBooked(conv, seenAt, todayIso());
+  // «التالي لرحلتك» under the last service once it has its answer (not while it still asks, nor while «حجزت؟» waits).
+  const showNext = Boolean(lastTurn && conv.finished === undefined && !askBooked && (lastTurn.tool || isReady(lastTurn.state)));
 
   /** Starts services for the trip (a tap, a chip, or what a message asked for). */
   const start = useCallback(
@@ -154,6 +189,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
 
   /** A tap on a service: bookings ask the forms' first choices; eSIM, car hire, destinations are the conversation's own. */
   const pick = (tool: Tool) => {
+    setJustBooked(null);
     if (tool === "flights" || tool === "hotels" || tool === "combo" || tool === "esim" || tool === "car" || tool === "destinations") {
       const turn: Turn = tool === "esim" || tool === "car" || tool === "destinations" ? { k: newId(8), state: EMPTY_STATE, tool } : entryTurn(tool, [], conv.trip);
       trackCompanion("start", tool);
@@ -333,7 +369,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
 
   const newTrip = () => {
     const nid = newId();
-    setOther(conv.trip.city || conv.trip.country ? { id, conv } : other);
+    setJustBooked(null);
     setId(nid);
     setConv(EMPTY_CONV);
     setNote(null);
@@ -343,7 +379,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
   };
 
   const resume = (o: { id: string; conv: Conv }) => {
-    setOther(conv.trip.city || conv.trip.country ? { id, conv } : null);
+    setJustBooked(null);
     setId(o.id);
     setConv({ ...o.conv, trip: dropPastTrip(o.conv.trip, todayIso()) });
     writeAddress(o.id);
@@ -368,15 +404,22 @@ export default function Companion2({ locale }: { locale: Locale }) {
   // Each need: opened at a partner or on our results, answered here in the conversation, still asking, or not started.
   const serves = (need: Intent, i: Intent | null) =>
     i === need || (need === "flights" && i === "combo") || (need === "hotels" && (i === "combo" || i === "hotel" || i === "suggestHotel"));
+  const bookedSet = covered(conv.booked);
   const needs = TRIP_NEEDS.map((i) => {
     const pickHere = conv.picks.filter((p) => serves(i, p.i)).at(-1);
     const turn = conv.turns.filter((x) => serves(i, x.state.intent)).at(-1);
     const answered = turn && isReady(turn.state);
-    const status: "opened" | "answered" | "asking" | "todo" = pickHere ? "opened" : answered ? "answered" : turn ? "asking" : "todo";
+    const status: "booked" | "opened" | "answered" | "asking" | "todo" = bookedSet.has(i) ? "booked" : pickHere ? "opened" : answered ? "answered" : turn ? "asking" : "todo";
     const live = pickHere?.h && (!pickHere.d || pickHere.d >= todayIso()) ? pickHere.h : null;
     return { i, status, href: live, turn: turn?.k ?? null };
   });
-  const readyCount = needs.filter((n) => n.status === "opened" || n.status === "answered").length;
+  const readyCount = needs.filter((n) => n.status === "booked" || n.status === "opened" || n.status === "answered").length;
+
+  /** «انتهيت»: the trip is closed and its summary opens; the conversation stays to read. */
+  const onFinish = () => {
+    setConv((c) => finish(c, Date.now()));
+    setSheet({ kind: "summary" });
+  };
   const goTo = (k: string) => {
     setSheet(null);
     turnRefs.current.get(k)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -445,7 +488,11 @@ export default function Companion2({ locale }: { locale: Locale }) {
             <Icon name={TOOL_ICON[n.i]} className="h-[18px] w-[18px]" />
           </span>
           <span className="min-w-0 flex-1 text-[14px] font-bold text-navy-900">{words[n.i][0]}</span>
-          {n.status === "todo" ? (
+          {n.status === "booked" ? (
+            <span className="rounded-xl bg-emerald-600 px-3 py-2 text-[13px] font-bold text-white" data-summary-booked>
+              {t.stBooked}
+            </span>
+          ) : n.status === "todo" ? (
             <button
               type="button"
               onClick={() => {
@@ -489,7 +536,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
               {place ? fill(t.tripTitle, { place }) : t.title}
             </h2>
           </div>
-          <TripBar trip={conv.trip} locale={locale} onEdit={(p) => setSheet({ kind: "part", part: p })} />
+          <TripBar trip={conv.trip} locale={locale} booked={conv.booked} onEdit={(p) => setSheet({ kind: "part", part: p })} />
         </div>
 
         {/* —— welcome ——————————————————————————————————————————————————— */}
@@ -503,17 +550,37 @@ export default function Companion2({ locale }: { locale: Locale }) {
                 {words.suggest[0]}
               </button>
             </div>
-            {other && placeOf(other.conv.trip) && (
-              <button type="button" onClick={() => resume(other)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-start ring-1 ring-mist-200 hover:ring-navy-300" data-c2-resume>
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sun-100 text-sun-700">
-                  <Icon name="luggage" className="h-5 w-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[14px] font-bold text-navy-900">{fill(t.continueTrip, { place: placeOf(other.conv.trip) })}</span>
-                  <span className="block truncate text-[12px] text-navy-500">{[partText("dates", other.conv.trip, locale, t), partText("travelers", other.conv.trip, locale, t)].filter(Boolean).join(" · ")}</span>
-                </span>
-                <span className={`${btnLine} min-h-[40px] px-3 text-[13px]`}>{t.continueBtn}</span>
-              </button>
+            {others
+              .filter((o) => o.conv.finished === undefined)
+              .slice(0, 3)
+              .map((o) => (
+                <button key={o.id} type="button" onClick={() => resume(o)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-start ring-1 ring-mist-200 hover:ring-navy-300" data-c2-resume={o.id}>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sun-100 text-sun-700">
+                    <Icon name="luggage" className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[14px] font-bold text-navy-900">{fill(t.continueTrip, { place: placeOf(o.conv.trip) })}</span>
+                    <span className="block truncate text-[12px] text-navy-500">{[partText("dates", o.conv.trip, locale, t), partText("travelers", o.conv.trip, locale, t)].filter(Boolean).join(" · ")}</span>
+                  </span>
+                  <span className={`${btnLine} min-h-[40px] px-3 text-[13px]`}>{t.continueBtn}</span>
+                </button>
+              ))}
+            {others.some((o) => o.conv.finished !== undefined) && (
+              <div data-c2-finished-trips>
+                <p className="mb-1.5 px-1 font-display text-[13.5px] font-extrabold text-navy-800">{t.yourTrips}</p>
+                <ul className="flex flex-wrap gap-1.5">
+                  {others
+                    .filter((o) => o.conv.finished !== undefined)
+                    .slice(0, 5)
+                    .map((o) => (
+                      <li key={o.id}>
+                        <button type="button" onClick={() => resume(o)} className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-white px-3 text-[13px] font-semibold text-navy-800 ring-1 ring-mist-200 hover:ring-navy-300" data-c2-finished-trip={o.id}>
+                          ✓ {placeOf(o.conv.trip)}
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              </div>
             )}
             {note && (
               <div aria-live="polite" data-c2-note={typeof note === "string" ? note : "consent"}>
@@ -548,6 +615,28 @@ export default function Companion2({ locale }: { locale: Locale }) {
                 <TurnView turn={turn} trip={conv.trip} locale={locale} onEntry={onEntry(turn.k)} onOwnOpen={(tool, href) => onExit(tool, toolWord(tool, dict), href)} onExitTo={onExit} onChoose={onChoose(turn.k)} onChosenGo={onChosenGo(turn.k)} onChangeBudget={() => setSheet({ kind: "part", part: "budget" })} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} />
               </li>
             ))}
+            {askBooked && conv.exit && (
+              <li aria-live="polite" data-c2-booked-turn>
+                <BookedAsk
+                  exit={conv.exit}
+                  onYes={() => {
+                    setJustBooked(conv.exit!.i);
+                    setConv((c) => answerBooked(c, true));
+                  }}
+                  onNotYet={() => setConv((c) => answerBooked(c, false))}
+                />
+              </li>
+            )}
+            {(showNext || justBooked) && conv.finished === undefined && (
+              <li>
+                <NextForTrip tools={next} onPick={pick} onFinish={onFinish} />
+              </li>
+            )}
+            {conv.finished !== undefined && (
+              <li className="rounded-2xl bg-navy-50 p-3.5 text-[14px] font-semibold text-navy-800 ring-1 ring-navy-100" data-c2-finished>
+                {t.finishedNote}
+              </li>
+            )}
             {note && (
               <li aria-live="polite" data-c2-note={typeof note === "string" ? note : "consent"}>
                 {noteBody}
@@ -558,7 +647,15 @@ export default function Companion2({ locale }: { locale: Locale }) {
 
         {/* —— the box, the next steps over it, the four actions under it (always here) —— */}
         <div className="sit-on-tabbar sticky bottom-0 z-20 border-t border-mist-200 bg-mist-50/95 backdrop-blur" data-c2-dock>
-          <NextChips tools={next} examples={place ? [] : t.examples} onPick={pick} onExample={send} />
+          {conv.finished !== undefined ? (
+            <div className="px-3 py-2">
+              <button type="button" className={`${btnSun} w-full`} onClick={() => setConv((c) => reopen(c))} data-c2-reopen>
+                {t.reopen}
+              </button>
+            </div>
+          ) : (
+          <>
+          <NextChips tools={showNext || justBooked ? [] : next.slice(0, 4)} examples={place ? [] : t.examples} onPick={pick} onExample={send} />
           <form
             className="flex gap-2 px-3 py-2"
             onSubmit={(e) => {
@@ -584,12 +681,15 @@ export default function Companion2({ locale }: { locale: Locale }) {
               <span aria-hidden className="text-[18px] font-black leading-none">{locale === "ar" ? "←" : "→"}</span>
             </button>
           </form>
+          </>
+          )}
           <ActionBar
             canBack={conv.turns.length > 0 || note !== null}
             onBack={back}
             onEdit={() => setSheet({ kind: "trip" })}
             onSummary={() => setSheet({ kind: "summary" })}
             onNew={() => (conv.turns.length || place ? setSheet({ kind: "new" }) : newTrip())}
+            onFinish={conv.turns.length && conv.finished === undefined ? onFinish : undefined}
             summaryBadge={readyCount ? `${readyCount}` : ""}
           />
         </div>

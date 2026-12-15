@@ -241,21 +241,3 @@ export function nextAfter(trip: Trip, done: Tool[], last: Tool | null, places: T
   });
 }
 
-/**
- * The next steps offered over the box: what this trip still lacks, in the
- * order a trip is prepared (TRIP_NEEDS). Visa only where a Saudi passport is
- * not known to need nothing; currency only abroad with another currency.
- */
-export function nextTools(trip: Trip, done: Intent[], places: TripPlaces2, max = 4): Intent[] {
-  const have = covered(done);
-  const country = tripCountry(trip, places);
-  const out: Intent[] = [];
-  for (const intent of TRIP_NEEDS) {
-    if (have.has(intent)) continue;
-    if (intent === "visa" && (!country || country.code === "SA" || places.visaFree(country.code))) continue;
-    if (intent === "currency" && (!country || !places.currencyOf(country.code) || places.currencyOf(country.code) === (trip.origin?.currency || "SAR"))) continue;
-    if ((intent === "plan" || intent === "activities" || intent === "services" || intent === "hotels") && !trip.city) continue;
-    out.push(intent);
-  }
-  return out.slice(0, max);
-}
