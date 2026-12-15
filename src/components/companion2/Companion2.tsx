@@ -19,7 +19,11 @@ import Icon from "@/components/ui/Icon";
 import SaveTripCard from "@/components/member/SaveTripCard";
 import type { Trip as SavedTrip, TripStep } from "@/lib/memberItems";
 import { TRIP_NEEDS, fillFrom, nextTools, rebase, stateFor, tripFrom, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
-import { EMPTY_CONV, dropPastTrip, isConvId, latestConv, loadConv, markExit, newId, saveConv, type Conv, type OwnTool, type Turn } from "@/lib/companion2/conv";
+import { EMPTY_CONV, dropPastTrip, isConvId, latestConv, loadConv, markExit, newId, saveConv, type Chosen, type Conv, type OwnTool, type Turn } from "@/lib/companion2/conv";
+import { ResultParamsProvider } from "@/lib/resultParams";
+import HotelResultsBody from "@/components/results/HotelResultsBody";
+import DiscoverResultsBody from "@/components/results/DiscoverResultsBody";
+import ChosenPlace from "./ChosenPlace";
 import { entryQuestion, entryState, type Entry, type Tool } from "@/lib/companion2/journey";
 import { hearAgent, hearLocal, type AgentReading, type Heard } from "@/lib/companion2/read";
 import { tripPlaces2 } from "@/lib/companion2/places";
@@ -170,6 +174,39 @@ export default function Companion2({ locale }: { locale: Locale }) {
       }),
     }));
 
+  /** A destination chosen from a suggestion list: the trip goes there (when it is one of our cities). */
+  const onChoose = (k: string) => (p: Chosen) => {
+    trackCompanion("step", "suggest:choose");
+    setConv((c) => {
+      const trip: Trip = { ...c.trip };
+      if (p.country && p.slug) {
+        trip.city = { country: p.country, slug: p.slug, label: p.label };
+        delete trip.country;
+      }
+      return { ...c, trip, turns: c.turns.map((x) => (x.k === k ? { ...x, chosen: p } : isReady(x.state) ? x : { ...x, state: fillFrom(x.state, trip, places) })) };
+    });
+    // The choice is shown over the list: brought into view once drawn.
+    window.setTimeout(() => document.querySelector(`[data-c2-chosen-of="${k}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+  };
+
+  /** From a chosen destination: its flights (and hotel, when he asked for both) or its hotels, as the forms start them. */
+  const onChosenGo = (k: string) => (kind: "flights" | "hotels") => {
+    const from = conv.turns.find((x) => x.k === k);
+    if (!from?.chosen) return;
+    let turn: Turn;
+    if (kind === "hotels") turn = entryTurn("hotels", ["city"], conv.trip);
+    else {
+      const e: Entry = from.state.slots.suggestWith === "combo" ? "combo" : "flights";
+      const a = [from.state.slots.tripRoute === "oneway" ? "oneway" : "roundtrip", "known"];
+      // The fare he saw was to this airport: the search goes there, not to the city's main one.
+      const s = answer(entryState(e, a), "destination", { code: from.chosen.airport, label: from.chosen.label });
+      turn = { k: newId(8), entry: { e, a }, state: fillFrom(s, conv.trip, places) };
+    }
+    trackCompanion("start", turn.entry?.e ?? kind);
+    scrollTo.current = turn.k;
+    setConv((c) => ({ ...c, turns: [...c.turns, turn] }));
+  };
+
   /** He left for a page of ours or a partner's: remembered to ask «حجزت؟» on his return. */
   const onExit = (i: Tool, label: string, href: string) => {
     trackCompanion("handoff", i);
@@ -269,7 +306,10 @@ export default function Companion2({ locale }: { locale: Locale }) {
       else if (part === "travelers") trip.travelers = value as SlotValues["travelers"];
       else if (part === "origin") trip.origin = value as SlotValues["origin"];
       else if (part === "budget") trip.budget = value as SlotValues["budget"];
-      return { ...c, trip, turns: c.turns.map((x) => ({ ...x, state: rebase(x.state, trip, places) })) };
+      // A new budget moves only the services made with it («غيّر الميزانية»): nothing else is rebuilt.
+      const moved = (x: Turn): CompanionState =>
+        part !== "budget" ? rebase(x.state, trip, places) : x.state.intent === "suggest" || x.state.intent === "suggestHotel" ? answer(x.state, "budget", value as SlotValues["budget"]) : x.state;
+      return { ...c, trip, turns: c.turns.map((x) => ({ ...x, state: moved(x) })) };
     });
     setSheet(null);
     setNote(null);
@@ -500,7 +540,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
                 data-ready={isReady(turn.state) ? "1" : "0"}
               >
                 {turn.u && <p className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-se-md bg-navy-800 px-3.5 py-2 text-[14px] text-white">{turn.u}</p>}
-                <TurnView turn={turn} trip={conv.trip} locale={locale} onEntry={onEntry(turn.k)} onOwnOpen={(tool, href) => onExit(tool, toolWord(tool, dict), href)} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onOpen={onOpen(turn.state.intent!)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} />
+                <TurnView turn={turn} trip={conv.trip} locale={locale} onEntry={onEntry(turn.k)} onOwnOpen={(tool, href) => onExit(tool, toolWord(tool, dict), href)} onExitTo={onExit} onChoose={onChoose(turn.k)} onChosenGo={onChosenGo(turn.k)} onChangeBudget={() => setSheet({ kind: "part", part: "budget" })} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onOpen={onOpen(turn.state.intent!)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} />
               </li>
             ))}
             {note && (
@@ -634,6 +674,10 @@ function TurnView({
   locale,
   onEntry,
   onOwnOpen,
+  onExitTo,
+  onChoose,
+  onChosenGo,
+  onChangeBudget,
   onAnswer,
   onSkip,
   onOpen,
@@ -645,6 +689,10 @@ function TurnView({
   locale: Locale;
   onEntry: (value: string) => void;
   onOwnOpen: (tool: OwnTool, href: string) => void;
+  onExitTo: (i: Tool, label: string, href: string) => void;
+  onChoose: (p: Chosen) => void;
+  onChosenGo: (kind: "flights" | "hotels") => void;
+  onChangeBudget: () => void;
   onAnswer: <K extends SlotId>(slot: K, value: SlotValues[K]) => void;
   onSkip: (slot: SlotId) => void;
   onOpen: (href: string, ours: boolean) => void;
@@ -676,7 +724,6 @@ function TurnView({
 
   const href = !ANSWERS_HERE.includes(intent) ? resultsPath(s, locale, strictIata) : null;
   const flight = (intent === "flights" || intent === "combo") && s.slots.tripRoute !== "multicity" ? toFlightSearch(s) : null;
-  const hotelCity = s.slots.city?.cityEntry ? places.cityByName(s.slots.city.cityEntry.nameEn) : null;
   const pax = s.slots.travelers;
   const lines = [placeOf(trip), partText("dates", trip, locale, t), partText("travelers", trip, locale, t)];
 
@@ -684,24 +731,49 @@ function TurnView({
     case "flights":
       return flight && href ? <FlightsCard search={flight} resultsHref={href} locale={locale} onOpen={onOpen} /> : href ? <ResultsCard icon="plane" title={title} lines={lines} href={href} onOpen={onOpen} /> : null;
     case "hotels":
-      return hotelCity && s.slots.dates && pax && href ? (
-        <HotelsCard
-          citySlug={hotelCity.slug}
-          cityEn={s.slots.city!.cityEntry!.nameEn}
-          cityLabel={hotelCity.label}
-          checkIn={s.slots.dates.depart}
-          checkOut={s.slots.dates.ret}
-          adults={pax.party.adults}
-          childrenAges={pax.party.childrenAges}
-          infants={pax.party.infants}
-          rooms={pax.rooms}
-          resultsHref={href}
-          locale={locale}
-          onOpen={onOpen}
-        />
-      ) : href ? (
-        <ResultsCard icon="hotel" title={title} lines={lines} href={href} onOpen={onOpen} />
-      ) : null;
+    case "hotel":
+    case "suggestHotel": {
+      // The site's own hotel list, the same search the results page would make (owner 15 Dec).
+      if (!href) return null;
+      const [path, query = ""] = href.split("?");
+      return (
+        <CardFrame icon={TOOL_ICON[intent]} title={title} sub={lines.filter(Boolean).join(" · ")}>
+          <div className="px-2" data-c2-list="hotels">
+            <ResultParamsProvider path={path} query={query} onExit={(_kind, label, h) => onExitTo(intent, label, h)}>
+              <HotelResultsBody />
+            </ResultParamsProvider>
+          </div>
+        </CardFrame>
+      );
+    }
+    case "suggest": {
+      // The suggested cities, as the suggestions page lists them; one tap chooses.
+      if (!href) return null;
+      const [path, query = ""] = href.split("?");
+      return (
+        <div className="space-y-2.5">
+          {turn.chosen && (
+            <div data-c2-chosen-of={turn.k}>
+              <ChosenPlace place={turn.chosen} combo={s.slots.suggestWith === "combo"} locale={locale} onFlights={() => onChosenGo("flights")} onHotels={() => onChosenGo("hotels")} />
+            </div>
+          )}
+          <CardFrame icon={TOOL_ICON.suggest} title={title} sub={[...lines, s.slots.budget ? `${s.slots.budget.amount} ${s.slots.budget.currency}` : ""].filter(Boolean).join(" · ")}>
+            <div className="px-2" data-c2-list="suggest">
+              <ResultParamsProvider path={path} query={query}>
+                <DiscoverResultsBody
+                  onChoose={onChoose}
+                  emptyAction={
+                    <button type="button" className={btnSun} onClick={onChangeBudget} data-c2-change-budget>
+                      {t.changeBudget}
+                    </button>
+                  }
+                />
+              </ResultParamsProvider>
+            </div>
+          </CardFrame>
+        </div>
+      );
+    }
     case "combo": {
       const city = s.slots.destination ? places.cityOfAirport(s.slots.destination.code) : null;
       const out = s.slots.dates?.ret || s.slots.hotelOut || "";
@@ -727,10 +799,6 @@ function TurnView({
         </div>
       );
     }
-    case "hotel":
-    case "suggest":
-    case "suggestHotel":
-      return href ? <ResultsCard icon={TOOL_ICON[intent]} title={title} lines={[...lines, s.slots.hotelName?.label ?? "", s.slots.budget ? `${s.slots.budget.amount} ${s.slots.budget.currency}` : ""]} href={href} onOpen={onOpen} /> : null;
     case "budget":
       return <BudgetAnswer state={s} locale={locale} onSearch={onSearch} onStyle={onStyle} onAdjust={() => undefined} />;
     case "plan":

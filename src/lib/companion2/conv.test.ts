@@ -109,3 +109,20 @@ test("the start screen's own services (eSIM, car hire, destinations) are kept as
     ["esim"],
   );
 });
+
+test("a destination chosen from the suggestions is kept with its turn; a bad one is dropped", () => {
+  const empty = { v: 1, intent: "suggest", slots: {}, skipped: [], done: false };
+  const c = parseConv({
+    v: 2,
+    trip: {},
+    picks: [],
+    turns: [
+      { k: "s1", state: empty, chosen: { country: "TR", slug: "istanbul", label: "إسطنبول", airport: "IST" } },
+      { k: "s2", state: empty, chosen: { label: "تبليسي", airport: "TBS" } },
+      { k: "s3", state: empty, chosen: { label: "x", airport: "nope", slug: "../etc" } },
+    ],
+  });
+  assert.deepEqual(c?.turns[0].chosen, { country: "TR", slug: "istanbul", label: "إسطنبول", airport: "IST" });
+  assert.deepEqual(c?.turns[1].chosen, { label: "تبليسي", airport: "TBS" });
+  assert.equal(c?.turns[2].chosen, undefined);
+});

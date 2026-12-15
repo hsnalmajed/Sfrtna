@@ -22,6 +22,15 @@ export interface Turn {
   entry?: { e: Entry; a: string[] };
   /** A start-screen service the engine does not have: answered by the conversation itself. */
   tool?: OwnTool;
+  /** A destination he chose from this turn's suggestions (our city when we have one, and its airport). */
+  chosen?: Chosen;
+}
+
+export interface Chosen {
+  country?: string;
+  slug?: string;
+  label: string;
+  airport: string;
 }
 
 /** The start screen's services the conversation answers itself (owner 15 Dec). */
@@ -111,6 +120,12 @@ function parseEntry(x: unknown): Turn["entry"] {
   return { e: x.e as Entry, a: x.a as string[] };
 }
 
+function parseChosen(x: unknown): Chosen | undefined {
+  if (!isObj(x) || !isStr(x.label) || !x.label.trim() || x.label.length > 120 || !isStr(x.airport) || !/^[A-Z]{3}$/.test(x.airport)) return undefined;
+  const city = isStr(x.country) && /^[A-Z]{2}$/.test(x.country) && isStr(x.slug) && /^[a-z0-9-]{1,60}$/.test(x.slug);
+  return { ...(city ? { country: x.country as string, slug: x.slug as string } : {}), label: x.label, airport: x.airport };
+}
+
 function parseExit(x: unknown): Exit | undefined {
   if (!isObj(x) || !BOOKABLE.has(x.i as Tool) || typeof x.at !== "number" || !Number.isFinite(x.at)) return undefined;
   if (!isStr(x.label) || x.label.length > 200) return undefined;
@@ -128,7 +143,8 @@ export function parseConv(raw: unknown): Conv | null {
     const tool = OWN_TOOLS.includes(t.tool as string) ? (t.tool as OwnTool) : undefined;
     // A turn is a service, a booking still at its first choices, or one of the conversation's own.
     if (!state || (!state.intent && !entry && !tool)) continue;
-    turns.push({ k: t.k, state, ...(isStr(t.u) && t.u.length <= 500 ? { u: t.u } : {}), ...(entry ? { entry } : {}), ...(tool ? { tool } : {}) });
+    const chosen = parseChosen(t.chosen);
+    turns.push({ k: t.k, state, ...(isStr(t.u) && t.u.length <= 500 ? { u: t.u } : {}), ...(entry ? { entry } : {}), ...(tool ? { tool } : {}), ...(chosen ? { chosen } : {}) });
   }
   const picks = (Array.isArray(raw.picks) ? raw.picks : []).map(parseOpened).filter((p): p is Opened => p !== null).slice(-MAX_PICKS);
   const booked = (Array.isArray(raw.booked) ? raw.booked : []).filter((b, i, all): b is Tool => TOOLS.includes(b as string) && all.indexOf(b) === i);
