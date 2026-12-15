@@ -12,6 +12,7 @@
 
 import { answer, startState, stepsFor } from "../companion/scenarios.ts";
 import { tripOf, type TripPlaces } from "../companion/followups.ts";
+import type { Tool } from "./journey.ts";
 import type {
   BudgetAnswer,
   CityRefAnswer,
@@ -57,6 +58,20 @@ const monthOfDay = (iso: string | undefined) => (iso && /^\d{4}-\d{2}/.test(iso)
 export function tripCountry(trip: Trip, places: TripPlaces2): CountryAnswer | null {
   if (trip.city) return { code: trip.city.country, label: places.countryLabel(trip.city.country) };
   return trip.country ?? null;
+}
+
+/**
+ * A suggestion he chose becomes the trip's destination: one of our cities, or —
+ * when it is not one — its country (if known) and no city, never the old city
+ * (his flight would go one way and «التالي» offer another city's hotels).
+ */
+export function tripWithChoice(trip: Trip, p: { country?: string; slug?: string; label: string }, places: TripPlaces2): Trip {
+  const next: Trip = { ...trip };
+  delete next.city;
+  delete next.country;
+  if (p.country && p.slug) next.city = { country: p.country, slug: p.slug, label: p.label };
+  else if (p.country) next.country = { code: p.country, label: places.countryLabel(p.country) };
+  return next;
 }
 
 /** What the trip gives a slot, for this service; undefined = the service asks it. */
@@ -113,9 +128,8 @@ function valueFor(intent: Intent, slot: SlotId, trip: Trip, places: TripPlaces2,
 
 /**
  * A service, started from the trip: every step the trip can answer is
- * answered (through `answer()`, so the same checks), optional refinements
- * are skipped (their choices live on the results pages' filters), and what
- * is left is asked.
+ * answered (through `answer()`, so the same checks), and what is left is
+ * asked — optional steps too, each with «تخطَّ» (owner 15 Dec).
  */
 export function stateFor(intent: Intent, trip: Trip, places: TripPlaces2, hint: Hint = {}): CompanionState {
   return fillFrom(startState(intent), trip, places, hint);
@@ -132,15 +146,9 @@ export function fillFrom(start: CompanionState, trip: Trip, places: TripPlaces2,
     let moved = false;
     for (const st of open) {
       const v = valueFor(intent, st.slot, trip, places, hint);
-      if (v === undefined) {
-        // Optional refinements (budget, preferences, pace) are never stopped on:
-        // the results pages' filters hold them, and the answer comes sooner.
-        if (st.skippable) {
-          s = { ...s, skipped: [...s.skipped, st.slot] };
-          moved = true;
-        }
-        continue;
-      }
+      // What the trip cannot answer is asked; an optional step offers «تخطَّ»
+      // (owner 15 Dec: every question of the form, in its order).
+      if (v === undefined) continue;
       const next = answer(s, st.slot, v as SlotValues[typeof st.slot]);
       if (next.slots[st.slot] !== undefined) {
         s = next;
@@ -163,7 +171,7 @@ const TRIP_SLOTS: SlotId[] = ["tripRoute", "origin", "destination", "dates", "le
 export function rebase(s: CompanionState, trip: Trip, places: TripPlaces2): CompanionState {
   if (!s.intent) return s;
   const own = Object.fromEntries(Object.entries(s.slots).filter(([k]) => !TRIP_SLOTS.includes(k as SlotId)));
-  const start: CompanionState = { ...startState(s.intent), slots: own, skipped: s.skipped.filter((k) => !TRIP_SLOTS.includes(k)) };
+  const start: CompanionState = { ...startState(s.intent), ...(s.j ? { j: s.j } : {}), slots: own, skipped: s.skipped.filter((k) => !TRIP_SLOTS.includes(k)) };
   return fillFrom(start, trip, places);
 }
 
@@ -205,27 +213,45 @@ export function tripParts(trip: Trip): { part: TripPart; known: boolean }[] {
 export const TRIP_NEEDS: Intent[] = ["flights", "hotels", "visa", "plan", "activities", "services", "currency", "seasons"];
 
 /** Services that already cover another (flight + hotel covers both; a named hotel covers hotels). */
-const COVERS: Partial<Record<Intent, Intent[]>> = { combo: ["flights", "hotels"], hotel: ["hotels"], suggestHotel: ["hotels"] };
+const COVERS: Partial<Record<Tool, Tool[]>> = { combo: ["flights", "hotels"], hotel: ["hotels"], suggestHotel: ["hotels"] };
 
-export function covered(done: Intent[]): Set<Intent> {
-  return new Set([...done, ...done.flatMap((i) => COVERS[i] ?? [])]);
+/** What is done, and what that covers; the start screen's own tools cover only themselves. */
+export function covered<T extends Tool>(done: T[]): Set<Tool> {
+  return new Set<Tool>([...done, ...done.flatMap((i) => COVERS[i] ?? [])]);
 }
+
+/** «التالي لرحلتك» (owner 15 Dec): after a flight the hotel first, after a hotel the flight. */
+const AFTER_FLIGHT: Tool[] = ["hotels", "plan", "services", "esim", "car", "activities", "visa", "currency"];
+const AFTER_HOTEL: Tool[] = ["flights", "plan", "services", "esim", "car", "activities", "visa", "currency"];
+const AFTER_OTHER: Tool[] = ["flights", "hotels", "plan", "services", "esim", "car", "activities", "visa", "currency"];
 
 /**
- * The next steps offered over the box: what this trip still lacks, in the
- * order a trip is prepared (TRIP_NEEDS). Visa only where a Saudi passport is
- * not known to need nothing; currency only abroad with another currency.
+ * Everything this trip can still use, in the owner's order for what he just
+ * did (the page shows the first four and «المزيد»). Never what is done or
+ * covered; visa only where a Saudi passport is not known to need nothing;
+ * currency only abroad with another currency; city services only with a
+ * city; flights only to a city with an airport we know; eSIM with a country.
  */
-export function nextTools(trip: Trip, done: Intent[], places: TripPlaces2, max = 4): Intent[] {
+export function nextAfter(trip: Trip, done: Tool[], last: Tool | null, places: TripPlaces2): Tool[] {
   const have = covered(done);
   const country = tripCountry(trip, places);
-  const out: Intent[] = [];
-  for (const intent of TRIP_NEEDS) {
-    if (have.has(intent)) continue;
-    if (intent === "visa" && (!country || country.code === "SA" || places.visaFree(country.code))) continue;
-    if (intent === "currency" && (!country || !places.currencyOf(country.code) || places.currencyOf(country.code) === (trip.origin?.currency || "SAR"))) continue;
-    if ((intent === "plan" || intent === "activities" || intent === "services" || intent === "hotels") && !trip.city) continue;
-    out.push(intent);
-  }
-  return out.slice(0, max);
+  const order = last === "flights" || last === "combo" ? AFTER_FLIGHT : last === "hotels" || last === "hotel" || last === "suggestHotel" ? AFTER_HOTEL : AFTER_OTHER;
+  return order.filter((t) => {
+    if (have.has(t)) return false;
+    switch (t) {
+      case "visa":
+        return Boolean(country && country.code !== "SA" && !places.visaFree(country.code));
+      case "currency": {
+        const cur = country ? places.currencyOf(country.code) : null;
+        return Boolean(cur && cur !== (trip.origin?.currency || "SAR"));
+      }
+      case "esim":
+        return Boolean(country);
+      case "flights":
+        return Boolean(trip.city && places.airportOfCity(trip.city));
+      default:
+        return Boolean(trip.city);
+    }
+  });
 }
+

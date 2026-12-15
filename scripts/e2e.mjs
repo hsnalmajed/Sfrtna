@@ -692,9 +692,10 @@ await check("companion v2: welcome → a typed plan fills the trip → edit, sum
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.locator('[data-c2-turn="plan"]').waitFor({ timeout: 20_000 });
   // A next step offered from the trip starts a service already filled.
-  const chip = p.locator("[data-next]").first();
+  // Under an answered service: «التالي لرحلتك» (owner 15 Dec); the chips over the box otherwise.
+  const chip = p.locator("[data-next-trip], [data-next]").first();
   await chip.waitFor({ timeout: 10_000 });
-  const nextIntent = await chip.getAttribute("data-next");
+  const nextIntent = (await chip.getAttribute("data-next-trip")) ?? (await chip.getAttribute("data-next"));
   await chip.click();
   await p.locator(`[data-c2-turn="${nextIntent}"]`).waitFor({ timeout: 10_000 });
   if (await p.locator(`[data-c2-turn="${nextIntent}"] [data-c2-ask="city"], [data-c2-turn="${nextIntent}"] [data-c2-ask="cityRef"]`).count())
@@ -732,6 +733,204 @@ await check("companion v2: AI off → an unread message says «لم أفهم», 
   await p.locator('[data-companion-typed="none"]').waitFor({ timeout: 10_000 });
   if (sent.length) throw new Error("text sent while the AI is off");
   return "not understood, nothing sent";
+});
+// The journey (owner 15 Dec): every service on the start screen, each asked like
+// its form, lists inside the conversation, «حجزت؟» on return, the next steps of the
+// trip, «انتهيت». Prices are blocked here (c2Block + discover): nothing is spent.
+const c2Ask = (p) => p.locator("[data-c2-turn]").last().locator("[data-c2-ask]");
+/** Answers whatever the last service asks, as a traveller would, until it asks nothing. */
+async function c2Walk(p, { origin = "RUH", destination = "IST", budget = "6000" } = {}) {
+  const asked = [];
+  for (let n = 0; n < 14; n++) {
+    await p.waitForTimeout(400);
+    if (!(await c2Ask(p).count())) return asked;
+    const ask = c2Ask(p).first();
+    const slot = await ask.getAttribute("data-c2-ask");
+    asked.push(slot);
+    if (slot === "origin" || slot === "destination") {
+      const box = ask.locator("input").first();
+      await box.click();
+      await box.fill(slot === "origin" ? origin : destination);
+      await p.waitForTimeout(600);
+      await p.locator(`button:has(span:text-is("${slot === "origin" ? origin : destination}"))`).first().click({ timeout: 10_000 });
+    } else if (slot === "dates") {
+      const dialog = p.locator("[role=dialog]").last();
+      for (const [i, d] of [[0, 10], [1, 15]]) {
+        if (!(await dialog.isVisible().catch(() => false))) {
+          const open = ask.locator("button[aria-expanded]");
+          if ((await open.count()) <= i) break;
+          await open.nth(i).click();
+        }
+        await dialog.locator("button[aria-label]:not([disabled])").nth(d).click();
+        await p.waitForTimeout(250);
+      }
+      await ask.locator("[data-companion-next]").click();
+    } else if (slot === "budget" && !(await ask.locator("[data-companion-skip]").count())) {
+      await ask.locator("input").first().fill(budget);
+      await ask.locator("[data-companion-next]").click();
+    } else if (await ask.locator("[data-companion-skip]").count()) {
+      await ask.locator("[data-companion-skip]").click();
+    } else {
+      await ask.locator("[data-companion-next]").click();
+    }
+  }
+  throw new Error(`still asking after: ${asked.join(", ")}`);
+}
+const c2Fresh = async (p) => {
+  await c2Block(p);
+  await cmpAiStatus(p, false);
+  await p.goto(`${BASE}/ar/companion?v=2`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("sfr-companion2:")).forEach((k) => localStorage.removeItem(k)));
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.locator("[data-c2-welcome]").waitFor({ timeout: 30_000 });
+};
+await check("companion journey: start screen = 3 groups, 14 services; eSIM opens the services page", async (p) => {
+  await c2Fresh(p);
+  const groups = await p.locator("[data-c2-welcome] [data-c2-group]").count();
+  const tiles = await p.locator("[data-c2-welcome] [data-c2-tools] button[data-intent]").count();
+  if (groups !== 3 || tiles !== 14) throw new Error(`${groups} groups, ${tiles} services`);
+  await p.locator('[data-c2-welcome] [data-intent="esim"]').click();
+  const href = (await p.locator("[data-c2-service-open]").first().getAttribute("href", { timeout: 10_000 })) || "";
+  if (!href.startsWith("/ar/services")) throw new Error(`eSIM link: ${href}`);
+  return `3 groups, 14 services; eSIM → ${href}`;
+});
+await check("companion journey: flights asked like the form → the flights hand-off (not opened)", async (p) => {
+  await c2Fresh(p);
+  await p.locator('[data-c2-welcome] [data-intent="flights"]').click();
+  await p.locator('[data-entry-choice="roundtrip"]').click();
+  await p.locator('[data-entry-choice="known"]').click();
+  const asked = await c2Walk(p);
+  for (const s of ["origin", "destination", "dates", "travelers"]) if (!asked.includes(s)) throw new Error(`never asked ${s}: ${asked.join(", ")}`);
+  const href = (await p.locator("[data-c2-flights-open]").getAttribute("href", { timeout: 15_000 })) || "";
+  const q = new URLSearchParams(href.split("?")[1]);
+  if (!href.startsWith("/ar/results?") || q.get("origin") !== "RUH" || q.get("destination") !== "IST" || q.get("cmp") !== "1") throw new Error(`flights link: ${href}`);
+  return `asked ${asked.join(" → ")}; RUH→IST hand-off`;
+});
+await check("companion journey: flights → suggest → choose a place → only what is left is asked", async (p) => {
+  await c2Fresh(p);
+  // One suggestion, test-only: the live suggestions spend price calls.
+  const flight = { id: "x", airline: "Test", airlineCode: "XX", origin: "RUH", destination: "IST", departTime: `${D1}T08:00`, arriveTime: `${D1}T12:00`, durationMinutes: 240, stops: 0, price: 1500, currency: "SAR", isMock: false, bookingHint: "", layoverCity: null, layoverDurationMinutes: null, baggageIncluded: true };
+  const one = { place: { countryCode: "TR", citySlug: "istanbul", cityNameEn: "Istanbul" }, destinationCode: "IST", destinationNameAr: "إسطنبول", destinationNameEn: "Istanbul", emoji: "🇹🇷", flight, nights: 5, totalPrice: 1500, currency: "SAR", withinBudget: true, remainingBudget: 4500, continent: "europe", categories: [] };
+  await p.route("**/api/discover", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ mode: "single", suggestions: [one] }) }));
+  await p.locator('[data-c2-welcome] [data-intent="flights"]').click();
+  await p.locator('[data-entry-choice="roundtrip"]').click();
+  await p.locator('[data-entry-choice="suggest"]').click();
+  await c2Walk(p);
+  await p.locator('[data-choose-destination="IST"]').first().click({ timeout: 30_000 });
+  await p.locator('[data-c2-chosen-go="flights"]').click();
+  await p.locator('[data-c2-turn="flights"]').waitFor({ timeout: 10_000 });
+  const asked = await c2Walk(p);
+  for (const s of ["origin", "destination", "dates", "travelers"]) if (asked.includes(s)) throw new Error(`asked ${s} again: ${asked.join(", ")}`);
+  if (!(await p.locator('[data-c2-part="place"]').textContent())?.includes("إسطنبول")) throw new Error("the trip did not take the chosen city");
+  const href = (await p.locator("[data-c2-flights-open]").last().getAttribute("href", { timeout: 15_000 })) || "";
+  if (new URLSearchParams(href.split("?")[1]).get("destination") !== "IST") throw new Error(`flights link: ${href}`);
+  return `then asked only: ${asked.join(", ") || "nothing"}`;
+});
+await check("companion journey: hotels in the chat → back from a hotel → «حجزت؟» once → next = flights → «انتهيت» kept", async (p) => {
+  await c2Fresh(p);
+  await p.locator('[data-c2-welcome] [data-intent="hotels"]').click();
+  await p.locator('[data-entry-choice="city"]').click();
+  const city = c2Ask(p).locator("input").first();
+  await city.click();
+  await city.fill("إسطنبول");
+  await p.locator("[role=option]").first().click({ timeout: 15_000 });
+  await c2Walk(p);
+  await p.locator('[data-c2-list="hotels"]').waitFor({ timeout: 20_000 });
+  // He opened a hotel 10 s ago (a card tap leaves the page: written as the tap would).
+  await p.evaluate(() => {
+    const id = new URLSearchParams(location.search).get("c");
+    const key = `sfr-companion2:${id}`;
+    const kept = JSON.parse(localStorage.getItem(key));
+    kept.conv.exit = { i: "hotels", at: Date.now() - 10_000, label: "Test Hotel", h: "/ar/hotel-results?cmp=1" };
+    localStorage.setItem(key, JSON.stringify(kept));
+  });
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.locator("[data-c2-booked-ask]").waitFor({ timeout: 20_000 });
+  if ((await p.locator("[data-c2-booked-ask]").count()) !== 1) throw new Error("«حجزت؟» asked more than once");
+  await p.locator('[data-c2-booked="yes"]').click();
+  await p.locator("[data-c2-booked-chip]").waitFor({ timeout: 5_000 });
+  const first = await p.locator("[data-next-trip]").first().getAttribute("data-next-trip");
+  if (first !== "flights") throw new Error(`after a hotel the next step is ${first}, not flights`);
+  await p.locator("[data-c2-finish]").click();
+  await p.locator("[data-c2-sheet] [data-c2-summary]").waitFor({ timeout: 5_000 });
+  if ((await p.locator('[data-c2-sheet] [data-summary-need="hotels"]').getAttribute("data-status")) !== "booked") throw new Error("the summary does not show the hotel booked");
+  await p.keyboard.press("Escape");
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.locator("[data-c2-finished]").waitFor({ timeout: 20_000 });
+  if (await p.locator("[data-c2-box]").count()) throw new Error("a finished trip still shows the box");
+  if (await p.locator("[data-c2-booked-ask]").count()) throw new Error("«حجزت؟» asked again after the answer");
+  // A finished trip is read, not changed: its services, «رجوع» and the edits are shut until «أعد فتح الرحلة».
+  if ((await p.locator("[data-c2-thread]").getAttribute("inert")) === null) throw new Error("a finished trip's services can still be changed");
+  for (const a of ["back", "edit"]) if (!(await p.locator(`[data-c2-action="${a}"]`).isDisabled())) throw new Error(`«${a}» still works on a finished trip`);
+  await p.locator('[data-c2-part="place"]').click();
+  if (await p.locator("[data-c2-sheet]").count()) throw new Error("the trip bar still edits a finished trip");
+  await p.locator("[data-c2-reopen]").click();
+  await p.locator("[data-c2-box]").waitFor({ timeout: 5_000 });
+  return "asked once, ✓ hotels, flights first, finished after reload, reopened";
+});
+await check("companion journey: two tabs of one trip — «حجزت؟» answered in one is gone in the other, nothing overwritten", async (p) => {
+  await c2Fresh(p);
+  await p.locator('[data-c2-welcome] [data-intent="destinations"]').click();
+  await p.locator('[data-c2-continent="asia"]').click();
+  await p.locator('[data-c2-country="TR"]').click();
+  await p.locator('[data-c2-city="istanbul"]').click();
+  await p.locator("[data-c2-make-trip]").click();
+  await p.locator("[data-next-trip]").first().waitFor({ timeout: 10_000 });
+  const id = new URLSearchParams(new URL(p.url()).search).get("c");
+  await p.evaluate((cid) => {
+    const key = `sfr-companion2:${cid}`;
+    const kept = JSON.parse(localStorage.getItem(key));
+    kept.conv.exit = { i: "hotels", at: Date.now() - 10_000, label: "Test Hotel" };
+    localStorage.setItem(key, JSON.stringify(kept));
+  }, id);
+  await p.reload({ waitUntil: "domcontentloaded" });
+  const other = await p.context().newPage();
+  try {
+    await other.goto(`${BASE}/ar/companion?v=2&c=${id}`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+    await other.locator("[data-c2-booked-ask]").waitFor({ timeout: 20_000 });
+    await p.locator("[data-c2-booked-ask]").waitFor({ timeout: 20_000 });
+    await p.locator('[data-c2-booked="yes"]').click();
+    await p.locator("[data-c2-booked-chip]").waitFor({ timeout: 5_000 });
+    // The other tab is shown again.
+    await other.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await other.waitForTimeout(800);
+    if (await other.locator("[data-c2-booked-ask]").count()) throw new Error("the other tab still asks «حجزت؟»");
+    if (!(await other.locator("[data-c2-booked-chip]").count())) throw new Error("the other tab does not show the booking");
+    await other.locator('[data-c2-action="summary"]').click();
+    await p.waitForTimeout(500);
+    const saved = await p.evaluate((cid) => JSON.parse(localStorage.getItem(`sfr-companion2:${cid}`)).conv.booked, id);
+    if (!saved.includes("hotels")) throw new Error("the other tab overwrote the booking");
+    return "answered once, both tabs agree";
+  } finally {
+    await other.close();
+  }
+});
+await check("companion journey: no suggestion within the budget → the page's own empty state + «غيّر الميزانية» in the chat", async (p) => {
+  await c2Fresh(p);
+  await p.route("**/api/discover", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ mode: "single", suggestions: [] }) }));
+  await p.locator('[data-c2-welcome] [data-intent="flights"]').click();
+  await p.locator('[data-entry-choice="roundtrip"]').click();
+  await p.locator('[data-entry-choice="suggest"]').click();
+  await c2Walk(p, { budget: "500" });
+  await p.locator("[data-c2-thread] [data-discover-empty]").waitFor({ timeout: 30_000 });
+  await p.locator("[data-c2-change-budget]").click();
+  await p.locator("[data-c2-sheet]").waitFor({ timeout: 5_000 });
+  if (!(await p.locator("[data-c2-sheet] input").count())) throw new Error("«غيّر الميزانية» did not open the budget");
+  return "empty state shown in the chat; budget sheet opens";
+});
+await check("companion journey: iPhone app — no partner flight script on the conversation", async () => {
+  const ctx = await browser.newContext({ locale: "ar-SA", viewport: { width: 390, height: 844 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 SfrtnaApp/iOS" });
+  const p = await ctx.newPage();
+  try {
+    await p.goto(`${BASE}/ar/companion?v=2`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+    await p.locator("[data-c2-welcome], [data-c2-thread]").first().waitFor({ timeout: 30_000 });
+    await p.waitForTimeout(1500);
+    const scripts = await p.evaluate(() => [...document.scripts].map((s) => s.src).filter((s) => /tpwl|travelpayouts|tp-em/i.test(s)));
+    if (scripts.length) throw new Error(`partner script loaded: ${scripts[0]}`);
+    return "none";
+  } finally {
+    await ctx.close();
+  }
 });
 await check("companion v1 stays the default without ?v=2", async (p) => {
   await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });

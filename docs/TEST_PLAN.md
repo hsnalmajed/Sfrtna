@@ -481,3 +481,16 @@ Dev server (`next dev`), Chrome via Playwright, dates in Dec 2026.
 | Return pill on hotel results (`cmp=1`) and flight results (mark in `#` fragment) | shown, back to the same conversation; none without the mark |
 | Sideways movement / cut text in the conversation | 0 / none |
 | e2e (`scripts/e2e.mjs`, 4 companion checks, local) | 4 passed |
+
+## «رفيق السفر» journey — branch claude/companion-journey (15 Dec 2026, local)
+
+| Check | Result |
+|---|---|
+| Start screen: groups / services | 3 / 14 (احجز 3 · خطّط 5 · جهّز 6) |
+| Flights roundtrip «عندي وجهة» | asked origin → destination → dates → travellers → budget (تخطَّ) → prefs (تخطَّ); hand-off RUH→IST, cmp=1 |
+| Flights «اقترح لي» → «اختر هذه الوجهة» → flights | then asked only budget + prefs; trip city = إسطنبول; link destination IST |
+| Hotels by city → list in the chat → back from a hotel | «حجزت؟» once; yes → ✓ فنادق; next = flights first; «انتهيت» → summary «حجزت ✓»; finished after reload; reopen |
+| eSIM tile | card → /ar/services |
+| iPhone app UA | no partner flight script on the conversation |
+| Layout gate (360/390/1280 · ar/en · ×1/×1.15/×1.3 · iOS/Android UA) | 56 screens, 0 sideways / past-edge / cut / errors (after the dock fix) |
+| Live comparison chat vs page (hotels Madinah, suggest MED 5000, flights RUH→IST) | **pending** — needs the site with price keys (staging or production, owner's approval). The chat draws the same page components, so counts should match; to be confirmed live. |

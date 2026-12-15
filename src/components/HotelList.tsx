@@ -5,7 +5,8 @@ import type { AgodaCard } from "@/components/AgodaCatalog";
 import { normalizeSearch } from "@/lib/search";
 import { sameHotel } from "@/lib/sameHotel";
 import { usePriceMode } from "@/lib/priceMode";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useResultParams } from "@/lib/resultParams";
+import { hotelCardHref } from "@/lib/hotelCardHref";
 import type { HotelResult, HotelSearch } from "@/lib/providers/serpapi";
 import { keyAmenities } from "@/lib/hotelAmenities";
 import { CITY_COORDS } from "@/data/cityCoords";
@@ -179,26 +180,18 @@ export default function HotelList({
 }) {
   // «اختر»: the hotel's own page, same dates and party, with the way back
   // to this list (and the list's facts, so it opens at once).
-  const sp = useSearchParams();
-  const pathname = usePathname();
+  // Inside «رفيق السفر» the search is the conversation's (useResultParams).
+  const { sp, pathname, embedded } = useResultParams();
   const pageHref = useCallback(
-    (h: HotelResult) => {
-      const p = new URLSearchParams(sp.toString());
-      for (const k of ["city", "label", "minStars", "breakfast", "page"]) p.delete(k);
-      p.set("hmode", "known");
-      // Straight to the hotel's page (a named search without it opens the list first).
-      p.set("open", "1");
-      p.set("hotel", h.name);
-      if (c.locale === "ar" && h.nameAr) p.set("label", h.nameAr);
-      if (h.token && !h.beforeTax) p.set("token", h.token);
-      if (h.beforeTax && h.agodaId) p.set("ag", String(h.agodaId));
-      p.set("hotelArea", cityQuery);
-      p.set("areaLabel", cityName);
-      if (citySlug) p.set("hcity", citySlug);
-      p.set("back", `${pathname}?${sp.toString()}`);
-      return `${pathname}?${p.toString()}`;
-    },
-    [sp, pathname, cityQuery, cityName, citySlug, c.locale]
+    (h: HotelResult) =>
+      hotelCardHref(c.locale, sp, h, {
+        cityQuery,
+        cityName,
+        citySlug,
+        embedded,
+        back: embedded && typeof window !== "undefined" ? `${window.location.pathname}${window.location.search}` : `${pathname}?${sp.toString()}`,
+      }),
+    [sp, pathname, embedded, cityQuery, cityName, citySlug, c.locale]
   );
   const { t, locale } = c;
   const hp = useDictionary().hotelPrefs;
@@ -941,7 +934,9 @@ function HotelCard({
   const one = cheapestStay(hotel, c.nights, c.adults + c.childrenAges.length);
   const total = one === null ? null : forRooms(one, c);
   const name = (locale === "ar" && hotel.nameAr) || hotel.name;
+  const { onExit } = useResultParams();
   const choose = () => {
+    onExit?.("hotel", name, href);
     rememberHotel(hotel);
     track("hotel_select", { hotel: hotel.name, pinned: pinned ? 1 : 0 });
   };

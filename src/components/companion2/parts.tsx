@@ -3,13 +3,13 @@
 import { useEffect, useRef } from "react";
 import { useDictionary } from "@/lib/dict/context";
 import type { Locale } from "@/lib/types";
-import type { Intent } from "@/lib/companion/types";
 import { intentWords } from "@/components/companion/CompanionStart";
 import Icon, { type IconName } from "@/components/ui/Icon";
 import ScrollRow from "@/components/ui/ScrollRow";
-import { TOOL_GROUPS, type Trip, type TripPart } from "@/lib/companion2/trip";
+import type { Trip, TripPart } from "@/lib/companion2/trip";
+import { START_GROUPS, type Tool } from "@/lib/companion2/journey";
 
-export const TOOL_ICON: Record<Intent, IconName> = {
+export const TOOL_ICON: Record<Tool, IconName> = {
   flights: "plane",
   hotels: "hotel",
   hotel: "bell",
@@ -19,11 +19,25 @@ export const TOOL_ICON: Record<Intent, IconName> = {
   budget: "wallet",
   plan: "map",
   activities: "ticket",
-  services: "car",
+  services: "route",
   seasons: "sun",
   visa: "idCard",
   currency: "coins",
+  destinations: "globe",
+  esim: "phone",
+  car: "car",
 };
+
+/** A service's name on the start screen and the next steps («خدمات السفر» reads «التوصيل»: transfers are its priced part). */
+export function toolWord(tool: Tool, d: ReturnType<typeof useDictionary>): string {
+  const t = d.companion2;
+  if (tool === "destinations") return t.toolDestinations;
+  if (tool === "esim") return t.toolEsim;
+  if (tool === "car") return t.toolCar;
+  if (tool === "services") return t.toolServices;
+  if (tool === "hotels") return t.toolHotels;
+  return intentWords(d.companion)[tool][0];
+}
 
 export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
 
@@ -55,8 +69,9 @@ export function partText(part: TripPart, trip: Trip, locale: Locale, t: ReturnTy
 export const PART_ICON: Record<TripPart, IconName> = { place: "pin", dates: "calendar", travelers: "users", origin: "takeoff", budget: "wallet" };
 
 /** The trip, always in view under the title: each part changes with one tap; a missing one is offered. */
-export function TripBar({ trip, locale, onEdit }: { trip: Trip; locale: Locale; onEdit: (p: TripPart) => void }) {
-  const t = useDictionary().companion2;
+export function TripBar({ trip, locale, onEdit, booked = [] }: { trip: Trip; locale: Locale; onEdit: (p: TripPart) => void; booked?: Tool[] }) {
+  const d = useDictionary();
+  const t = d.companion2;
   const label: Record<TripPart, string> = { place: t.partPlace, dates: t.partDates, travelers: t.partTravelers, origin: t.partOrigin, budget: t.partBudget };
   const parts: TripPart[] = ["place", "dates", "travelers", "origin", "budget"];
   return (
@@ -79,22 +94,27 @@ export function TripBar({ trip, locale, onEdit }: { trip: Trip; locale: Locale; 
           </button>
         );
       })}
+      {/* What he said he booked, after the trip's parts. */}
+      {booked.map((b) => (
+        <span key={b} className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-full bg-emerald-500/20 px-3 text-[13px] font-bold text-emerald-100 ring-1 ring-emerald-300/40" data-c2-booked-chip={b}>
+          ✓ {toolWord(b, d)}
+        </span>
+      ))}
     </ScrollRow>
   );
 }
 
-/** Every service, in the three groups of a trip: book · plan · get ready. */
-export function ToolGrid({ onPick, compact = false }: { onPick: (i: Intent) => void; compact?: boolean }) {
+/** Every service, in the owner's three groups (15 Dec): book · plan · get your trip ready. */
+export function ToolGrid({ onPick, compact = false }: { onPick: (i: Tool) => void; compact?: boolean }) {
   const d = useDictionary();
   const t = d.companion2;
-  const words = intentWords(d.companion);
-  const group = { book: t.groupBook, plan: t.groupPlan, ready: t.groupReady };
+  const group = { book: t.groupBook, plan: t.groupPlan, ready: t.groupReadyJ };
   return (
     <div className="space-y-3" data-c2-tools>
-      {TOOL_GROUPS.map((g) => (
-        <div key={g.key}>
+      {START_GROUPS.map((g) => (
+        <div key={g.key} data-c2-group={g.key}>
           <p className="mb-1.5 px-1 font-display text-[13.5px] font-extrabold text-navy-800">{group[g.key]}</p>
-          <ul className="grid grid-cols-4 gap-2">
+          <ul className={`grid gap-2 ${g.key === "book" ? "grid-cols-3" : "grid-cols-3 sm:grid-cols-6"}`}>
             {g.tools.map((i) => (
               <li key={i}>
                 <button
@@ -106,7 +126,7 @@ export function ToolGrid({ onPick, compact = false }: { onPick: (i: Intent) => v
                   <span className="grid h-10 w-10 place-items-center rounded-xl bg-navy-50 text-navy-700">
                     <Icon name={TOOL_ICON[i]} className="h-5 w-5" />
                   </span>
-                  <span className="line-clamp-2 min-h-[2.4em] text-[12px] font-bold leading-tight text-navy-900">{words[i][0]}</span>
+                  <span className="line-clamp-2 min-h-[2.4em] text-[12px] font-bold leading-tight text-navy-900">{toolWord(i, d)}</span>
                 </button>
               </li>
             ))}
@@ -118,9 +138,8 @@ export function ToolGrid({ onPick, compact = false }: { onPick: (i: Intent) => v
 }
 
 /** Next steps for this trip, just over the box (the right place for them: where the next thing is typed). */
-export function NextChips({ tools, examples, onPick, onExample }: { tools: Intent[]; examples: readonly string[]; onPick: (i: Intent) => void; onExample: (s: string) => void }) {
+export function NextChips({ tools, examples, onPick, onExample }: { tools: Tool[]; examples: readonly string[]; onPick: (i: Tool) => void; onExample: (s: string) => void }) {
   const d = useDictionary();
-  const words = intentWords(d.companion);
   if (!tools.length && !examples.length) return null;
   const chip =
     "inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-white px-3 text-[13px] font-semibold text-navy-800 ring-1 ring-navy-200 hover:bg-navy-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sun-400/50";
@@ -129,7 +148,7 @@ export function NextChips({ tools, examples, onPick, onExample }: { tools: Inten
       {tools.map((i) => (
         <button key={i} type="button" className={chip} onClick={() => onPick(i)} data-next={i}>
           <Icon name={TOOL_ICON[i]} className="h-4 w-4 text-navy-600" />
-          {words[i][0]}
+          {toolWord(i, d)}
         </button>
       ))}
       {!tools.length &&
@@ -180,17 +199,17 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
 }
 
 /** The fixed actions at the bottom: always the same four, always in the same place. */
-export function ActionBar({ canBack, onBack, onEdit, onSummary, onNew, summaryBadge }: { canBack: boolean; onBack: () => void; onEdit: () => void; onSummary: () => void; onNew: () => void; summaryBadge: string }) {
+export function ActionBar({ canBack, canEdit = true, onBack, onEdit, onSummary, onNew, onFinish, summaryBadge }: { canBack: boolean; canEdit?: boolean; onBack: () => void; onEdit: () => void; onSummary: () => void; onNew: () => void; onFinish?: () => void; summaryBadge: string }) {
   const t = useDictionary().companion2;
   const item =
     "flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-[11.5px] font-semibold text-navy-700 hover:bg-navy-50 disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sun-400";
   return (
-    <nav className="grid grid-cols-4 border-t border-mist-200 bg-white" aria-label={t.title} data-c2-actions>
+    <nav className={`grid ${onFinish ? "grid-cols-5" : "grid-cols-4"} border-t border-mist-200 bg-white`} aria-label={t.title} data-c2-actions>
       <button type="button" className={item} onClick={onBack} disabled={!canBack} data-c2-action="back">
         <span aria-hidden className="text-[17px] leading-none">↩</span>
         {t.back}
       </button>
-      <button type="button" className={item} onClick={onEdit} data-c2-action="edit">
+      <button type="button" className={item} onClick={onEdit} disabled={!canEdit} data-c2-action="edit">
         <Icon name="calendar" className="h-[18px] w-[18px]" />
         {t.editTrip}
       </button>
@@ -203,6 +222,12 @@ export function ActionBar({ canBack, onBack, onEdit, onSummary, onNew, summaryBa
         <span aria-hidden className="text-[18px] leading-none">＋</span>
         {t.newTrip}
       </button>
+      {onFinish && (
+        <button type="button" className={item} onClick={onFinish} data-c2-action="finish">
+          <Icon name="check" className="h-[18px] w-[18px]" />
+          {t.finish}
+        </button>
+      )}
     </nav>
   );
 }

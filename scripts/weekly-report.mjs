@@ -328,6 +328,14 @@ ${table(k("companion_followup"), pk("companion_followup"), "الخطوة الت�
 ${table(k("companion_step"), pk("companion_step"), "الأسئلة المُجابة (الخدمة.السؤال)", 15)}
 <div style="height:10px"></div>
 ${table(k("companion_ai"), pk("companion_ai"), "الطلبات المكتوبة بالذكاء الاصطناعي (الحد 300 يوميًا · 6,000 شهريًا)", 8, COMPANION_AI_AR)}
+<p style="margin:12px 0 8px;color:#475467;font-size:13px">الرحلة بعد الحجز (منذ 15 ديسمبر 2026): قال «انتهيت»: <b>${total(k("companion_finish"))}</b> · «حجزت؟» نعم/ليس بعد: <b>${total(k("companion_booked"))}</b> · عاد إلى رحلة محفوظة: <b>${total(k("companion_resume"))}</b>.</p>
+${table(k("companion_next"), pk("companion_next"), "«التالي لرحلتك» (offered = عُرض · took = اختاره)", 16)}
+<div style="height:10px"></div>
+${table(k("companion_booked"), pk("companion_booked"), "«حجزت؟» (yes = نعم · notyet = ليس بعد)", 12)}
+<div style="height:10px"></div>
+${table(k("companion_finish"), pk("companion_finish"), "عدد الخدمات المنجزة عند «انتهيت»", 10)}
+<div style="height:10px"></div>
+${table(k("companion_resume"), pk("companion_resume"), "العودة إلى رحلة (fab = الزر العائم · pill = من النتائج · welcome = من البداية)", 3)}
 
 ${h2("بائعو تذاكر الطيران في نتائجنا")}
 <p style="margin:0 0 8px;color:#475467;font-size:13px">كم بحثاً ظهر فيه كل بائع (الأكثر ظهوراً أولاً). ابدأ الانضمام لبرامج الأكثر ظهوراً؛ القائمة والحالة في docs/PARTNERS.md «Flight sellers seen». لدينا برنامج الآن: ${esc(OUR_SELLERS.join("، "))}.</p>

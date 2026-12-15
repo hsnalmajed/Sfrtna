@@ -693,21 +693,29 @@ typed request live + read «companion ai usage» tokens. Owner asked 10 Dec
 why OpenAI not Gemini: his 21 Oct decision (Gemini paid tier not open to
 individuals in KSA then) — recheck if he wants to switch. Still open: consent
 card on the live /budget and plan pages (spec §7.4).
-**«رفيق السفر» v2 LIVE AS PREVIEW 10 Dec (owner approved merge; b156da93,
-release green):** `sfrtna.com/ar/companion?v=2` only — v1 stays the default
-(floating button, testers). Phase 1 doc `docs/superpowers/specs/2026-12-10-
-companion-v2-phase1.html`; owner screenshots https://claude.ai/artifact/U3evh34P98vZYPSbQy7g8S.
-Code: `src/lib/companion2/` (trip.ts one Trip fills every service, optional
-steps skipped, `rebase` on edit; conv.ts store `sfr-companion2:<id>`; read.ts
-device/agent readings; agent.ts) + `src/components/companion2/` (Companion2
-shell, LiveCards: Agoda top 3 hotels / flight-fallback top 3 flights inline,
-parts: TripBar, ToolGrid, NextChips, Sheet, ActionBar back/edit/summary/new).
-New route `POST /api/companion/agent` (edge-guard; up to 3 tools + fields,
-never prices; caps AI_CAPS.companion) — OFF until OPENAI_API_KEY is set.
-Checks: e2e «companion v2» ×3; all 19 companion e2e pass LIVE on sfrtna.com
-(e2e now declines the cookie banner first: production-only, it covered the calendar). **NEXT:** owner reviews v2 on his
-phone → «make v2 the default» decision; then: named hotel / suggest inline
-cards, AI key live test.
+**«رفيق السفر» v2 = THE JOURNEY (owner 15 Dec, BUILT on branch
+`claude/companion-journey`, NOT merged; preview stays `sfrtna.com/ar/companion?v=2`,
+v1 still the default).** Design `docs/superpowers/specs/2026-12-15-companion-journey-design.md`,
+plan `docs/superpowers/plans/2026-12-15-companion-journey.md`. Start screen = every
+service in 3 groups (احجز 3 · خطّط 5 · جهّز 6; `START_GROUPS` in
+`src/lib/companion2/journey.ts`). Flights/hotels/combo open with the forms' first
+choices (route; عندي وجهة / اقترح لي; فندق باسمه / مدينة / اقترح), then the forms'
+questions, optional ones asked with «تخطَّ». Lists INSIDE the chat = the site's own
+page bodies (`HotelResultsBody`, `DiscoverResultsBody` via `useResultParams`):
+«اختر هذه الوجهة» → the trip's city → flights/hotels ask only what is left. Flights =
+hand-off card to /results (cmp=1, widget never in the chat). eSIM/car = card →
+/services. Destinations = continent → country → city in the chat. Leaving to book
+→ on return «حجزت؟» once (yes → ✓ in the trip bar) → «التالي لرحلتك» (after a
+flight: hotel, plan, transfer, eSIM…; after a hotel: flights first) → «انتهيت»
+closes the trip (kept, «أعد فتح الرحلة»). Floating button / results pill → «أكمل
+رحلتك إلى …» when a v2 trip is open. Stats: companion_next/_booked/_finish/_resume
+(weekly report). Fixed on the way: stats keys lost «:» (now «.»); in the app the
+dock covered the last question (overflow-clip); a hotel tapped in the flight + hotel list reopened the flight results (also on main; now src/lib/hotelCardHref.ts). Checks (local): unit 166/0,
+npm run check (171/0), e2e companion 26/26 (7 new «companion journey»), layout gate
+`scripts/companion/journey-layout.mjs` 7 runs / 56 screens, 0 problems.
+NOT checked: live counts/prices chat vs page (needs the site with price keys:
+owner approval). **NEXT:** owner approves merge → live e2e on sfrtna.com → owner
+tests `?v=2` on his phone → «make v2 the default» decision; AI key live test later.
 **10 Dec — HOTEL JOURNEY REDESIGN, MERGED + LIVE (owner approved; 9d8a8f0a,
 Release green; live journey on sfrtna.com 360/390 ar + 1280 en × 3 hotels:
 9/9 same rating + same price card↔page, 0 repeats, 0 errors):** one rating = `src/lib/hotelScore.ts`

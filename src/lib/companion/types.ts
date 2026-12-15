@@ -254,6 +254,11 @@ export interface CompanionState {
   trail?: TrailStep[];
   /** This conversation was opened from a follow-up card. */
   fu?: true;
+  /**
+   * Started from the journey's start screen (owner 15 Dec): flight + hotel
+   * asks «فندقك» after the flight, like the form. The v1 companion has none.
+   */
+  j?: 1;
   /** What earlier services of the trip knew (a visa follow-up carries no dates, the summary still has them). */
   trip?: TripFacts;
 }

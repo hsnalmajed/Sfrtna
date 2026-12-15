@@ -170,6 +170,7 @@ export function parseState(raw: string | null): CompanionState | null {
     ...(past.length ? { past } : {}),
     ...(trail.length ? { trail } : {}),
     ...(x.fu === true ? { fu: true as const } : {}),
+    ...(x.j === 1 ? { j: 1 as const } : {}),
     ...(trip ? { trip } : {}),
   };
 }

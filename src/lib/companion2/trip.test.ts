@@ -1,11 +1,11 @@
 // «رفيق السفر» v2: one trip fills every service; the conversation store; typed messages.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isReady, nextStep, toFlightSearch, toHotelSearch } from "../companion/scenarios.ts";
+import { isReady, nextStep, skip, toFlightSearch, toHotelSearch } from "../companion/scenarios.ts";
 import type { AirportAnswer } from "../companion/aiReading.ts";
 import type { Lexicon } from "../companion/understand.ts";
 import type { CityRefAnswer, Intent } from "../companion/types.ts";
-import { nextTools, stateFor, tripFrom, tripParts, type Trip, type TripPlaces2 } from "./trip.ts";
+import { nextAfter, stateFor, tripWithChoice, tripFrom, tripParts, type Trip, type TripPlaces2 } from "./trip.ts";
 import { EMPTY_CONV, dropPastTrip, latestConv, loadConv, parseConv, saveConv, type KeyStore } from "./conv.ts";
 import { hearAgent, hearLocal, type AgentReading } from "./read.ts";
 
@@ -40,15 +40,19 @@ const FULL: Trip = {
   travelers: { party: { adults: 2, childrenAges: [], infants: 0 }, cabin: "economy", rooms: 1 },
 };
 
-test("a whole trip makes flights, hotels and flight + hotel ready at once", () => {
+test("a whole trip leaves flights, hotels and flight + hotel only their optional questions (owner 15 Dec: asked, each with «تخطَّ»)", () => {
   for (const i of ["flights", "hotels", "combo"] as Intent[]) {
     const s = stateFor(i, FULL, places);
-    assert.equal(isReady(s), true, `${i} should be ready, asks ${nextStep(s)?.slot}`);
+    assert.equal(nextStep(s)?.slot, "budget", `${i} asks ${nextStep(s)?.slot}`);
+    assert.equal(nextStep(s)?.skippable, true);
   }
-  const f = toFlightSearch(stateFor("flights", FULL, places));
+  const flights = skip(skip(stateFor("flights", FULL, places), "budget"), "flightPrefs");
+  assert.equal(isReady(flights), true);
+  const hotels = skip(skip(stateFor("hotels", FULL, places), "budget"), "hotelPrefs");
+  const f = toFlightSearch(flights);
   assert.equal(f?.origin, "RUH");
   assert.equal(f?.destination, "IST");
-  assert.equal(toHotelSearch(stateFor("hotels", FULL, places))?.checkIn, "2027-01-12");
+  assert.equal(toHotelSearch(hotels)?.checkIn, "2027-01-12");
 });
 
 test("only what the trip lacks is asked", () => {
@@ -56,9 +60,10 @@ test("only what the trip lacks is asked", () => {
   assert.equal(nextStep(s)?.slot, "tripRoute");
   const h = stateFor("hotels", { city: ISTANBUL }, places);
   assert.equal(nextStep(h)?.slot, "dates");
-  // Optional refinements are skipped, never stopped on.
+  // Optional refinements are asked (with «تخطَّ»), never skipped for him.
   const done = stateFor("hotels", { ...FULL }, places);
-  assert.ok(done.skipped.includes("hotelPrefs"));
+  assert.ok(!done.skipped.includes("hotelPrefs"));
+  assert.equal(nextStep(done)?.slot, "budget");
 });
 
 test("visa, seasons, currency, plan come from the same trip", () => {
@@ -87,15 +92,34 @@ test("what a service learnt goes back into the trip", () => {
   assert.equal(moved.country?.code, "FR");
 });
 
-test("next steps: what the trip lacks, in trip order, no visa where none is needed", () => {
-  const next = nextTools(FULL, ["flights"], places);
-  assert.ok(!next.includes("flights"));
-  assert.ok(next.includes("visa"));
-  assert.equal(next.length, 4);
-  const dubai = nextTools({ ...FULL, city: DUBAI }, [], places, 8);
-  assert.ok(!dubai.includes("visa"), "UAE is visa-free for a Saudi passport");
-  assert.ok(!nextTools(FULL, ["combo"], places, 8).includes("hotels"), "flight + hotel covers hotels");
+test("the trip bar: every part unknown on an empty trip", () => {
   assert.deepEqual(tripParts({}).map((p) => p.known), [false, false, false, false, false]);
+});
+
+test("«التالي لرحلتك»: after flights the hotel first, after a hotel the flight, in the owner's order", () => {
+  assert.deepEqual(nextAfter(FULL, ["flights"], "flights", places), ["hotels", "plan", "services", "esim", "car", "activities", "visa", "currency"]);
+  assert.deepEqual(nextAfter(FULL, ["hotels"], "hotels", places), ["flights", "plan", "services", "esim", "car", "activities", "visa", "currency"]);
+  assert.deepEqual(nextAfter(FULL, ["hotel"], "hotel", places)[0], "flights");
+  assert.deepEqual(nextAfter(FULL, ["visa"], "visa", places), ["flights", "hotels", "plan", "services", "esim", "car", "activities", "currency"]);
+  assert.deepEqual(nextAfter(FULL, [], null, places), ["flights", "hotels", "plan", "services", "esim", "car", "activities", "visa", "currency"]);
+});
+
+test("«التالي لرحلتك»: flight + hotel covers both; done services are not offered again", () => {
+  const afterCombo = nextAfter(FULL, ["combo"], "combo", places);
+  assert.equal(afterCombo[0], "plan");
+  assert.ok(!afterCombo.includes("hotels") && !afterCombo.includes("flights"));
+  assert.ok(!nextAfter(FULL, ["flights", "esim", "plan"], "plan", places).some((t) => t === "esim" || t === "plan"));
+});
+
+test("«التالي لرحلتك»: a country alone gives no city services; Saudi Arabia no visa, no currency", () => {
+  const tr = nextAfter({ country: { code: "TR", label: "تركيا" } }, [], null, places);
+  assert.ok(!["plan", "activities", "services", "car", "hotels", "flights"].some((t) => tr.includes(t as never)));
+  assert.ok(tr.includes("visa") && tr.includes("esim") && tr.includes("currency"));
+  const riyadh = { country: "SA", slug: "riyadh", label: "الرياض" };
+  const sa = nextAfter({ ...FULL, city: riyadh }, [], null, places);
+  assert.ok(!sa.includes("visa") && !sa.includes("currency"));
+  assert.ok(!sa.includes("flights"), "no airport known for this city");
+  assert.ok(!nextAfter({ ...FULL, city: DUBAI }, [], null, places).includes("visa"), "UAE is visa-free for a Saudi passport");
 });
 
 test("typed messages: several services, the place and the month", () => {
@@ -158,7 +182,7 @@ test("the conversation is kept, bad parts dropped, past days asked again", () =>
   assert.equal(back?.trip.city?.slug, "istanbul");
   assert.equal(loadConv(store, "abcdefghij", 1000 + 31 * 86_400_000), null);
   const bad = parseConv({ v: 2, trip: { city: { slug: 1 }, nat: "xx" }, turns: [{ k: "BAD!", state: {} }], picks: [{ i: "flights", h: "https://evil.example" }] });
-  assert.deepEqual(bad, { v: 2, trip: {}, turns: [], picks: [] });
+  assert.deepEqual(bad, { v: 2, trip: {}, turns: [], picks: [], booked: [] });
   assert.equal(dropPastTrip(FULL, "2027-01-13").dates, undefined);
   assert.equal(latestConv(store, 2000)?.id, "abcdefghij");
   assert.equal(latestConv(store, 2000, "abcdefghij"), null);
@@ -175,7 +199,7 @@ test("editing the trip moves every service with it; its own answers stay", async
   assert.equal(moved.slots.company, "couple");
   // A service under way takes what the trip learnt since.
   const half = stateFor("hotels", { city: DUBAI }, places);
-  assert.equal(isReady(fillFrom(half, { ...FULL, city: DUBAI }, places)), true);
+  assert.equal(nextStep(fillFrom(half, { ...FULL, city: DUBAI }, places))?.slot, "budget");
 });
 
 test("the agent's answer keeps only our tools, at most three, and the v1 bounds", async () => {
@@ -207,4 +231,17 @@ test("the agent's answer keeps only our tools, at most three, and the v1 bounds"
   assert.equal(r.depart, null);
   assert.equal(r.adults, null);
   assert.equal(r.month, 4);
+});
+
+test("review fix: a chosen place that is not one of our cities replaces the old city (its country when known)", () => {
+  const ours = tripWithChoice(FULL, { country: "AE", slug: "dubai", label: "دبي" }, places);
+  assert.equal(ours.city?.slug, "dubai");
+  assert.equal(ours.country, undefined);
+  const notOurs = tripWithChoice(FULL, { country: "TR", label: "بودروم" }, places);
+  assert.equal(notOurs.city, undefined, "the old city is not kept");
+  assert.equal(notOurs.country?.code, "TR");
+  const unknown = tripWithChoice(FULL, { label: "Somewhere" }, places);
+  assert.equal(unknown.city, undefined);
+  assert.equal(unknown.country, undefined);
+  assert.equal(unknown.dates, FULL.dates, "the rest of the trip stays");
 });
