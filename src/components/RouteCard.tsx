@@ -35,6 +35,7 @@ export default function RouteCard({
   baggageIncluded,
   photos,
   budget = 0,
+  onChoose,
 }: {
   route: RouteSuggestion;
   locale: Locale;
@@ -46,6 +47,8 @@ export default function RouteCard({
   photos: Record<string, string>;
   /** The whole-trip budget, carried to the flights' tabs. */
   budget?: number;
+  /** Inside «رفيق السفر»: makes this trip's first city the destination. */
+  onChoose?: () => void;
 }) {
   const dict = useDictionary();
   const d = dict.discoverResults;
@@ -242,7 +245,16 @@ export default function RouteCard({
             );
           })}
         </ol>
-
+        {onChoose && (
+          <button
+            type="button"
+            onClick={onChoose}
+            className="mt-3 block min-h-11 w-full rounded-xl bg-sun-400 px-4 py-2.5 text-center text-sm font-extrabold text-navy-950 transition hover:bg-sun-300"
+            data-choose-route
+          >
+            {d.chooseRoute}
+          </button>
+        )}
       </div>
     </article>
   );

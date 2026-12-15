@@ -1356,6 +1356,8 @@ const ar = {
     hotelsTiny: "فنادق",
     hotelIn: "ابحث عن فندق في {city}",
     aboutCity: "تعرّف على {city}: معالمها وخريطتها",
+    chooseThis: "اختر هذه الوجهة",
+    chooseRoute: "اختر هذه الرحلة",
     visaCheck: "التأشيرة: تحقّق قبل السفر",
     eyebrow: "اقترح لي وجهة",
     titleRoutes: "مسارات تناسب ميزانيتك",

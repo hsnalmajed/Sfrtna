@@ -1339,6 +1339,8 @@ const en = {
     hotelsTiny: "Hotels",
     hotelIn: "Find a hotel in {city}",
     aboutCity: "About {city}: sights and map",
+    chooseThis: "Choose this destination",
+    chooseRoute: "Choose this trip",
     visaCheck: "Visa: check before you go",
     eyebrow: "Suggest a destination",
     titleRoutes: "Routes that fit your budget",

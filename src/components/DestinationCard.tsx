@@ -49,6 +49,7 @@ export default function DestinationCard({
   photo,
   hotelFirst = false,
   combo,
+  onChoose,
 }: {
   suggestion: DestinationSuggestion;
   locale: Locale;
@@ -64,6 +65,8 @@ export default function DestinationCard({
   hotelFirst?: boolean;
   /** «طيران + فندق»: the hotel half's own keys, carried to both buttons. */
   combo?: URLSearchParams;
+  /** Inside «رفيق السفر»: one button that makes this the trip's destination, instead of the links. */
+  onChoose?: () => void;
 }) {
   const dict = useDictionary();
   const d = dict.discoverResults;
@@ -240,7 +243,16 @@ export default function DestinationCard({
         )}
 
         <div className="mt-auto space-y-2 pt-3 sm:pt-4">
-          {(() => {
+          {onChoose ? (
+            <button
+              type="button"
+              onClick={onChoose}
+              className="block min-h-11 w-full rounded-xl bg-sun-400 px-2 py-2.5 text-center text-sm font-extrabold text-navy-950 shadow-[var(--shadow-sun)] transition hover:bg-sun-300"
+              data-choose-destination={suggestion.destinationCode}
+            >
+              {d.chooseThis}
+            </button>
+          ) : (() => {
             const main =
               "block w-full rounded-xl bg-sun-400 px-2 py-2.5 text-center text-xs font-extrabold text-navy-950 shadow-[var(--shadow-sun)] transition hover:bg-sun-300 sm:px-4 sm:py-3 sm:text-sm";
             const second =
