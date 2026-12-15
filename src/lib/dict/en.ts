@@ -2458,6 +2458,7 @@ const en = {
     qDepart: "When do you leave?",
     qLegs: "Add your flights in order",
     qHotelOut: "When do you leave the hotel?",
+    qComboHotelName: "A particular hotel? Type its name and pick it, or skip to see the city's hotels",
     qCity: "Which city are you looking in?",
     qHotelName: "What is the hotel's name?",
     qStay: "Check-in and check-out?",

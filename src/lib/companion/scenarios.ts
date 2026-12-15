@@ -166,6 +166,23 @@ export function stepsFor(s: CompanionState): Step[] {
     case "flights":
     case "combo": {
       const combo = s.intent === "combo";
+      // The journey (owner 15 Dec): the flight first, then «فندقك» as the form has it —
+      // the hotel's name (not for several cities), its check-out, its budget and preferences.
+      if (combo && s.j === 1) {
+        return [
+          { ...step("tripRoute", "chips", "qTripRoute"), chips: ROUTE_CHIPS },
+          step("origin", "airport", "qOrigin"),
+          ...(route === "multicity"
+            ? [step("legs", "legs", "qLegs")]
+            : [step("destination", "airport", "qDestination"), step("dates", route === "oneway" ? "date" : "dateRange", route === "oneway" ? "qDepart" : "qDates")]),
+          step("travelers", "travelers", "qTravelers"),
+          step("budget", "budget", "qBudget", true),
+          step("flightPrefs", "flightPrefs", "qFlightPrefs", true),
+          ...(route === "multicity" ? [] : [step("hotelName", "hotelName", "qComboHotelName", true)]),
+          ...(route === "oneway" ? [step("hotelOut", "date", "qHotelOut")] : route === "multicity" ? [step("hotelOut", "date", "qLastNight", true)] : []),
+          step("hotelPrefs", "hotelPrefs", "qHotelPrefs", true),
+        ];
+      }
       return [
         { ...step("tripRoute", "chips", "qTripRoute"), chips: ROUTE_CHIPS },
         step("origin", "airport", "qOrigin"),
@@ -294,7 +311,7 @@ export function checkAnswer<K extends SlotId>(s: CompanionState, slot: K, value:
       const out = v as string;
       // Several cities: the last night comes after the last flight.
       const legs = s.slots.legs ?? [];
-      const depart = s.intent === "budget" && (s.slots.tripRoute ?? "roundtrip") === "multicity" ? legs[legs.length - 1]?.date ?? "" : s.slots.dates?.depart ?? "";
+      const depart = (s.intent === "budget" || s.intent === "combo") && (s.slots.tripRoute ?? "roundtrip") === "multicity" ? legs[legs.length - 1]?.date ?? "" : s.slots.dates?.depart ?? "";
       return depart && out > depart ? null : "hotelOut";
     }
     case "budget": {
@@ -340,7 +357,7 @@ export function answer<K extends SlotId>(s: CompanionState, slot: K, value: Slot
   // Fewer nights may allow fewer countries than he chose.
   if (slot === "dates" && slots.stops && !stopChoices({ ...s, slots }).includes(slots.stops)) clear("stops");
   // Several cities: a last flight now after the last night asks that night again.
-  if (slot === "legs" && s.intent === "budget") {
+  if (slot === "legs" && (s.intent === "budget" || s.intent === "combo")) {
     const legs = value as SlotValues["legs"];
     if (slots.hotelOut && !(slots.hotelOut > (legs[legs.length - 1]?.date ?? ""))) clear("hotelOut");
   }
@@ -427,6 +444,10 @@ export function toFlightSearch(s: CompanionState): FlightSearch | null {
       s.intent === "combo"
         ? {
             ...EMPTY_COMBO,
+            // The journey's «فندقك»: a hotel picked by name (else the city's hotels).
+            ...(x.hotelName && route !== "multicity"
+              ? { name: x.hotelName.name, area: x.hotelName.area, label: x.hotelName.label, areaLabel: x.hotelName.areaLabel, picked: x.hotelName.picked }
+              : {}),
             budget: hp?.hotelBudget ?? "",
             minStars: hp?.minStars ?? 0,
             breakfast: hp?.breakfast ?? false,
@@ -434,7 +455,7 @@ export function toFlightSearch(s: CompanionState): FlightSearch | null {
             rooms: t?.rooms ?? 1,
           }
         : null,
-    hotelOut: route === "oneway" ? x.hotelOut ?? "" : "",
+    hotelOut: route === "oneway" || (route === "multicity" && s.intent === "combo") ? x.hotelOut ?? "" : "",
     v2: true,
   };
 }
