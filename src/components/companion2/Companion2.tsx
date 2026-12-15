@@ -7,7 +7,8 @@ import type { Locale } from "@/lib/types";
 import { strictIata } from "@/lib/flights";
 import { trackCompanion, trackSearchUrl } from "@/lib/analytics";
 import { ANSWERS_HERE, EMPTY_STATE, INTENTS, answer, isReady, nextStep, resultsPath, skip, startState } from "@/lib/companion/scenarios";
-import type { CompanionState, Intent, SlotId, SlotValues, Step } from "@/lib/companion/types";
+import type { CityRefAnswer, CompanionState, Intent, SlotId, SlotValues, Step } from "@/lib/companion/types";
+import DestinationsAnswer from "./DestinationsAnswer";
 import { airportAnswer, companionLexicon } from "@/lib/companion/places";
 import { CONSENT_TEXT, readConsent, writeConsent } from "@/lib/companion/aiConsent";
 import { intentWords } from "@/components/companion/CompanionStart";
@@ -244,6 +245,17 @@ export default function Companion2({ locale }: { locale: Locale }) {
     trackCompanion("start", turn.entry?.e ?? kind);
     scrollTo.current = turn.k;
     setConv((c) => ({ ...c, turns: [...c.turns, turn] }));
+  };
+
+  /** A city picked while browsing «الوجهات» becomes the trip's destination; the next steps follow it. */
+  const onMakeTrip = (city: CityRefAnswer) => {
+    trackCompanion("step", "destinations:trip");
+    setJustBooked(null);
+    setConv((c) => {
+      const trip: Trip = { ...c.trip, city };
+      delete trip.country;
+      return { ...c, trip, turns: c.turns.map((x) => (isReady(x.state) ? x : { ...x, state: fillFrom(x.state, trip, places) })) };
+    });
   };
 
   /** He left for a page of ours or a partner's: remembered to ask «حجزت؟» on his return. */
@@ -612,7 +624,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
                 data-ready={isReady(turn.state) ? "1" : "0"}
               >
                 {turn.u && <p className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-se-md bg-navy-800 px-3.5 py-2 text-[14px] text-white">{turn.u}</p>}
-                <TurnView turn={turn} trip={conv.trip} locale={locale} onEntry={onEntry(turn.k)} onOwnOpen={(tool, href) => onExit(tool, toolWord(tool, dict), href)} onExitTo={onExit} onChoose={onChoose(turn.k)} onChosenGo={onChosenGo(turn.k)} onChangeBudget={() => setSheet({ kind: "part", part: "budget" })} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} />
+                <TurnView turn={turn} trip={conv.trip} locale={locale} onEntry={onEntry(turn.k)} onOwnOpen={(tool, href) => onExit(tool, toolWord(tool, dict), href)} onExitTo={onExit} onMakeTrip={onMakeTrip} onChoose={onChoose(turn.k)} onChosenGo={onChosenGo(turn.k)} onChangeBudget={() => setSheet({ kind: "part", part: "budget" })} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} />
               </li>
             ))}
             {askBooked && conv.exit && (
@@ -780,6 +792,7 @@ function TurnView({
   onEntry,
   onOwnOpen,
   onExitTo,
+  onMakeTrip,
   onChoose,
   onChosenGo,
   onChangeBudget,
@@ -794,6 +807,7 @@ function TurnView({
   onEntry: (value: string) => void;
   onOwnOpen: (tool: OwnTool, href: string) => void;
   onExitTo: (i: Tool, label: string, href: string) => void;
+  onMakeTrip: (city: CityRefAnswer) => void;
   onChoose: (p: Chosen) => void;
   onChosenGo: (kind: "flights" | "hotels") => void;
   onChangeBudget: () => void;
@@ -807,6 +821,7 @@ function TurnView({
   const t1 = dict.companion;
   const s = turn.state;
   const places = tripPlaces2(locale);
+  if (turn.tool === "destinations") return <DestinationsAnswer locale={locale} onMakeTrip={onMakeTrip} />;
   if (turn.tool) return <ServiceLinkCard tool={turn.tool} trip={trip} locale={locale} onOpen={(href) => onOwnOpen(turn.tool!, href)} />;
   if (turn.entry && entryQuestion(turn.entry.e, turn.entry.a)) return <EntryAsk e={turn.entry.e} a={turn.entry.a} onAnswer={onEntry} />;
   if (!s.intent) return null;

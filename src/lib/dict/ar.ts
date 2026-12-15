@@ -2723,6 +2723,8 @@ const ar = {
     reopen: "أعد فتح الرحلة",
     yourTrips: "رحلاتك مع الرفيق",
     stBooked: "حجزت ✓",
+    destinationsPick: "اختر القارة ثم الدولة ثم المدينة",
+    makeTrip: "اجعلها وجهة رحلتي",
     entryRoute: "كيف رحلتك؟",
     entryMode: "هل عندك وجهة؟",
     entryHotelMode: "كيف تبحث عن فندقك؟",

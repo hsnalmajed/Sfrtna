@@ -2683,6 +2683,8 @@ const en = {
     reopen: "Open the trip again",
     yourTrips: "Your trips with the companion",
     stBooked: "Booked ✓",
+    destinationsPick: "Pick a continent, then a country, then a city",
+    makeTrip: "Make it my trip",
     entryRoute: "What kind of trip?",
     entryMode: "Do you have a destination?",
     entryHotelMode: "How are you looking for your hotel?",
