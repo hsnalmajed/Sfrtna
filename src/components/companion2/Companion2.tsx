@@ -547,9 +547,11 @@ export default function Companion2({ locale }: { locale: Locale }) {
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-6" data-c2>
-      <div className="min-w-0 overflow-hidden rounded-3xl bg-mist-50 shadow-[0_18px_50px_-30px_rgba(4,24,47,0.6)] ring-1 ring-mist-200">
+      {/* clip, not hidden: hidden makes this box the scroller of the sticky head and dock, so they never stuck to the screen (and in the app the dock rose over the last question). */}
+      <div className="min-w-0 overflow-clip rounded-3xl bg-mist-50 shadow-[0_18px_50px_-30px_rgba(4,24,47,0.6)] ring-1 ring-mist-200">
         {/* —— header: the trip's name and its parts (sticky under the site header) —— */}
-        <div className="sticky top-0 z-20 bg-navy-900 text-white" data-c2-head>
+        {/* Scrolls away with the page: the site header is fixed over the top of the screen. */}
+        <div className="bg-navy-900 text-white" data-c2-head>
           <div className="flex items-center gap-2 px-4 pt-3">
             <Icon name="compass" className="h-5 w-5 text-sun-300" />
             <h2 className="min-w-0 flex-1 truncate font-display text-[17px] font-extrabold" data-c2-title>
