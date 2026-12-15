@@ -2710,6 +2710,7 @@ const ar = {
     chosenHotels: "فنادقها",
     chosenAbout: "عن المدينة",
     changeBudget: "غيّر الميزانية",
+    showFlights: "اعرض الرحلات والأسعار",
     entryRoute: "كيف رحلتك؟",
     entryMode: "هل عندك وجهة؟",
     entryHotelMode: "كيف تبحث عن فندقك؟",

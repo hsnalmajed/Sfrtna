@@ -2670,6 +2670,7 @@ const en = {
     chosenHotels: "Its hotels",
     chosenAbout: "About the city",
     changeBudget: "Change the budget",
+    showFlights: "Show flights and prices",
     entryRoute: "What kind of trip?",
     entryMode: "Do you have a destination?",
     entryHotelMode: "How are you looking for your hotel?",

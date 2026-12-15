@@ -6,7 +6,7 @@ import { useDictionary } from "@/lib/dict/context";
 import type { Locale } from "@/lib/types";
 import { strictIata } from "@/lib/flights";
 import { trackCompanion, trackSearchUrl } from "@/lib/analytics";
-import { ANSWERS_HERE, EMPTY_STATE, answer, isReady, nextStep, resultsPath, skip, startState, toFlightSearch } from "@/lib/companion/scenarios";
+import { ANSWERS_HERE, EMPTY_STATE, INTENTS, answer, isReady, nextStep, resultsPath, skip, startState } from "@/lib/companion/scenarios";
 import type { CompanionState, Intent, SlotId, SlotValues, Step } from "@/lib/companion/types";
 import { airportAnswer, companionLexicon } from "@/lib/companion/places";
 import { CONSENT_TEXT, readConsent, writeConsent } from "@/lib/companion/aiConsent";
@@ -30,7 +30,10 @@ import { tripPlaces2 } from "@/lib/companion2/places";
 import { ActionBar, NextChips, Sheet, ToolGrid, TOOL_ICON, TripBar, fill, partText, placeOf, toolWord } from "./parts";
 import EntryAsk from "./EntryAsk";
 import ServiceLinkCard from "./ServiceLinkCard";
-import { CardFrame, FlightsCard, HotelsCard, ResultsCard, btnLine, btnSun } from "./LiveCards";
+import { CardFrame, FlightHandoff, btnLine, btnSun } from "./LiveCards";
+import ComboHotelSection from "@/components/ComboHotelSection";
+import { readCombo } from "@/lib/combo";
+import { findAirport } from "@/lib/airports";
 
 const todayIso = () => {
   const d = new Date();
@@ -210,7 +213,14 @@ export default function Companion2({ locale }: { locale: Locale }) {
   /** He left for a page of ours or a partner's: remembered to ask «حجزت؟» on his return. */
   const onExit = (i: Tool, label: string, href: string) => {
     trackCompanion("handoff", i);
-    setConv((c) => markExit(c, { i, at: Date.now(), label, h: href }));
+    const ours = href.startsWith("/");
+    if (ours) trackSearchUrl(href);
+    setConv((c) => {
+      // Kept for the summary: our own pages can be opened again until the trip's first day.
+      const h = ours ? href : undefined;
+      const picks = INTENTS.includes(i as Intent) ? [...c.picks.filter((p) => !(p.i === i && p.h === h)), { i: i as Intent, ...(h ? { h } : {}), ...(c.trip.dates?.depart ? { d: c.trip.dates.depart } : {}) }] : c.picks;
+      return markExit({ ...c, picks }, { i, at: Date.now(), label, h: href });
+    });
   };
 
   /** A message's meaning applied: services opened, or the place taken in. */
@@ -315,11 +325,6 @@ export default function Companion2({ locale }: { locale: Locale }) {
     setNote(null);
   };
 
-  const onOpen = (i: Intent) => (href: string, ours: boolean) => {
-    trackCompanion("handoff", i);
-    if (ours) trackSearchUrl(href);
-    setConv((c) => ({ ...c, picks: [...c.picks.filter((p) => !(p.i === i && p.h === (ours && href.startsWith("/") ? href : undefined))), { i, ...(ours && href.startsWith("/") ? { h: href } : {}), ...(c.trip.dates?.depart ? { d: c.trip.dates.depart } : {}) }] }));
-  };
 
   const back = () => {
     if (note) return setNote(null);
@@ -540,7 +545,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
                 data-ready={isReady(turn.state) ? "1" : "0"}
               >
                 {turn.u && <p className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-se-md bg-navy-800 px-3.5 py-2 text-[14px] text-white">{turn.u}</p>}
-                <TurnView turn={turn} trip={conv.trip} locale={locale} onEntry={onEntry(turn.k)} onOwnOpen={(tool, href) => onExit(tool, toolWord(tool, dict), href)} onExitTo={onExit} onChoose={onChoose(turn.k)} onChosenGo={onChosenGo(turn.k)} onChangeBudget={() => setSheet({ kind: "part", part: "budget" })} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onOpen={onOpen(turn.state.intent!)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} />
+                <TurnView turn={turn} trip={conv.trip} locale={locale} onEntry={onEntry(turn.k)} onOwnOpen={(tool, href) => onExit(tool, toolWord(tool, dict), href)} onExitTo={onExit} onChoose={onChoose(turn.k)} onChosenGo={onChosenGo(turn.k)} onChangeBudget={() => setSheet({ kind: "part", part: "budget" })} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} />
               </li>
             ))}
             {note && (
@@ -680,7 +685,6 @@ function TurnView({
   onChangeBudget,
   onAnswer,
   onSkip,
-  onOpen,
   onSearch,
   onStyle,
 }: {
@@ -695,7 +699,6 @@ function TurnView({
   onChangeBudget: () => void;
   onAnswer: <K extends SlotId>(slot: K, value: SlotValues[K]) => void;
   onSkip: (slot: SlotId) => void;
-  onOpen: (href: string, ours: boolean) => void;
   onSearch: (s: CompanionState) => void;
   onStyle: (v: SlotValues["style"]) => void;
 }) {
@@ -723,13 +726,19 @@ function TurnView({
   }
 
   const href = !ANSWERS_HERE.includes(intent) ? resultsPath(s, locale, strictIata) : null;
-  const flight = (intent === "flights" || intent === "combo") && s.slots.tripRoute !== "multicity" ? toFlightSearch(s) : null;
   const pax = s.slots.travelers;
   const lines = [placeOf(trip), partText("dates", trip, locale, t), partText("travelers", trip, locale, t)];
+  // The flight told back: from → to, or every stop of several cities.
+  const arrow = locale === "ar" ? " ← " : " → ";
+  const route =
+    s.slots.tripRoute === "multicity"
+      ? [s.slots.origin?.label ?? "", ...(s.slots.legs ?? []).map((l) => l.destination)].filter(Boolean).join(arrow)
+      : [s.slots.origin?.label ?? "", s.slots.destination?.label ?? ""].filter(Boolean).join(arrow);
+  const handoff = href ? <FlightHandoff title={title} route={route} lines={[partText("dates", trip, locale, t), partText("travelers", trip, locale, t)]} href={href} onOpen={(h) => onExitTo(intent, route || title, h)} /> : null;
 
   switch (intent) {
     case "flights":
-      return flight && href ? <FlightsCard search={flight} resultsHref={href} locale={locale} onOpen={onOpen} /> : href ? <ResultsCard icon="plane" title={title} lines={lines} href={href} onOpen={onOpen} /> : null;
+      return handoff;
     case "hotels":
     case "hotel":
     case "suggestHotel": {
@@ -775,27 +784,37 @@ function TurnView({
       );
     }
     case "combo": {
-      const city = s.slots.destination ? places.cityOfAirport(s.slots.destination.code) : null;
+      // The flight hand-off, then the hotel half exactly as the flight + hotel results page draws it.
+      if (!href) return null;
+      const [path, query = ""] = href.split("?");
+      const code = s.slots.tripRoute !== "multicity" ? s.slots.destination?.code : undefined;
+      const city = code ? places.cityOfAirport(code) : null;
+      const ap = code ? findAirport(code) : undefined;
+      const depart = s.slots.dates?.depart ?? "";
       const out = s.slots.dates?.ret || s.slots.hotelOut || "";
       return (
         <div className="space-y-2.5">
-          {flight && href && <FlightsCard search={flight} resultsHref={href} locale={locale} onOpen={onOpen} />}
-          {city && s.slots.dates?.depart && out && pax && href ? (
-            <HotelsCard
-              citySlug={city.slug}
-              cityEn={places.hotelCity(city).cityEntry?.nameEn ?? city.label}
-              cityLabel={city.label}
-              checkIn={s.slots.dates.depart}
-              checkOut={out}
-              adults={pax.party.adults}
-              childrenAges={pax.party.childrenAges}
-              infants={pax.party.infants}
-              rooms={pax.rooms}
-              resultsHref={href}
-              locale={locale}
-              onOpen={onOpen}
-            />
-          ) : null}
+          {handoff}
+          {code && depart && out > depart && pax && (
+            <div className="rounded-2xl bg-white p-3 ring-1 ring-mist-200 [&>section]:mt-0" data-c2-list="combo-hotel">
+              <ResultParamsProvider path={path} query={query} onExit={(_kind, label, h) => onExitTo("hotels", label, h)}>
+                <ComboHotelSection
+                  locale={locale}
+                  combo={readCombo(new URLSearchParams(query))}
+                  city={{
+                    nameEn: (city ? places.hotelCity(city).cityEntry?.nameEn : undefined) ?? ap?.cityEn ?? code,
+                    label: city?.label ?? (locale === "ar" ? ap?.cityAr : ap?.cityEn) ?? code,
+                    slug: city?.slug,
+                  }}
+                  checkIn={depart}
+                  checkOut={out}
+                  adults={pax.party.adults}
+                  childrenAges={pax.party.childrenAges}
+                  infants={pax.party.infants}
+                />
+              </ResultParamsProvider>
+            </div>
+          )}
         </div>
       );
     }
