@@ -10,6 +10,7 @@ import { INTENTS } from "../companion/scenarios.ts";
 import { parseState, slotOk } from "../companion/state.ts";
 import type { CompanionState, Intent } from "../companion/types.ts";
 import type { Trip } from "./trip.ts";
+import type { Entry, Tool } from "./journey.ts";
 
 export interface Turn {
   /** Unique within the conversation (React key, scroll target). */
@@ -17,6 +18,19 @@ export interface Turn {
   /** What he typed, when the turn came from the box. */
   u?: string;
   state: CompanionState;
+  /** A booking still at its first choices (route, then known/suggest): the engine starts once they are answered. */
+  entry?: { e: Entry; a: string[] };
+}
+
+/**
+ * The last page he opened to book (owner 15 Dec): asked «حجزت؟» on his return.
+ * `h` is kept only for our own pages; a partner's address is never stored.
+ */
+export interface Exit {
+  i: Tool;
+  at: number;
+  label: string;
+  h?: string;
 }
 
 /** A card he opened: the service, our own page or the partner's exit, its first day. */
@@ -33,9 +47,21 @@ export interface Conv {
   trip: Trip;
   turns: Turn[];
   picks: Opened[];
+  /** What he said he booked («حجزت؟» → yes), each service once. */
+  booked: Tool[];
+  exit?: Exit;
+  /** When he pressed «انتهيت»: not offered to resume, still readable. */
+  finished?: number;
 }
 
-export const EMPTY_CONV: Conv = { v: 2, trip: {}, turns: [], picks: [] };
+export const EMPTY_CONV: Conv = { v: 2, trip: {}, turns: [], picks: [], booked: [] };
+
+/** What can be booked: only these leave an exit to ask «حجزت؟» about. */
+export const BOOKABLE: ReadonlySet<Tool> = new Set<Tool>(["flights", "hotels", "hotel", "combo", "suggestHotel", "activities", "services", "esim", "car"]);
+const TOOLS: readonly string[] = [...INTENTS, "destinations", "esim", "car"];
+const ENTRIES: readonly string[] = ["flights", "hotels", "combo"];
+const ASK_AFTER_MS = 3_000;
+const ASK_WITHIN_MS = 7 * 86_400_000;
 
 const PREFIX = "sfr-companion2:";
 const MAX_KEPT = 5;
@@ -63,11 +89,26 @@ export function parseTrip(x: unknown): Trip {
   return t;
 }
 
+/** One of our own pages (/ar/… or /en/…), never another site. */
+const isOurPath = (x: unknown): x is string => isStr(x) && /^\/(ar|en)\/[^/\\]/.test(x) && x.length <= 2000;
+
 function parseOpened(x: unknown): Opened | null {
   if (!isObj(x) || !INTENTS.includes(x.i as Intent)) return null;
-  if (x.h !== undefined && !(isStr(x.h) && /^\/(ar|en)\/[^/\\]/.test(x.h) && x.h.length <= 2000)) return null;
+  if (x.h !== undefined && !isOurPath(x.h)) return null;
   if (x.d !== undefined && !isDay(x.d)) return null;
   return { i: x.i as Intent, ...(x.h ? { h: x.h as string } : {}), ...(x.d ? { d: x.d as string } : {}) };
+}
+
+function parseEntry(x: unknown): Turn["entry"] {
+  if (!isObj(x) || !ENTRIES.includes(x.e as string) || !Array.isArray(x.a) || x.a.length > 3) return undefined;
+  if (!x.a.every((a) => isStr(a) && /^[a-z]{1,12}$/.test(a))) return undefined;
+  return { e: x.e as Entry, a: x.a as string[] };
+}
+
+function parseExit(x: unknown): Exit | undefined {
+  if (!isObj(x) || !BOOKABLE.has(x.i as Tool) || typeof x.at !== "number" || !Number.isFinite(x.at)) return undefined;
+  if (!isStr(x.label) || x.label.length > 200) return undefined;
+  return { i: x.i as Tool, at: x.at, label: x.label, ...(isOurPath(x.h) ? { h: x.h } : {}) };
 }
 
 /** A stored conversation; a bad turn or pick is dropped, not the conversation. */
@@ -77,11 +118,55 @@ export function parseConv(raw: unknown): Conv | null {
   for (const t of Array.isArray(raw.turns) ? raw.turns.slice(-MAX_TURNS) : []) {
     if (!isObj(t) || !isStr(t.k) || !/^[a-z0-9]{1,12}$/.test(t.k)) continue;
     const state = parseState(JSON.stringify(t.state ?? null));
-    if (!state?.intent) continue;
-    turns.push({ k: t.k, state, ...(isStr(t.u) && t.u.length <= 500 ? { u: t.u } : {}) });
+    const entry = parseEntry(t.entry);
+    // A turn is a service, or a booking still at its first choices.
+    if (!state || (!state.intent && !entry)) continue;
+    turns.push({ k: t.k, state, ...(isStr(t.u) && t.u.length <= 500 ? { u: t.u } : {}), ...(entry ? { entry } : {}) });
   }
   const picks = (Array.isArray(raw.picks) ? raw.picks : []).map(parseOpened).filter((p): p is Opened => p !== null).slice(-MAX_PICKS);
-  return { v: 2, trip: parseTrip(raw.trip), turns, picks };
+  const booked = (Array.isArray(raw.booked) ? raw.booked : []).filter((b, i, all): b is Tool => TOOLS.includes(b as string) && all.indexOf(b) === i);
+  const exit = parseExit(raw.exit);
+  const finished = typeof raw.finished === "number" && Number.isFinite(raw.finished) ? raw.finished : undefined;
+  return { v: 2, trip: parseTrip(raw.trip), turns, picks, booked, ...(exit ? { exit } : {}), ...(finished !== undefined ? { finished } : {}) };
+}
+
+/** He opened a page to book: remembered to ask «حجزت؟» when he is back. Other services leave none. */
+export function markExit(conv: Conv, exit: Exit): Conv {
+  if (!BOOKABLE.has(exit.i)) return conv;
+  return { ...conv, exit: { i: exit.i, at: exit.at, label: exit.label, ...(isOurPath(exit.h) ? { h: exit.h } : {}) } };
+}
+
+/**
+ * «حجزت؟» once he is back (3 s after leaving, so not while the page is
+ * still opening), within 7 days, and not once the trip's first day has passed.
+ */
+export function shouldAskBooked(conv: Conv, now: number, today: string): boolean {
+  const e = conv.exit;
+  if (!e || now - e.at < ASK_AFTER_MS || now - e.at > ASK_WITHIN_MS) return false;
+  return !conv.trip.dates || today <= conv.trip.dates.depart;
+}
+
+/** His answer: the question is gone either way; «نعم» keeps the service as booked (once). */
+export function answerBooked(conv: Conv, yes: boolean): Conv {
+  const e = conv.exit;
+  const next: Conv = { ...conv };
+  delete next.exit;
+  if (yes && e && !conv.booked.includes(e.i)) next.booked = [...conv.booked, e.i];
+  return next;
+}
+
+/** «انتهيت»: the trip is closed; the conversation stays to read. */
+export function finish(conv: Conv, now: number): Conv {
+  const next: Conv = { ...conv, finished: now };
+  delete next.exit;
+  return next;
+}
+
+/** He came back to a finished trip and asked for more. */
+export function reopen(conv: Conv): Conv {
+  const next: Conv = { ...conv };
+  delete next.finished;
+  return next;
 }
 
 export const isConvId = (id: string | null | undefined): id is string => !!id && /^[a-z0-9]{10}$/.test(id);
@@ -138,13 +223,22 @@ export function saveConv(store: KeyStore, id: string, conv: Conv, now: number): 
 
 /** The newest conversation with a trip in it (the welcome's «أكمل رحلتك»), or null. */
 export function latestConv(store: KeyStore, now: number, except?: string): { id: string; conv: Conv } | null {
+  return newest(store, now, except, () => true);
+}
+
+/** The same, leaving out trips he closed with «انتهيت» (the floating button's «أكمل رحلتك»). */
+export function latestOpenConv(store: KeyStore, now: number, except?: string): { id: string; conv: Conv } | null {
+  return newest(store, now, except, (c) => c.finished === undefined);
+}
+
+function newest(store: KeyStore, now: number, except: string | undefined, ok: (c: Conv) => boolean): { id: string; conv: Conv } | null {
   try {
     let best: { id: string; at: number; conv: Conv } | null = null;
     for (const k of ourKeys(store)) {
       const id = k.slice(PREFIX.length);
       if (id === except) continue;
       const got = readStored(store, k);
-      if (!got || now - got.at > MAX_AGE_MS || !(got.conv.trip.city || got.conv.trip.country)) continue;
+      if (!got || now - got.at > MAX_AGE_MS || !(got.conv.trip.city || got.conv.trip.country) || !ok(got.conv)) continue;
       if (!best || got.at > best.at) best = { id, at: got.at, conv: got.conv };
     }
     return best ? { id: best.id, conv: best.conv } : null;

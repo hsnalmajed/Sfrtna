@@ -163,7 +163,7 @@ test("the conversation is kept, bad parts dropped, past days asked again", () =>
   assert.equal(back?.trip.city?.slug, "istanbul");
   assert.equal(loadConv(store, "abcdefghij", 1000 + 31 * 86_400_000), null);
   const bad = parseConv({ v: 2, trip: { city: { slug: 1 }, nat: "xx" }, turns: [{ k: "BAD!", state: {} }], picks: [{ i: "flights", h: "https://evil.example" }] });
-  assert.deepEqual(bad, { v: 2, trip: {}, turns: [], picks: [] });
+  assert.deepEqual(bad, { v: 2, trip: {}, turns: [], picks: [], booked: [] });
   assert.equal(dropPastTrip(FULL, "2027-01-13").dates, undefined);
   assert.equal(latestConv(store, 2000)?.id, "abcdefghij");
   assert.equal(latestConv(store, 2000, "abcdefghij"), null);
