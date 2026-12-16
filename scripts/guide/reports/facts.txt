@@ -1,3 +1,2 @@
-2026-12-15T04:59:49.466Z
-jajce: 10s, 909 known → 33 kept thin: +15 lesser-known {"history":9,"religion":14,"museums":1,"nature":9}; top: Pliva Waterfall | Balkana Lake | St. Mary’s Church with St. Luke’s Belltower | Jajce Citadel | Lisina | Church of St John in Podmilačje
-   dropped (famous): Jajce 47 (Q3257686→Q486972); Kingdom of Croatia 41 (no group: Q3024240,Q1250464); Mrkonjić Grad 38 (Q3257686→Q486972); Kneževo 25 (Q486972→Q486972)
+2026-12-16T03:41:25.073Z
+

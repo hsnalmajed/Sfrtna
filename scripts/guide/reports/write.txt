@@ -1,9 +1,5 @@
-2026-12-15T05:10:11.559Z
+2026-12-16T03:49:05.226Z
 model: gemini-3.8-flash (then gemini-3.5-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-2.5-flash-lite, gemma-4-31b-it, gemma-4-26b-a4b-it); cities: 679
-gemini-3.8-flash: no answer in time after 0 calls — switching to gemini-3.5-flash
-cappadocia: done (0 written so far, 1 calls)
-ayutthaya: done (2 written so far, 2 calls)
-bogor: done (2 written so far, 3 calls)
-kuching: done (2 written so far, 4 calls)
-chiang-rai: done (7 written so far, 5 calls)
-all done; 7 places written in 5 calls
+cappadocia: done (3 written so far, 1 calls)
+kuching: done (4 written so far, 2 calls)
+all done; 4 places written in 2 calls
