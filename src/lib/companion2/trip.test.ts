@@ -97,11 +97,14 @@ test("the trip bar: every part unknown on an empty trip", () => {
 });
 
 test("«التالي لرحلتك»: after flights the hotel first, after a hotel the flight, in the owner's order", () => {
-  assert.deepEqual(nextAfter(FULL, ["flights"], "flights", places), ["hotels", "plan", "services", "esim", "car", "activities", "visa", "currency"]);
-  assert.deepEqual(nextAfter(FULL, ["hotels"], "hotels", places), ["flights", "plan", "services", "esim", "car", "activities", "visa", "currency"]);
+  assert.deepEqual(nextAfter(FULL, ["flights"], "flights", places), ["hotels", "plan", "services", "activities", "esim", "visa", "car", "currency"]);
+  assert.deepEqual(nextAfter(FULL, ["hotels"], "hotels", places), ["flights", "plan", "services", "activities", "esim", "visa", "car", "currency"]);
   assert.deepEqual(nextAfter(FULL, ["hotel"], "hotel", places)[0], "flights");
-  assert.deepEqual(nextAfter(FULL, ["visa"], "visa", places), ["flights", "hotels", "plan", "services", "esim", "car", "activities", "currency"]);
-  assert.deepEqual(nextAfter(FULL, [], null, places), ["flights", "hotels", "plan", "services", "esim", "car", "activities", "visa", "currency"]);
+  assert.deepEqual(nextAfter(FULL, ["visa"], "visa", places), ["flights", "hotels", "plan", "services", "activities", "esim", "car", "currency"]);
+  assert.deepEqual(nextAfter(FULL, [], null, places), ["flights", "hotels", "plan", "services", "activities", "esim", "car", "visa", "currency"]);
+  // After a plan or activities (owner 16 Dec): flight/hotel, then transfer, eSIM, car hire.
+  assert.deepEqual(nextAfter(FULL, ["plan"], "plan", places), ["flights", "hotels", "services", "esim", "car", "activities", "visa", "currency"]);
+  assert.deepEqual(nextAfter(FULL, ["activities", "flights"], "activities", places), ["hotels", "services", "esim", "car", "plan", "visa", "currency"]);
 });
 
 test("«التالي لرحلتك»: flight + hotel covers both; done services are not offered again", () => {
@@ -180,7 +183,8 @@ test("the conversation is kept, bad parts dropped, past days asked again", () =>
   const back = loadConv(store, "abcdefghij", 2000);
   assert.equal(back?.turns.length, 1);
   assert.equal(back?.trip.city?.slug, "istanbul");
-  assert.equal(loadConv(store, "abcdefghij", 1000 + 31 * 86_400_000), null);
+  assert.equal(loadConv(store, "abcdefghij", 1000 + 31 * 86_400_000)?.turns.length, 1, "kept past a month (owner 16 Dec: never cleared by itself)");
+  assert.equal(loadConv(store, "abcdefghij", 1000 + 366 * 86_400_000), null);
   const bad = parseConv({ v: 2, trip: { city: { slug: 1 }, nat: "xx" }, turns: [{ k: "BAD!", state: {} }], picks: [{ i: "flights", h: "https://evil.example" }] });
   assert.deepEqual(bad, { v: 2, trip: {}, turns: [], picks: [], booked: [] });
   assert.equal(dropPastTrip(FULL, "2027-01-13").dates, undefined);

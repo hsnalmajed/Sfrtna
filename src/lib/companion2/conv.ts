@@ -66,6 +66,12 @@ export interface Conv {
   picks: Opened[];
   /** What he said he booked («حجزت؟» → yes), each service once. */
   booked: Tool[];
+  /**
+   * Each service's state beyond «booked» (spec 16 Dec): opened at a partner
+   * (`c` = clicked_partner) or set aside by him (`s` = skipped). «confirmed»
+   * is `booked`; a service in neither is «none».
+   */
+  st?: Partial<Record<Tool, "c" | "s">>;
   exit?: Exit;
   /** When he pressed «انتهيت»: not offered to resume, still readable. */
   finished?: number;
@@ -81,9 +87,10 @@ const ASK_AFTER_MS = 3_000;
 const ASK_WITHIN_MS = 7 * 86_400_000;
 
 const PREFIX = "sfr-companion2:";
-const MAX_KEPT = 5;
-const MAX_AGE_MS = 30 * 86_400_000;
-const MAX_TURNS = 24;
+// Never cleared by itself (owner 16 Dec): a year of trips, the newest 30, a long conversation whole.
+const MAX_KEPT = 30;
+const MAX_AGE_MS = 365 * 86_400_000;
+const MAX_TURNS = 60;
 const MAX_PICKS = 24;
 
 export type KeyStore = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
@@ -152,14 +159,17 @@ export function parseConv(raw: unknown): Conv | null {
   const booked = (Array.isArray(raw.booked) ? raw.booked : []).filter((b, i, all): b is Tool => TOOLS.includes(b as string) && all.indexOf(b) === i);
   const exit = parseExit(raw.exit);
   const finished = typeof raw.finished === "number" && Number.isFinite(raw.finished) ? raw.finished : undefined;
-  return { v: 2, trip: parseTrip(raw.trip), turns, picks, booked, ...(exit ? { exit } : {}), ...(finished !== undefined ? { finished } : {}) };
+  const st: NonNullable<Conv["st"]> = {};
+  if (isObj(raw.st)) for (const [k, v] of Object.entries(raw.st)) if (TOOLS.includes(k) && (v === "c" || v === "s") && !booked.includes(k as Tool)) st[k as Tool] = v;
+  return { v: 2, trip: parseTrip(raw.trip), turns, picks, booked, ...(Object.keys(st).length ? { st } : {}), ...(exit ? { exit } : {}), ...(finished !== undefined ? { finished } : {}) };
 }
 
 /** He opened a page to book: remembered to ask «حجزت؟» when he is back. Other services leave none. */
 export function markExit(conv: Conv, exit: Exit): Conv {
   if (!BOOKABLE.has(exit.i)) return conv;
   const d = exit.d ?? conv.trip.dates?.depart;
-  return { ...conv, exit: { i: exit.i, at: exit.at, label: exit.label, ...(isOurPath(exit.h) ? { h: exit.h } : {}), ...(isDay(d) ? { d } : {}) } };
+  const st = conv.booked.includes(exit.i) ? conv.st : { ...conv.st, [exit.i]: "c" as const };
+  return { ...conv, ...(st ? { st } : {}), exit: { i: exit.i, at: exit.at, label: exit.label, ...(isOurPath(exit.h) ? { h: exit.h } : {}), ...(isDay(d) ? { d } : {}) } };
 }
 
 /**
@@ -178,9 +188,39 @@ export function answerBooked(conv: Conv, yes: boolean): Conv {
   const e = conv.exit;
   const next: Conv = { ...conv };
   delete next.exit;
-  if (yes && e && !conv.booked.includes(e.i)) next.booked = [...conv.booked, e.i];
+  if (yes && e && !conv.booked.includes(e.i)) {
+    next.booked = [...conv.booked, e.i];
+    if (next.st?.[e.i]) {
+      const st = { ...next.st };
+      delete st[e.i];
+      if (Object.keys(st).length) next.st = st;
+      else delete next.st;
+    }
+  }
   return next;
 }
+
+/** A service's state for this trip: «none», opened at a partner, booked (his «نعم»), or set aside. */
+export type BookStatus = "none" | "clicked_partner" | "confirmed" | "skipped";
+export function bookStatus(conv: Conv, tool: Tool): BookStatus {
+  if (conv.booked.includes(tool)) return "confirmed";
+  const s = conv.st?.[tool];
+  return s === "c" ? "clicked_partner" : s === "s" ? "skipped" : "none";
+}
+
+/** «لا أحتاجها»: left out of «التالي» and counted as settled in the summary; «أعدها» brings it back. */
+export function setSkipped(conv: Conv, tool: Tool, on: boolean): Conv {
+  if (conv.booked.includes(tool)) return conv;
+  const st = { ...conv.st };
+  if (on) st[tool] = "s";
+  else if (st[tool] === "s") delete st[tool];
+  const next: Conv = { ...conv, st };
+  if (!Object.keys(st).length) delete next.st;
+  return next;
+}
+
+/** Services he set aside («لا أحتاجها»). */
+export const skippedTools = (conv: Conv): Tool[] => Object.entries(conv.st ?? {}).filter(([, v]) => v === "s").map(([k]) => k as Tool);
 
 /** «انتهيت»: the trip is closed; the conversation stays to read. */
 export function finish(conv: Conv, now: number): Conv {
@@ -268,6 +308,26 @@ export function listConvs(store: KeyStore, now: number, except?: string): { id: 
 /** The newest conversation with a trip in it (the welcome's «أكمل رحلتك»), or null. */
 export function latestConv(store: KeyStore, now: number, except?: string): { id: string; conv: Conv } | null {
   return newest(store, now, except, () => true);
+}
+
+/**
+ * The conversation to open when he arrives without an id (a menu link, a new
+ * tab): his newest open one with a place or any service in it — it is never
+ * started again by itself, only by «رحلة جديدة» (owner 16 Dec).
+ */
+export function latestActiveConv(store: KeyStore, now: number): { id: string; conv: Conv } | null {
+  try {
+    let best: { id: string; at: number; conv: Conv } | null = null;
+    for (const k of ourKeys(store)) {
+      const got = readStored(store, k);
+      if (!got || now - got.at > MAX_AGE_MS || got.conv.finished !== undefined) continue;
+      if (!(got.conv.trip.city || got.conv.trip.country || got.conv.turns.length)) continue;
+      if (!best || got.at > best.at) best = { id: k.slice(PREFIX.length), at: got.at, conv: got.conv };
+    }
+    return best ? { id: best.id, conv: best.conv } : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The same, leaving out trips he closed with «انتهيت» (the floating button's «أكمل رحلتك»). */
