@@ -775,7 +775,19 @@ async function c2Walk(p, { origin = "RUH", destination = "IST", budget = "6000" 
     const ask = c2Ask(p).first();
     const slot = await ask.getAttribute("data-c2-ask");
     asked.push(slot);
-    if (slot === "origin" || slot === "destination") {
+    if (await ask.locator("[data-c2-route-pair]").count()) {
+      // «حجز طيران» (phase 1): from ← to on one card, then «التالي».
+      const boxes = ask.locator("[data-c2-route-pair] input");
+      for (const [i, code] of [[0, origin], [1, destination]]) {
+        const box = boxes.nth(i);
+        await box.click();
+        await box.fill(code);
+        await p.waitForTimeout(600);
+        await p.locator(`button:has(span:text-is("${code}"))`).first().click({ timeout: 10_000 });
+        await p.waitForTimeout(200);
+      }
+      await ask.locator("[data-companion-next]").click();
+    } else if (slot === "origin" || slot === "destination") {
       const box = ask.locator("input").first();
       await box.click();
       await box.fill(slot === "origin" ? origin : destination);
@@ -822,17 +834,33 @@ await check("companion journey: start screen = 3 groups, 14 services; eSIM opens
   if (!href.startsWith("/ar/services")) throw new Error(`eSIM link: ${href}`);
   return `3 groups, 14 services; eSIM → ${href}`;
 });
-await check("companion journey: flights asked like the form → the flights hand-off (not opened)", async (p) => {
+await check("companion journey: flights asked in the form's order → the flight cards here, «عرض كل الرحلات» in a new tab", async (p) => {
   await c2Fresh(p);
   await p.locator('[data-c2-welcome] [data-intent="flights"]').click();
   await p.locator('[data-entry-choice="roundtrip"]').click();
   await p.locator('[data-entry-choice="known"]').click();
   const asked = await c2Walk(p);
-  for (const s of ["origin", "destination", "dates", "travelers"]) if (!asked.includes(s)) throw new Error(`never asked ${s}: ${asked.join(", ")}`);
-  const href = (await p.locator("[data-c2-flights-open]").getAttribute("href", { timeout: 15_000 })) || "";
+  // Owner 17 Dec: from ← to (one card) → dates → travellers → budget (optional) → direct only (optional).
+  if (asked.join(",") !== "origin,dates,travelers,budget,flightPrefs") throw new Error(`order: ${asked.join(" → ")}`);
+  const given = await p.locator("[data-c2-turn]").last().locator("[data-c2-given-row]").count();
+  if (given < 5) throw new Error(`only ${given} answers told back`);
+  await p.locator("[data-c2-flight-cards]").waitFor({ timeout: 15_000 });
+  const full = p.locator("[data-c2-flights-full]");
+  const href = (await full.getAttribute("href")) || "";
   const q = new URLSearchParams(href.split("?")[1]);
-  if (!href.startsWith("/ar/results?") || q.get("origin") !== "RUH" || q.get("destination") !== "IST" || q.get("cmp") !== "1") throw new Error(`flights link: ${href}`);
-  return `asked ${asked.join(" → ")}; RUH→IST hand-off`;
+  if (!href.startsWith("/ar/results?") || q.get("origin") !== "RUH" || q.get("destination") !== "IST" || q.get("cmp") !== "1") throw new Error(`full page: ${href}`);
+  if ((await full.getAttribute("target")) !== "_blank") throw new Error("the full page does not open in a new tab");
+  // «تعديل» on the dates opens that step only; the answers after it stay.
+  await p.locator('[data-c2-given-edit="dates"]').click();
+  if ((await c2Ask(p).first().getAttribute("data-c2-ask")) !== "dates") throw new Error("«تعديل» did not reopen the dates");
+  await p.locator("[data-c2-edit-cancel]").click();
+  // No empty links, no submit buttons in the conversation.
+  const bad = await p.evaluate(() => [
+    ...[...document.querySelectorAll("[data-c2-thread] a")].filter((a) => !a.getAttribute("href") || a.getAttribute("href") === "#" || a.getAttribute("href") === "undefined").map((a) => a.outerHTML.slice(0, 80)),
+    ...[...document.querySelectorAll("[data-c2-thread] button")].filter((b) => b.type === "submit" && !b.closest("form")).map((b) => b.outerHTML.slice(0, 80)),
+  ]);
+  if (bad.length) throw new Error(`bad controls: ${bad.join(" | ")}`);
+  return `asked ${asked.join(" → ")}; cards + full page RUH→IST in a new tab`;
 });
 await check("companion journey: flights → suggest → choose a place → only what is left is asked", async (p) => {
   await c2Fresh(p);
@@ -843,16 +871,20 @@ await check("companion journey: flights → suggest → choose a place → only 
   await p.locator('[data-c2-welcome] [data-intent="flights"]').click();
   await p.locator('[data-entry-choice="roundtrip"]').click();
   await p.locator('[data-entry-choice="suggest"]').click();
-  await c2Walk(p);
+  const suggestAsked = await c2Walk(p);
+  // Owner 17 Dec: from → dates → travellers → flight budget (required) → continent · kind · season (optional).
+  if (suggestAsked.join(",") !== "origin,dates,travelers,budget,suggestPrefs") throw new Error(`suggest order: ${suggestAsked.join(" → ")}`);
   await p.locator('[data-choose-destination="IST"]').first().click({ timeout: 30_000 });
-  await p.locator('[data-c2-chosen-go="flights"]').click();
+  // The destination tapped: its flights at once, nothing asked again.
   await p.locator('[data-c2-turn="flights"]').waitFor({ timeout: 10_000 });
   const asked = await c2Walk(p);
-  for (const s of ["origin", "destination", "dates", "travelers"]) if (asked.includes(s)) throw new Error(`asked ${s} again: ${asked.join(", ")}`);
+  if (asked.length) throw new Error(`asked again: ${asked.join(", ")}`);
   if (!(await p.locator('[data-c2-part="place"]').textContent())?.includes("إسطنبول")) throw new Error("the trip did not take the chosen city");
-  const href = (await p.locator("[data-c2-flights-open]").last().getAttribute("href", { timeout: 15_000 })) || "";
-  if (new URLSearchParams(href.split("?")[1]).get("destination") !== "IST") throw new Error(`flights link: ${href}`);
-  return `then asked only: ${asked.join(", ") || "nothing"}`;
+  await p.locator("[data-c2-flight-cards]").last().waitFor({ timeout: 15_000 });
+  const href = (await p.locator("[data-c2-flights-full]").last().getAttribute("href", { timeout: 15_000 })) || "";
+  const q = new URLSearchParams(href.split("?")[1]);
+  if (q.get("destination") !== "IST" || q.get("budget") !== "6000") throw new Error(`flights link: ${href}`);
+  return `suggest asked ${suggestAsked.join(" → ")}; then the flights with nothing asked`;
 });
 await check("companion journey: hotels in the chat → back from a hotel → «حجزت؟» once → next = flights → «انتهيت» kept", async (p) => {
   await c2Fresh(p);
@@ -942,9 +974,9 @@ await check("companion journey: no suggestion within the budget → the page's o
   await c2Walk(p, { budget: "500" });
   await p.locator("[data-c2-thread] [data-discover-empty]").waitFor({ timeout: 30_000 });
   await p.locator("[data-c2-change-budget]").click();
-  await p.locator("[data-c2-sheet]").waitFor({ timeout: 5_000 });
-  if (!(await p.locator("[data-c2-sheet] input").count())) throw new Error("«غيّر الميزانية» did not open the budget");
-  return "empty state shown in the chat; budget sheet opens";
+  // «حجز طيران» (phase 1): the budget step is asked again in the same card.
+  await p.locator('[data-c2-ask="budget"] input').waitFor({ timeout: 5_000 });
+  return "empty state shown in the chat; the budget is asked again";
 });
 await check("companion journey: iPhone app — no partner flight script on the conversation", async () => {
   const ctx = await browser.newContext({ locale: "ar-SA", viewport: { width: 390, height: 844 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 SfrtnaApp/iOS" });
@@ -972,40 +1004,48 @@ await check("companion agent: flights in the chat → seller → «نعم» → 
   await p.locator('[data-entry-choice="roundtrip"]').click();
   await p.locator('[data-entry-choice="known"]').click();
   await c2Walk(p);
-  const all = (await p.locator("[data-c2-flights-open]").last().getAttribute("href", { timeout: 15_000 })) || "";
-  if (!all.startsWith("/ar/results?")) throw new Error(`«عرض كل الرحلات»: ${all}`);
-  await p.locator("[data-c2-flights-here]").last().click();
-  await p.locator("[data-c2-flight-sheet]").waitFor({ timeout: 10_000 });
-  const src = (await p.locator("[data-c2-flight-frame]").getAttribute("src")) || "";
-  if (!src.startsWith("/ar/results?") || !src.includes("embed=1")) throw new Error(`sheet page: ${src}`);
-  const frame = p.frameLocator("[data-c2-flight-frame]");
-  await frame.locator("main").first().waitFor({ timeout: 60_000 });
-  const handle = await p.locator("[data-c2-flight-frame]").elementHandle();
+  await p.locator("[data-c2-flight-cards]").waitFor({ timeout: 15_000 });
+  const src = (await p.locator("[data-c2-flight-feed]").getAttribute("src")) || "";
+  if (!src.startsWith("/ar/results?") || !src.includes("embed=1") || !src.includes("feed=1")) throw new Error(`feed page: ${src}`);
+  const handle = await p.locator("[data-c2-flight-feed]").elementHandle();
   const inner = await handle.contentFrame();
-  await inner.waitForFunction(() => document.documentElement.classList.contains("embed"), null, { timeout: 30_000 });
-  const chrome = await inner.evaluate(() => getComputedStyle(document.querySelector("body > header")).display);
-  if (chrome !== "none") throw new Error(`the site header shows inside the sheet (${chrome})`);
-  // A seller tapped inside the page (a new tab in real life; kept from leaving here).
+  await inner.waitForFunction(() => document.documentElement.classList.contains("embed-feed"), null, { timeout: 60_000 });
+  // The results page's list, test-only (the live search spends partner calls): one flight, two sellers.
+  const leg = (dep, arr) => ({ depTime: "08:00", depCode: dep, arrTime: "12:00", arrCode: arr, plusDays: 0, depDay: "", duration: "4h", stops: [] });
+  const flight = { id: "t1", price: 1500, avgMinutes: 240, airlines: ["Test Air"], logos: [], legs: [leg("RUH", "IST"), leg("IST", "RUH")], sellers: [{ name: "Kiwi.com", price: 1500, href: "/api/go/tp?b=kiwi" }, { name: "Trip.com", price: 1560, href: "/api/go/trip" }] };
+  // Only the test list reaches the conversation (the page's own, empty here, would replace it).
   await inner.evaluate(() => {
-    const a = document.createElement("a");
-    a.href = "/api/go/tp?b=kiwi";
-    a.target = "_blank";
-    a.textContent = "Kiwi.com";
-    a.addEventListener("click", (e) => e.preventDefault());
-    document.body.append(a);
-    a.click();
+    const real = parent.postMessage.bind(parent);
+    parent.postMessage = (m, o) => (m?.src === "sfr-flights" && !m.test ? undefined : real(m, o));
   });
-  await p.locator("[data-c2-sheet-close]").click();
+  await inner.evaluate((f) => parent.postMessage({ test: true, src: "sfr-flights", kind: "list", searching: false, done: true, filtering: false, total: 1, currency: "SAR", budget: 0, travelers: 1, fits: [f], fitsCount: 1, best: f.id, cheapest: f.id, fastest: f.id, overCount: 0, overFrom: null }, location.origin), flight);
+  const book = p.locator('[data-c2-fc-book="t1"]');
+  await book.waitFor({ timeout: 10_000 });
+  if ((await book.getAttribute("target")) !== "_blank" || (await book.getAttribute("href")) !== "/api/go/tp?b=kiwi") throw new Error("«احجز الرحلة» is not the cheapest seller in a new tab");
+  await p.locator('[data-c2-fc-prices="t1"]').click();
+  if ((await p.locator('[data-c2-fc-sellers="t1"] a').count()) !== 2) throw new Error("«كل الأسعار» does not list both sellers");
+  // «احجز الرحلة»: a new tab (the partner is not reached in the check), this tab stays as it is.
+  await p.context().route("**/api/go/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<p>partner</p>" }));
+  const before = p.url();
+  // rel=noopener: the new tab has no opener, so it is a new page of the context, not a «popup».
+  const [popup] = await Promise.all([p.context().waitForEvent("page", { timeout: 10_000 }), book.click()]);
+  await popup.close();
+  if (p.url() !== before) throw new Error("«احجز» moved this tab");
+  if (!(await p.locator("[data-c2-flight-cards]").count())) throw new Error("the flights vanished after «احجز»");
   const out = await c2Stored(p);
-  if (out.exit?.i !== "flights" || out.st?.flights !== "c") throw new Error(`the seller tap was not kept: ${JSON.stringify({ exit: out.exit, st: out.st })}`);
-  // 2 · Back on our tab: «حجزت؟» once → «نعم» → ✓ in the trip bar → the hotel first.
+  if (out.exit?.i !== "flights") throw new Error(`the seller tap was not kept: ${JSON.stringify({ exit: out.exit })}`);
+  // 2 · Back on our tab: «هل أتممت حجز الطيران؟» once → «نعم، حجزت ✓» → ✓ in the trip bar → «أكمل رحلتك» with the hotel first.
   await p.waitForTimeout(3_500);
   await p.evaluate(() => window.dispatchEvent(new Event("focus")));
   await p.locator("[data-c2-booked-ask]").waitFor({ timeout: 10_000 });
   if ((await p.locator("[data-c2-booked-ask]").count()) !== 1) throw new Error("«حجزت؟» asked more than once");
+  if (!(await p.locator("[data-c2-booked-ask]").textContent())?.includes("حجز الطيران")) throw new Error("not the flights question");
   await p.locator('[data-c2-booked="yes"]').click();
   await p.locator('[data-c2-booked-chip="flights"]').waitFor({ timeout: 5_000 });
-  const first = await p.locator("[data-next-trip]").first().getAttribute("data-next-trip");
+  await p.locator("[data-c2-continue]").waitFor({ timeout: 5_000 });
+  const conts = await p.locator("[data-c2-continue] [data-next-trip]").evaluateAll((els) => els.map((e) => e.getAttribute("data-next-trip")));
+  if (conts.join(",") !== "hotels,plan,services,activities,esim,visa") throw new Error(`«أكمل رحلتك»: ${conts.join(",")}`);
+  const first = conts[0];
   if (first !== "hotels") throw new Error(`after a flight the next step is ${first}, not the hotel`);
   await p.locator('[data-next-trip="hotels"]').first().click();
   await p.locator('[data-entry-choice="city"]').click();

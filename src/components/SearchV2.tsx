@@ -212,14 +212,17 @@ export function Chips<T extends string | number>({
   options,
   isOn,
   onPick,
+  big,
 }: {
   dark: boolean;
   options: { value: T; label: string }[];
   isOn: (v: T) => boolean;
   onPick: (v: T) => void;
+  /** 44 px taps (the companion's one-step cards); the forms keep the small size. */
+  big?: boolean;
 }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className={`flex flex-wrap ${big ? "gap-2" : "gap-1.5"}`}>
       {options.map((o) => {
         const active = isOn(o.value);
         return (
@@ -228,7 +231,7 @@ export function Chips<T extends string | number>({
             type="button"
             aria-pressed={active}
             onClick={() => onPick(o.value)}
-            className={`min-h-9 rounded-full px-3 py-1.5 text-xs font-bold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 ${
+            className={`${big ? "min-h-11 px-3.5 text-[13.5px]" : "min-h-9 px-3 text-xs"} rounded-full py-1.5 font-bold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 ${
               active
                 ? "bg-sun-400 text-navy-950 ring-sun-400"
                 : dark

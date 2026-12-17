@@ -21,7 +21,8 @@ export type Tool = Intent | "destinations" | "esim" | "car";
 /** The start screen, in the owner's order: book · plan · get ready. */
 export const START_GROUPS: { key: "book" | "plan" | "ready"; tools: Tool[] }[] = [
   { key: "book", tools: ["flights", "hotels", "combo"] },
-  { key: "plan", tools: ["suggest", "destinations", "seasons", "budget", "plan"] },
+  // Owner 17 Dec (phase 1): the plan first, then suggest · explore · seasons · budget.
+  { key: "plan", tools: ["plan", "suggest", "destinations", "seasons", "budget"] },
   { key: "ready", tools: ["activities", "services", "esim", "car", "visa", "currency"] },
 ];
 

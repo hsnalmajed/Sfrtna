@@ -85,7 +85,7 @@ test("TripContext reads the whole trip, each service's state and the history", (
 test("FlowRegistry holds the 14 services of the diagrams, in the start screen's groups and order", () => {
   assert.equal(FLOWS.length, 14);
   for (const g of START_GROUPS) assert.deepEqual(FLOWS.filter((f) => f.group === g.key).map((f) => f.tool), g.tools);
-  assert.equal(flowOf("flights")?.view, "flightSheet");
+  assert.equal(flowOf("flights")?.view, "flightCards");
   assert.equal(flowOf("combo")?.view, "comboTabs");
   assert.deepEqual(flowOf("esim")?.needs, ["esim"]);
   assert.equal(flowOf("hotel")?.engine, "hotel");

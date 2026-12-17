@@ -257,6 +257,109 @@ const EMPTY: State = {
  */
 const bagBase = new Map<string, number>();
 
+/**
+ * The companion's feed (owner 17 Dec): what this page found, sent to the
+ * conversation that opened it unseen (`embed=1&feed=1`, the layout's first
+ * script marks it `html.embed-feed`). Types shared with
+ * src/components/companion2/FlightCards.tsx.
+ */
+export const FEED_SRC = "sfr-flights";
+export const FEED_ASK = "sfr-flights-ask";
+export type FeedFlight = Flight;
+export interface FeedOffer {
+  name: string;
+  price: number | null;
+  href: string;
+}
+export interface FeedList {
+  src: typeof FEED_SRC;
+  kind: "list";
+  searching: boolean;
+  /** Every source has answered: the list is final. */
+  done: boolean;
+  /** Fares in the traveller's currency: the cards can be drawn. */
+  filtering: boolean;
+  total: number;
+  currency: string;
+  budget: number;
+  travelers: number;
+  /** Within the budget and the preferences, cheapest first (the first 40). */
+  fits: FeedFlight[];
+  fitsCount: number;
+  best: string | null;
+  cheapest: string | null;
+  fastest: string | null;
+  overCount: number;
+  overFrom: number | null;
+}
+export interface FeedOffers {
+  src: typeof FEED_SRC;
+  kind: "offers";
+  id: string;
+  offers: FeedOffer[];
+}
+export interface FeedAsk {
+  src: typeof FEED_ASK;
+  kind: "offers";
+  ids: string[];
+}
+
+function feedOn(): boolean {
+  return typeof document !== "undefined" && document.documentElement.classList.contains("embed-feed") && window.parent !== window;
+}
+
+const pause = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
+
+/**
+ * One flight's booking sites, as the partner's own offers window lists them:
+ * its «شراء» links (the partner's redirect, our marker on it) and prices.
+ * The window is opened through the card's own button, read, then closed.
+ */
+async function readOffers(id: string): Promise<FeedOffer[]> {
+  const modalRoot = () => document.getElementById("tpwl-modals")?.shadowRoot ?? null;
+  const closeModal = () => (modalRoot()?.querySelector('[class*="TicketDetail-module__close"]') as HTMLElement | null)?.click();
+  closeModal();
+  await pause(150);
+  const button = cardById(id)?.querySelector('[class*="FlightCard-module__cardLeftButton"]') as HTMLElement | null;
+  if (!button) return [];
+  button.click();
+  const links = () => [...(modalRoot()?.querySelectorAll<HTMLAnchorElement>('[class*="TicketProposals-module__list"] a[href]') ?? [])];
+  let found = links();
+  for (let n = 0; n < 40 && !found.length; n++) {
+    await pause(200);
+    found = links();
+  }
+  // «N عروض إضافية»: every seller, not only the first three.
+  const more = modalRoot()?.querySelector('[class*="TicketProposals-module__more"]') as HTMLElement | null;
+  if (found.length && more) {
+    more.click();
+    await pause(500);
+    found = links();
+  }
+  const list = modalRoot()?.querySelector('[class*="TicketProposals-module__list"]');
+  const seen = new Set<string>();
+  const offers: FeedOffer[] = [];
+  for (const a of found) {
+    let row: Element = a;
+    while (row.parentElement && row.parentElement !== list) row = row.parentElement;
+    let name = "";
+    try {
+      name = new URL(a.href).searchParams.get("gate_name") ?? "";
+    } catch {
+      name = "";
+    }
+    const text = western(clean(row));
+    const m = text.match(/\d[\d\s  ,.]*/);
+    const price = m ? amountOf(m[0]) : null;
+    name = name || text.replace(/[\d\s  ,.]+/g, " ").replace(/شراء|buy/gi, "").trim().slice(0, 40);
+    if (!name || seen.has(name) || !/^https:\/\//.test(a.href)) continue;
+    seen.add(name);
+    offers.push({ name, price, href: a.href });
+  }
+  closeModal();
+  return offers.sort((x, y) => (x.price ?? Infinity) - (y.price ?? Infinity));
+}
+
 function ticketsRoot(): ShadowRoot | null {
   return document.getElementById("tpwl-tickets")?.shadowRoot ?? null;
 }
@@ -989,6 +1092,60 @@ export default function FlightResultsGuide({
   }, []);
   const flightsLabel = (n: number) =>
     countLabel(n, { one: t.flightsOne, two: t.flightsTwo, few: t.flightsFew, many: t.flightsMany });
+
+  // «رفيق السفر» (owner 17 Dec, phase 1): this page, opened unseen inside the
+  // companion (`embed=1&feed=1`), tells it what it found — the same list, the
+  // same budget held strictly, the same «الأفضل / الأرخص / الأسرع» — so the
+  // conversation draws them as its own cards. Same origin only.
+  const feedDone = st.settled && (state.total > 0 || !fbWanted || fbAnswer !== null);
+  const feedKey = `${st.searching}|${feedDone}|${st.filtering}|${fits.map((f) => `${f.id}:${f.price}:${f.sellers?.length ?? 0}`).join(",")}|${over.length}|${stalled}`;
+  const feedRef = useRef({ fits, over, bestFit, cheapestFit, fastestFit, st, feedDone, stalled });
+  useEffect(() => {
+    feedRef.current = { fits, over, bestFit, cheapestFit, fastestFit, st, feedDone, stalled };
+  });
+  useEffect(() => {
+    if (!feedOn()) return;
+    const x = feedRef.current;
+    const msg: FeedList = {
+      src: FEED_SRC,
+      kind: "list",
+      searching: x.st.searching,
+      done: x.feedDone,
+      filtering: x.st.filtering,
+      total: x.st.total,
+      currency,
+      budget,
+      travelers,
+      fits: x.fits.slice(0, 40),
+      fitsCount: x.fits.length,
+      best: x.bestFit?.id ?? null,
+      cheapest: x.cheapestFit?.id ?? null,
+      fastest: x.fastestFit?.id ?? null,
+      overCount: x.over.length,
+      overFrom: x.over[0]?.price ?? null,
+    };
+    window.parent.postMessage(msg, window.location.origin);
+  }, [feedKey, currency, budget, travelers]);
+  // The companion asks a flight's booking sites (the partner's own «شراء» links, our marker on them).
+  useEffect(() => {
+    if (!feedOn()) return;
+    let queue = Promise.resolve();
+    const onAsk = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== window.parent) return;
+      const ask = e.data as FeedAsk | null;
+      if (!ask || ask.src !== FEED_ASK || ask.kind !== "offers" || !Array.isArray(ask.ids)) return;
+      for (const id of ask.ids.slice(0, 8)) {
+        if (typeof id !== "string" || !id) continue;
+        queue = queue.then(async () => {
+          const offers = await readOffers(id);
+          const msg: FeedOffers = { src: FEED_SRC, kind: "offers", id, offers };
+          window.parent.postMessage(msg, window.location.origin);
+        });
+      }
+    };
+    window.addEventListener("message", onAsk);
+    return () => window.removeEventListener("message", onAsk);
+  }, []);
 
   const refine = (list: Flight[]) =>
     [...list]

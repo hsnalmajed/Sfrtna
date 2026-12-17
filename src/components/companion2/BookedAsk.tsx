@@ -15,10 +15,11 @@ export default function BookedAsk({ exit, onYes, onNotYet }: { exit: Exit; onYes
   const t = useDictionary().companion2;
   return (
     <div className="max-w-[34rem] space-y-2.5 rounded-2xl rounded-ss-md bg-white p-3.5 ring-1 ring-sun-300" data-c2-booked-ask={exit.i}>
-      <p className="font-display text-[15.5px] font-extrabold text-navy-900">{fill(t.bookedAsk, { label: exit.label })}</p>
+      {/* Owner 17 Dec: after flights, «هل أتممت حجز الطيران؟» — asked once; «ليس بعد» is never asked again. */}
+      <p className="font-display text-[15.5px] font-extrabold text-navy-900">{exit.i === "flights" ? t.bookedAskFlights : fill(t.bookedAsk, { label: exit.label })}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={btnSun} onClick={onYes} data-c2-booked="yes">
-          {t.bookedYes}
+          {exit.i === "flights" ? t.bookedYesTick : t.bookedYes}
         </button>
         <button type="button" className={btnLine} onClick={onNotYet} data-c2-booked="no">
           {t.bookedNotYet}

@@ -48,7 +48,15 @@ export function isIosApp(): boolean {
  */
 export function attAllowed(): boolean {
   if (typeof window === "undefined") return false;
-  return (window as unknown as { __sfrAtt?: string }).__sfrAtt === "authorized";
+  const own = (window as unknown as { __sfrAtt?: string }).__sfrAtt;
+  if (own !== undefined || window.parent === window) return own === "authorized";
+  // A page of ours inside one of our own pages (the companion's flight list): the app sets
+  // the flag on the main page only, so the answer is the main page's.
+  try {
+    return (window.parent as unknown as { __sfrAtt?: string }).__sfrAtt === "authorized";
+  } catch {
+    return false;
+  }
 }
 
 /**

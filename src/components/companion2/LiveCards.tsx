@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useDictionary } from "@/lib/dict/context";
 import Icon from "@/components/ui/Icon";
 
@@ -50,9 +49,10 @@ export function FlightHandoff({ title, route, lines, href, onOpen, onHere }: { t
               {t.flightsHere}
             </button>
           )}
-          <Link href={href} onClick={() => onOpen(href)} className={`${onHere ? btnLine : btnSun} w-full`} data-c2-flights-open>
+          {/* A new tab (owner 17 Dec): the conversation never leaves this one. */}
+          <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => onOpen(href)} className={`${onHere ? btnLine : btnSun} w-full`} data-c2-flights-open>
             {onHere ? t.viewAllFlights : t.showFlights}
-          </Link>
+          </a>
         </div>
       }
     >

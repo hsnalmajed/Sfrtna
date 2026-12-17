@@ -27,8 +27,10 @@ export type TripKey = "place" | "dates" | "travelers" | "origin" | "budget" | "p
 export type FlowView =
   /** The site's results page body, in the conversation (hotels, suggestions). */
   | "pageBody"
-  /** The flight results in a sheet over the conversation: the site's own page, every seller. */
+  /** The flight results in a sheet over the conversation: the site's own page, every seller (flight + hotel). */
   | "flightSheet"
+  /** The best flights as cards in the conversation, from the flight results page's own search (owner 17 Dec). */
+  | "flightCards"
   /** Flights | hotel, as two tabs, each with its own «عرض الكل» and its own booking. */
   | "comboTabs"
   /** Priced cards (tours, transfers) from the partner's live prices. */
@@ -58,14 +60,14 @@ export interface FlowDef {
 
 /** The 14, in the start screen's order (book · plan · get ready). */
 export const FLOWS: FlowDef[] = [
-  { tool: "flights", group: "book", entry: "flights", engine: "flights", prefill: ["origin", "place", "dates", "travelers"], tools: ["searchFlights"], view: "flightSheet", partnerExit: true },
+  { tool: "flights", group: "book", entry: "flights", engine: "flights", prefill: ["origin", "place", "dates", "travelers"], tools: ["searchFlights"], view: "flightCards", partnerExit: true },
   { tool: "hotels", group: "book", entry: "hotels", engine: "hotels", prefill: ["place", "dates", "travelers"], tools: ["searchHotels", "getHotelDetails"], view: "pageBody", partnerExit: true },
   { tool: "combo", group: "book", entry: "combo", engine: "combo", prefill: ["origin", "place", "dates", "travelers"], tools: ["searchPackages", "searchFlights", "searchHotels"], view: "comboTabs", partnerExit: true },
+  { tool: "plan", group: "plan", engine: "plan", prefill: ["place", "dates"], tools: ["generateItinerary"], view: "answer", partnerExit: false },
   { tool: "suggest", group: "plan", engine: "suggest", prefill: ["origin", "dates", "travelers", "budget"], tools: ["suggestDestinations"], view: "pageBody", partnerExit: false },
   { tool: "destinations", group: "plan", engine: null, prefill: [], tools: ["browseDestinations"], view: "answer", partnerExit: false },
   { tool: "seasons", group: "plan", engine: "seasons", prefill: ["dates"], tools: ["getSeasons"], view: "answer", partnerExit: false },
   { tool: "budget", group: "plan", engine: "budget", prefill: ["origin", "place", "dates", "travelers"], tools: ["calculateBudget"], view: "answer", partnerExit: false },
-  { tool: "plan", group: "plan", engine: "plan", prefill: ["place", "dates"], tools: ["generateItinerary"], view: "answer", partnerExit: false },
   { tool: "activities", group: "ready", engine: "activities", prefill: ["place"], tools: ["getActivities"], view: "pricedCards", partnerExit: true },
   { tool: "services", group: "ready", engine: "services", prefill: ["place"], tools: ["getActivities", "getTripServices"], view: "pricedCards", partnerExit: true, needs: ["transfer", "luggage"] },
   { tool: "esim", group: "ready", engine: null, prefill: ["place"], tools: ["getTripServices"], view: "partnerCards", partnerExit: true, needs: ["esim"] },

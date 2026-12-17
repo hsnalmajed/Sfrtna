@@ -132,9 +132,14 @@ export default function StepInput({
   const [hpd, setHpd] = useState(() => x.hotelPrefs ?? { minStars: 0, breakfast: false, prefs: NO_HOTEL_PREFS, hotelBudget: "" });
   const [hotelBudget, setHotelBudget] = useState(x.hotelBudget ?? "");
   const [sp, setSp] = useState<SuggestPrefsAnswer>(() => x.suggestPrefs ?? { continents: [], categories: [], seasonKinds: [], directOnly: false, minStars: 0 });
+  const [pair, setPair] = useState(() => ({ from: x.origin?.code ?? "", to: x.destination?.code ?? "" }));
   const [legs, setLegs] = useState(() =>
-    x.legs?.length ? x.legs.map((l) => ({ destination: l.destination, date: l.date })) : [{ destination: "", date: "" }, { destination: "", date: "" }],
+    x.legs?.length
+      ? x.legs.map((l) => ({ origin: l.origin ?? "", destination: l.destination, date: l.date }))
+      : [{ origin: "", destination: "", date: "" }, { origin: "", destination: "", date: "" }],
   );
+  // «حجز طيران» in the companion (owner 17 Dec): every flight of several cities has its own «من».
+  const legFromEditable = intent === "flights" && state.j === 1;
   const [cityText, setCityText] = useState(x.city?.text ?? x.cityRef?.label ?? "");
   const [hotelText, setHotelText] = useState(x.hotelName?.label || x.hotelName?.name || "");
   const [interests, setInterests] = useState<PlanInterest[]>(() => x.interests ?? []);
@@ -220,6 +225,83 @@ export default function StepInput({
       );
       break;
     }
+    case "routePair": {
+      // From ← to on one card, as the flight form has them, with its swap button (owner 17 Dec).
+      const ok = (c: string) => /^[A-Z]{3}$/.test(c);
+      const pairNext = () => {
+        if (!ok(pair.from) || !ok(pair.to)) return setError("pickPlace");
+        if (pair.from === pair.to) return setError("samePlace");
+        setError(null);
+        if (intent) trackCompanion("step", `${intent}.route`);
+        // Two answers, in the form's order: the departure (with its currency), then the destination.
+        if (pair.from !== x.origin?.code) onAnswer("origin", place(pair.from, true));
+        onAnswer("destination", place(pair.to, false));
+      };
+      body = (
+        <>
+          <div className={`${box} space-y-2`} data-c2-route-pair>
+            {!pair.from && <NearestAirport locale={locale} template={t.legFrom} onPick={(code) => setPair((p) => ({ ...p, from: code }))} />}
+            <div className="flex items-stretch gap-2">
+              <div className="min-w-0 flex-1 space-y-2">
+                <AirportInput
+                  locale={locale}
+                  value={pair.from}
+                  onChange={() => setError(null)}
+                  onPick={(code) => setPair((p) => ({ ...p, from: code }))}
+                  placeholder={f.v2PlacePh}
+                  className={flat}
+                  twoLine={{ dark }}
+                  ariaLabel={f.origin}
+                  required
+                />
+                <AirportInput
+                  locale={locale}
+                  value={pair.to}
+                  onChange={() => setError(null)}
+                  onPick={(code) => setPair((p) => ({ ...p, to: code }))}
+                  placeholder={f.v2PlacePh}
+                  className={flat}
+                  twoLine={{ dark }}
+                  ariaLabel={f.destination}
+                  required
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setPair((p) => ({ from: p.to, to: p.from }))}
+                aria-label={t.swapPlaces}
+                title={t.swapPlaces}
+                className="grid w-11 shrink-0 place-items-center self-center rounded-full bg-white text-[18px] font-bold text-navy-800 ring-1 ring-navy-200 hover:bg-navy-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-500 min-h-11"
+                data-c2-swap
+              >
+                <span aria-hidden="true">⇅</span>
+              </button>
+            </div>
+          </div>
+          {actions(pairNext)}
+        </>
+      );
+      break;
+    }
+    case "directOnly":
+      body = (
+        <>
+          <div className={box}>
+            <button
+              type="button"
+              aria-pressed={fp.directOnly}
+              onClick={() => setFp((p) => ({ ...p, directOnly: !p.directOnly }))}
+              className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[14.5px] font-bold ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-500 ${fp.directOnly ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-800 ring-mist-300 hover:bg-mist-100"}`}
+              data-c2-direct-only
+            >
+              <span aria-hidden="true">{fp.directOnly ? "✓" : "✈"}</span>
+              {t.directOnlyChip}
+            </button>
+          </div>
+          {actions(() => give("flightPrefs", { directOnly: fp.directOnly, baggageIncluded: false, depSlots: [] }))}
+        </>
+      );
+      break;
     case "dateRange":
     case "date": {
       const single = step.input === "date";
@@ -260,7 +342,9 @@ export default function StepInput({
       break;
     }
     case "legs": {
-      const from = (i: number) => (i === 0 ? x.origin?.code ?? "" : legs[i - 1].destination);
+      // The first flight leaves from the trip's departure; each later one from where the last
+      // landed — unless (in the companion's flights) he picked another «من» for it.
+      const from = (i: number) => (i === 0 ? x.origin?.code ?? "" : (legFromEditable && legs[i].origin) || legs[i - 1].destination);
       body = (
         <>
           <ol className="space-y-2">
@@ -281,6 +365,21 @@ export default function StepInput({
                     </button>
                   )}
                 </div>
+                {legFromEditable && i > 0 && (
+                  <div className="mb-2" data-leg-from={i}>
+                    <AirportInput
+                      locale={locale}
+                      value={from(i)}
+                      onChange={() => setError(null)}
+                      onPick={(code) => setLegs((p) => p.map((q, j) => (j === i ? { ...q, origin: code } : q)))}
+                      placeholder={t.legFromLabel}
+                      className={flat}
+                      twoLine={{ dark }}
+                      ariaLabel={`${t.legFromLabel} ${i + 1}`}
+                      required
+                    />
+                  </div>
+                )}
                 <AirportInput
                   locale={locale}
                   value={l.destination}
@@ -312,7 +411,7 @@ export default function StepInput({
           {legs.length < MAX_LEGS && (
             <button
               type="button"
-              onClick={() => setLegs((p) => [...p, { destination: "", date: "" }])}
+              onClick={() => setLegs((p) => [...p, { origin: "", destination: "", date: "" }])}
               className="mt-2 min-h-11 rounded-xl px-3 text-[14px] font-bold text-sea-700 ring-1 ring-mist-300 hover:bg-mist-100"
             >
               + {t.addLeg}
@@ -383,6 +482,7 @@ export default function StepInput({
         <>
           <div className={box}>
             <Chips<PlanInterest | "">
+              big
               dark={dark}
               options={[{ value: "" as const, label: t.planAny }, ...PLAN_INTERESTS.map((i) => ({ value: i, label: dict.smart.interests[i] }))]}
               isOn={(v) => (v ? interests.includes(v) : any)}
@@ -431,6 +531,7 @@ export default function StepInput({
                 {dict.discoverForm.continentLabel}
               </Caption>
               <Chips<Continent | "">
+                big
                 dark={dark}
                 options={[{ value: "" as const, label: dict.categories.any }, ...CONTINENTS.map((c) => ({ value: c, label: dict.attractions.continents[c] }))]}
                 isOn={(c) => (c ? seasonP.continents.includes(c) : seasonP.continents.length === 0)}
@@ -442,6 +543,7 @@ export default function StepInput({
                 {dict.discoverForm.seasonKindLabel}
               </Caption>
               <Chips<SeasonKind | "">
+                big
                 dark={dark}
                 options={[{ value: "" as const, label: dict.categories.any }, ...SEASON_KINDS.map((k) => ({ value: k, label: `${SEASON_KIND_ICON[k]} ${dict.filters.seasonKinds[k]}` }))]}
                 isOn={(k) => (k ? seasonP.seasonKinds.includes(k) : seasonP.seasonKinds.length === 0)}
@@ -641,6 +743,8 @@ export default function StepInput({
       );
       break;
     case "suggestPrefs": {
+      // The companion's «اقترح لي وجهة» (owner 17 Dec): continent · kind · season only.
+      const journey = state.j === 1;
       const toggle = <T,>(list: T[], v: T | "") => (!v ? [] : list.includes(v) ? list.filter((y) => y !== v) : [...list, v]);
       body = (
         <>
@@ -650,6 +754,7 @@ export default function StepInput({
                 {dict.discoverForm.continentLabel}
               </Caption>
               <Chips<Continent | "">
+                big
                 dark={dark}
                 options={[{ value: "" as const, label: dict.categories.any }, ...CONTINENTS.map((c) => ({ value: c, label: dict.attractions.continents[c] }))]}
                 isOn={(c) => (c ? sp.continents.includes(c) : sp.continents.length === 0)}
@@ -662,6 +767,7 @@ export default function StepInput({
                   {f.minStars}
                 </Caption>
                 <Chips<number>
+                  big
                   dark={dark}
                   options={[{ value: 0, label: f.anyStars }, ...[3, 4, 5].map((n) => ({ value: n, label: "★".repeat(n) }))]}
                   isOn={(v) => v === sp.minStars}
@@ -674,6 +780,7 @@ export default function StepInput({
                 {dict.categories.label}
               </Caption>
               <Chips<DestinationCategory | "">
+                big
                 dark={dark}
                 options={[{ value: "" as const, label: dict.categories.any }, ...SUGGEST_CATEGORIES.map((c) => ({ value: c, label: dict.categories[c] }))]}
                 isOn={(c) => (c ? sp.categories.includes(c) : sp.categories.length === 0)}
@@ -685,18 +792,22 @@ export default function StepInput({
                 {dict.discoverForm.seasonKindLabel}
               </Caption>
               <Chips<SeasonKind | "">
+                big
                 dark={dark}
                 options={[{ value: "" as const, label: dict.categories.any }, ...SEASON_KINDS.map((k) => ({ value: k, label: `${SEASON_KIND_ICON[k]} ${dict.filters.seasonKinds[k]}` }))]}
                 isOn={(k) => (k ? sp.seasonKinds.includes(k) : sp.seasonKinds.length === 0)}
                 onPick={(k) => setSp((p) => ({ ...p, seasonKinds: toggle(p.seasonKinds, k) }))}
               />
             </div>
-            <Chips<"direct">
-              dark={dark}
-              options={[{ value: "direct", label: `✈ ${f.directShort}` }]}
-              isOn={() => sp.directOnly}
-              onPick={() => setSp((p) => ({ ...p, directOnly: !p.directOnly }))}
-            />
+            {!journey && (
+              <Chips<"direct">
+                big
+                dark={dark}
+                options={[{ value: "direct", label: `✈ ${f.directShort}` }]}
+                isOn={() => sp.directOnly}
+                onPick={() => setSp((p) => ({ ...p, directOnly: !p.directOnly }))}
+              />
+            )}
           </div>
           {actions(() => give("suggestPrefs", sp))}
         </>
@@ -708,6 +819,7 @@ export default function StepInput({
         <>
           <div className={`${box} space-y-3`}>
             <Chips<"direct" | "bag">
+              big
               dark={dark}
               options={[
                 { value: "direct", label: f.directShort },
@@ -721,6 +833,7 @@ export default function StepInput({
                 {f.depLabel}
               </Caption>
               <Chips<DepSlot | "">
+                big
                 dark={dark}
                 options={[{ value: "" as const, label: f.depAny }, ...DEP_SLOTS.map((d) => ({ value: d, label: f.depSlots[d] }))]}
                 isOn={(v) => (v === "" ? fp.depSlots.length === 0 : fp.depSlots.includes(v))}
@@ -743,6 +856,7 @@ export default function StepInput({
                 {f.minStars}
               </Caption>
               <Chips<number>
+                big
                 dark={dark}
                 options={[{ value: 0, label: f.anyStars }, ...[2, 3, 4, 5].map((n) => ({ value: n, label: "★".repeat(n) }))]}
                 isOn={(v) => v === hpd.minStars}
@@ -754,6 +868,7 @@ export default function StepInput({
                 {hp.breakfastLabel}
               </Caption>
               <Chips<"any" | "yes">
+                big
                 dark={dark}
                 options={[
                   { value: "any", label: hp.breakfastAny },
@@ -768,6 +883,7 @@ export default function StepInput({
                 {hp.placeLabel}
               </Caption>
               <Chips<PlaceKind>
+                big
                 dark={dark}
                 options={PLACE_KINDS.map((k) => ({ value: k, label: hp.place[k] }))}
                 isOn={(v) => v === hpd.prefs.place}
@@ -775,6 +891,7 @@ export default function StepInput({
               />
             </div>
             <Chips<"fc">
+              big
               dark={dark}
               options={[{ value: "fc", label: `🛡 ${hp.freeCancel}` }]}
               isOn={() => hpd.prefs.freeCancel}
@@ -822,6 +939,8 @@ export default function StepInput({
         step.input !== "travelers" &&
         step.input !== "budget" &&
         step.input !== "flightPrefs" &&
+        step.input !== "directOnly" &&
+        step.input !== "routePair" &&
         step.input !== "hotelPrefs" &&
         step.input !== "hotelBudget" &&
         step.input !== "suggestPrefs" &&

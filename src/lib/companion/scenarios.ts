@@ -188,6 +188,22 @@ export function stepsFor(s: CompanionState): Step[] {
           step("hotelPrefs", "hotelPrefs", "qHotelPrefs", true),
         ];
       }
+      // «حجز طيران» in the companion (owner 17 Dec, phase 1): the flight form's order to the letter —
+      // the route, from ← to on one card (several cities: from, then every flight's from/to/date),
+      // the dates, the party and cabin, the budget («تخطَّ»), then «رحلة مباشرة فقط» («تخطَّ»).
+      if (!combo && s.j === 1) {
+        const multi = route === "multicity";
+        return [
+          { ...step("tripRoute", "chips", "qTripRoute"), chips: ROUTE_CHIPS },
+          step("origin", multi ? "airport" : "routePair", multi ? "qOrigin" : "qRoutePair"),
+          ...(multi
+            ? [step("legs", "legs", "qLegs")]
+            : [step("destination", "routePair", "qRoutePair"), step("dates", route === "oneway" ? "date" : "dateRange", route === "oneway" ? "qDepart" : "qDates")]),
+          step("travelers", "travelers", "qTravelers"),
+          step("budget", "budget", "qBudget", true),
+          step("flightPrefs", "directOnly", "qDirectOnly", true),
+        ];
+      }
       return [
         { ...step("tripRoute", "chips", "qTripRoute"), chips: ROUTE_CHIPS },
         step("origin", "airport", "qOrigin"),

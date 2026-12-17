@@ -305,6 +305,10 @@ export interface TrailStep {
 export type StepInput =
   | "chips"
   | "airport"
+  /** «رفيق السفر» flights (owner 17 Dec): from ← to on one card, with a swap button. */
+  | "routePair"
+  /** «رفيق السفر» flights: the one preference the form has for a known destination — direct only. */
+  | "directOnly"
   | "dateRange"
   | "date"
   | "legs"

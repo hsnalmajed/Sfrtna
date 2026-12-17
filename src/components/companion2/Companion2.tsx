@@ -19,7 +19,7 @@ import { CurrencyAnswer, SeasonsAnswer, VisaAnswer } from "@/components/companio
 import Icon from "@/components/ui/Icon";
 import SaveTripCard from "@/components/member/SaveTripCard";
 import type { Trip as SavedTrip, TripStep } from "@/lib/memberItems";
-import { TRIP_NEEDS, covered, fillFrom, nextAfter, rebase, stateFor, tripFrom, tripWithChoice, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
+import { TRIP_NEEDS, continueAfterFlight, covered, fillFrom, nextAfter, rebase, stateFor, tripFrom, tripWithChoice, type Hint, type Trip, type TripPart } from "@/lib/companion2/trip";
 import { finishKey } from "@/lib/statsShared";
 import { EMPTY_CONV, answerBooked, dropPastTrip, finish, isConvId, latestActiveConv, listConvs, loadConv, markExit, newId, reopen, saveConv, setSkipped, shouldAskBooked, skippedTools, type Chosen, type Conv, type OwnTool, type Turn } from "@/lib/companion2/conv";
 import { toTripContext } from "@/lib/companion2/context";
@@ -43,7 +43,11 @@ import ServiceLinkCard from "./ServiceLinkCard";
 import { CardFrame, ExitCapture, FlightHandoff, btnLine, btnSun } from "./LiveCards";
 import ComboHotelSection from "@/components/ComboHotelSection";
 import { comboHotelHref, comboParams, readCombo } from "@/lib/combo";
-import { findAirport } from "@/lib/airports";
+import { airportShort, findAirport } from "@/lib/airports";
+import { askedStep, editTarget, givenSteps, isFlightPath } from "@/lib/companion2/steps";
+import GivenRows from "./GivenRows";
+import FlightCards from "./FlightCards";
+import ContinueTrip from "./ContinueTrip";
 
 const todayIso = () => {
   const d = new Date();
@@ -109,6 +113,8 @@ export default function Companion2({ locale }: { locale: Locale }) {
   const aiOn = useRef<Promise<boolean> | null>(null);
   // Flights inside the conversation: our results page in a sheet over it (owner 16 Dec).
   const [flightSheet, setFlightSheet] = useState<null | { href: string; title: string; tool: Tool }>(null);
+  // An answer reopened with «تعديل» (owner 17 Dec, phase 1): that turn shows it as its card.
+  const [editing, setEditing] = useState<null | { k: string; slot: SlotId }>(null);
   const member = useMember();
   const profileFor = useRef<string | null>(null);
   // The one memory of the trip that every layer reads (flows, tools, the AI agent later).
@@ -167,6 +173,10 @@ export default function Companion2({ locale }: { locale: Locale }) {
     if (kept) {
       const trip = dropPastTrip(kept.trip, today);
       setConv({ ...kept, trip, turns: trip === kept.trip ? kept.turns : kept.turns.map((x) => ({ ...x, state: rebase(x.state, trip, places) })) });
+      // A refresh, a tab the phone reloaded, or the way back from a booking page: he lands
+      // where he was — the last service — never at the top of the conversation (owner 17 Dec).
+      const last = kept.turns.at(-1);
+      if (last) scrollTo.current = last.k;
     }
     setLoaded(true);
     /* eslint-enable react-hooks/set-state-in-effect */
@@ -294,13 +304,17 @@ export default function Companion2({ locale }: { locale: Locale }) {
       const trip = tripWithChoice(c.trip, p, places);
       return { ...c, trip, turns: c.turns.map((x) => (x.k === k ? { ...x, chosen: p } : isReady(x.state) ? x : { ...x, state: fillFrom(x.state, trip, places) })) };
     });
+    // «حجز طيران» → «اقترح لي» (owner 17 Dec): the destination tapped shows its flights at once.
+    const from = conv.turns.find((x) => x.k === k);
+    if (from && isFlightPath(from.state) && from.state.intent === "suggest") return onChosenGo(k)("flights", p);
     // The choice is shown over the list: brought into view once drawn.
     window.setTimeout(() => document.querySelector(`[data-c2-chosen-of="${k}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
   };
 
   /** From a chosen destination: its flights (and hotel, when he asked for both) or its hotels, as the forms start them. */
-  const onChosenGo = (k: string) => (kind: "flights" | "hotels") => {
-    const from = conv.turns.find((x) => x.k === k);
+  const onChosenGo = (k: string) => (kind: "flights" | "hotels", chosenNow?: Chosen) => {
+    const found = conv.turns.find((x) => x.k === k);
+    const from = found && chosenNow ? { ...found, chosen: chosenNow } : found;
     if (!from?.chosen) return;
     let turn: Turn;
     if (kind === "hotels") turn = entryTurn("hotels", ["city"], conv.trip);
@@ -308,8 +322,18 @@ export default function Companion2({ locale }: { locale: Locale }) {
       const e: Entry = from.state.slots.suggestWith === "combo" ? "combo" : "flights";
       const a = [from.state.slots.tripRoute === "oneway" ? "oneway" : "roundtrip", "known"];
       // The fare he saw was to this airport: the search goes there, not to the city's main one.
-      const s = answer(entryState(e, a), "destination", { code: from.chosen.airport, label: from.chosen.label });
-      turn = { k: newId(8), entry: { e, a }, state: fillFrom(s, conv.trip, places) };
+      let s = fillFrom(answer(entryState(e, a), "destination", { code: from.chosen.airport, label: from.chosen.label }), conv.trip, places);
+      // Owner 17 Dec: a destination tapped in the suggestions shows its flights straight away —
+      // what he told the suggestion (from, days, party, budget) is this search's, nothing asked again.
+      const src = from.state.slots;
+      if (src.origin && !s.slots.origin) s = answer(s, "origin", src.origin);
+      if (src.dates && !s.slots.dates) s = answer(s, "dates", a[0] === "oneway" ? { depart: src.dates.depart, ret: "" } : src.dates);
+      if (src.travelers && !s.slots.travelers) s = answer(s, "travelers", src.travelers);
+      if (e === "flights") {
+        s = src.budget ? answer(s, "budget", src.budget) : skip(s, "budget");
+        s = answer(s, "flightPrefs", { directOnly: src.suggestPrefs?.directOnly ?? false, baggageIncluded: false, depSlots: [] });
+      }
+      turn = { k: newId(8), entry: { e, a }, state: s };
     }
     trackCompanion("start", turn.entry?.e ?? kind);
     scrollTo.current = turn.k;
@@ -397,6 +421,8 @@ export default function Companion2({ locale }: { locale: Locale }) {
 
   /** An answer given inside a turn: checked by the engine, then taught to the trip and to the turns still asking. */
   const onAnswer = (k: string) => <K extends SlotId>(slot: K, value: SlotValues[K]) => {
+    // An answer given on a reopened step closes it: the service goes on from there.
+    setEditing((e) => (e?.k === k ? null : e));
     setConv((c) => {
       const turn = c.turns.find((x) => x.k === k);
       if (!turn) return c;
@@ -412,8 +438,22 @@ export default function Companion2({ locale }: { locale: Locale }) {
     });
   };
 
-  const onSkip = (k: string) => (slot: SlotId) =>
+  const onSkip = (k: string) => (slot: SlotId) => {
+    setEditing((e) => (e?.k === k ? null : e));
     setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === k ? { ...x, state: fillFrom(skip(x.state, slot), c.trip, places) } : x)) }));
+  };
+
+  /** «تعديل» on an answer: that step is asked again in the same card, the others stay. */
+  const onEditSlot = (k: string) => (slot: SlotId | null) => {
+    const turn = conv.turns.find((x) => x.k === k);
+    setEditing(slot && turn ? { k, slot: editTarget(turn.state, slot) } : null);
+  };
+
+  /** «تعديل» on «عندي وجهة / اقترح لي»: the way is asked again; the route stays chosen. */
+  const onEntryMode = (k: string) => () => {
+    setEditing(null);
+    setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === k && x.entry ? { ...x, entry: { e: x.entry.e, a: x.entry.a.slice(0, 1) }, state: EMPTY_STATE, chosen: undefined } : x)) }));
+  };
 
   /** The bar's edit: the trip changes, and every service with it. */
   const editTrip = <K extends SlotId>(part: TripPart, slot: K, value: SlotValues[K]) => {
@@ -648,16 +688,20 @@ export default function Companion2({ locale }: { locale: Locale }) {
           </div>
         </div>
         {/* The trip bar stays in view under the site header (owner 16 Dec): place, dates, party, ✓ booked, «ملخص رحلتك». */}
-        <div className="sticky z-30 bg-navy-900 text-white shadow-[0_8px_18px_-14px_rgba(4,24,47,0.8)]" style={{ top: "var(--c2-top, 0px)" }} data-c2-sticky>
-          <TripBar
-            trip={conv.trip}
-            locale={locale}
-            booked={conv.booked}
-            onEdit={(p) => conv.finished === undefined && setSheet({ kind: "part", part: p })}
-            onSummary={conv.turns.length || place ? () => setSheet({ kind: "summary" }) : undefined}
-            summaryBadge={readyCount ? `${readyCount}` : ""}
-          />
-        </div>
+        {/* Owner 17 Dec: from the first thing told — destination · dates · travellers · ✓ booked · «ملخص رحلتي» · «انتهيت». */}
+        {(!empty || Object.keys(conv.trip).length > 0) && (
+          <div className="sticky z-30 bg-navy-900 text-white shadow-[0_8px_18px_-14px_rgba(4,24,47,0.8)]" style={{ top: "var(--c2-top, 0px)" }} data-c2-sticky>
+            <TripBar
+              trip={conv.trip}
+              locale={locale}
+              booked={conv.booked}
+              onEdit={(p) => conv.finished === undefined && setSheet({ kind: "part", part: p })}
+              onSummary={conv.turns.length || place ? () => setSheet({ kind: "summary" }) : undefined}
+              summaryBadge={readyCount ? `${readyCount}` : ""}
+              onFinish={conv.turns.length && conv.finished === undefined ? onFinish : undefined}
+            />
+          </div>
+        )}
 
         {/* —— welcome ——————————————————————————————————————————————————— */}
         {empty && (
@@ -732,7 +776,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
                 data-ready={isReady(turn.state) ? "1" : "0"}
               >
                 {turn.u && <p className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-se-md bg-navy-800 px-3.5 py-2 text-[14px] text-white">{turn.u}</p>}
-                <TurnView turn={turn} trip={conv.trip} locale={locale} onEditTrip={() => setSheet({ kind: "trip" })} onMakeTripCity={onMakeTrip} onFlightsHere={(href, title, tool) => setFlightSheet({ href, title, tool })} onEntry={onEntry(turn.k)} onOwnOpen={(tool, href) => onExit(tool, toolWord(tool, dict), href)} onExitTo={onExit} onMakeTrip={onMakeTrip} onChoose={onChoose(turn.k)} onChosenGo={onChosenGo(turn.k)} onChangeBudget={() => setSheet({ kind: "part", part: "budget" })} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} />
+                <TurnView turn={turn} trip={conv.trip} locale={locale} onEditTrip={() => setSheet({ kind: "trip" })} onMakeTripCity={onMakeTrip} onFlightsHere={(href, title, tool) => setFlightSheet({ href, title, tool })} onEntry={onEntry(turn.k)} onOwnOpen={(tool, href) => onExit(tool, toolWord(tool, dict), href)} onExitTo={onExit} onMakeTrip={onMakeTrip} onChoose={onChoose(turn.k)} onChosenGo={onChosenGo(turn.k)} onChangeBudget={() => setSheet({ kind: "part", part: "budget" })} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} editingSlot={editing?.k === turn.k ? editing.slot : null} onEditSlot={onEditSlot(turn.k)} onEntryMode={onEntryMode(turn.k)} />
               </li>
             ))}
             {askBooked && conv.exit && (
@@ -755,7 +799,11 @@ export default function Companion2({ locale }: { locale: Locale }) {
             )}
             {(showNext || justBooked) && conv.finished === undefined && (
               <li>
-                <NextForTrip tools={next} onPick={pick} onFinish={onFinish} />
+                {lastTool === "flights" ? (
+                  <ContinueTrip place={place} tools={continueAfterFlight(conv.trip, had, places)} onPick={pick} onFinish={onFinish} />
+                ) : (
+                  <NextForTrip tools={next} onPick={pick} onFinish={onFinish} />
+                )}
               </li>
             )}
             {conv.finished !== undefined && (
@@ -927,7 +975,13 @@ function TurnView({
   onSkip,
   onSearch,
   onStyle,
+  editingSlot,
+  onEditSlot,
+  onEntryMode,
 }: {
+  editingSlot: SlotId | null;
+  onEditSlot: (slot: SlotId | null) => void;
+  onEntryMode: () => void;
   turn: Turn;
   trip: Trip;
   locale: Locale;
@@ -975,6 +1029,95 @@ function TurnView({
   if (!s.intent) return null;
   const intent = s.intent;
   const [title] = intentWords(t1)[intent];
+
+  // —— «حجز طيران» (owner 17 Dec, phase 1): the form's steps in order, each answer a short line
+  // with «تعديل», the question asked now the only card; then the flights as cards here. ——
+  if (isFlightPath(s)) {
+    const asking = askedStep(s, editingSlot);
+    const given = givenSteps(s, editingSlot);
+    const way = turn.entry?.a[1];
+    const head = way
+      ? [{ key: "entryMode", label: (t.p1Sum as Record<string, string>).entryMode, value: way === "suggest" ? t.entrySuggest : t.entryKnown, onEdit: onEntryMode }]
+      : [];
+    const flightWord = toolWord("flights", dict);
+    if (asking) {
+      return (
+        <CardFrame icon="plane" title={flightWord} sub={t.needFromYou}>
+          <GivenRows given={given} state={s} locale={locale} head={head} onEdit={onEditSlot} />
+          <div className="space-y-2.5 p-3.5" data-c2-ask={asking.slot} data-c2-editing={editingSlot ? "1" : undefined}>
+            <p className="text-[15px] font-bold text-navy-900">{t1[asking.questionKey as keyof typeof t1] as string}</p>
+            <StepInput key={`${turn.k}-${asking.slot}-${editingSlot ?? ""}`} step={asking} state={s} locale={locale} onAnswer={onAnswer} onSkip={() => (editingSlot ? onEditSlot(null) : onSkip(asking.slot))} />
+            {editingSlot && (
+              <button type="button" onClick={() => onEditSlot(null)} className="min-h-[40px] rounded-xl px-3 text-[13px] font-semibold text-navy-600 hover:bg-mist-100" data-c2-edit-cancel>
+                {t.cancel}
+              </button>
+            )}
+          </div>
+        </CardFrame>
+      );
+    }
+    const done = (
+      <CardFrame icon="plane" title={flightWord} sub={t.readyFor}>
+        <GivenRows given={given} state={s} locale={locale} head={head} onEdit={onEditSlot} />
+      </CardFrame>
+    );
+    const path = resultsPath(s, locale, strictIata);
+    if (!path) return done;
+    if (intent === "flights") {
+      const arrow = locale === "ar" ? " ← " : " → ";
+      const short = (p?: { code: string; label: string }) => (p ? airportShort(p.code, p.label, locale) : "");
+      const route =
+        s.slots.tripRoute === "multicity"
+          ? [short(s.slots.origin), ...(s.slots.legs ?? []).map((l) => airportShort(l.destination, l.destination, locale))].filter(Boolean).join(arrow)
+          : [short(s.slots.origin), short(s.slots.destination)].filter(Boolean).join(arrow);
+      return (
+        <div className="space-y-2.5">
+          {done}
+          <FlightCards
+            key={path}
+            href={path}
+            title={route}
+            locale={locale}
+            onOut={(label, h) => onExitTo("flights", label || route, h)}
+            onFullPage={(h) => onExitTo("flights", route || flightWord, h)}
+            onChangeBudget={() => onEditSlot("budget")}
+          />
+        </div>
+      );
+    }
+    // «اقترح لي وجهة»: the suggestions with live fares and weather; over the budget or unpriced never shown (budgetStrict).
+    const [sPath, sQuery = ""] = path.split("?");
+    return (
+      <div className="space-y-2.5">
+        {done}
+        {turn.chosen && (
+          <div data-c2-chosen-of={turn.k}>
+            <ChosenPlace place={turn.chosen} combo={false} locale={locale} onFlights={() => onChosenGo("flights")} onHotels={() => onChosenGo("hotels")} />
+          </div>
+        )}
+        <CardFrame icon={TOOL_ICON.suggest} title={title} sub={[partText("dates", trip, locale, t), s.slots.budget ? `${s.slots.budget.amount} ${s.slots.budget.currency}` : ""].filter(Boolean).join(" · ")}>
+          <div className="px-2" data-c2-list="suggest">
+            <ResultParamsProvider path={sPath} query={sQuery}>
+              <DiscoverResultsBody
+                onChoose={onChoose}
+                emptyAction={
+                  <button type="button" className={btnSun} onClick={() => onEditSlot("budget")} data-c2-change-budget>
+                    {t.changeBudget}
+                  </button>
+                }
+              />
+            </ResultParamsProvider>
+          </div>
+          <div className="border-t border-mist-100 px-3.5 py-2.5">
+            <a href={path} target="_blank" rel="noopener noreferrer" className={`${btnLine} w-full`} data-c2-view-all="suggest">
+              {t.viewAllPlaces}
+            </a>
+          </div>
+        </CardFrame>
+      </div>
+    );
+  }
+
   const step = nextStep(s);
 
   if (step) {

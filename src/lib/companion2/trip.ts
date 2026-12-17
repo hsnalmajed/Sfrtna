@@ -232,6 +232,24 @@ const AFTER_PLAN: Tool[] = ["flights", "hotels", "services", "esim", "car", "act
 const AFTER_OTHER: Tool[] = ["flights", "hotels", "plan", "services", "activities", "esim", "car", "visa", "currency"];
 
 /**
+ * «أكمل رحلتك إلى …» after the flights (owner 17 Dec, phase 1): hotel · plan ·
+ * airport transfer · activities · eSIM · visa, in that order — never what is
+ * done or set aside; city services need the trip's city, eSIM and visa its
+ * country (the visa: abroad only).
+ */
+export const CONTINUE_AFTER_FLIGHT: Tool[] = ["hotels", "plan", "services", "activities", "esim", "visa"];
+export function continueAfterFlight(trip: Trip, done: Tool[], places: TripPlaces2): Tool[] {
+  const have = covered(done);
+  const country = tripCountry(trip, places);
+  return CONTINUE_AFTER_FLIGHT.filter((t) => {
+    if (have.has(t)) return false;
+    if (t === "esim") return Boolean(country);
+    if (t === "visa") return Boolean(country && country.code !== "SA");
+    return Boolean(trip.city);
+  });
+}
+
+/**
  * Everything this trip can still use, in the owner's order for what he just
  * did (the page shows the first four and «المزيد»). Never what is done or
  * covered; visa only where a Saudi passport is not known to need nothing;

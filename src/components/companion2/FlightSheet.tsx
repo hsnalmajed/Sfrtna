@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useDictionary } from "@/lib/dict/context";
 
 /** Our results page in embed mode (no header, footer, bars): the layout's first script reads `embed=1` inside a frame. */
@@ -102,9 +101,9 @@ export default function FlightSheet({ href, title, onClose, onOut }: { href: str
           <p className="truncate font-display text-[15px] font-extrabold">{title}</p>
           <p className="truncate text-[11.5px] text-navy-100">{t.sheetHint}</p>
         </div>
-        <Link href={href} className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl px-3 text-[12.5px] font-bold text-sun-300 ring-1 ring-white/25 hover:bg-white/10" data-c2-sheet-full>
+        <a href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl px-3 text-[12.5px] font-bold text-sun-300 ring-1 ring-white/25 hover:bg-white/10" data-c2-sheet-full>
           {t.openFullPage}
-        </Link>
+        </a>
       </div>
       <div className="relative min-h-0 flex-1">
         {!ready && (

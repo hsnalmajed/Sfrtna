@@ -510,6 +510,13 @@ export function airportLabel(code: string, locale: "ar" | "en"): string {
   return locale === "ar" ? `${a.iata} ${a.nameAr} - ${a.cityAr}` : `${a.iata} ${a.nameEn} - ${a.cityEn}`;
 }
 
+/** The short form for summaries and the trip bar: «الرياض RUH» (the full name stays in the fields). */
+export function airportShort(code: string, fallback: string, locale: "ar" | "en"): string {
+  const a = findAirport(code);
+  if (!a) return fallback || code;
+  return `${locale === "ar" ? a.cityAr : a.cityEn} ${a.iata}`;
+}
+
 // Matches by IATA code, airport name, city, or country (in either language)
 // so typing a country ("السعودية") surfaces every airport within it.
 export function searchAirports(query: string, limit = 8): Airport[] {
