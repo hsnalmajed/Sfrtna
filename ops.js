@@ -24,6 +24,10 @@ import { DurableObject } from "cloudflare:workers";
 
 const DAY = 86_400_000;
 const KEEP_RESULTS_DAYS = 35;
+// Supply counts (section «التغطية والمخزون»): what reached visitors.
+export const SUPPLY_CATS = new Set(["hotel", "flight", "airline", "activity"]);
+const SUPPLY_KEEP_DAYS = 35;
+const SUPPLY_MAX_ROWS = 3000;
 const KEEP_ALERTS_DAYS = 90;
 // A check must fail this many rounds in a row before the owner is told
 // (owner: «فشل فحصين متتاليين» — no false alarms from one slow answer).
@@ -103,7 +107,53 @@ export class Ops extends DurableObject {
       CREATE TABLE IF NOT EXISTS alerts (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, kind TEXT NOT NULL, subject TEXT NOT NULL, telegram TEXT NOT NULL, email TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS alerts_at ON alerts(at);
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS supply (day TEXT NOT NULL, cat TEXT NOT NULL, partner TEXT NOT NULL, item TEXT NOT NULL, scope TEXT NOT NULL, PRIMARY KEY (day, cat, partner, item)) WITHOUT ROWID;
     `);
+  }
+
+  /**
+   * What each partner delivered to visitors (src/lib/supply.ts, written as the
+   * site answers a real search): one row per (Riyadh day, category, partner,
+   * distinct item) — a hotel, an itinerary, an activity — so counts are of
+   * DIFFERENT things, never the same hotel counted twice. Rows: [cat,
+   * partner, item, scope]. Kept SUPPLY_KEEP_DAYS.
+   */
+  async supplyAdd(day, rows) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day)) || !Array.isArray(rows)) return { ok: false };
+    const clip = (v, n) => String(v ?? "").trim().slice(0, n);
+    let added = 0;
+    for (const r of rows.slice(0, SUPPLY_MAX_ROWS)) {
+      if (!Array.isArray(r)) continue;
+      const cat = clip(r[0], 20);
+      const partner = clip(r[1], 60);
+      const item = clip(r[2], 160);
+      if (!SUPPLY_CATS.has(cat) || !partner || !item) continue;
+      this.sql.exec("INSERT OR IGNORE INTO supply (day, cat, partner, item, scope) VALUES (?, ?, ?, ?, ?)", day, cat, partner, item, clip(r[3], 40));
+      added++;
+    }
+    if (this.metaGet("supply_gc") !== day) {
+      const cut = new Date(Date.parse(`${day}T00:00:00Z`) - SUPPLY_KEEP_DAYS * DAY).toISOString().slice(0, 10);
+      this.sql.exec("DELETE FROM supply WHERE day < ?", cut);
+      this.metaSet("supply_gc", day);
+    }
+    return { ok: true, added };
+  }
+
+  /** Per category and partner: different items today, in 7 and in 30 days, and in how many places. */
+  async supplySummary(today) {
+    const back = (n) => new Date(Date.parse(`${today}T00:00:00Z`) - (n - 1) * DAY).toISOString().slice(0, 10);
+    const d7 = back(7);
+    const d30 = back(30);
+    const rows = this.all(
+      `SELECT cat, partner,
+              COUNT(DISTINCT CASE WHEN day = ? THEN item END) AS d1,
+              COUNT(DISTINCT CASE WHEN day >= ? THEN item END) AS d7,
+              COUNT(DISTINCT item) AS d30,
+              COUNT(DISTINCT CASE WHEN day >= ? THEN NULLIF(scope, '') END) AS places7
+         FROM supply WHERE day >= ? GROUP BY cat, partner ORDER BY cat, d7 DESC, partner`,
+      today, d7, d7, d30,
+    );
+    return { today, since: this.one("SELECT MIN(day) AS day FROM supply")?.day ?? null, rows };
   }
 
   all(query, ...args) {

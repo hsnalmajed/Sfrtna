@@ -787,6 +787,19 @@ rounds → recovery, CRUD, renewal, drill, UI 375 px + desktop. **Owner steps af
 merge:** custom domain admin.sfrtna.com on Worker sfrtna → Access app (one-time PIN,
 owner's email) → Runtime vars ACCESS_TEAM_DOMAIN, ACCESS_AUD → Telegram bot secrets.
 Then live: forced failure via «تشغيل فشل مفتعل». Next: batch 2 (tracking).
+**17 Dec — LIVE + owner steps done:** admin.sfrtna.com on Worker sfrtna, Access
+app «admin» (policy «Owner only», sign-in with Cloudflare), Runtime SECRETS
+ACCESS_TEAM_DOMAIN/ACCESS_AUD (Text vars are wiped by each wrangler deploy). Owner
+signed in, 33 rounds green. «0 ms» fixed (da92bda5: Worker clock moves only on I/O
+→ «—»). Left: Telegram bot secrets, live forced-failure test.
+**«التغطية والمخزون» (owner 17 Dec, branch `claude/mission-control-supply`):**
+`src/lib/supply.ts` records, server-side as routes answer real searches (smoke
+excluded, waitUntil), each DIFFERENT priced item per partner/day → Ops table
+`supply` (35 d): hotels per site (hotel-prices, agoda-hotels/-rates/-sweep; Agoda
+keyed a:<id>), flight sellers + airlines (flight-fallback), Viator activities.
+TP widget flights = not measured (partner frame). Agoda catalogue =
+`public/data/agoda/summary.json` from `scripts/agoda/catalog-summary.mjs` (release).
+Admin `/api/supply` + section; clicks per partner 7 d (stats «partner»).
 
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every

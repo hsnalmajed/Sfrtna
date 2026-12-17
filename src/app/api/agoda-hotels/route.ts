@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { parseChildrenAges } from "@/lib/searchParamsUtil";
 import { normalizeSearch } from "@/lib/search";
 import { CITY_COORDS } from "@/data/cityCoords";
+import { agodaRows, recordSupply } from "@/lib/supply";
 import {
   agodaArea,
   agodaCity,
@@ -180,6 +181,8 @@ export async function GET(req: NextRequest) {
       url: agodaGoUrl(landing),
     };
   });
+  // Control centre: the hotels Agoda priced for this visitor (src/lib/supply.ts).
+  recordSupply(req, agodaRows(hotels.filter((h) => h.perNight).map((h) => h.id), slug || (cid ? `cid:${cid}` : "")));
   return NextResponse.json(
     {
       result: { total, matching: rows.length, page, pageSize: PAGE, ratesOk: rates !== null, currency: "SAR", world, radius, hotels },

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseChildrenAges } from "@/lib/searchParamsUtil";
 import { agodaConfigured, agodaRatesMany } from "@/lib/providers/agoda";
+import { agodaRows, recordSupply } from "@/lib/supply";
 
 export const dynamic = "force-dynamic";
 
@@ -46,5 +47,9 @@ export async function GET(req: NextRequest) {
       // Agoda's own link to THIS hotel for these dates (its page, not a list).
       r.landingURL,
     ]);
+  // Control centre: the hotels Agoda priced for this visitor (src/lib/supply.ts).
+  // The page sends its city when it knows it (city=<our slug>).
+  const city = sp.get("city") || "";
+  recordSupply(req, agodaRows(rates.map((r) => r[0] as number), /^[a-z0-9-]{2,60}$/.test(city) ? city : ""));
   return NextResponse.json({ ok: got !== null, rates }, { headers: { "Cache-Control": "no-store" } });
 }

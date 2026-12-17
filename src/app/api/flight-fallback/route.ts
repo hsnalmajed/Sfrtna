@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { googleFlights } from "@/lib/providers/serpapi";
 import { mergeFlights } from "@/lib/flightMerge";
+import { flightRows, recordSupply } from "@/lib/supply";
 import { sdConfigured, sdFlights, sdLastError, sdSkyscannerProbe, skyFlights, skyLastWhy } from "@/lib/providers/scrapingdog";
 
 export const dynamic = "force-dynamic";
@@ -67,7 +68,11 @@ export async function GET(request: Request) {
       Boolean(process.env.SMOKE_TOKEN) &&
       request.headers.get("x-sfrtna-smoke") === process.env.SMOKE_TOKEN &&
       request.headers.get("x-sfrtna-spend") === "1";
-    if (extra && extra.flights.length > 0) return NextResponse.json(extra, { headers: { "Cache-Control": "no-store" } });
+    if (extra && extra.flights.length > 0) {
+      // Control centre: every seller and airline priced for this visitor (src/lib/supply.ts).
+      recordSupply(request, flightRows(extra.flights, `${origin}-${destination}`, "Skyscanner"));
+      return NextResponse.json(extra, { headers: { "Cache-Control": "no-store" } });
+    }
     return mine ? NextResponse.json({ check: { via: "none", sdError: skyLastWhy() } }) : new NextResponse(null, { status: 204 });
   }
   // Server-Timing (audit 4 Dec): first prices took 20–30 s and nothing showed
@@ -116,5 +121,8 @@ export async function GET(request: Request) {
     if (own) return NextResponse.json({ check }, { status: 200, headers: { "Server-Timing": st } });
     return new NextResponse(null, { status: 204, headers: { "Server-Timing": st, ...(cacheOnly ? { "x-sfr-check": "cache-only" } : {}) } });
   }
+  // Control centre: every seller and airline priced for this visitor (src/lib/supply.ts).
+  // A flight without a seller list carries Google Flights' own price.
+  recordSupply(request, flightRows(result.flights, `${origin}-${destination}`, "Google Flights"));
   return NextResponse.json(own ? { ...result, check } : result, { headers: { "Cache-Control": "no-store", "Server-Timing": st } });
 }
