@@ -47,11 +47,17 @@ export default function FlightSheet({ href, title, onClose, onOut }: { href: str
     };
   }, [onClose]);
 
+  // Each page shown in the frame is watched once (a new search inside it is a new document).
+  const watched = useRef(new WeakSet<Document>());
   const watch = () => {
-    setReady(true);
     const w = frame.current?.contentWindow;
     if (!w) return;
     try {
+      const doc = w.document;
+      // The frame's first, empty document, or one still being read: not yet.
+      if (doc.URL === "about:blank" || doc.readyState === "loading" || watched.current.has(doc)) return;
+      watched.current.add(doc);
+      setReady(true);
       const origin = w.location.origin;
       // Links, also inside the widget's shadow root (the path crosses it).
       w.document.addEventListener(
@@ -72,8 +78,19 @@ export default function FlightSheet({ href, title, onClose, onOut }: { href: str
       };
     } catch {
       // Not our page (cannot happen: same origin); the sheet still shows it.
+      setReady(true);
     }
   };
+  // `load` waits for every file of the partner's widget: a seller tapped before it would be
+  // missed. The page is watched as soon as it can be read, then again on each `load`.
+  const watchRef = useRef(watch);
+  useEffect(() => {
+    watchRef.current = watch;
+  });
+  useEffect(() => {
+    const id = window.setInterval(() => watchRef.current(), 250);
+    return () => window.clearInterval(id);
+  }, []);
 
   return (
     <div className="fixed inset-0 z-[80] flex flex-col bg-mist-50" role="dialog" aria-modal="true" aria-label={title} data-c2-flight-sheet>

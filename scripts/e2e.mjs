@@ -319,9 +319,27 @@ async function cmpDays(p, slot, picks) {
   const dialog = p.locator("[role=dialog]").last();
   for (const [i, n] of picks.entries()) {
     if (!(await dialog.isVisible().catch(() => false))) await cmpStep(p, slot).locator("button[aria-expanded]").nth(i).click();
-    await dialog.locator("button[aria-label]:not([disabled])").nth(n).click();
+    await pickDay(dialog, n);
     await p.waitForTimeout(250);
   }
+}
+/**
+ * The n-th pickable day, counted from the first one on screen. A phone shows one month:
+ * past its last day, «الشهر التالي» is pressed and the count goes on there (late in a
+ * month, day 19 is in the next one — the check failed every 17 Dec onwards before this).
+ */
+async function pickDay(dialog, n) {
+  for (let left = n, turns = 0; turns < 4; turns++) {
+    // Days only: «الخميس، 17 ديسمبر» / «Thursday, 17 December» (the month arrows have no comma).
+    const days = dialog.locator('button[aria-label*="،"]:not([disabled]), button[aria-label*=","]:not([disabled])');
+    const shown = [];
+    for (let k = 0, c = await days.count(); k < c; k++) if (await days.nth(k).isVisible()) shown.push(k);
+    if (left < shown.length) return days.nth(shown[left]).click();
+    left -= shown.length;
+    await dialog.locator('button[aria-label="الشهر التالي"], button[aria-label="Next month"]').first().click();
+    await dialog.page().waitForTimeout(200);
+  }
+  throw new Error(`no pickable day ${n}`);
 }
 await check("companion shows for everyone; ?companion=0 hides it on this device", async (p) => {
   await p.goto(`${BASE}/ar`, { waitUntil: "domcontentloaded", timeout: 60_000 });
@@ -771,7 +789,7 @@ async function c2Walk(p, { origin = "RUH", destination = "IST", budget = "6000" 
           if ((await open.count()) <= i) break;
           await open.nth(i).click();
         }
-        await dialog.locator("button[aria-label]:not([disabled])").nth(d).click();
+        await pickDay(dialog, d);
         await p.waitForTimeout(250);
       }
       await ask.locator("[data-companion-next]").click();
