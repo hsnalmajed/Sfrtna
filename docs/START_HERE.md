@@ -804,6 +804,12 @@ TP widget flights = not measured (partner frame). Agoda catalogue =
 `public/data/agoda/summary.json` from `scripts/agoda/catalog-summary.mjs` (release).
 Admin `/api/supply` + section; clicks per partner 7 d (stats «partner»).
 
-**الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
+**18 Dec — OWNER «ابدأ بالكل»: control centre batches 2, 3, 4 APPROVED.**
+Brief, rules and what each batch holds = `docs/MISSION_CONTROL.md` (read it
+whole, it is short). Order: owner's Telegram steps + live drill (in that file),
+then batch 2 → 3 → 4, each on its own branch, merged only on the owner's word.
+
+**الخطوة التالية: Opus 5.5** — control centre (docs/MISSION_CONTROL.md):
+Telegram step 1, then batch 2. After it: Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
