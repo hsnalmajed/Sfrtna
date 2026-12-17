@@ -34,7 +34,7 @@ export { btnSun, btnLine };
  * so the list is not drawn in the conversation; on his return the
  * conversation asks «حجزت؟» and goes on.
  */
-export function FlightHandoff({ title, route, lines, href, onOpen }: { title: string; route: string; lines: string[]; href: string; onOpen: (href: string) => void }) {
+export function FlightHandoff({ title, route, lines, href, onOpen, onHere }: { title: string; route: string; lines: string[]; href: string; onOpen: (href: string) => void; onHere?: () => void }) {
   const t = useDictionary().companion2;
   return (
     <CardFrame
@@ -42,9 +42,18 @@ export function FlightHandoff({ title, route, lines, href, onOpen }: { title: st
       title={title}
       sub={t.readyFor}
       foot={
-        <Link href={href} onClick={() => onOpen(href)} className={`${btnSun} w-full`} data-c2-flights-open>
-          {t.showFlights}
-        </Link>
+        // Owner 16 Dec: the flights are seen here (our results page in a sheet over the
+        // conversation), and «عرض كل الرحلات» opens that page itself with the same search.
+        <div className="flex w-full flex-col gap-2">
+          {onHere && (
+            <button type="button" onClick={onHere} className={`${btnSun} w-full`} data-c2-flights-here>
+              {t.flightsHere}
+            </button>
+          )}
+          <Link href={href} onClick={() => onOpen(href)} className={`${onHere ? btnLine : btnSun} w-full`} data-c2-flights-open>
+            {onHere ? t.viewAllFlights : t.showFlights}
+          </Link>
+        </div>
       }
     >
       <div className="space-y-2 px-3.5 py-3" data-c2-flights>
@@ -58,5 +67,33 @@ export function FlightHandoff({ title, route, lines, href, onOpen }: { title: st
         </ul>
       </div>
     </CardFrame>
+  );
+}
+
+/** A link that leaves for a partner: another site, or our own exits (/api/go/…). */
+export function isOutbound(href: string): boolean {
+  try {
+    const u = new URL(href, window.location.href);
+    return u.origin !== window.location.origin || u.pathname.startsWith("/api/go/");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Around answers whose cards lead to partners (tours, transfers): a tap on
+ * one is remembered for «حجزت؟» (owner 16 Dec); the link itself opens as it
+ * always does (a new tab, our tag).
+ */
+export function ExitCapture({ onOut, children }: { onOut: (label: string, href: string) => void; children: React.ReactNode }) {
+  return (
+    <div
+      onClickCapture={(e) => {
+        const a = (e.target as Element | null)?.closest?.("a");
+        if (a && a.href && isOutbound(a.href)) onOut((a.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80), a.href);
+      }}
+    >
+      {children}
+    </div>
   );
 }

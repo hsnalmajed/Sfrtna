@@ -1089,3 +1089,21 @@ html.in-app {
     font-size: max(16px, 1em) !important;
   }
 }
+
+/* «رفيق السفر»: our flight results page shown inside the companion's sheet
+   (src/components/companion2/FlightSheet.tsx) — only in a frame with
+   ?embed=1 (layout's first script). The page alone: no site header, footer,
+   bars or floating buttons; the widget and its own sheets stay. */
+html.embed body > header,
+html.embed body > footer,
+html.embed .app-tabbar,
+html.embed [data-install-banner],
+html.embed [data-companion-fab],
+html.embed [data-companion-return],
+html.embed [data-first-tip],
+html.embed [data-feedback-floating] {
+  display: none !important;
+}
+html.embed body {
+  padding-bottom: 0 !important;
+}

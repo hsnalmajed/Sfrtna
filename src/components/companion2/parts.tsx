@@ -69,7 +69,7 @@ export function partText(part: TripPart, trip: Trip, locale: Locale, t: ReturnTy
 export const PART_ICON: Record<TripPart, IconName> = { place: "pin", dates: "calendar", travelers: "users", origin: "takeoff", budget: "wallet" };
 
 /** The trip, always in view under the title: each part changes with one tap; a missing one is offered. */
-export function TripBar({ trip, locale, onEdit, booked = [] }: { trip: Trip; locale: Locale; onEdit: (p: TripPart) => void; booked?: Tool[] }) {
+export function TripBar({ trip, locale, onEdit, booked = [], onSummary, summaryBadge = "" }: { trip: Trip; locale: Locale; onEdit: (p: TripPart) => void; booked?: Tool[]; onSummary?: () => void; summaryBadge?: string }) {
   const d = useDictionary();
   const t = d.companion2;
   const label: Record<TripPart, string> = { place: t.partPlace, dates: t.partDates, travelers: t.partTravelers, origin: t.partOrigin, budget: t.partBudget };
@@ -100,6 +100,12 @@ export function TripBar({ trip, locale, onEdit, booked = [] }: { trip: Trip; loc
           ✓ {toolWord(b, d)}
         </span>
       ))}
+      {onSummary && (
+        <button type="button" onClick={onSummary} className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full bg-sun-400 px-3 text-[13px] font-bold text-navy-990 hover:bg-sun-300" data-c2-bar-summary>
+          {t.summaryTitle}
+          {summaryBadge && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-navy-900 px-1 text-[11px] text-white">{summaryBadge}</span>}
+        </button>
+      )}
     </ScrollRow>
   );
 }

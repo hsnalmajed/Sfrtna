@@ -188,6 +188,7 @@ export default function FeedbackHost({ locale }: { locale: Locale }) {
       {floating && (
       <button
         type="button"
+        data-feedback-floating
         onClick={() => window.dispatchEvent(new CustomEvent(FEEDBACK_EVENT, { detail: { source: "floating" } }))}
         className="lift-over-tabbar fixed bottom-4 end-3 z-[50] inline-flex h-9 items-center gap-1 rounded-full bg-navy-900/95 px-3 text-xs font-bold sm:h-10 sm:gap-1.5 sm:px-3.5 sm:text-sm text-white shadow-[0_8px_24px_-8px_rgba(4,24,47,0.6)] ring-1 ring-white/15 backdrop-blur transition hover:bg-navy-800 print:hidden"
         aria-label={t.open}

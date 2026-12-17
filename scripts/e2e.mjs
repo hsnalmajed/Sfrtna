@@ -942,7 +942,137 @@ await check("companion journey: iPhone app — no partner flight script on the c
     await ctx.close();
   }
 });
+// «رفيق السفر» as a guided agent (owner 16 Dec, spec §4.2–4.3): one connected trip —
+// flights seen in the conversation → a seller tapped → back → «نعم» → the hotel next with
+// the same city and days (not asked again) → the plan → eSIM and transfer partners; kept
+// through a refresh, through «عرض الكل» and back, and through arriving without the id.
+const c2Stored = (p) => p.evaluate(() => JSON.parse(localStorage.getItem(`sfr-companion2:${new URLSearchParams(location.search).get("c")}`)).conv);
+await check("companion agent: flights in the chat → seller → «نعم» → hotel (nothing asked twice) → plan → eSIM → transfer; kept on refresh, «عرض الكل» and back", async (p) => {
+  await c2Fresh(p);
+  // 1 · Flights, asked like the form, then seen here: our results page in a sheet (embed mode).
+  await p.locator('[data-c2-welcome] [data-intent="flights"]').click();
+  await p.locator('[data-entry-choice="roundtrip"]').click();
+  await p.locator('[data-entry-choice="known"]').click();
+  await c2Walk(p);
+  const all = (await p.locator("[data-c2-flights-open]").last().getAttribute("href", { timeout: 15_000 })) || "";
+  if (!all.startsWith("/ar/results?")) throw new Error(`«عرض كل الرحلات»: ${all}`);
+  await p.locator("[data-c2-flights-here]").last().click();
+  await p.locator("[data-c2-flight-sheet]").waitFor({ timeout: 10_000 });
+  const src = (await p.locator("[data-c2-flight-frame]").getAttribute("src")) || "";
+  if (!src.startsWith("/ar/results?") || !src.includes("embed=1")) throw new Error(`sheet page: ${src}`);
+  const frame = p.frameLocator("[data-c2-flight-frame]");
+  await frame.locator("main").first().waitFor({ timeout: 60_000 });
+  const handle = await p.locator("[data-c2-flight-frame]").elementHandle();
+  const inner = await handle.contentFrame();
+  await inner.waitForFunction(() => document.documentElement.classList.contains("embed"), null, { timeout: 30_000 });
+  const chrome = await inner.evaluate(() => getComputedStyle(document.querySelector("body > header")).display);
+  if (chrome !== "none") throw new Error(`the site header shows inside the sheet (${chrome})`);
+  // A seller tapped inside the page (a new tab in real life; kept from leaving here).
+  await inner.evaluate(() => {
+    const a = document.createElement("a");
+    a.href = "/api/go/tp?b=kiwi";
+    a.target = "_blank";
+    a.textContent = "Kiwi.com";
+    a.addEventListener("click", (e) => e.preventDefault());
+    document.body.append(a);
+    a.click();
+  });
+  await p.locator("[data-c2-sheet-close]").click();
+  const out = await c2Stored(p);
+  if (out.exit?.i !== "flights" || out.st?.flights !== "c") throw new Error(`the seller tap was not kept: ${JSON.stringify({ exit: out.exit, st: out.st })}`);
+  // 2 · Back on our tab: «حجزت؟» once → «نعم» → ✓ in the trip bar → the hotel first.
+  await p.waitForTimeout(3_500);
+  await p.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await p.locator("[data-c2-booked-ask]").waitFor({ timeout: 10_000 });
+  if ((await p.locator("[data-c2-booked-ask]").count()) !== 1) throw new Error("«حجزت؟» asked more than once");
+  await p.locator('[data-c2-booked="yes"]').click();
+  await p.locator('[data-c2-booked-chip="flights"]').waitFor({ timeout: 5_000 });
+  const first = await p.locator("[data-next-trip]").first().getAttribute("data-next-trip");
+  if (first !== "hotels") throw new Error(`after a flight the next step is ${first}, not the hotel`);
+  await p.locator('[data-next-trip="hotels"]').first().click();
+  await p.locator('[data-entry-choice="city"]').click();
+  const told = await c2Ask(p).first().evaluate((el) => el.closest("section")?.querySelector("[data-c2-from-trip]")?.getAttribute("data-c2-from-trip") || "");
+  for (const part of ["place", "dates", "travelers"]) if (!told.includes(part)) throw new Error(`«من رحلتك» does not name ${part}: ${told}`);
+  const asked = await c2Walk(p);
+  for (const s of ["city", "dates", "travelers"]) if (asked.includes(s)) throw new Error(`the hotel asked ${s} again: ${asked.join(", ")}`);
+  await p.locator('[data-c2-list="hotels"]').waitFor({ timeout: 20_000 });
+  const hotelsAll = (await p.locator('[data-c2-view-all="hotels"]').getAttribute("href")) || "";
+  const hq = new URLSearchParams(hotelsAll.split("?")[1]);
+  const trip = (await c2Stored(p)).trip;
+  if (!hotelsAll.startsWith("/ar/hotel-results?") || hq.get("checkIn") !== trip.dates.depart || hq.get("checkOut") !== trip.dates.ret) throw new Error(`«عرض كل الفنادق» is not the trip's days: ${hotelsAll}`);
+  // 3 · The plan: city and days from the trip; «تخصيص أدق» offered, «اعرض الخطة الآن» taken.
+  await p.locator('[data-next-trip="plan"]').first().click();
+  await c2Ask(p).first().waitFor({ timeout: 10_000 });
+  const planAsked = [];
+  for (let n = 0; n < 6; n++) {
+    if (!(await c2Ask(p).count())) break;
+    const ask = c2Ask(p).first();
+    const slot = await ask.getAttribute("data-c2-ask");
+    planAsked.push(slot);
+    if (slot === "company") await ask.locator('[data-chip="couple"]').click();
+    else if (slot === "tailor") await ask.locator('[data-chip="no"]').click();
+    else await ask.locator("[data-companion-skip]").click();
+    await p.waitForTimeout(300);
+  }
+  if (planAsked.includes("cityRef") || planAsked.includes("dates")) throw new Error(`the plan asked the trip again: ${planAsked.join(", ")}`);
+  if (!planAsked.includes("tailor")) throw new Error(`«تخصيص أدق» not offered: ${planAsked.join(", ")}`);
+  await p.locator('[data-companion-answer="plan"]').waitFor({ timeout: 20_000 });
+  // 4 · eSIM: the partners here, unpriced and said so, each through our exit in a new tab.
+  await p.locator('[data-next-trip="esim"]').first().click();
+  const esim = p.locator('[data-c2-service="esim"]').last();
+  await esim.waitFor({ timeout: 10_000 });
+  if (Number(await esim.getAttribute("data-c2-partners")) < 1) throw new Error("no eSIM partner in the chat");
+  if (!(await esim.locator("[data-c2-no-price]").count())) throw new Error("the eSIM card does not say it has no price");
+  const link = esim.locator("a[data-partner]").first();
+  if ((await link.getAttribute("target")) !== "_blank" || !((await link.getAttribute("href")) || "").startsWith("/api/go/")) throw new Error("an eSIM partner does not open our exit in a new tab");
+  // 5 · Transfer: Viator's live prices (when it has them) + the transfer and luggage partners.
+  await p.locator('[data-next-trip="services"]').first().click();
+  await p.locator('[data-c2-service="services"] [data-c2-need="transfer"]').last().waitFor({ timeout: 10_000 });
+  // 6 · Kept: a refresh, «عرض الكل» and back, arriving without the id.
+  const turns = await p.locator("[data-c2-turn]").count();
+  const id = new URLSearchParams(new URL(p.url()).search).get("c");
+  await p.reload({ waitUntil: "domcontentloaded" });
+  await p.locator("[data-c2-turn]").nth(turns - 1).waitFor({ timeout: 20_000 });
+  if ((await p.locator("[data-c2-turn]").count()) !== turns) throw new Error("a refresh changed the conversation");
+  await p.locator('[data-c2-view-all="hotels"]').first().click();
+  await p.waitForURL(/\/ar\/hotel-results\?/, { timeout: 30_000 });
+  await p.goBack({ waitUntil: "domcontentloaded" });
+  await p.locator("[data-c2-turn]").nth(turns - 1).waitFor({ timeout: 20_000 });
+  await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  await p.locator("[data-c2-turn]").nth(turns - 1).waitFor({ timeout: 20_000 });
+  if (new URLSearchParams(new URL(p.url()).search).get("c") !== id) throw new Error("arriving without the id opened another conversation");
+  if (!(await p.locator('[data-c2-booked-chip="flights"]').count())) throw new Error("the booked flight was lost");
+  return `sheet + seller kept, «نعم» once, hotel asked only ${asked.join(", ") || "nothing"}, plan asked ${planAsked.join(", ")}, eSIM + transfer partners; ${turns} turns kept`;
+});
+await check("companion agent: flight + hotel = two tabs, each with its own «عرض الكل»; the trip bar stays in view", async (p) => {
+  await c2Fresh(p);
+  await p.locator('[data-c2-welcome] [data-intent="combo"]').click();
+  await p.locator('[data-entry-choice="roundtrip"]').click();
+  await p.locator('[data-entry-choice="known"]').click();
+  await c2Walk(p);
+  await p.locator("[data-c2-combo-tabs]").waitFor({ timeout: 15_000 });
+  const fl = (await p.locator("[data-c2-flights-open]").last().getAttribute("href")) || "";
+  if (!fl.startsWith("/ar/results?") || /[?&]combo=1/.test(fl)) throw new Error(`the flight tab's «عرض الكل»: ${fl}`);
+  await p.locator('[data-c2-tab="hotel"]').click();
+  await p.locator('[data-c2-combo-tabs="hotel"]').waitFor({ timeout: 5_000 });
+  const ho = (await p.locator('[data-c2-view-all="combo-hotels"]').getAttribute("href", { timeout: 10_000 })) || "";
+  if (!ho.startsWith("/ar/hotel-results?")) throw new Error(`the hotel tab's «عرض الكل»: ${ho}`);
+  // Scrolled down the conversation (its last card at the bottom of the screen), the trip bar is still on screen under the site header.
+  await p.evaluate(() => {
+    const turns = document.querySelectorAll("[data-c2-turn]");
+    turns[turns.length - 1]?.scrollIntoView({ block: "end" });
+  });
+  await p.waitForTimeout(400);
+  const top = await p.locator("[data-c2-sticky]").evaluate((el) => el.getBoundingClientRect().top);
+  if (top < 0 || top > 140) throw new Error(`the trip bar is not in view (top ${top})`);
+  const wide = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (wide > 1) throw new Error(`the page moves sideways by ${wide}px`);
+  return `flights ${fl.split("?")[0]}, hotels ${ho.split("?")[0]}; bar at ${Math.round(top)}px`;
+});
 await check("companion journey is the default; ?v=1 opens the first conversation", async (p) => {
+  await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
+  // Arriving without an id opens his newest open trip (owner 16 Dec): a device with none shows the welcome.
+  await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("sfr-companion2:")).forEach((k) => localStorage.removeItem(k)));
   await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await p.locator("[data-c2-welcome]").waitFor({ timeout: 30_000 });
   if (await p.locator("[data-companion-type]").count()) throw new Error("the first conversation shows without ?v=1");
