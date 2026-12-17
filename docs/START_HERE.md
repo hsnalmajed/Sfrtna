@@ -792,7 +792,10 @@ app «admin» (policy «Owner only», sign-in with Cloudflare), Runtime SECRETS
 ACCESS_TEAM_DOMAIN/ACCESS_AUD (Text vars are wiped by each wrangler deploy). Owner
 signed in, 33 rounds green. «0 ms» fixed (da92bda5: Worker clock moves only on I/O
 → «—»). Left: Telegram bot secrets, live forced-failure test.
-**«التغطية والمخزون» (owner 17 Dec, branch `claude/mission-control-supply`):**
+**«التغطية والمخزون» LIVE 17 Dec (918d4156, Release green; check fix cc65171b green
+on re-run — the first run failed on the flaky e2e «companion agent» seller tap):**
+city check now /ar/attractions/TR/istanbul; every page check fails on Next's
+«NEXT_HTTP_ERROR_FALLBACK;404» marker (a streamed notFound() keeps 200 in the Worker).
 `src/lib/supply.ts` records, server-side as routes answer real searches (smoke
 excluded, waitUntil), each DIFFERENT priced item per partner/day → Ops table
 `supply` (35 d): hotels per site (hotel-prices, agoda-hotels/-rates/-sweep; Agoda
