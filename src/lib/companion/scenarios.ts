@@ -28,7 +28,12 @@ import {
   PLAN_INTERESTS,
   PLAN_MAX_DAYS,
   PLAN_MAX_INTERESTS,
+  PLAN_FOOD,
+  PLAN_MOVE,
   PLAN_PACE,
+  PLAN_SPEND,
+  PLAN_START,
+  PLAN_TAILOR,
   PRICED_SERVICES,
   type AnswerError,
   type CompanionState,
@@ -213,6 +218,21 @@ export function stepsFor(s: CompanionState): Step[] {
         { ...step("company", "chips", "qCompany"), chips: PLAN_COMPANY.map((c) => ({ value: c, labelKey: `smart.company.${c}` })) },
         step("interests", "interests", "qInterests", true),
         { ...step("pace", "chips", "qPace", true), chips: PLAN_PACE.map((p) => ({ value: p, labelKey: `smart.pace.${p}` })) },
+        // «تخصيص أدق» (owner 16 Dec): the city planner's extra questions, only for who asks for them.
+        // Only in the journey (v2): v1's saved plans keep their five questions.
+        ...(s.j === 1
+          ? [
+              { ...step("tailor", "chips", "qTailor"), chips: PLAN_TAILOR.map((v) => ({ value: v, labelKey: v === "yes" ? "tailorYes" : "tailorNo" })) },
+              ...(s.slots.tailor === "yes"
+                ? [
+                    { ...step("start", "chips", "qStart", true), chips: PLAN_START.map((v) => ({ value: v, labelKey: `smart.start.${v}` })) },
+                    { ...step("move", "chips", "qMove", true), chips: PLAN_MOVE.map((v) => ({ value: v, labelKey: `smart.move.${v}` })) },
+                    { ...step("spend", "chips", "qSpend", true), chips: PLAN_SPEND.map((v) => ({ value: v, labelKey: `smart.spend.${v}` })) },
+                    { ...step("food", "chips", "qFood", true), chips: PLAN_FOOD.map((v) => ({ value: v, labelKey: `smart.food.${v}` })) },
+                  ]
+                : []),
+            ]
+          : []),
       ];
     case "activities":
       return [step("cityRef", "ourCity", "qActivityCity"), step("budget", "budget", "qBudgetActivity", true)];
@@ -624,13 +644,13 @@ export interface PlanAsk {
     company: string;
     interests: string[];
     pace: string;
-    start: "normal";
+    start: SlotValues["start"];
     lateNights: false;
     halalOnly: true;
-    food: ["local"];
+    food: [SlotValues["food"]];
     vegetarian: false;
-    move: "taxi";
-    spend: "mid";
+    move: SlotValues["move"];
+    spend: SlotValues["spend"];
     firstVisit: true;
     note: "";
     arrive: "morning";
@@ -655,13 +675,13 @@ export function toPlanAsk(s: CompanionState, locale: string): PlanAsk | null {
       company: x.company,
       interests: x.interests?.length ? x.interests : ["famous"],
       pace: x.pace ?? "balanced",
-      start: "normal",
+      start: x.start ?? "normal",
       lateNights: false,
       halalOnly: true,
-      food: ["local"],
+      food: [x.food ?? "local"],
       vegetarian: false,
-      move: "taxi",
-      spend: "mid",
+      move: x.move ?? "taxi",
+      spend: x.spend ?? "mid",
       firstVisit: true,
       note: "",
       arrive: "morning",

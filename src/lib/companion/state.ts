@@ -13,7 +13,7 @@
  */
 
 import { INTENTS } from "./scenarios.ts";
-import { PLAN_COMPANY, PLAN_INTERESTS, PLAN_MAX_INTERESTS, PLAN_PACE, PRICED_SERVICES, type CompanionState, type Intent, type SlotId, type TrailStep, type TripFacts } from "./types.ts";
+import { PLAN_COMPANY, PLAN_FOOD, PLAN_INTERESTS, PLAN_MAX_INTERESTS, PLAN_MOVE, PLAN_PACE, PLAN_SPEND, PLAN_START, PLAN_TAILOR, PRICED_SERVICES, type CompanionState, type Intent, type SlotId, type TrailStep, type TripFacts } from "./types.ts";
 
 export const ID_PARAM = "c";
 const PREFIX = "sfr-companion:";
@@ -52,6 +52,11 @@ const SLOT_IDS: SlotId[] = [
   "nationality",
   "country",
   "money",
+  "tailor",
+  "start",
+  "move",
+  "spend",
+  "food",
 ];
 const inList = (list: readonly string[], v: unknown) => isStr(v) && list.includes(v);
 const isList = (x: unknown) => Array.isArray(x) && x.length <= 12 && x.every(isStr);
@@ -118,6 +123,16 @@ export function slotOk(id: SlotId, v: unknown): boolean {
       return isObj(v) && isStr(v.code) && isStr(v.label);
     case "money":
       return isObj(v) && isStr(v.from) && isStr(v.to) && isStr(v.amount) && /^\d{0,9}$/.test(v.amount);
+    case "tailor":
+      return inList(PLAN_TAILOR, v);
+    case "start":
+      return inList(PLAN_START, v);
+    case "move":
+      return inList(PLAN_MOVE, v);
+    case "spend":
+      return inList(PLAN_SPEND, v);
+    case "food":
+      return inList(PLAN_FOOD, v);
   }
 }
 

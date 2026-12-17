@@ -132,7 +132,9 @@ function valueFor(intent: Intent, slot: SlotId, trip: Trip, places: TripPlaces2,
  * asked — optional steps too, each with «تخطَّ» (owner 15 Dec).
  */
 export function stateFor(intent: Intent, trip: Trip, places: TripPlaces2, hint: Hint = {}): CompanionState {
-  return fillFrom(startState(intent), trip, places, hint);
+  // The plan is the journey's (`j: 1`): it offers «تخصيص أدق» after the five questions (owner 16 Dec).
+  const s = startState(intent);
+  return fillFrom(intent === "plan" ? { ...s, j: 1 } : s, trip, places, hint);
 }
 
 /** The same filling, from a service already under way (what he answered himself stays). */
@@ -221,9 +223,13 @@ export function covered<T extends Tool>(done: T[]): Set<Tool> {
 }
 
 /** «التالي لرحلتك» (owner 15 Dec): after a flight the hotel first, after a hotel the flight. */
-const AFTER_FLIGHT: Tool[] = ["hotels", "plan", "services", "esim", "car", "activities", "visa", "currency"];
-const AFTER_HOTEL: Tool[] = ["flights", "plan", "services", "esim", "car", "activities", "visa", "currency"];
-const AFTER_OTHER: Tool[] = ["flights", "hotels", "plan", "services", "esim", "car", "activities", "visa", "currency"];
+// Owner 16 Dec: after a flight → hotel · plan · transfer · activities · eSIM · visa; after a hotel → the
+// flight first · plan · transfer · activities · eSIM; after a plan or activities → flight/hotel · transfer ·
+// eSIM · car hire (luggage storage sits with the transfer and car partners in the services card).
+const AFTER_FLIGHT: Tool[] = ["hotels", "plan", "services", "activities", "esim", "visa", "car", "currency"];
+const AFTER_HOTEL: Tool[] = ["flights", "plan", "services", "activities", "esim", "visa", "car", "currency"];
+const AFTER_PLAN: Tool[] = ["flights", "hotels", "services", "esim", "car", "activities", "plan", "visa", "currency"];
+const AFTER_OTHER: Tool[] = ["flights", "hotels", "plan", "services", "activities", "esim", "car", "visa", "currency"];
 
 /**
  * Everything this trip can still use, in the owner's order for what he just
@@ -235,7 +241,14 @@ const AFTER_OTHER: Tool[] = ["flights", "hotels", "plan", "services", "esim", "c
 export function nextAfter(trip: Trip, done: Tool[], last: Tool | null, places: TripPlaces2): Tool[] {
   const have = covered(done);
   const country = tripCountry(trip, places);
-  const order = last === "flights" || last === "combo" ? AFTER_FLIGHT : last === "hotels" || last === "hotel" || last === "suggestHotel" ? AFTER_HOTEL : AFTER_OTHER;
+  const order =
+    last === "flights" || last === "combo"
+      ? AFTER_FLIGHT
+      : last === "hotels" || last === "hotel" || last === "suggestHotel"
+        ? AFTER_HOTEL
+        : last === "plan" || last === "activities"
+          ? AFTER_PLAN
+          : AFTER_OTHER;
   return order.filter((t) => {
     if (have.has(t)) return false;
     switch (t) {

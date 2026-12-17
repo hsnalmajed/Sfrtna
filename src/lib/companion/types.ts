@@ -54,6 +54,15 @@ export const PLAN_INTERESTS = [
 export type PlanInterest = (typeof PLAN_INTERESTS)[number];
 export const PLAN_PACE = ["relaxed", "balanced", "packed"] as const;
 export type PlanPace = (typeof PLAN_PACE)[number];
+/**
+ * «تخصيص أدق» (owner 16 Dec): the city planner's extra questions, asked only
+ * when he picks it — the same values as src/lib/ai/plan.ts (START, MOVE, SPEND, FOOD).
+ */
+export const PLAN_TAILOR = ["yes", "no"] as const;
+export const PLAN_START = ["early", "normal", "late"] as const;
+export const PLAN_MOVE = ["walk_transit", "taxi", "car"] as const;
+export const PLAN_SPEND = ["budget", "mid", "luxury"] as const;
+export const PLAN_FOOD = ["local", "international", "fine", "quick"] as const;
 /** The planner's limit (cleanPlanRequest): 1 to 14 days. */
 export const PLAN_MAX_DAYS = 14;
 /** The planner takes at most this many interests. */
@@ -102,7 +111,12 @@ export type SlotId =
   | "seasonPrefs"
   | "nationality"
   | "country"
-  | "money";
+  | "money"
+  | "tailor"
+  | "start"
+  | "move"
+  | "spend"
+  | "food";
 
 /** An airport or city picked from the list: its code and how it reads. */
 export interface PlaceAnswer {
@@ -232,6 +246,12 @@ export interface SlotValues {
   nationality: Nationality;
   country: CountryAnswer;
   money: MoneyAnswer;
+  /** «تخصيص أدق»: «yes» asks the four below, «no» shows the plan. */
+  tailor: (typeof PLAN_TAILOR)[number];
+  start: (typeof PLAN_START)[number];
+  move: (typeof PLAN_MOVE)[number];
+  spend: (typeof PLAN_SPEND)[number];
+  food: (typeof PLAN_FOOD)[number];
 }
 
 export interface CompanionState {

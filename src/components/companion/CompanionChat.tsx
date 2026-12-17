@@ -569,5 +569,16 @@ function describe(slot: SlotId, s: CompanionState, locale: Locale, dict: Words):
       ];
       return on.length ? on.join(" · ") : t.skipped;
     }
+    // «تخصيص أدق» (the journey's plan only; v1 never asks them).
+    case "tailor":
+      return x.tailor === "yes" ? t.tailorYes : x.tailor === "no" ? t.tailorNo : "";
+    case "start":
+      return x.start ? dict.smart.start[x.start] : "";
+    case "move":
+      return x.move ? dict.smart.move[x.move] : "";
+    case "spend":
+      return x.spend ? dict.smart.spend[x.spend] : "";
+    case "food":
+      return x.food ? dict.smart.food[x.food] : "";
   }
 }

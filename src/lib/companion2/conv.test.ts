@@ -155,3 +155,37 @@ test("review fix: a past trip's dates dropped on load still close «حجزت؟»
   assert.equal(shouldAskBooked(loaded, T0 + 5_000, "2027-01-13"), false, "after the first day, dates gone");
   assert.equal(shouldAskBooked(loaded, T0 + 5_000, "2027-01-12"), true, "on the first day");
 });
+
+test("each service's state (owner 16 Dec): none → clicked_partner → confirmed; «ليس بعد» keeps it clicked and is not asked again", async () => {
+  const { bookStatus, setSkipped, skippedTools } = await import("./conv.ts");
+  assert.equal(bookStatus(TRIP, "hotels"), "none");
+  const out = markExit(TRIP, HOTEL_EXIT);
+  assert.equal(bookStatus(out, "hotels"), "clicked_partner");
+  const notYet = answerBooked(out, false);
+  assert.equal(bookStatus(notYet, "hotels"), "clicked_partner");
+  assert.equal(shouldAskBooked(notYet, T0 + 9_000, TODAY), false, "«ليس بعد» is not asked again for the same tap");
+  const yes = answerBooked(out, true);
+  assert.equal(bookStatus(yes, "hotels"), "confirmed");
+  assert.equal(yes.st, undefined, "confirmed lives in `booked` only");
+  const skipped = setSkipped(TRIP, "esim", true);
+  assert.equal(bookStatus(skipped, "esim"), "skipped");
+  assert.deepEqual(skippedTools(skipped), ["esim"]);
+  assert.equal(bookStatus(setSkipped(skipped, "esim", false), "esim"), "none");
+  assert.equal(setSkipped(yes, "hotels", true), yes, "a booked service is never set aside");
+  // Kept and read back; a bad state is dropped, not the conversation.
+  const back = parseConv(JSON.parse(JSON.stringify({ ...skipped, st: { ...skipped.st, flights: "c", nope: "c", hotels: "x" } })));
+  assert.deepEqual(back?.st, { esim: "s", flights: "c" });
+});
+
+test("arriving without an id opens his newest open conversation, never a blank one by itself", async () => {
+  const { latestActiveConv } = await import("./conv.ts");
+  const store = memStore();
+  assert.equal(latestActiveConv(store, T0), null);
+  // A service under way with no place yet still counts.
+  const asking: Conv = { ...EMPTY_CONV, turns: [{ k: "a1", state: { v: 1, intent: "flights", slots: {}, skipped: [], done: false } }] };
+  saveConv(store, "aaaaaaaaaa", asking, T0);
+  saveConv(store, "bbbbbbbbbb", finish(TRIP, T0), T0 + 1_000);
+  assert.equal(latestActiveConv(store, T0 + 2_000)?.id, "aaaaaaaaaa", "a finished trip is not reopened by itself");
+  saveConv(store, "cccccccccc", EMPTY_CONV, T0 + 3_000);
+  assert.equal(latestActiveConv(store, T0 + 4_000)?.id, "aaaaaaaaaa", "an empty one is not «his conversation»");
+});
