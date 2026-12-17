@@ -33,6 +33,10 @@ async function page(deps, path) {
   const body = await res.text();
   if (res.status !== 200) throw new Error(`رد الصفحة ${res.status}`);
   if (body.length < 2000 || !/<html/i.test(body)) throw new Error("الصفحة شبه فارغة");
+  // A streamed page that calls notFound() keeps status 200 inside the Worker
+  // and only carries Next's marker (17 Dec: /ar/attractions/istanbul read
+  // «يعمل» while visitors got 404).
+  if (body.includes("NEXT_HTTP_ERROR_FALLBACK;404")) throw new Error("الصفحة غير موجودة (404)");
   return `${Math.round(body.length / 1024)} KB`;
 }
 
@@ -68,7 +72,7 @@ export function checkList(deps) {
       critical: true,
       run: () => page(deps, `/ar/hotel-results?${qs({ hmode: "discover", city: "Istanbul", ...stay, childrenAges: "", infants: "0" })}`),
     },
-    { id: "city-page", name: "صفحة المدينة (إسطنبول)", group: "pages", critical: false, run: () => page(deps, "/ar/attractions/istanbul") },
+    { id: "city-page", name: "صفحة المدينة (إسطنبول)", group: "pages", critical: false, run: () => page(deps, "/ar/attractions/TR/istanbul") },
     { id: "companion", name: "رفيق السفر", group: "pages", critical: false, run: () => page(deps, "/ar/companion") },
 
     // ── Live price sources (free endpoints only) ──
