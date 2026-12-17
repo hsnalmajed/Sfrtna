@@ -717,8 +717,22 @@ LIVE 15 Dec: Madinah hotels chat = page (same requests, 30/30 same order; TEST_P
 owner approval). **16 Dec: v2 IS THE DEFAULT** on site + apps (ec2c9acb; v1 at `?v=1`),
 live e2e 26/26. Owner's diagrams for rebuilding the companion exactly as he wants =
 `docs/COMPANION_DIAGRAMS.docx` (17 diagrams, untracked; redraw from his notes).
-**NEXT:** owner's notes on the diagrams → redraw → rework the companion; still not
-live-compared: suggest + flights chat vs page; AI key live test later.
+**17 Dec — COMPANION AS A GUIDED AGENT (owner spec 16 Dec, plan approved «ابدأ بالخطة»),
+branch `claude/companion-agent` (46de9631 layers + b8d53d97 screens), NOT merged:**
+4 layers in `src/lib/companion2/`: `context.ts` (TripContext), `flows.ts` (14 flows,
+FLOWS), `tools.ts` + `siteTools.ts` (ServiceTools, deps injected, LLM-ready manifest),
+`orchestrator.ts` (guided now, llm ready). Plan «تخصيص أدق» (start/move/spend/food).
+Screens: flights = our /results in a sheet (`FlightSheet`, `?embed=1` → html.embed hides
+site chrome; seller tap → clicked_partner), eSIM/car/luggage/compensation =
+`PartnerCards` (no price, said), combo tabs, «عرض الكل» everywhere, sticky trip bar,
+«من رحلتك» strip, profile prefill, arrival without id → newest open trip
+(`latestActiveConv`), kept 365 d / 30 trips, signed in → `saveTrip` on finish/new/«نعم».
+Checks (local dev): tsc, eslint, npm run check 182/0, e2e companion 26/27 + 2 new
+«companion agent» (full chain) ✓, journey-layout 56 screens 0 problems. The failing
+one = v1 «suggest a destination (several countries…)» — fails on production too (old).
+**NEXT:** owner approves merge → live check (flights sheet with a real widget run on a
+phone; TP widget inside the iframe not verified with live prices locally); fix the v1
+e2e above; flights in chat are the page in a sheet, not 3–5 parsed cards.
 **10 Dec — HOTEL JOURNEY REDESIGN, MERGED + LIVE (owner approved; 9d8a8f0a,
 Release green; live journey on sfrtna.com 360/390 ar + 1280 en × 3 hotels:
 9/9 same rating + same price card↔page, 0 repeats, 0 errors):** one rating = `src/lib/hotelScore.ts`
