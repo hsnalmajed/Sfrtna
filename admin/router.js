@@ -119,6 +119,39 @@ async function overviewPayload(ops, env, viewer) {
   return { ...ov, today: riyadhDay(now), channels: ch, status: buildStatus(ov, ch, now), viewer, staleMinutes: STALE_MS / 60000 };
 }
 
+/**
+ * «التغطية والمخزون»: what each partner delivered to visitors (ops supply,
+ * written by src/lib/supply.ts), Agoda's catalogue as our copy of its file
+ * holds it (summary.json, made at release), and the clicks each partner got
+ * in 7 days (the anonymous counts, kind «partner»). Every part is null when
+ * its source is missing — never a made-up figure.
+ */
+async function supplyPayload(ops, env, now) {
+  const today = riyadhDay(now);
+  const from7 = riyadhDay(now - 6 * DAY);
+  const [supply, catalog, clicks] = await Promise.all([
+    ops.supplySummary(today).catch(() => null),
+    env?.ASSETS
+      ? env.ASSETS.fetch(new Request("https://assets.local/data/agoda/summary.json"))
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null)
+      : null,
+    (async () => {
+      const ns = env?.ACCOUNTS;
+      if (!ns) return null;
+      const rows = await ns.get(ns.idFromName("accounts")).statsRange(from7, today);
+      return Array.isArray(rows) ? rows.filter((r) => r.kind === "partner").sort((a, b) => b.n - a.n) : null;
+    })().catch(() => null),
+  ]);
+  return {
+    today,
+    from7,
+    supply,
+    catalog: catalog && catalog.world ? { built: catalog.built, world: catalog.world, ours: catalog.ours } : null,
+    clicks,
+  };
+}
+
 async function readBody(request) {
   const type = request.headers.get("content-type") || "";
   if (!type.includes("application/json")) return null;
@@ -166,6 +199,7 @@ export async function handleAdmin(request, env, ctx, handler, opts = {}) {
   if (!ops) return json({ error: "no_store" }, 503);
 
   if (method === "GET" && url.pathname === "/api/overview") return json(await overviewPayload(ops, env, verdict.email));
+  if (method === "GET" && url.pathname === "/api/supply") return json(await supplyPayload(ops, env, Date.now()));
 
   // Changes: JSON from this page only (a custom header and our own origin),
   // so another site cannot make the owner's browser send them.

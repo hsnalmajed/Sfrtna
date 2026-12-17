@@ -7,6 +7,7 @@ import { arabicNameFor } from "@/lib/providers/localHotels";
 import { agodaGoUrl } from "@/lib/affiliateLinks";
 import { agodaConfigured, agodaHotelAt, agodaHotelRates, agodaIdAt, agodaIdsFor, agodaLastError, agodaKeyInUse, agodaKeyReport, agodaRatesMany } from "@/lib/providers/agoda";
 import { listingIds, pricedListing } from "@/lib/agodaPick";
+import { hotelRows, recordSupply } from "@/lib/supply";
 
 export const dynamic = "force-dynamic";
 
@@ -201,6 +202,8 @@ export async function GET(req: NextRequest) {
       };
     }
   }
+  // Control centre: every site that priced each hotel for this visitor (src/lib/supply.ts).
+  if (result?.hotels.length) recordSupply(req, hotelRows(result.hotels, q.slice(0, 40)));
   // Site check only: which source answered, and DataForSEO's refusal if any.
   const check = smokeOk ? { via: agodaOnly ? "agoda" : dfs ? "dfs" : result ? "serp" : "none", dfsOn: dfsConfigured(), dfsError: dfsLastError(), agoda } : undefined;
   return NextResponse.json({ result, ...(check ? { check } : {}) }, { headers: { "Cache-Control": "no-store" } });

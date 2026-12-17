@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseChildrenAges } from "@/lib/searchParamsUtil";
 import { agodaCitySweep, agodaConfigured, agodaIdsOfOurCity } from "@/lib/providers/agoda";
+import { agodaRows, recordSupply } from "@/lib/supply";
 
 export const dynamic = "force-dynamic";
 
@@ -50,5 +51,7 @@ export async function GET(req: NextRequest) {
       r.includeBreakfast ? 1 : 0,
       r.landingURL,
     ]);
+  // Control centre: the hotels Agoda priced for this visitor (src/lib/supply.ts).
+  recordSupply(req, agodaRows(hotels.map((h) => h[0] as number), slug || `cid:${cid}`));
   return NextResponse.json({ ok: lists.some((l) => l !== null), hotels }, { headers: { "Cache-Control": "no-store" } });
 }

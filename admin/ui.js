@@ -59,6 +59,10 @@ export const ADMIN_HTML = `<!doctype html>
     <h2 id="s1h">1 · الحالة والتنبيهات</h2>
     <div id="status"></div>
   </section>
+  <section id="sinv" aria-labelledby="sinvh">
+    <h2 id="sinvh">التغطية والمخزون · ما وصل لعملائك من كل شريك</h2>
+    <div id="supply"><div class="empty">جارٍ التحميل…</div></div>
+  </section>
   <section id="s234" aria-labelledby="s234h">
     <h2 id="s234h">2–4 · المستخدمون، البحث، الشركاء والأرباح</h2>
     <div class="card muted-card">
@@ -181,6 +185,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .empty{padding:14px;text-align:center;color:var(--ink2);background:var(--surface);border:1px dashed var(--line);border-radius:12px}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.tools p{flex-basis:100%;margin:2px 0}
 .total{margin-top:8px;font-size:14px}
+details{margin-top:6px}summary{cursor:pointer;padding:10px 0;color:var(--accent);font-weight:600;min-height:36px}
 dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--surface);color:var(--ink);width:min(520px,calc(100vw - 24px))}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog form{padding:16px;display:grid;gap:10px}
@@ -280,8 +285,90 @@ export const ADMIN_JS = String.raw`
   }
 
   function load() {
+    // The inventory has its own request: a slow or failed one never holds the
+    // status. It counts weeks of rows, so it is read at most every 10 minutes.
+    if (!state.supplyAt || Date.now() - state.supplyAt > 10 * 60000) {
+      state.supplyAt = Date.now();
+      api("/api/supply").then(function (s) { state.supply = s; renderSupply(s); })
+        .catch(function (e) { state.supplyAt = 0; clear($("supply")).appendChild(h("div", { class: "empty" }, "تعذّر تحميل التغطية: " + e.message)); });
+    }
     return api("/api/overview").then(function (d) { state.data = d; $("loadError").hidden = true; render(); })
       .catch(function (e) { var b = $("loadError"); b.textContent = e.message; b.hidden = false; });
+  }
+
+  // «التغطية والمخزون»: one table per kind of thing; every figure is a count
+  // of DIFFERENT items with a live price that reached visitors (ops supply).
+  var SUPPLY = [
+    ["hotel", "الفنادق — كل موقع وكم فندقاً سعّره لعملائك", "فندق", "المدن"],
+    ["flight", "الطيران — بائعو التذاكر وكم رحلة سعّروها", "رحلة", "المسارات"],
+    ["airline", "الطيران — شركات الطيران التي ظهرت رحلاتها", "رحلة", "المسارات"],
+    ["activity", "الأنشطة والجولات", "نشاط", "المدن"],
+  ];
+  var SUPPLY_NOTE = {
+    flight: "أداة Travelpayouts (Aviasales) تعرض رحلاتها داخل صفحة الشريك المضمّنة، فلا يراها خادمنا: غير مقاسة هنا. الأرقام من مصادر الأسعار التي يجيب بها خادمنا (Skyscanner وGoogle Flights).",
+    activity: "Klook وGetYourGuide وخدمات السفر (الشرائح، السيارات، التأمين…) روابط بلا بيانات أسعار لدينا: نقراتها في جدول النقرات أدناه.",
+  };
+  var SHOW_ROWS = 15;
+
+  function supplyTable(rows, unit, placeLabel) {
+    function row(r) {
+      return h("tr", null,
+        td("الشريك", h("bdi", null, r.partner)),
+        td("اليوم", NUM.format(r.d1) + " " + unit, "num"),
+        td("آخر 7 أيام", NUM.format(r.d7) + " " + unit, "num"),
+        td("آخر 30 يوماً", NUM.format(r.d30) + " " + unit, "num"),
+        td(placeLabel + " (7 أيام)", r.places7 ? NUM.format(r.places7) : "—", "num"));
+    }
+    function table(list) {
+      return h("table", null,
+        h("thead", null, h("tr", null, ["الشريك", "اليوم", "آخر 7 أيام", "آخر 30 يوماً", placeLabel + " (7 أيام)"].map(function (t) { return h("th", { scope: "col" }, t); }))),
+        h("tbody", null, list.map(row)));
+    }
+    if (rows.length <= SHOW_ROWS) return table(rows);
+    var wrap = h("div", null, table(rows.slice(0, SHOW_ROWS)));
+    wrap.appendChild(h("details", null, h("summary", null, "عرض الكل (" + NUM.format(rows.length) + ")"), table(rows.slice(SHOW_ROWS))));
+    return wrap;
+  }
+
+  function renderSupply(s) {
+    var box = clear($("supply"));
+    var rows = (s.supply && s.supply.rows) || [];
+    box.appendChild(h("p", { class: "muted small" },
+      "كل رقم = عدد الأشياء المختلفة (فندق، رحلة، نشاط) التي وصل سعرها الحي لعملائك من الشريك؛ الفندق الذي ظهر في عشرة بحوث يُحسب مرة. يُسجَّل لحظة إجابة الموقع على بحث حقيقي، وفحوصنا لا تُحسب. يُحدَّث هذا القسم كل 10 دقائق. ",
+      s.supply && s.supply.since ? "بدأ العدّ في " + s.supply.since + ". " : "لم يُسجَّل شيء بعد: يبدأ العدّ مع أول بحث حقيقي. ",
+      src("تتبّع داخلي")));
+
+    var tiles = h("div", { class: "tiles" });
+    var c = s.catalog;
+    if (c) {
+      tiles.appendChild(h("div", { class: "tile" }, h("div", { class: "k" }, "كتالوج أجودا — حول العالم"),
+        h("div", { class: "v" }, NUM.format(c.world.hotels)),
+        h("div", { class: "s" }, "فندق في " + NUM.format(c.world.cities) + " مدينة"), src("ملف الشريك · " + c.built)));
+      tiles.appendChild(h("div", { class: "tile" }, h("div", { class: "k" }, "كتالوج أجودا — في مدننا"),
+        h("div", { class: "v" }, NUM.format(c.ours.hotels)),
+        h("div", { class: "s" }, "فندق في " + NUM.format(c.ours.mapped) + " مدينة من مدننا"), src("ملف الشريك · " + c.built)));
+    } else {
+      tiles.appendChild(h("div", { class: "tile" }, h("div", { class: "k" }, "كتالوج أجودا"),
+        h("div", { class: "s" }, "لم يُحمَّل ملخص الملف بعد (يُبنى مع كل نشر)."), src("ملف الشريك")));
+    }
+    box.appendChild(tiles);
+
+    SUPPLY.forEach(function (k) {
+      var list = rows.filter(function (r) { return r.cat === k[0]; });
+      var active = list.filter(function (r) { return r.d30 > 0; }).length;
+      box.appendChild(h("div", { class: "group-title" }, k[1], list.length ? " · " + NUM.format(active) + (k[0] === "airline" ? " شركة طيران" : " شريك") : ""));
+      box.appendChild(list.length ? supplyTable(list, k[2], k[3]) : h("div", { class: "empty" }, "لا شيء بعد — يظهر مع أول بحث حقيقي بعد النشر."));
+      if (SUPPLY_NOTE[k[0]]) box.appendChild(h("p", { class: "muted small" }, SUPPLY_NOTE[k[0]]));
+    });
+
+    box.appendChild(h("div", { class: "group-title" }, "النقرات إلى الشركاء — آخر 7 أيام"));
+    var clicks = s.clicks;
+    if (!clicks) box.appendChild(h("div", { class: "empty" }, "تعذّر قراءة النقرات."));
+    else if (!clicks.length) box.appendChild(h("div", { class: "empty" }, "لا نقرات مسجّلة في آخر 7 أيام."));
+    else box.appendChild(h("table", null,
+      h("thead", null, h("tr", null, ["الشريك", "النقرات"].map(function (t) { return h("th", { scope: "col" }, t); }))),
+      h("tbody", null, clicks.map(function (r) { return h("tr", null, td("الشريك", h("bdi", null, r.key)), td("النقرات", NUM.format(r.n), "num")); }))));
+    box.appendChild(h("p", { class: "muted small" }, "نقرات «احجز / اختر» من المتصفح، من " + s.from7 + " إلى " + s.today + ". ", src("تتبّع داخلي")));
   }
 
   function renderStatus(d) {

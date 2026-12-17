@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { COUNTRY_CITIES } from "@/lib/cities";
 import { CITY_COORDS } from "@/data/cityCoords";
 import { viatorConfigured, viatorDebug, viatorDestinationFor, viatorOffers } from "@/lib/viator";
+import { activityRows, recordSupply } from "@/lib/supply";
 
 export const dynamic = "force-dynamic";
 
@@ -30,5 +31,7 @@ export async function GET(request: Request) {
   }
   if (!dest) return NextResponse.json({ ok: true, offers: [] });
   const offers = await viatorOffers(dest, q, n);
+  // Control centre: the activities Viator priced for this visitor (src/lib/supply.ts).
+  recordSupply(request, activityRows("Viator", offers, slug));
   return NextResponse.json({ ok: true, offers }, { headers: { "Cache-Control": "public, max-age=600" } });
 }
