@@ -770,6 +770,24 @@ the «never state a visa outcome» rule (F2), flights source (F3), merge.
 Phase 2 (5 Dec, same branch, §10): RUH skips the widget wait, cabin kept on
 every site link, Travelpayouts sub_id per section; supplier study =
 `docs/SUPPLIER_RESEARCH.md` (Wego API first; drafts unsent).
+**17 Dec — MISSION CONTROL batch 1 BUILT (branch `claude/mission-control`, NOT
+merged; owner approved plan + «ابدأ الدفعة 1»):** admin.sfrtna.com, its own host,
+never on the site/apps. Files: `ops.js` (Durable Object `Ops`, migration ops-v1:
+runs/results 35 d, state, incidents, services, reminders, alerts), `admin/access.js`
+(Access JWT checked by WebCrypto in the Worker — ctx.access is NOT given to Workers
+with Static Assets; fails closed 503 without ACCESS_TEAM_DOMAIN + ACCESS_AUD;
+optional ADMIN_EMAILS), `admin/checks.js` (14 FREE checks, no paid search),
+`admin/alerts.js` (Telegram TELEGRAM_BOT_TOKEN/CHAT_ID + Resend to ALERT_EMAIL_TO
+or info@sfrtna.com; alert after 2 fails in a row, daily reminder, «عاد للعمل»;
+renewals 14/7/3 d), `admin/router.js` + `admin/ui.js` (sections 1, 5, 6; PWA; CSP
+self only). Cron `*/10 * * * *` in wrangler.jsonc; monitor.mjs «ops-cron» watches it
+via workers.dev `/__ops/heartbeat`. Tests: `npm run test:admin` (JWT cases), local
+workerd harness (scratch, not in git): 401/403 cases, forced failure → alert after 2
+rounds → recovery, CRUD, renewal, drill, UI 375 px + desktop. **Owner steps after
+merge:** custom domain admin.sfrtna.com on Worker sfrtna → Access app (one-time PIN,
+owner's email) → Runtime vars ACCESS_TEAM_DOMAIN, ACCESS_AUD → Telegram bot secrets.
+Then live: forced failure via «تشغيل فشل مفتعل». Next: batch 2 (tracking).
+
 **الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.

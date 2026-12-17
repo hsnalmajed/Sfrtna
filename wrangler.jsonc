@@ -31,15 +31,20 @@
     "bindings": [
       { "name": "HERE_QUOTA", "class_name": "HereQuota" },
       // Accounts and saved plans (accounts.js).
-      { "name": "ACCOUNTS", "class_name": "Accounts" }
+      { "name": "ACCOUNTS", "class_name": "Accounts" },
+      // The owner's control centre: checks, incidents, subscriptions (ops.js).
+      { "name": "OPS", "class_name": "Ops" }
     ]
   },
   // Hourly: trip emails that are due (edge-worker.js `scheduled` →
-  // /api/trip-mail/run). Staging gets no cron (make-staging-config.mjs).
-  "triggers": { "crons": ["17 * * * *"] },
+  // /api/trip-mail/run). Every 10 minutes: the control centre's free checks
+  // and alerts (admin/router.js runOps). Staging gets no cron
+  // (make-staging-config.mjs).
+  "triggers": { "crons": ["17 * * * *", "*/10 * * * *"] },
   "migrations": [
     { "tag": "here-quota-v1", "new_sqlite_classes": ["HereQuota"] },
-    { "tag": "accounts-v1", "new_sqlite_classes": ["Accounts"] }
+    { "tag": "accounts-v1", "new_sqlite_classes": ["Accounts"] },
+    { "tag": "ops-v1", "new_sqlite_classes": ["Ops"] }
   ]
   // After deploying, set real secrets with:
   //   npx wrangler secret put AMADEUS_API_KEY
