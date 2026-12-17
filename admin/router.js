@@ -98,7 +98,7 @@ export function buildStatus(ov, ch, now) {
   for (const s of ov.state) {
     if (s.fails >= 2) add(s.critical ? "critical" : "warn", `${s.name}: ${s.detail || "فشل"} (فشل ${s.fails} مرات متتالية)`, "check");
     else if (s.fails === 1) add("warn", `${s.name}: فشل مرة واحدة، ينتظر التأكيد في الجولة التالية — ${s.detail || ""}`.trim(), "check");
-    else if (/\(بطيء\)/.test(s.detail || "")) add("warn", `${s.name}: يعمل لكنه بطيء (${Math.round(s.last_ms / 1000)} ثانية).`, "check");
+    else if (/\(بطيء\)/.test(s.detail || "")) add("warn", `${s.name}: يعمل لكنه بطيء (${Math.round(s.last_ms / 1000)} ثانية في انتظار الرد).`, "check");
   }
   for (const sv of ov.services) {
     if (!sv.renews) continue;

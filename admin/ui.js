@@ -291,7 +291,7 @@ export const ADMIN_JS = String.raw`
       h("div", { class: "icon", "aria-hidden": "true" }, lv[0]),
       h("div", null,
         h("div", { class: "label" }, "حالة النظام: " + lv[1]),
-        h("div", { class: "muted small" }, d.lastRun ? "آخر جولة فحص " + ago(d.lastRun.at) + " (" + (d.lastRun.source === "manual" ? "يدوية" : "تلقائية") + "، " + NUM.format(Math.round(d.lastRun.ms / 100) / 10) + " ث)" : "لا توجد جولة فحص بعد"),
+        h("div", { class: "muted small" }, d.lastRun ? "آخر جولة فحص " + ago(d.lastRun.at) + " (" + (d.lastRun.source === "manual" ? "يدوية" : "تلقائية") + ")" : "لا توجد جولة فحص بعد"),
         src("تتبّع داخلي"))));
     if (s.reasons.length) {
       var SRC = { monitor: "الفحص الدوري", check: "فحص تلقائي", service: "إدخال يدوي", alerts: "الإعدادات", drill: "اختبار" };
@@ -331,7 +331,10 @@ export const ADMIN_JS = String.raw`
             td("الحالة", pill(lv, label)),
             td("الفحص", h("span", null, s.name, s.critical ? h("span", { class: "src", title: "عطله يجعل الحالة «عطل حرج»" }, " حرج") : null)),
             td("النتيجة", h("bdi", null, s.detail || "—"), "wide"),
-            td("الاستجابة", NUM.format(s.last_ms) + " ms", "num"),
+            // The Worker's clock stands still while it works and moves only on
+            // network I/O, so a check served inside the Worker reads 0 ms:
+            // shown as «—», never as a figure (zero fake data).
+            td("الاستجابة", s.last_ms > 0 ? NUM.format(s.last_ms) + " ms" : h("span", { title: "لا يُقاس داخل الخادم: ساعة الخادم لا تتقدّم إلا مع اتصال خارجي" }, "—"), "num"),
             td("النجاح 24 س", rateText(d.rate24[s.check_id]), "num"),
             td("آخر نجاح", ago(s.last_ok), "num"));
         }))));
