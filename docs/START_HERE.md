@@ -826,6 +826,13 @@ text updated (18 Dec). Checks: npm run check 194+8/0, eslint, workerd harness
 taps, 0 console errors. NOT verified: the ping/errors from a real browser
 (sfrtna.com only) → after merge, read the live tile and error log.
 
+**18 Dec — COMPANION REDESIGN (phases 1–3) LIVE (owner «ادمج وانشر»; 22a789e8, Release green):**
+every service step by step like the forms (answers as lines with «تعديل», one card a step, big buttons);
+flights = cards in the chat (hidden /results?embed=1&feed=1 feeds them), «احجز» + every link in the chat
+opens a new tab; «هل أتممت حجز …؟» per service; «أكمل رحلتك إلى …» after each. Gates:
+scripts/companion/flight-layout.mjs + services-layout.mjs (paid APIs cut off). Known limit: iOS app opens
+our own target=_blank pages in the main webview (native createWebViewWith) — conversation kept, needs a
+native change to stay. Owner phone check pending.
 **الخطوة التالية: Opus 5.5** — control centre (docs/MISSION_CONTROL.md):
 Telegram step 1 (owner); then batch 3. After it: Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
