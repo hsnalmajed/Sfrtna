@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { HotelResult, HotelSearch } from "@/lib/providers/serpapi";
 import { hotelPartnerLinks } from "@/lib/affiliateLinks";
+import { tripHotelIdOf } from "@/lib/tripHotel";
 import type { Dictionary } from "@/lib/dictionaries";
 import { amenityGroupLabel, amenityLabel, amenityLabels, keyAmenities } from "@/lib/hotelAmenities";
 import Icon from "@/components/ui/Icon";
@@ -87,6 +88,7 @@ const PARTNERS: { match: RegExp; partner: string; label: string }[] = [
   { match: /^expedia/i, partner: "Expedia", label: "Expedia" },
   { match: /^agoda$/i, partner: "Agoda", label: "Agoda" },
   { match: /^hotels\.com$/i, partner: "Hotels.com", label: "Hotels.com" },
+  { match: /^trip\.com$/i, partner: "Trip.com", label: "Trip.com" },
 ];
 
 export interface Common {
@@ -177,6 +179,7 @@ export function siteOffers(hotel: HotelResult, c: Common): SiteOffer[] {
     lng: hotel.lng,
     locale: c.locale,
     agodaId: hotel.agodaId,
+    tripId: tripHotelIdOf(hotel) ?? hotel.tripId,
   });
   const out: SiteOffer[] = [];
   for (const o of hotel.offers) {

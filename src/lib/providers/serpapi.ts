@@ -244,6 +244,8 @@ export interface HotelResult {
   dealPct?: number | null;
   /** The hotel's Agoda id (added by the route from our Agoda index), when matched. */
   agodaId?: number | null;
+  /** The hotel on Trip.com (src/lib/tripHotel.ts), for its own page there. */
+  tripId?: number | null;
   /** Priced by Agoda alone: per night BEFORE taxes and fees (labelled so). */
   beforeTax?: boolean;
   /** The rating the list showed (src/lib/hotelScore.ts): the page shows the same. */

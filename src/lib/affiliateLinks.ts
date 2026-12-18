@@ -1,4 +1,5 @@
 import { goParam } from "@/lib/goLanding";
+import { tripHotelLanding } from "@/lib/tripHotel";
 import { zenhotelsCityUrl } from "./zenhotels";
 
 /**
@@ -203,6 +204,8 @@ export interface HotelSearchQuery {
   rooms?: number;
   /** A named hotel's Agoda id (our index of Agoda's hotel file), when matched. */
   agodaId?: number | null;
+  /** A named hotel on Trip.com: opens its own page there. */
+  tripId?: number | null;
 }
 
 /** The party spread over the rooms, the first rooms taking the extra: [adults per room], [room of each child]. */
@@ -300,8 +303,8 @@ export function hotelPartnerLinks(q: HotelSearchQuery): BookingHandoff[] {
   }
 
   // A named hotel: every site through Allez, which lands on the hotel
-  // itself (see hotelAllezUrl). Trip.com has no Allez link and its search
-  // would be rewritten into an area search, so it is left out here.
+  // itself (see hotelAllezUrl). Trip.com has no Allez link: its own page for
+  // the hotel, when its id is known (a search by name there finds nothing).
   if (q.isHotel) {
     const h = {
       name: q.query,
@@ -326,6 +329,7 @@ export function hotelPartnerLinks(q: HotelSearchQuery): BookingHandoff[] {
           : hotelAllezUrl("agoda", h),
       },
       { partner: "Hotels.com", url: hotelAllezUrl("hotelscom", h) },
+      ...(q.tripId ? [{ partner: "Trip.com", url: tripComGoUrl(tripHotelLanding(q.tripId, { ...q, rooms: rooms.r }), "hotel") }] : []),
     ];
   }
 

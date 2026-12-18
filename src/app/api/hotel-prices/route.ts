@@ -6,6 +6,7 @@ import { dfsConfigured, dfsHotelPrices, dfsLastError } from "@/lib/providers/dat
 import { parseChildrenAges } from "@/lib/searchParamsUtil";
 import { arabicNameFor } from "@/lib/providers/localHotels";
 import { agodaGoUrl } from "@/lib/affiliateLinks";
+import { tripHotelIdOf } from "@/lib/tripHotel";
 import { agodaConfigured, agodaHotelAt, agodaHotelRates, agodaIdAt, agodaIdsFor, agodaLastError, agodaKeyInUse, agodaKeyReport, agodaRatesMany } from "@/lib/providers/agoda";
 import { listingIds, pricedListing } from "@/lib/agodaPick";
 import { hotelRows, recordSupply } from "@/lib/supply";
@@ -202,6 +203,15 @@ export async function GET(req: NextRequest) {
         }),
       };
     }
+  }
+  // One hotel: its Trip.com id, kept 90 days. Trip.com's offer sometimes comes
+  // as an ad link without the id, and its button then left without our tag.
+  if (result?.hotels.length === 1 && result.hotels[0].token) {
+    const h = result.hotels[0];
+    const key = `trip-id:${h.token}`;
+    const seen = tripHotelIdOf(h);
+    const kept = await cachedJson<{ id: number }>(key, 90 * 86400, async () => (seen ? { id: seen } : null)).catch(() => null);
+    h.tripId = seen ?? kept?.id ?? null;
   }
   // Control centre: every site that priced each hotel for this visitor (src/lib/supply.ts).
   if (result?.hotels.length) recordSupply(req, hotelRows(result.hotels, q.slice(0, 40)));

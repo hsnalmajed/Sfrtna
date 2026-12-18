@@ -49,6 +49,10 @@ Status words: **Active** (tracked link live + payout set) · **Applied** ·
 | Skyscanner, KAYAK, Trip.com (flights) | Flights, hotels, cars | To check | — | — | — | To check | — |
 | Google Flights / Google Hotels | Flights, hotels | To check (no programme known) | — | — | — | To check | — |
 
+**Trip.com on the hotel page (18 Dec):** its offers came with another affiliate (Allianceid=15214) or as a Google ad link;
+now the button = /api/go/trip → www.trip.com/hotels/detail/?hotelId=… with ours (`src/lib/tripHotel.ts`; id from the offer,
+kept 90 days per hotel; ad link with no known id = left as it is). trip.com/hotels/list?keyword=<name> finds 0: never use it.
+
 ## Flight sellers seen in our results (owner 2 Dec 2026: «link with EVERY seller Scrapingdog shows, commission or not»)
 
 Source: Skyscanner via Scrapingdog (iPhone, tracking refused; stats kind
