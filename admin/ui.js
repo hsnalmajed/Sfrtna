@@ -59,19 +59,24 @@ export const ADMIN_HTML = `<!doctype html>
     <h2 id="s1h">1 · الحالة والتنبيهات</h2>
     <div id="status"></div>
   </section>
+  <section id="s2" aria-labelledby="s2h">
+    <h2 id="s2h">2 · المؤشرات الرئيسية</h2>
+    <div id="live"></div>
+    <div id="kpi"><div class="empty">جارٍ التحميل…</div></div>
+  </section>
   <section id="sinv" aria-labelledby="sinvh">
     <h2 id="sinvh">التغطية والمخزون · ما وصل لعملائك من كل شريك</h2>
     <div id="supply"><div class="empty">جارٍ التحميل…</div></div>
   </section>
-  <section id="s234" aria-labelledby="s234h">
-    <h2 id="s234h">2–4 · المستخدمون، البحث، الشركاء والأرباح</h2>
+  <section id="s3" aria-labelledby="s3h">
+    <h2 id="s3h">3 · الشركاء والأرباح</h2>
     <div class="card muted-card">
-      <p>هذه القطاعات تُبنى في الدفعتين التاليتين، ولن تظهر فيها أرقام قبل أن تُقاس فعلاً:</p>
-      <ul>
-        <li>الدفعة 2: الزوار والمستخدمون والنشطون الآن، عمليات البحث، نقرات الحجز، البحث بلا نتائج، القمع، والمنصات (ويب / iOS / Android)، وسجل أخطاء الزوار والتطبيق.</li>
-        <li>الدفعة 3: الشركاء، العمولات المعلّقة والمؤكدة، أرصدة المحافظ وحد السحب، ومزامنة التقارير.</li>
-      </ul>
+      <p>تُبنى في الدفعة 3: العمولات المعلّقة والمؤكدة، أرصدة المحافظ وحد السحب لكل شريك، من تقرير الشريك نفسه فقط. الشريك الذي لا يتيح ذلك يظهر «بانتظار مفتاح API» مع نقراته الحقيقية (جدول النقرات في قسم التغطية أعلاه).</p>
     </div>
+  </section>
+  <section id="s4" aria-labelledby="s4h">
+    <h2 id="s4h">4 · البحث وما يطلبه العملاء</h2>
+    <div id="search"><div class="empty">جارٍ التحميل…</div></div>
   </section>
   <section id="s5" aria-labelledby="s5h">
     <div class="section-head">
@@ -83,6 +88,8 @@ export const ADMIN_HTML = `<!doctype html>
   <section id="s6" aria-labelledby="s6h">
     <h2 id="s6h">6 · المراقبة الاستباقية</h2>
     <div id="checks"></div>
+    <h3>سجل الأخطاء</h3>
+    <div id="errors"></div>
     <h3>الأعطال</h3>
     <div id="incidents"></div>
     <h3>التنبيهات المرسلة</h3>
@@ -92,7 +99,6 @@ export const ADMIN_HTML = `<!doctype html>
       <button id="testAlert" class="btn" type="button">إرسال تنبيه تجريبي</button>
       <button id="drill" class="btn" type="button">تشغيل فشل مفتعل</button>
       <p class="muted small">الفشل المفتعل يضيف فحصاً يفشل في كل جولة: بعد جولتين يصلك تنبيه «عطل حرج»، وعند إيقافه يُغلق العطل. للتسريع اضغط «فحص شامل الآن» مرتين (بينهما 30 ثانية).</p>
-      <p class="muted small">سجل أخطاء الزوار والتطبيق (الواجهة وiOS وAndroid) يبدأ التقاطه في الدفعة 2.</p>
     </div>
   </section>
 </main>
@@ -186,6 +192,18 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.tools p{flex-basis:100%;margin:2px 0}
 .total{margin-top:8px;font-size:14px}
 details{margin-top:6px}summary{cursor:pointer;padding:10px 0;color:var(--accent);font-weight:600;min-height:36px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.funnel{display:grid;gap:8px}
+.funnel .step{display:grid;grid-template-columns:minmax(90px,auto) 1fr minmax(64px,auto);gap:10px;align-items:center}
+.funnel .track{background:var(--chip);border-radius:6px;height:22px;overflow:hidden}
+.funnel .fill{background:var(--accent);height:100%;border-radius:4px;min-width:2px}
+.funnel .n{font-variant-numeric:tabular-nums;text-align:end}
+.bars{direction:ltr;display:flex;align-items:flex-end;gap:2px;height:120px;padding:8px 4px 0;border-bottom:1px solid var(--line)}
+.bars .b{flex:1 1 0;display:flex;align-items:flex-end;height:100%;min-width:3px}
+.bars .b span{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;min-height:1px}
+.bars .b:hover span,.bars .b:focus span{background:var(--ink)}
+.bars-axis{direction:ltr;display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);padding:4px 2px 0}
+.msg{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;word-break:break-word}
 dialog{border:1px solid var(--line);border-radius:14px;padding:0;background:var(--surface);color:var(--ink);width:min(520px,calc(100vw - 24px))}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog form{padding:16px;display:grid;gap:10px}
@@ -292,6 +310,16 @@ export const ADMIN_JS = String.raw`
       api("/api/supply").then(function (s) { state.supply = s; renderSupply(s); })
         .catch(function (e) { state.supplyAt = 0; clear($("supply")).appendChild(h("div", { class: "empty" }, "تعذّر تحميل التغطية: " + e.message)); });
     }
+    // Sections 2 and 4 read weeks of counts: at most every 5 minutes.
+    if (!state.pulseAt || Date.now() - state.pulseAt > 5 * 60000) {
+      state.pulseAt = Date.now();
+      api("/api/pulse").then(function (p) { state.pulse = p; renderKpi(p); renderSearch(p); })
+        .catch(function (e) {
+          state.pulseAt = 0;
+          clear($("kpi")).appendChild(h("div", { class: "empty" }, "تعذّر تحميل المؤشرات: " + e.message));
+          clear($("search")).appendChild(h("div", { class: "empty" }, "تعذّر تحميل البحث: " + e.message));
+        });
+    }
     return api("/api/overview").then(function (d) { state.data = d; $("loadError").hidden = true; render(); })
       .catch(function (e) { var b = $("loadError"); b.textContent = e.message; b.hidden = false; });
   }
@@ -369,6 +397,174 @@ export const ADMIN_JS = String.raw`
       h("thead", null, h("tr", null, ["الشريك", "النقرات"].map(function (t) { return h("th", { scope: "col" }, t); }))),
       h("tbody", null, clicks.map(function (r) { return h("tr", null, td("الشريك", h("bdi", null, r.key)), td("النقرات", NUM.format(r.n), "num")); }))));
     box.appendChild(h("p", { class: "muted small" }, "نقرات «احجز / اختر» من المتصفح، من " + s.from7 + " إلى " + s.today + ". ", src("تتبّع داخلي")));
+  }
+
+  // ── Sections 2 and 4 (batch 2): every figure is a count kept by our own
+  // server, labelled with its source; a missing source is said, never filled.
+  var PLATFORM = { web: "الويب", ios: "تطبيق iPhone", android: "تطبيق Android" };
+  var SEARCH_KIND = {
+    flight: "طيران", hotel: "فنادق", discover: "اقترح لي وجهة", multicity: "وجهات متعددة",
+    flight_hotel: "طيران + فندق", discover_hotel: "اقترح وجهة + فندق", multicity_hotel: "وجهات متعددة + فندق",
+  };
+  var ANSWER_KIND = {
+    hotel: "الفنادق — قائمة كل المواقع",
+    flight: "الطيران — مصدر الأسعار الاحتياطي",
+    discover: "اقترح لي وجهة",
+    activity: "الأنشطة (Viator)",
+  };
+  var ERR_SRC = { web: "متصفح الزائر", ios: "تطبيق iPhone", android: "تطبيق Android", api: "الخادم · API", page: "الخادم · صفحة" };
+
+  function head(cols) { return h("thead", null, h("tr", null, cols.map(function (t) { return h("th", { scope: "col" }, t); }))); }
+  function n(v) { return NUM.format(Number(v) || 0); }
+  function tile(k, v, s, source) { return h("div", { class: "tile" }, h("div", { class: "k" }, k), h("div", { class: "v" }, v), s ? h("div", { class: "s" }, s) : null, source ? src(source) : null); }
+  function kindOf(p, k) { return p.stats && p.stats[k] ? p.stats[k] : null; }
+
+  function renderLive(d) {
+    var box = clear($("live")), l = d.live;
+    var tiles = h("div", { class: "tiles" });
+    if (!l) tiles.appendChild(tile("الصفحات المفتوحة الآن", "—", "تعذّرت القراءة من المخزن.", "تتبّع داخلي"));
+    else if (!l.since) tiles.appendChild(tile("الصفحات المفتوحة الآن", "—", "لا إشارة بعد: يبدأ العدّ مع أول زائر بعد النشر.", "تتبّع داخلي"));
+    else tiles.appendChild(tile("الصفحات المفتوحة الآن", n(l.lastMinute),
+      "في الدقيقة الأخيرة المكتملة · متوسط آخر 5 دقائق " + NUM.format(l.avg5) + " · ذروة اليوم " + n(l.peakToday), "تتبّع داخلي"));
+    box.appendChild(tiles);
+    box.appendChild(h("p", { class: "muted small" }, "كل صفحة مفتوحة وظاهرة على الشاشة (الموقع والتطبيقان) ترسل إشارة واحدة في الدقيقة بلا أي معرّف، فالشخص الذي فتح صفحتين يُحسب مرتين، والصفحة المخفية لا تُحسب. تتحدّث مع كل تحديث للوحة."));
+  }
+
+  function renderKpi(p) {
+    var box = clear($("kpi"));
+    var visit = kindOf(p, "visit"), search = kindOf(p, "search"), partner = kindOf(p, "partner");
+    if (!p.stats) { box.appendChild(h("div", { class: "empty" }, "تعذّرت قراءة الإحصاءات من قاعدة الحسابات.")); return; }
+    function span(x) { return x ? "7 أيام: " + n(x.d7) + " · 30 يوماً: " + n(x.d30) : "—"; }
+    var tiles = h("div", { class: "tiles" });
+    tiles.appendChild(tile("الزيارات اليوم", n(visit && visit.d1), span(visit), "تتبّع داخلي"));
+    tiles.appendChild(tile("عمليات البحث اليوم", n(search && search.d1), span(search), "تتبّع داخلي"));
+    tiles.appendChild(tile("النقرات إلى الشركاء اليوم", n(partner && partner.d1), span(partner), "تتبّع داخلي"));
+    var u = p.users;
+    tiles.appendChild(u ? tile("الحسابات المسجّلة", n(u.total), "جديدة 7 أيام: " + n(u.d7) + " · 30 يوماً: " + n(u.d30), "تتبّع داخلي")
+      : tile("الحسابات المسجّلة", "—", "تعذّرت القراءة.", "تتبّع داخلي"));
+    box.appendChild(tiles);
+    box.appendChild(h("p", { class: "muted small" }, "«اليوم» هنا يوم بتوقيت غرينتش (يبدأ 3 فجراً بتوقيت الرياض)، كما تُحفظ هذه الأعداد منذ أكتوبر. الزيارة = جلسة تبويب واحدة. لا كوكيز ولا معرّف."));
+
+    // Funnel, last 7 days: visits → searches → partner clicks.
+    var v7 = visit ? visit.d7 : 0, s7 = search ? search.d7 : 0, c7 = partner ? partner.d7 : 0;
+    box.appendChild(h("div", { class: "group-title" }, "القمع — آخر 7 أيام"));
+    var f = h("div", { class: "card funnel" });
+    [["الزيارات", v7], ["عمليات البحث", s7], ["النقرات إلى الشركاء", c7]].forEach(function (st) {
+      var w = v7 > 0 ? Math.max(0.5, Math.min(100, (st[1] / v7) * 100)) : 0;
+      f.appendChild(h("div", { class: "step" }, h("span", null, st[0]),
+        h("div", { class: "track", role: "img", "aria-label": st[0] + ": " + n(st[1]) }, h("div", { class: "fill", style: null, "data-w": String(w) })),
+        h("span", { class: "n" }, n(st[1]))));
+    });
+    f.appendChild(h("p", { class: "muted small" },
+      s7 ? "نقرة إلى شريك لكل 100 بحث: " + NUM.format(Math.round((c7 / s7) * 1000) / 10) : "لا بحث في آخر 7 أيام.",
+      v7 ? " · بحث لكل 100 زيارة: " + NUM.format(Math.round((s7 / v7) * 1000) / 10) : "",
+      ". الأعداد للأحداث لا للأشخاص: من بحث مرتين يُحسب بحثين."));
+    box.appendChild(f);
+    // Widths through the style property (the page's CSP allows no inline style attribute).
+    Array.prototype.forEach.call(f.querySelectorAll(".fill"), function (el) { el.style.width = el.getAttribute("data-w") + "%"; });
+
+    // Visits per day, 30 days (one series: no legend; the table beside it).
+    box.appendChild(h("div", { class: "group-title" }, "الزيارات يومياً — آخر 30 يوماً"));
+    if (!p.daily) box.appendChild(h("div", { class: "empty" }, "تعذّرت القراءة."));
+    else {
+      var byDay = {}; p.daily.forEach(function (r) { byDay[r.day] = r.n; });
+      var days = [];
+      for (var i = 29; i >= 0; i--) days.push(new Date(Date.parse(p.utcToday + "T00:00:00Z") - i * 86400000).toISOString().slice(0, 10));
+      var max = Math.max.apply(null, days.map(function (x) { return byDay[x] || 0; }).concat([1]));
+      var bars = h("div", { class: "bars", role: "img", "aria-label": "الزيارات يومياً لآخر 30 يوماً، الأقدم يساراً" });
+      days.forEach(function (x) {
+        var v = byDay[x] || 0;
+        var bar = h("span", null);
+        bars.appendChild(h("div", { class: "b", title: x + ": " + n(v) + " زيارة", tabindex: "0" }, bar));
+        bar.style.height = ((v / max) * 100) + "%";
+      });
+      var card = h("div", { class: "card" }, bars, h("div", { class: "bars-axis" }, h("span", null, days[0]), h("span", null, days[29])));
+      card.appendChild(h("details", null, h("summary", null, "عرض كجدول"),
+        h("table", null, head(["اليوم", "الزيارات"]), h("tbody", null, days.slice().reverse().map(function (x) { return h("tr", null, td("اليوم", x, "num"), td("الزيارات", n(byDay[x] || 0), "num")); })))));
+      box.appendChild(card);
+    }
+
+    // Platforms, devices, languages, where visits came from.
+    var grid = h("div", { class: "grid2" });
+    function keyTable(title, k, labels, note) {
+      var x = kindOf(p, k), wrap = h("div", null, h("div", { class: "group-title" }, title));
+      if (!x || !x.keys.length) { wrap.appendChild(h("div", { class: "empty" }, note || "لا بيانات بعد.")); return wrap; }
+      wrap.appendChild(h("table", null, head(["", "اليوم", "7 أيام", "30 يوماً"]), h("tbody", null, x.keys.map(function (r) {
+        return h("tr", null, td("", h("bdi", null, (labels && labels[r.key]) || r.key)), td("اليوم", n(r.d1), "num"), td("7 أيام", n(r.d7), "num"), td("30 يوماً", n(r.d30), "num"));
+      }))));
+      if (note) wrap.appendChild(h("p", { class: "muted small" }, note));
+      return wrap;
+    }
+    grid.appendChild(keyTable("المنصات", "platform", PLATFORM, "يبدأ عدّ المنصات (ويب / iPhone / Android) مع نشر الدفعة 2؛ قبلها كان التطبيقان معاً «تطبيق»."));
+    grid.appendChild(keyTable("الجهاز", "device", { mobile: "جوال", desktop: "كمبيوتر" }));
+    grid.appendChild(keyTable("مصدر الزيارة (أعلى 10)", "source", { direct: "مباشر", app: "التطبيق" }));
+    grid.appendChild(keyTable("اللغة", "lang", { ar: "العربية", en: "الإنجليزية" }));
+    box.appendChild(grid);
+  }
+
+  function renderSearch(p) {
+    var box = clear($("search"));
+    if (!p.stats) box.appendChild(h("div", { class: "empty" }, "تعذّرت قراءة الإحصاءات."));
+    else {
+      var grid = h("div", { class: "grid2" });
+      function top(title, k, labels) {
+        var x = kindOf(p, k), wrap = h("div", null, h("div", { class: "group-title" }, title));
+        if (!x || !x.keys.length) { wrap.appendChild(h("div", { class: "empty" }, "لا بحث بعد.")); return wrap; }
+        wrap.appendChild(h("table", null, head(["", "اليوم", "7 أيام", "30 يوماً"]), h("tbody", null, x.keys.map(function (r) {
+          return h("tr", null, td("", h("bdi", null, (labels && labels[r.key]) || r.key)), td("اليوم", n(r.d1), "num"), td("7 أيام", n(r.d7), "num"), td("30 يوماً", n(r.d30), "num"));
+        }))));
+        return wrap;
+      }
+      grid.appendChild(top("عمليات البحث حسب النوع", "search", SEARCH_KIND));
+      grid.appendChild(top("أكثر الوجهات طلباً (طيران)", "dest"));
+      grid.appendChild(top("مدن المغادرة", "origin"));
+      grid.appendChild(top("مدن الفنادق", "hotel_city"));
+      grid.appendChild(top("فنادق بحثوا عنها بالاسم", "hotel"));
+      grid.appendChild(top("صفحات النقر إلى الشركاء", "partner_page"));
+      box.appendChild(grid);
+      box.appendChild(h("p", { class: "muted small" }, "من نماذج البحث في المتصفح والتطبيقين، أعلى 10 حسب آخر 7 أيام. ", src("تتبّع داخلي")));
+    }
+
+    box.appendChild(h("div", { class: "group-title" }, "البحث بلا نتائج — ردود خادمنا"));
+    var a = p.answers;
+    if (!a) { box.appendChild(h("div", { class: "empty" }, "تعذّرت القراءة من المخزن.")); return; }
+    if (!a.kinds.length) box.appendChild(h("div", { class: "empty" }, "لا ردود مسجّلة بعد: يبدأ العدّ مع أول بحث حقيقي بعد النشر."));
+    else box.appendChild(h("table", null, head(["البحث", "اليوم", "7 أيام", "30 يوماً"]), h("tbody", null, a.kinds.map(function (r) {
+      function cell(total, empty) { return total ? n(empty) + " فارغ من " + n(total) + " (" + Math.round((empty / total) * 100) + "%)" : "—"; }
+      return h("tr", null, td("البحث", ANSWER_KIND[r.kind] || r.kind), td("اليوم", cell(r.n1, r.e1), "num"), td("7 أيام", cell(r.n7, r.e7), "num"), td("30 يوماً", cell(r.n30, r.e30), "num"));
+    }))));
+    if (a.emptyPlaces.length) {
+      box.appendChild(h("div", { class: "group-title" }, "أين عاد البحث فارغاً — آخر 7 أيام"));
+      box.appendChild(h("table", null, head(["البحث", "المكان / المسار", "فارغ", "من"]), h("tbody", null, a.emptyPlaces.map(function (r) {
+        return h("tr", null, td("البحث", ANSWER_KIND[r.kind] || r.kind), td("المكان / المسار", h("bdi", null, r.scope)), td("فارغ", n(r.empty), "num"), td("من", n(r.n), "num"));
+      }))));
+    }
+    box.appendChild(h("p", { class: "muted small" },
+      "يُسجَّل لحظة إجابة خادمنا على بحث حقيقي (بتوقيت الرياض)، وفحوصنا لا تُحسب" + (a.since ? "، منذ " + a.since : "") + ". قائمة الفنادق من كل المواقع قد تعود فارغة بينما تظهر فنادق أجودا للعميل في نفس الصفحة. رحلات أداة Travelpayouts تُعرض داخل إطار الشريك فلا يراها خادمنا. ",
+      src("تتبّع داخلي")));
+  }
+
+  function renderErrors(d) {
+    var box = clear($("errors")), e = d.errors;
+    if (!e) { box.appendChild(h("div", { class: "empty" }, "تعذّرت قراءة سجل الأخطاء.")); return; }
+    var by = {}; e.totals.forEach(function (r) { by[r.src] = r; });
+    var tiles = h("div", { class: "tiles" });
+    ["web", "ios", "android", "api", "page"].forEach(function (k) {
+      var r = by[k];
+      tiles.appendChild(tile(ERR_SRC[k], n(r && r.h24), "آخر 24 ساعة · 7 أيام: " + n(r && r.d7), null));
+    });
+    box.appendChild(tiles);
+    if (!e.top.length) box.appendChild(h("div", { class: "empty" }, e.since ? "لا أخطاء في آخر 7 أيام." : "لا أخطاء مسجّلة بعد: يبدأ الالتقاط مع النشر."));
+    else {
+      var rows = e.top.map(function (r) {
+        return h("tr", null, td("المصدر", ERR_SRC[r.src] || r.src), td("الخطأ", h("bdi", { class: "msg" }, r.msg), "wide"),
+          td("الصفحة", h("bdi", { class: "msg" }, r.path || "—")), td("24 ساعة", n(r.h24), "num"), td("7 أيام", n(r.n), "num"), td("آخر مرة", ago(r.last), "num"));
+      });
+      var cols = ["المصدر", "الخطأ", "الصفحة", "24 ساعة", "7 أيام", "آخر مرة"];
+      box.appendChild(h("table", null, head(cols), h("tbody", null, rows.slice(0, 10))));
+      if (rows.length > 10) box.appendChild(h("details", null, h("summary", null, "عرض الكل (" + n(rows.length) + ")"), h("table", null, head(cols), h("tbody", null, rows.slice(10)))));
+    }
+    box.appendChild(h("p", { class: "muted small" }, "أخطاء المتصفح والتطبيقين: الرسالة بلا روابط أو بريد أو أرقام طويلة، مع مسار الصفحة، 3 كحد أقصى لكل صفحة. أخطاء الخادم: كل رد 5xx من صفحاتنا وواجهاتنا. يُحفظ 14 يوماً. ارتفاع مفاجئ (" + "10 للخادم أو 30 للزوار في 10 دقائق، جولتين متتاليتين) يرسل تنبيهاً. ", src("تتبّع داخلي")));
   }
 
   function renderStatus(d) {
@@ -503,7 +699,7 @@ export const ADMIN_JS = String.raw`
     var d = state.data;
     if (!d) return;
     $("updated").textContent = "آخر تحديث: " + when(d.now);
-    renderStatus(d); renderChecks(d); renderIncidents(d); renderAlerts(d); renderServices(d);
+    renderStatus(d); renderLive(d); renderChecks(d); renderErrors(d); renderIncidents(d); renderAlerts(d); renderServices(d);
     $("drill").textContent = d.drill ? "إيقاف الفشل المفتعل" : "تشغيل فشل مفتعل";
     $("drill").className = d.drill ? "btn danger" : "btn";
   }

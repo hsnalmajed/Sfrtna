@@ -51,6 +51,23 @@ async function json(deps, path) {
   }
 }
 
+// The error-rate check's lines, per 10 minutes: server failures (HTTP 5xx of
+// our pages and routes) and errors in visitors' browsers / the apps.
+const ERROR_WINDOW_MS = 10 * 60_000;
+export const SERVER_ERRORS_MAX = 10;
+export const CLIENT_ERRORS_MAX = 30;
+
+/** Counts per source (ops errorCounts) → a detail, or a throw when over a line. */
+export function errorRateVerdict(counts) {
+  const n = (k) => Number(counts?.[k]) || 0;
+  const server = n("api") + n("page");
+  const client = n("web") + n("ios") + n("android");
+  const detail = `الخادم ${server} · الزوار والتطبيقات ${client} (آخر 10 دقائق)`;
+  if (server >= SERVER_ERRORS_MAX) throw new Error(`ارتفاع أخطاء الخادم: ${detail}`);
+  if (client >= CLIENT_ERRORS_MAX) throw new Error(`ارتفاع أخطاء الزوار: ${detail}`);
+  return detail;
+}
+
 /** Every check: id, Arabic name, group (pages | providers | infra), critical, run. */
 export function checkList(deps) {
   const stay = { checkIn: day(30), checkOut: day(32), adults: "2" };
@@ -163,6 +180,21 @@ export function checkList(deps) {
         const rows = await ns.get(ns.idFromName("accounts")).statsDaily("visit", day(-1), day(1));
         if (!Array.isArray(rows)) throw new Error("ردّ غير متوقع");
         return "تعمل";
+      },
+    },
+    {
+      // Batch 2: a burst of errors (owner: «error-rate spike → alert»), read
+      // from the error log over the last COMPLETE 10 minutes. Two rounds in a
+      // row over the line = an alert, like every check.
+      id: "error-rate",
+      name: "معدل الأخطاء (الخادم والزوار)",
+      group: "infra",
+      critical: false,
+      run: async () => {
+        const ns = deps.env?.OPS;
+        if (!ns) throw new Error("الربط غير موجود");
+        const end = Math.floor(Date.now() / ERROR_WINDOW_MS) * ERROR_WINDOW_MS;
+        return errorRateVerdict(await ns.get(ns.idFromName("ops")).errorCounts(end - ERROR_WINDOW_MS, end));
       },
     },
     {

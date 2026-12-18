@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { recordAnswer } from "@/lib/opsRecord";
 import { googleFlights } from "@/lib/providers/serpapi";
 import { mergeFlights } from "@/lib/flightMerge";
 import { flightRows, recordSupply } from "@/lib/supply";
@@ -117,6 +118,8 @@ export async function GET(request: Request) {
   // spending flight search runs once a day in scripts/monitor.mjs).
   const cacheOnly =
     !own && Boolean(process.env.SMOKE_TOKEN) && request.headers.get("x-sfrtna-smoke") === process.env.SMOKE_TOKEN;
+  // Control centre: this answer, empty or not (src/lib/opsRecord.ts; own checks skipped there).
+  recordAnswer(request, "flight", `${origin}-${destination}`, result?.flights.length ?? 0);
   if (!result || result.flights.length === 0) {
     if (own) return NextResponse.json({ check }, { status: 200, headers: { "Server-Timing": st } });
     return new NextResponse(null, { status: 204, headers: { "Server-Timing": st, ...(cacheOnly ? { "x-sfr-check": "cache-only" } : {}) } });

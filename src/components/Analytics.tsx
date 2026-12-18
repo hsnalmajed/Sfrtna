@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { useEffect, useState } from "react";
 import {
+  appPlatform,
   CONSENT_KEY,
   CONSENT_OPEN_EVENT,
   countStat,
@@ -18,6 +19,7 @@ import {
 import type { Locale } from "@/lib/types";
 import { useDictionary } from "@/lib/dict/context";
 import { isIosApp, isIosClean, useIosApp } from "@/lib/iosClean";
+import { reportError, startPulse } from "@/lib/pulse";
 
 /**
  * GA4 tag, the site-wide click listener and the consent banner.
@@ -128,6 +130,7 @@ function countVisit(locale: Locale): void {
   const inApp = document.documentElement.classList.contains("in-app");
   countStat([
     ["visit", inApp ? "app" : "web"],
+    ["platform", appPlatform()],
     ["device", window.matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop"],
     ["source", source || (inApp ? "app" : "direct")],
     ["lang", locale],
@@ -156,6 +159,8 @@ export default function Analytics({ locale }: { locale: Locale }) {
     }
     document.addEventListener("click", onClick, { capture: true });
     countVisit(locale);
+    // Control centre: «pages open now» (one anonymous ping a minute while visible).
+    const stopPulse = startPulse();
     // Middle-click / ctrl-click on a partner link opens it too.
     document.addEventListener("auxclick", onClick, { capture: true });
     const reopen = () => setAskConsent(true);
@@ -165,12 +170,14 @@ export default function Analytics({ locale }: { locale: Locale }) {
     // At most ten a page, the message cut short, no addresses or values.
     let reported = 0;
     const report = (description: string, fatal: boolean) => {
+      // The control centre's own error log too (src/lib/pulse.ts, 3 a page).
+      reportError(description);
       if (reported++ >= 10) return;
       track("exception", {
         description: description.replace(/https?:\/\/\S+/g, "<url>").slice(0, 120),
         fatal,
         page_path: window.location.pathname,
-        app: document.documentElement.classList.contains("in-app") ? "android" : "web",
+        app: appPlatform(),
       });
     };
     const onError = (e: ErrorEvent) => {
@@ -182,6 +189,7 @@ export default function Analytics({ locale }: { locale: Locale }) {
     window.addEventListener("error", onError);
     window.addEventListener("unhandledrejection", onRejection);
     return () => {
+      stopPulse();
       window.removeEventListener("error", onError);
       window.removeEventListener("unhandledrejection", onRejection);
       document.removeEventListener("click", onClick, { capture: true });

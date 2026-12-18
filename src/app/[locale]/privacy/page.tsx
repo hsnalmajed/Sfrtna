@@ -5,7 +5,7 @@ import { ConsentSettingsButton } from "@/components/Analytics";
 import LegalPage from "@/components/LegalPage";
 import { pageMetadata } from "@/lib/seo";
 
-const LAST_UPDATED = "2026-12-09";
+const LAST_UPDATED = "2026-12-18";
 
 export async function generateMetadata({
   params,
