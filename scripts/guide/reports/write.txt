@@ -1,10 +1,9 @@
-2026-12-17T15:16:38.494Z
+2026-12-18T15:14:40.602Z
 model: gemini-3.8-flash (then gemini-3.5-flash, gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-2.5-flash-lite, gemma-4-31b-it, gemma-4-26b-a4b-it); cities: 679
 gemini-3.8-flash: no answer in time after 0 calls — switching to gemini-3.5-flash
-kotor: done (0 written so far, 1 calls)
-monte-carlo: done (0 written so far, 2 calls)
-cork: done (2 written so far, 3 calls)
+berlin: done (1 written so far, 1 calls)
+kotor: done (1 written so far, 2 calls)
+monte-carlo: done (2 written so far, 3 calls)
 gemini-3.5-flash: no answer in time after 3 calls — switching to gemini-3.5-flash-lite
-cairns: done (5 written so far, 4 calls)
-gold-coast: done (10 written so far, 5 calls)
-all done; 10 places written in 5 calls
+mostar: done (3 written so far, 4 calls)
+all done; 3 places written in 4 calls
