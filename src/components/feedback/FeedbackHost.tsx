@@ -182,7 +182,9 @@ export default function FeedbackHost({ locale }: { locale: Locale }) {
 
   // «خريطتي» is a full-screen tool with its own buttons over the map and
   // sheets (owner 18 Nov: nothing under «رأيك»); feedback stays in «المزيد».
-  const floating = !/\/my-map\/?$/.test(pathname);
+  // «رفيق السفر»: its own bar sits at the bottom, «انتهيت» was under «رأيك»
+  // (owner 18 Dec); feedback stays in the footer and in «المزيد».
+  const floating = !/\/(?:my-map|companion)\/?$/.test(pathname);
   return (
     <>
       {floating && (
