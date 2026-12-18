@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { recordAnswer } from "@/lib/opsRecord";
 import { resolveIata, searchFlights } from "@/lib/flights";
 import { suggestRoutes, type RouteStats } from "@/lib/routeSuggest";
 import { placeForDestination } from "@/lib/destinationPlace";
@@ -265,6 +266,8 @@ export async function POST(req: NextRequest) {
       .map((s) => ({ ...s, withinBudget: true, remainingBudget: params.budgetTotal - s.totalPrice }));
     const suggestions = [...within.filter((r) => r.place?.inSeason).sort(byPrice), ...within.filter((r) => !r.place?.inSeason).sort(byPrice)];
 
+    // Control centre: this answer, empty or not (src/lib/opsRecord.ts).
+    recordAnswer(req, "discover", resolveIata(params.origin), suggestions.length);
     return NextResponse.json({ mode: "single", suggestions });
   }
 
@@ -307,6 +310,7 @@ export async function POST(req: NextRequest) {
   // the hotels (when asked with a budget) within theirs.
   const hotelBudget = body.hotel && typeof body.hotel === "object" ? Math.max(0, Number(body.hotel.budget) || 0) : 0;
   const fitting = routes.filter((r) => routeFits(r, params.budgetTotal, hotelBudget));
+  recordAnswer(req, "discover", `${resolveIata(params.origin)} · عدة دول`, fitting.length);
   return NextResponse.json({ mode: "routes", routes: fitting, ...(stats ? { stats } : {}) });
 }
 

@@ -112,11 +112,41 @@ export function buildStatus(ov, ch, now) {
   return { level, reasons };
 }
 
+/** Midnight in Riyadh (UTC+3) for the day of `ms`, as a time. */
+export const riyadhMidnight = (ms) => Date.parse(`${riyadhDay(ms)}T00:00:00Z`) - 3 * 3600_000;
+
 async function overviewPayload(ops, env, viewer) {
   const now = Date.now();
-  const ov = await ops.overview(now);
+  const [ov, live, errors] = await Promise.all([
+    ops.overview(now),
+    ops.liveNow(now, riyadhMidnight(now)).catch(() => null),
+    ops.errorsSummary(now).catch(() => null),
+  ]);
   const ch = channels(env);
-  return { ...ov, today: riyadhDay(now), channels: ch, status: buildStatus(ov, ch, now), viewer, staleMinutes: STALE_MS / 60000 };
+  return { ...ov, today: riyadhDay(now), channels: ch, status: buildStatus(ov, ch, now), viewer, staleMinutes: STALE_MS / 60000, live, errors };
+}
+
+// The anonymous counts the control centre reads (src/lib/statsShared.ts).
+export const PULSE_KINDS = ["visit", "platform", "device", "source", "lang", "page", "search", "dest", "origin", "hotel", "hotel_city", "partner", "partner_page"];
+const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+/**
+ * Sections 2 and 4: visits, platforms, searches, clicks, accounts and the
+ * search answers that came back empty. Each part is null when its source
+ * cannot be read — never a made-up figure. The anonymous counts are kept by
+ * UTC day (Accounts stats); the search answers by Riyadh day (Ops).
+ */
+async function pulsePayload(ops, env, now) {
+  const ns = env?.ACCOUNTS;
+  const acct = ns ? ns.get(ns.idFromName("accounts")) : null;
+  const utcToday = utcDay(now);
+  const [stats, daily, users, answers] = await Promise.all([
+    acct ? acct.statsDigest(utcToday, PULSE_KINDS, 10).catch(() => null) : null,
+    acct ? acct.statsDaily("visit", utcDay(now - 29 * DAY), utcDay(now + DAY)).catch(() => null) : null,
+    acct ? acct.usersSummary(now - 7 * DAY, now - 30 * DAY).catch(() => null) : null,
+    ops.answersSummary(riyadhDay(now)).catch(() => null),
+  ]);
+  return { now, utcToday, today: riyadhDay(now), stats, daily, users, answers };
 }
 
 /**
@@ -200,6 +230,7 @@ export async function handleAdmin(request, env, ctx, handler, opts = {}) {
 
   if (method === "GET" && url.pathname === "/api/overview") return json(await overviewPayload(ops, env, verdict.email));
   if (method === "GET" && url.pathname === "/api/supply") return json(await supplyPayload(ops, env, Date.now()));
+  if (method === "GET" && url.pathname === "/api/pulse") return json(await pulsePayload(ops, env, Date.now()));
 
   // Changes: JSON from this page only (a custom header and our own origin),
   // so another site cannot make the owner's browser send them.

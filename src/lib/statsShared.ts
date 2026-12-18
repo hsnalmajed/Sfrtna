@@ -5,6 +5,7 @@
  */
 export const STAT_KINDS = [
   "visit", // web|app
+  "platform", // web|ios|android (control centre, 18 Dec)
   "device", // mobile|desktop
   "source", // utm_source, else referrer host, else "direct"
   "lang", // ar|en

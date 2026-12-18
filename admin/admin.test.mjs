@@ -139,3 +139,20 @@ test("Riyadh day turns at 21:00 UTC", () => {
   assert.equal(riyadhDay(Date.parse("2026-12-17T20:59:00Z")), "2026-12-17");
   assert.equal(riyadhDay(Date.parse("2026-12-17T21:00:00Z")), "2026-12-18");
 });
+
+// ── Batch 2: the error-rate check and Riyadh midnight ──
+import { CLIENT_ERRORS_MAX, SERVER_ERRORS_MAX, errorRateVerdict } from "./checks.js";
+import { riyadhMidnight } from "./router.js";
+
+test("error rate: quiet passes with its counts, a burst fails", () => {
+  assert.match(errorRateVerdict({}), /الخادم 0 · الزوار والتطبيقات 0/);
+  assert.match(errorRateVerdict({ api: 2, page: 1, web: 5, ios: 1 }), /الخادم 3 · الزوار والتطبيقات 6/);
+  assert.throws(() => errorRateVerdict({ api: SERVER_ERRORS_MAX - 1, page: 1 }), /أخطاء الخادم/);
+  assert.throws(() => errorRateVerdict({ web: CLIENT_ERRORS_MAX - 2, android: 2 }), /أخطاء الزوار/);
+});
+
+test("Riyadh midnight: 21:00 UTC the day before", () => {
+  // 18 Dec 01:30 Riyadh = 17 Dec 22:30 UTC → midnight 17 Dec 21:00 UTC.
+  assert.equal(new Date(riyadhMidnight(Date.parse("2026-12-17T22:30:00Z"))).toISOString(), "2026-12-17T21:00:00.000Z");
+  assert.equal(new Date(riyadhMidnight(Date.parse("2026-12-18T20:59:00Z"))).toISOString(), "2026-12-17T21:00:00.000Z");
+});

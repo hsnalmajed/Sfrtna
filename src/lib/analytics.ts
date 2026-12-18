@@ -77,14 +77,26 @@ export function countStat(pairs: [string, unknown][]): void {
   if (!isMeasuredHost()) return;
   const p = pairs.filter(([, v]) => typeof v === "string" && v).slice(0, 6);
   if (!p.length) return;
+  sendStats({ p });
+}
+
+/** Posts to /api/stats without ever holding the page (beacon, else keepalive fetch). */
+export function sendStats(payload: Record<string, unknown>): void {
   try {
-    const body = JSON.stringify({ p });
+    const body = JSON.stringify(payload);
     if (!navigator.sendBeacon?.("/api/stats", new Blob([body], { type: "application/json" }))) {
       void fetch("/api/stats", { method: "POST", body, headers: { "Content-Type": "application/json" }, keepalive: true }).catch(() => undefined);
     }
   } catch {
     /* counting must never break the page */
   }
+}
+
+/** Where the page runs: the iPhone app, the Android app (their user agents) or the web. */
+export function appPlatform(): "ios" | "android" | "web" {
+  if (typeof navigator === "undefined") return "web";
+  const ua = navigator.userAgent;
+  return /SfrtnaApp\/iOS/.test(ua) ? "ios" : /SfrtnaApp\/Android/.test(ua) ? "android" : "web";
 }
 
 /**

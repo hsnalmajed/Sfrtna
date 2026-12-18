@@ -18,6 +18,12 @@
 //   reminders  which renewal reminder (14 / 7 / 3 days) was already sent
 //   alerts     what was sent to the owner (Telegram / email) and how it went
 //   meta       small switches: the failure drill, the last manual round
+//   supply     what each partner delivered to visitors (src/lib/supply.ts)
+//   live       pages open now: one anonymous ping per open, visible page per
+//              minute (src/lib/pulse.ts) — a count per minute, nothing else
+//   answers    our routes' answers to real searches, and how many were empty
+//   errlog     what broke: visitors' browsers / the apps (message + page) and
+//              our server (HTTP 5xx + path), counted per 10 minutes
 // No visitor, address, account or session is ever written here.
 
 import { DurableObject } from "cloudflare:workers";
@@ -29,6 +35,15 @@ export const SUPPLY_CATS = new Set(["hotel", "flight", "airline", "activity"]);
 const SUPPLY_KEEP_DAYS = 35;
 const SUPPLY_MAX_ROWS = 3000;
 const KEEP_ALERTS_DAYS = 90;
+// Batch 2 (owner 18 Dec): pages open now, empty searches, the error log.
+const LIVE_KEEP_MS = 2 * DAY;
+const ANSWER_KINDS = new Set(["hotel", "flight", "discover", "activity"]);
+const ANSWER_KEEP_DAYS = 35;
+const ANSWER_MAX_PER_DAY = 5000;
+export const ERROR_SOURCES = new Set(["web", "ios", "android", "api", "page"]);
+export const ERROR_BUCKET_MS = 10 * 60_000;
+const ERROR_KEEP_DAYS = 14;
+const ERROR_MAX_PER_BUCKET = 400;
 // A check must fail this many rounds in a row before the owner is told
 // (owner: «فشل فحصين متتاليين» — no false alarms from one slow answer).
 export const FAILS_TO_ALERT = 2;
@@ -108,7 +123,114 @@ export class Ops extends DurableObject {
       CREATE INDEX IF NOT EXISTS alerts_at ON alerts(at);
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS supply (day TEXT NOT NULL, cat TEXT NOT NULL, partner TEXT NOT NULL, item TEXT NOT NULL, scope TEXT NOT NULL, PRIMARY KEY (day, cat, partner, item)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS live (minute INTEGER PRIMARY KEY, n INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS answers (day TEXT NOT NULL, kind TEXT NOT NULL, scope TEXT NOT NULL, n INTEGER NOT NULL, empty INTEGER NOT NULL, PRIMARY KEY (day, kind, scope)) WITHOUT ROWID;
+      CREATE TABLE IF NOT EXISTS errlog (bucket INTEGER NOT NULL, src TEXT NOT NULL, msg TEXT NOT NULL, path TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (bucket, src, msg, path)) WITHOUT ROWID;
     `);
+  }
+
+  /** One open, visible page said «still here» this minute (src/lib/pulse.ts). No identifier. */
+  async liveAdd(now) {
+    const minute = Math.floor(now / 60_000);
+    this.sql.exec("INSERT INTO live (minute, n) VALUES (?, 1) ON CONFLICT(minute) DO UPDATE SET n = n + 1", minute);
+    if (minute % 60 === 0) this.sql.exec("DELETE FROM live WHERE minute < ?", Math.floor((now - LIVE_KEEP_MS) / 60_000));
+    return { ok: true };
+  }
+
+  /**
+   * Pages open now = pings in the last COMPLETE minute (each open, visible
+   * page pings once a minute), plus the busiest minute since `dayStartMs`.
+   */
+  async liveNow(now, dayStartMs) {
+    const minute = Math.floor(now / 60_000);
+    return {
+      lastMinute: this.one("SELECT n FROM live WHERE minute = ?", minute - 1)?.n ?? 0,
+      avg5: Math.round(((this.one("SELECT SUM(n) AS n FROM live WHERE minute >= ? AND minute < ?", minute - 5, minute)?.n ?? 0) / 5) * 10) / 10,
+      peakToday: this.one("SELECT MAX(n) AS n FROM live WHERE minute >= ?", Math.floor(dayStartMs / 60_000))?.n ?? 0,
+      since: ((m) => (m === null || m === undefined ? null : m * 60_000))(this.one("SELECT MIN(minute) AS m FROM live")?.m),
+    };
+  }
+
+  /** One answer of ours to a real search (src/lib/supply.ts recordAnswer): kind, place, empty or not. */
+  async answerAdd(day, kind, scope, empty) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(day)) || !ANSWER_KINDS.has(kind)) return { ok: false };
+    const place = String(scope ?? "").trim().slice(0, 40);
+    const e = empty ? 1 : 0;
+    const hit = this.written(this.sql.exec("UPDATE answers SET n = n + 1, empty = empty + ? WHERE day = ? AND kind = ? AND scope = ?", e, day, kind, place));
+    if (!hit && (this.one("SELECT COUNT(*) AS c FROM answers WHERE day = ?", day)?.c ?? 0) < ANSWER_MAX_PER_DAY) {
+      this.sql.exec("INSERT OR IGNORE INTO answers (day, kind, scope, n, empty) VALUES (?, ?, ?, 1, ?)", day, kind, place, e);
+    }
+    if (this.metaGet("answers_gc") !== day) {
+      const cut = new Date(Date.parse(`${day}T00:00:00Z`) - ANSWER_KEEP_DAYS * DAY).toISOString().slice(0, 10);
+      this.sql.exec("DELETE FROM answers WHERE day < ?", cut);
+      this.metaSet("answers_gc", day);
+    }
+    return { ok: true };
+  }
+
+  /** Per kind: answers and empty ones today / 7 / 30 days, and the places that came back empty most (7 days). */
+  async answersSummary(today) {
+    const back = (n) => new Date(Date.parse(`${today}T00:00:00Z`) - (n - 1) * DAY).toISOString().slice(0, 10);
+    const d7 = back(7);
+    const kinds = this.all(
+      `SELECT kind,
+              SUM(CASE WHEN day = ? THEN n ELSE 0 END) AS n1, SUM(CASE WHEN day = ? THEN empty ELSE 0 END) AS e1,
+              SUM(CASE WHEN day >= ? THEN n ELSE 0 END) AS n7, SUM(CASE WHEN day >= ? THEN empty ELSE 0 END) AS e7,
+              SUM(n) AS n30, SUM(empty) AS e30
+         FROM answers WHERE day >= ? GROUP BY kind ORDER BY n7 DESC`,
+      today, today, d7, d7, back(30),
+    );
+    const emptyPlaces = this.all(
+      "SELECT kind, scope, SUM(empty) AS empty, SUM(n) AS n FROM answers WHERE day >= ? AND scope != '' GROUP BY kind, scope HAVING SUM(empty) > 0 ORDER BY SUM(empty) DESC LIMIT 30",
+      d7,
+    );
+    return { today, since: this.one("SELECT MIN(day) AS day FROM answers")?.day ?? null, kinds, emptyPlaces };
+  }
+
+  /** What broke, counted per 10 minutes. Rows: [src, message, path]. */
+  async errorAdd(now, rows) {
+    if (!Array.isArray(rows)) return { ok: false };
+    const bucket = Math.floor(now / ERROR_BUCKET_MS);
+    let room = ERROR_MAX_PER_BUCKET - (this.one("SELECT COUNT(*) AS c FROM errlog WHERE bucket = ?", bucket)?.c ?? 0);
+    for (const r of rows.slice(0, 5)) {
+      if (!Array.isArray(r) || !ERROR_SOURCES.has(r[0])) continue;
+      const msg = text(r[1], 160);
+      const path = text(r[2], 100);
+      if (!msg) continue;
+      const hit = this.written(this.sql.exec("UPDATE errlog SET n = n + 1 WHERE bucket = ? AND src = ? AND msg = ? AND path = ?", bucket, r[0], msg, path));
+      if (!hit && room > 0) {
+        this.sql.exec("INSERT OR IGNORE INTO errlog (bucket, src, msg, path, n) VALUES (?, ?, ?, ?, 1)", bucket, r[0], msg, path);
+        room--;
+      }
+    }
+    if (bucket % 36 === 0) this.sql.exec("DELETE FROM errlog WHERE bucket < ?", Math.floor((now - ERROR_KEEP_DAYS * DAY) / ERROR_BUCKET_MS));
+    return { ok: true };
+  }
+
+  /** Errors per source since a time (the 10-minute spike check reads the last COMPLETE 10 minutes). */
+  async errorCounts(fromMs, toMs) {
+    return Object.fromEntries(
+      this.all(
+        "SELECT src, SUM(n) AS n FROM errlog WHERE bucket >= ? AND bucket < ? GROUP BY src",
+        Math.floor(fromMs / ERROR_BUCKET_MS), Math.floor(toMs / ERROR_BUCKET_MS),
+      ).map((r) => [r.src, r.n]),
+    );
+  }
+
+  /** The error log for the page: totals 24 h / 7 days per source, and the most frequent errors in 7 days. */
+  async errorsSummary(now) {
+    const b = (ms) => Math.floor(ms / ERROR_BUCKET_MS);
+    const totals = this.all(
+      "SELECT src, SUM(CASE WHEN bucket >= ? THEN n ELSE 0 END) AS h24, SUM(n) AS d7 FROM errlog WHERE bucket >= ? GROUP BY src",
+      b(now - DAY), b(now - 7 * DAY),
+    );
+    const top = this.all(
+      `SELECT src, msg, path, SUM(n) AS n, SUM(CASE WHEN bucket >= ? THEN n ELSE 0 END) AS h24, MAX(bucket) AS last
+         FROM errlog WHERE bucket >= ? GROUP BY src, msg, path ORDER BY n DESC LIMIT 40`,
+      b(now - DAY), b(now - 7 * DAY),
+    ).map((r) => ({ ...r, last: r.last * ERROR_BUCKET_MS }));
+    const first = this.one("SELECT MIN(bucket) AS b FROM errlog")?.b;
+    return { totals, top, since: first === null || first === undefined ? null : first * ERROR_BUCKET_MS };
   }
 
   /**
@@ -154,6 +276,12 @@ export class Ops extends DurableObject {
       today, d7, d7, d30,
     );
     return { today, since: this.one("SELECT MIN(day) AS day FROM supply")?.day ?? null, rows };
+  }
+
+  /** Rows an UPDATE changed (index writes counted too: test truthiness only, never === 1). */
+  written(cursor) {
+    cursor.toArray();
+    return cursor.rowsWritten;
   }
 
   all(query, ...args) {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { recordAnswer } from "@/lib/opsRecord";
 import { COUNTRY_CITIES } from "@/lib/cities";
 import { CITY_COORDS } from "@/data/cityCoords";
 import { viatorConfigured, viatorDebug, viatorDestinationFor, viatorOffers } from "@/lib/viator";
@@ -29,8 +30,13 @@ export async function GET(request: Request) {
     const tried = dest ? await viatorOffers(dest, q, n) : [];
     return NextResponse.json({ dest, offers: tried.length, debug: await viatorDebug() });
   }
-  if (!dest) return NextResponse.json({ ok: true, offers: [] });
+  if (!dest) {
+    recordAnswer(request, "activity", slug, 0);
+    return NextResponse.json({ ok: true, offers: [] });
+  }
   const offers = await viatorOffers(dest, q, n);
+  // Control centre: this answer, empty or not (src/lib/opsRecord.ts).
+  recordAnswer(request, "activity", slug, offers.length);
   // Control centre: the activities Viator priced for this visitor (src/lib/supply.ts).
   recordSupply(request, activityRows("Viator", offers, slug));
   return NextResponse.json({ ok: true, offers }, { headers: { "Cache-Control": "public, max-age=600" } });

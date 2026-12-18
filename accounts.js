@@ -476,6 +476,44 @@ export class Accounts extends DurableObject {
       .toArray();
   }
 
+  /**
+   * The control centre's figures (admin/router.js /api/pulse): for each asked
+   * kind, totals today / 7 / 30 days (UTC days, as stats are kept) and its
+   * keys by the last 7 days, the first `top` of them. One query.
+   */
+  async statsDigest(today, kinds, top) {
+    const back = (n) => new Date(Date.parse(`${today}T00:00:00Z`) - (n - 1) * 86400e3).toISOString().slice(0, 10);
+    const list = (Array.isArray(kinds) ? kinds : []).filter((k) => typeof k === "string").slice(0, 30);
+    if (!list.length) return {};
+    const rows = this.sql
+      .exec(
+        `SELECT kind, key, SUM(CASE WHEN day = ? THEN n ELSE 0 END) AS d1, SUM(CASE WHEN day >= ? THEN n ELSE 0 END) AS d7, SUM(n) AS d30
+           FROM stats WHERE day >= ? AND day <= ? AND kind IN (${list.map(() => "?").join(",")}) GROUP BY kind, key`,
+        today, back(7), back(30), today, ...list
+      )
+      .toArray();
+    const out = {};
+    for (const k of list) out[k] = { d1: 0, d7: 0, d30: 0, keys: [] };
+    for (const r of rows) {
+      const o = out[r.kind];
+      o.d1 += r.d1;
+      o.d7 += r.d7;
+      o.d30 += r.d30;
+      o.keys.push({ key: r.key, d1: r.d1, d7: r.d7, d30: r.d30 });
+    }
+    const cap = Math.min(Math.max(Number(top) || 10, 1), 50);
+    for (const k of list) out[k].keys = out[k].keys.sort((a, b) => b.d7 - a.d7 || b.d30 - a.d30).slice(0, cap);
+    return out;
+  }
+
+  /** Signed-up accounts: all, and new since two times (counts only). */
+  async usersSummary(since7, since30) {
+    const row = this.sql
+      .exec("SELECT COUNT(*) AS total, SUM(CASE WHEN created >= ? THEN 1 ELSE 0 END) AS d7, SUM(CASE WHEN created >= ? THEN 1 ELSE 0 END) AS d30 FROM users", since7, since30)
+      .one();
+    return { total: row.total ?? 0, d7: row.d7 ?? 0, d30: row.d30 ?? 0 };
+  }
+
   /** Daily totals of one kind (for a trend line). */
   async statsDaily(kind, from, to) {
     return this.sql.exec("SELECT day, SUM(n) AS n FROM stats WHERE kind = ? AND day >= ? AND day < ? GROUP BY day ORDER BY day", kind, from, to).toArray();

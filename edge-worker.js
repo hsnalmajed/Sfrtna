@@ -134,6 +134,19 @@ async function withRealStatus(request, url, response) {
   return new Response(html, { status: 404, statusText: "Not Found", headers });
 }
 
+/**
+ * Control centre (batch 2): an answer of ours that failed on the server
+ * (HTTP 5xx) goes into the error log — the status and the path, never the
+ * query or the visitor. Written after the answer, never waited for.
+ */
+function noteServerError(env, ctx, src, url, status) {
+  if (status < 500) return;
+  const ns = env?.OPS;
+  if (!ns || !ctx?.waitUntil) return;
+  const path = url.pathname.replace(/\d{5,}/g, "#").slice(0, 100);
+  ctx.waitUntil(ns.get(ns.idFromName("ops")).errorAdd(Date.now(), [[src, `HTTP ${status}`, path]]).catch(() => {}));
+}
+
 const worker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -219,10 +232,16 @@ const worker = {
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       const refused = await guardApi(request, url, env);
       if (refused) return refused;
-      return markApiResponse(await handler.fetch(request, env, ctx));
+      const answer = await handler.fetch(request, env, ctx);
+      noteServerError(env, ctx, "api", url, answer.status);
+      return markApiResponse(answer);
     }
     const cache = globalThis.caches?.default;
-    if (!cache || !cacheable(request, url)) return withRealStatus(request, url, await handler.fetch(request, env, ctx));
+    if (!cache || !cacheable(request, url)) {
+      const answer = await withRealStatus(request, url, await handler.fetch(request, env, ctx));
+      noteServerError(env, ctx, "page", url, answer.status);
+      return answer;
+    }
 
     let key;
     try {
@@ -244,6 +263,7 @@ const worker = {
     }
 
     const response = await withRealStatus(request, url, await handler.fetch(request, env, ctx));
+    noteServerError(env, ctx, "page", url, response.status);
     if (key && storable(response)) {
       ctx.waitUntil(store(cache, key, response.clone()).catch(() => {}));
       const res = new Response(response.body, response);
