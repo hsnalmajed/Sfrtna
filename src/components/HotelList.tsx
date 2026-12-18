@@ -934,7 +934,10 @@ function HotelCard({
   const one = cheapestStay(hotel, c.nights, c.adults + c.childrenAges.length);
   const total = one === null ? null : forRooms(one, c);
   const name = (locale === "ar" && hotel.nameAr) || hotel.name;
-  const { onExit } = useResultParams();
+  const { onExit, embedded } = useResultParams();
+  // Inside «رفيق السفر» the hotel opens in a new tab: the conversation never leaves (owner 17 Dec).
+  const away = embedded ? ({ target: "_blank", rel: "noopener noreferrer" } as const) : {};
+
   const choose = () => {
     onExit?.("hotel", name, href);
     rememberHotel(hotel);
@@ -962,7 +965,7 @@ function HotelCard({
       }`}
     >
       {/* Booking: the whole card opens the hotel. */}
-      <Link href={href} onClick={choose} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-0" />
+      <Link href={href} onClick={choose} {...away} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-0" />
       {/* The content is drawn over that link: taps pass through it (owner
           8 Dec: «only the photo opens the hotel»); the photo, the name and
           the button take their own taps (pointer-events-auto). */}
@@ -971,7 +974,7 @@ function HotelCard({
         <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:gap-4">
           <div className="min-w-0 flex-1 space-y-1">
             <h3 className="font-display text-[15.5px] font-extrabold leading-snug text-navy-950 sm:text-lg sm:text-navy-600">
-              <Link href={href} onClick={choose} className="pointer-events-auto relative z-[1] decoration-2 underline-offset-4 hover:underline">
+              <Link href={href} onClick={choose} {...away} className="pointer-events-auto relative z-[1] decoration-2 underline-offset-4 hover:underline">
                 <bdi>{name}</bdi>
               </Link>
             </h3>
@@ -1014,6 +1017,7 @@ function HotelCard({
             <Link
               href={href}
               onClick={choose}
+              {...away}
               className="pointer-events-auto relative z-[1] mt-2 hidden min-h-10 w-full items-center justify-center gap-1 rounded-lg bg-sun-500 px-4 text-sm font-extrabold text-white transition hover:bg-sun-600 sm:inline-flex"
             >
               {t.bkSeePrices}
@@ -1032,6 +1036,8 @@ function HotelCard({
  */
 function CardPhotos({ hotel, href, onOpen, t, locale }: { hotel: HotelResult; href: string; onOpen: () => void; t: Common["t"]; locale: "ar" | "en" }) {
   const imgs = hotel.images;
+  const { embedded } = useResultParams();
+  const away = embedded ? ({ target: "_blank", rel: "noopener noreferrer" } as const) : {};
   const [i, setI] = useState(0);
   const box = "pointer-events-auto relative z-[1] w-[118px] shrink-0 self-stretch overflow-hidden rounded-xl bg-mist-100 min-h-[170px] sm:w-[200px] sm:min-h-[200px] lg:w-[220px]";
   const fav = (
@@ -1044,7 +1050,7 @@ function CardPhotos({ hotel, href, onOpen, t, locale }: { hotel: HotelResult; hr
   const go = (d: number) => setI((v) => (v + d + n) % n);
   return (
     <div className={`group ${box}`}>
-      <Link href={href} onClick={onOpen} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
+      <Link href={href} onClick={onOpen} {...away} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
         <Photo key={i} src={imgs[i].full || imgs[i].thumb} alt="" className="h-full w-full" />
       </Link>
       {fav}

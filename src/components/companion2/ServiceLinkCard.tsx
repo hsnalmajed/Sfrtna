@@ -32,7 +32,7 @@ export default function ServiceLinkCard({ tool, trip, locale, onOpen }: { tool: 
     <CardFrame icon={TOOL_ICON[tool]} title={toolWord(tool, d)} sub={place && tool !== "destinations" ? fill(t.serviceFor, { place }) : undefined}>
       <div className="space-y-3 p-3.5" data-c2-service={tool}>
         <p className="text-[14px] leading-relaxed text-navy-800">{text}</p>
-        <Link href={href} onClick={() => onOpen(href)} className={`${btnSun} w-full`} data-c2-service-open={tool}>
+        <Link target="_blank" rel="noopener noreferrer" href={href} onClick={() => onOpen(href)} className={`${btnSun} w-full`} data-c2-service-open={tool}>
           {tool === "destinations" ? t.openDestinations : t.openServices}
         </Link>
       </div>

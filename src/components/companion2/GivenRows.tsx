@@ -4,6 +4,8 @@ import { useDictionary } from "@/lib/dict/context";
 import type { Locale } from "@/lib/types";
 import { airportShort } from "@/lib/airports";
 import type { CompanionState, SlotId } from "@/lib/companion/types";
+import { stepsFor } from "@/lib/companion/scenarios";
+import { wordAt } from "@/components/companion/StepInput";
 import type { Given } from "@/lib/companion2/steps";
 import { fill } from "./parts";
 
@@ -62,8 +64,40 @@ export function answerText(slot: SlotId, s: CompanionState, locale: Locale, d: D
       ];
       return words.length ? words.join("، ") : t.p1NoPref;
     }
-    default:
-      return "✓";
+    case "city":
+      return x.city?.text ?? "";
+    case "hotelName":
+      return [x.hotelName?.label || x.hotelName?.name, x.hotelName?.areaLabel].filter(Boolean).join(" · ");
+    case "hotelOut":
+      return day(x.hotelOut ?? "", locale);
+    case "cityRef":
+      return x.cityRef?.label ?? "";
+    case "country":
+      return x.country?.label ?? "";
+    case "hotelPrefs": {
+      const p = x.hotelPrefs;
+      if (!p) return t.p1NoPref;
+      const words = [p.minStars ? `${p.minStars}★+` : "", p.breakfast ? d.hotelPrefs.breakfastYes : ""].filter(Boolean);
+      return words.length ? words.join(" · ") : t.p1NoPref;
+    }
+    case "interests":
+      return (x.interests ?? []).map((k) => d.smart.interests[k].replace(/^\S+\s/, "")).join("، ") || t.p1NoPref;
+    case "month":
+      return x.month ? d.citySeasons.monthNames[x.month - 1] : "";
+    case "seasonPrefs": {
+      const p = x.seasonPrefs;
+      const words = p ? [...p.continents.map((c) => d.attractions.continents[c]), ...p.seasonKinds.map((k) => d.filters.seasonKinds[k])] : [];
+      return words.length ? words.join("، ") : t.p1NoPref;
+    }
+    case "money":
+      return x.money ? `${x.money.amount || "1"} ${x.money.from} ${arrow.trim()} ${x.money.to}` : "";
+    default: {
+      // A chips step: the chip's own words.
+      const step = stepsFor(s).find((st) => st.slot === slot);
+      const v = (x as Record<string, unknown>)[slot];
+      const chip = step?.chips?.find((c) => c.value === String(v));
+      return chip ? wordAt(d, chip.labelKey) : "✓";
+    }
   }
 }
 
@@ -77,10 +111,13 @@ export default function GivenRows({
   locale,
   head,
   onEdit,
+  told,
 }: {
   given: Given[];
   state: CompanionState;
   locale: Locale;
+  /** The trip parts these answers came from (not asked again), for the checks. */
+  told?: string;
   /** Lines before the engine's (the route and the way, chosen first). */
   head?: { key: string; label: string; value: string; onEdit?: () => void }[];
   onEdit?: (slot: SlotId) => void;
@@ -99,7 +136,7 @@ export default function GivenRows({
   ];
   if (!rows.length) return null;
   return (
-    <ul className="divide-y divide-mist-100 border-b border-mist-100 bg-mist-50/70" data-c2-given>
+    <ul className="divide-y divide-mist-100 border-b border-mist-100 bg-mist-50/70" data-c2-given data-c2-from-trip={told || undefined}>
       {rows.map((r) => (
         <li key={r.key} className="flex min-h-[40px] items-center gap-2 px-3.5 py-1" data-c2-given-row={r.key}>
           <span className="w-[5.5rem] shrink-0 text-[12px] font-semibold text-navy-500">{r.label}</span>

@@ -58,7 +58,7 @@ export default function TripSummary({ summary, locale }: { summary: Summary; loc
               {words[s.intent][0]}
             </span>
             {s.href ? (
-              <Link
+              <Link target="_blank" rel="noopener noreferrer"
                 href={s.href}
                 data-summary-open
                 className="inline-flex min-h-[44px] items-center rounded-lg px-3 text-[13px] font-bold text-sea-700 underline underline-offset-2 hover:bg-mist-100"

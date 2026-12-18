@@ -76,7 +76,7 @@ export default function PartnerCards({
       title={toolWord(tool, d)}
       sub={place ? fill(t.serviceFor, { place }) : undefined}
       foot={
-        <Link href={all} onClick={() => onViewAll(all)} className={`${btnLine} w-full`} data-c2-service-open={tool}>
+        <Link target="_blank" rel="noopener noreferrer" href={all} onClick={() => onViewAll(all)} className={`${btnLine} w-full`} data-c2-service-open={tool}>
           {t.viewAllServices}
         </Link>
       }

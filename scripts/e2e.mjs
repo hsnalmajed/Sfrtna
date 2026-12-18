@@ -1092,10 +1092,13 @@ await check("companion agent: flights in the chat → seller → «نعم» → 
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.locator("[data-c2-turn]").nth(turns - 1).waitFor({ timeout: 20_000 });
   if ((await p.locator("[data-c2-turn]").count()) !== turns) throw new Error("a refresh changed the conversation");
-  await p.locator('[data-c2-view-all="hotels"]').first().click();
-  await p.waitForURL(/\/ar\/hotel-results\?/, { timeout: 30_000 });
-  await p.goBack({ waitUntil: "domcontentloaded" });
-  await p.locator("[data-c2-turn]").nth(turns - 1).waitFor({ timeout: 20_000 });
+  // «عرض الكل» opens a new tab (owner 17 Dec): this one keeps the conversation.
+  const allHotels = p.locator('[data-c2-view-all="hotels"]').first();
+  if ((await allHotels.getAttribute("target")) !== "_blank") throw new Error("«عرض كل الفنادق» does not open a new tab");
+  await p.context().route("**/ar/hotel-results?**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<p>list</p>" }));
+  const [listTab] = await Promise.all([p.context().waitForEvent("page", { timeout: 10_000 }), allHotels.click()]);
+  await listTab.close();
+  if ((await p.locator("[data-c2-turn]").count()) !== turns) throw new Error("«عرض الكل» changed the conversation");
   await p.goto(`${BASE}/ar/companion`, { waitUntil: "domcontentloaded", timeout: 60_000 });
   await p.locator("[data-c2-turn]").nth(turns - 1).waitFor({ timeout: 20_000 });
   if (new URLSearchParams(new URL(p.url()).search).get("c") !== id) throw new Error("arriving without the id opened another conversation");
@@ -1109,7 +1112,8 @@ await check("companion agent: flight + hotel = two tabs, each with its own «ع�
   await p.locator('[data-entry-choice="known"]').click();
   await c2Walk(p);
   await p.locator("[data-c2-combo-tabs]").waitFor({ timeout: 15_000 });
-  const fl = (await p.locator("[data-c2-flights-open]").last().getAttribute("href")) || "";
+  // The flight half = the flight cards here (owner 17 Dec), «عرض كل الرحلات» in a new tab.
+  const fl = (await p.locator("[data-c2-flights-full]").last().getAttribute("href", { timeout: 15_000 })) || "";
   if (!fl.startsWith("/ar/results?") || /[?&]combo=1/.test(fl)) throw new Error(`the flight tab's «عرض الكل»: ${fl}`);
   await p.locator('[data-c2-tab="hotel"]').click();
   await p.locator('[data-c2-combo-tabs="hotel"]').waitFor({ timeout: 5_000 });

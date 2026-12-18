@@ -86,7 +86,7 @@ export default function DestinationsAnswer({ locale, onMakeTrip }: { locale: Loc
             <button type="button" className={btnSun} onClick={() => onMakeTrip({ country, slug: picked.slug, label: name(picked) })} data-c2-make-trip>
               {t.makeTrip}
             </button>
-            <Link href={`/${locale}/attractions/${country}/${picked.slug}`} className={btnLine} data-c2-city-page>
+            <Link target="_blank" rel="noopener noreferrer" href={`/${locale}/attractions/${country}/${picked.slug}`} className={btnLine} data-c2-city-page>
               {t.chosenAbout}
             </Link>
           </div>

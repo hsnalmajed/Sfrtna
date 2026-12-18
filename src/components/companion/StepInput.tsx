@@ -28,7 +28,7 @@ import { CURRENCIES } from "@/lib/currencies";
 import CountryInput from "./CountryInput";
 
 /** A chip's words: a key of the companion's own words, or a path into the dictionary («smart.company.solo»). */
-function wordAt(dict: ReturnType<typeof useDictionary>, key: string): string {
+export function wordAt(dict: ReturnType<typeof useDictionary>, key: string): string {
   if (!key.includes(".")) return (dict.companion as Record<string, unknown>)[key] as string;
   let at: unknown = dict;
   for (const part of key.split(".")) at = (at as Record<string, unknown> | undefined)?.[part];

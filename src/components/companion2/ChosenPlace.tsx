@@ -30,7 +30,7 @@ export default function ChosenPlace({ place, combo, locale, onFlights, onHotels 
           </button>
         )}
         {city && (
-          <Link href={city} className={btnLine} data-c2-chosen-go="city">
+          <Link target="_blank" rel="noopener noreferrer" href={city} className={btnLine} data-c2-chosen-go="city">
             {t.chosenAbout}
           </Link>
         )}

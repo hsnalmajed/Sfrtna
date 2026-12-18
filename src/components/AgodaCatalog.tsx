@@ -9,6 +9,7 @@ import { agodaScore } from "@/lib/hotelScore";
 import { normalizeSearch } from "@/lib/search";
 import { agodaGoUrl } from "@/lib/affiliateLinks";
 import { fits } from "@/lib/budgetStrict";
+import { useResultParams } from "@/lib/resultParams";
 import type { HotelResult } from "@/lib/providers/serpapi";
 
 /**
@@ -509,6 +510,8 @@ function AgodaRow({
   stay: { nights: number; rooms: number } | null;
 }) {
   const times = stay ? stay.nights * stay.rooms : 1;
+  // Inside «رفيق السفر»: a new tab, the conversation stays.
+  const { embedded } = useResultParams();
   const name = locale === "ar" && h.nameAr ? h.nameAr : h.name;
   const other = locale === "ar" && h.nameAr && h.nameAr !== h.name ? h.name : null;
   const nf = locale === "ar" ? "ar-SA-u-nu-latn" : "en-US";
@@ -546,7 +549,7 @@ function AgodaRow({
   };
   return (
     <li className="overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm">
-      <a href={href} onClick={choose} className="flex gap-3 p-3 hover:bg-navy-50/40">
+      <a href={href} onClick={choose} {...(embedded ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="flex gap-3 p-3 hover:bg-navy-50/40">
         {h.photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- hotel photo CDN, sized by the browser
           <img src={h.photo} alt={name} loading="lazy" className="h-28 w-28 shrink-0 rounded-xl object-cover sm:h-36 sm:w-48" />

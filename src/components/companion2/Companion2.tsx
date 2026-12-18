@@ -6,7 +6,7 @@ import { useDictionary } from "@/lib/dict/context";
 import type { Locale } from "@/lib/types";
 import { strictIata } from "@/lib/flights";
 import { trackCompanion, trackSearchUrl } from "@/lib/analytics";
-import { ANSWERS_HERE, EMPTY_STATE, INTENTS, answer, isReady, nextStep, resultsPath, skip, startState } from "@/lib/companion/scenarios";
+import { ANSWERS_HERE, EMPTY_STATE, INTENTS, answer, isReady, resultsPath, skip, startState } from "@/lib/companion/scenarios";
 import type { CityRefAnswer, CompanionState, Intent, SlotId, SlotValues, Step } from "@/lib/companion/types";
 import DestinationsAnswer from "./DestinationsAnswer";
 import { airportAnswer, companionLexicon } from "@/lib/companion/places";
@@ -23,13 +23,12 @@ import { TRIP_NEEDS, continueAfterFlight, covered, fillFrom, nextAfter, rebase, 
 import { finishKey } from "@/lib/statsShared";
 import { EMPTY_CONV, answerBooked, dropPastTrip, finish, isConvId, latestActiveConv, listConvs, loadConv, markExit, newId, reopen, saveConv, setSkipped, shouldAskBooked, skippedTools, type Chosen, type Conv, type OwnTool, type Turn } from "@/lib/companion2/conv";
 import { toTripContext } from "@/lib/companion2/context";
-import { flowOf, fromTrip, type TripKey } from "@/lib/companion2/flows";
+import { flowOf, fromTrip } from "@/lib/companion2/flows";
 import { guidedOrchestrator, llmOrchestrator } from "@/lib/companion2/orchestrator";
 import { useMember } from "@/lib/useMember";
 import FlightSheet from "./FlightSheet";
 import PartnerCards from "./PartnerCards";
 import BookedAsk from "./BookedAsk";
-import NextForTrip from "./NextForTrip";
 import { ResultParamsProvider } from "@/lib/resultParams";
 import HotelResultsBody from "@/components/results/HotelResultsBody";
 import DiscoverResultsBody from "@/components/results/DiscoverResultsBody";
@@ -593,7 +592,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
           <p className="font-display text-[15px] font-extrabold text-navy-900">{t1.aiConsentTitle}</p>
           <p className="mt-1 text-[13px] leading-relaxed text-navy-700">
             {t1.aiConsentBody}{" "}
-            <Link href={`/${locale}/privacy#ai`} className="font-semibold text-sea-600 underline">
+            <Link target="_blank" rel="noopener noreferrer" href={`/${locale}/privacy#ai`} className="font-semibold text-sea-600 underline">
               {dict.legal.privacyAiTitle}
             </Link>
           </p>
@@ -653,7 +652,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
               </button>
             </span>
           ) : n.href ? (
-            <Link href={n.href} className="min-h-[40px] content-center rounded-xl bg-emerald-50 px-3 text-[13px] font-bold text-emerald-800 ring-1 ring-emerald-200" data-summary-open>
+            <Link target="_blank" rel="noopener noreferrer" href={n.href} className="min-h-[40px] content-center rounded-xl bg-emerald-50 px-3 text-[13px] font-bold text-emerald-800 ring-1 ring-emerald-200" data-summary-open>
               {t.stOpened} · {t.open}
             </Link>
           ) : n.turn ? (
@@ -776,7 +775,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
                 data-ready={isReady(turn.state) ? "1" : "0"}
               >
                 {turn.u && <p className="ms-auto w-fit max-w-[85%] rounded-2xl rounded-se-md bg-navy-800 px-3.5 py-2 text-[14px] text-white">{turn.u}</p>}
-                <TurnView turn={turn} trip={conv.trip} locale={locale} onEditTrip={() => setSheet({ kind: "trip" })} onMakeTripCity={onMakeTrip} onFlightsHere={(href, title, tool) => setFlightSheet({ href, title, tool })} onEntry={onEntry(turn.k)} onOwnOpen={(tool, href) => onExit(tool, toolWord(tool, dict), href)} onExitTo={onExit} onMakeTrip={onMakeTrip} onChoose={onChoose(turn.k)} onChosenGo={onChosenGo(turn.k)} onChangeBudget={() => setSheet({ kind: "part", part: "budget" })} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} editingSlot={editing?.k === turn.k ? editing.slot : null} onEditSlot={onEditSlot(turn.k)} onEntryMode={onEntryMode(turn.k)} />
+                <TurnView turn={turn} trip={conv.trip} locale={locale} onMakeTripCity={onMakeTrip} onFlightsHere={(href, title, tool) => setFlightSheet({ href, title, tool })} onEntry={onEntry(turn.k)} onOwnOpen={(tool, href) => onExit(tool, toolWord(tool, dict), href)} onExitTo={onExit} onMakeTrip={onMakeTrip} onChoose={onChoose(turn.k)} onChosenGo={onChosenGo(turn.k)} onChangeBudget={() => setSheet({ kind: "part", part: "budget" })} onAnswer={onAnswer(turn.k)} onSkip={onSkip(turn.k)} onSearch={(s) => start([s.intent!], tripFrom(conv.trip, s, places))} onStyle={(v) => setConv((c) => ({ ...c, turns: c.turns.map((x) => (x.k === turn.k ? { ...x, state: answer(x.state, "style", v) } : x)) }))} editingSlot={editing?.k === turn.k ? editing.slot : null} onEditSlot={onEditSlot(turn.k)} onEntryMode={onEntryMode(turn.k)} />
               </li>
             ))}
             {askBooked && conv.exit && (
@@ -799,11 +798,7 @@ export default function Companion2({ locale }: { locale: Locale }) {
             )}
             {(showNext || justBooked) && conv.finished === undefined && (
               <li>
-                {lastTool === "flights" ? (
-                  <ContinueTrip place={place} tools={continueAfterFlight(conv.trip, had, places)} onPick={pick} onFinish={onFinish} />
-                ) : (
-                  <NextForTrip tools={next} onPick={pick} onFinish={onFinish} />
-                )}
+                <ContinueTrip place={place} tools={lastTool === "flights" ? continueAfterFlight(conv.trip, had, places) : next} onPick={pick} onFinish={onFinish} />
               </li>
             )}
             {conv.finished !== undefined && (
@@ -961,7 +956,6 @@ function TurnView({
   turn,
   trip,
   locale,
-  onEditTrip,
   onMakeTripCity,
   onFlightsHere,
   onEntry,
@@ -985,7 +979,7 @@ function TurnView({
   turn: Turn;
   trip: Trip;
   locale: Locale;
-  onEditTrip: () => void;
+
   onMakeTripCity: (city: CityRefAnswer) => void;
   onFlightsHere: (href: string, title: string, tool: Tool) => void;
   onEntry: (value: string) => void;
@@ -1030,37 +1024,44 @@ function TurnView({
   const intent = s.intent;
   const [title] = intentWords(t1)[intent];
 
-  // —— «حجز طيران» (owner 17 Dec, phase 1): the form's steps in order, each answer a short line
-  // with «تعديل», the question asked now the only card; then the flights as cards here. ——
-  if (isFlightPath(s)) {
-    const asking = askedStep(s, editingSlot);
-    const given = givenSteps(s, editingSlot);
-    const way = turn.entry?.a[1];
-    const head = way
-      ? [{ key: "entryMode", label: (t.p1Sum as Record<string, string>).entryMode, value: way === "suggest" ? t.entrySuggest : t.entryKnown, onEdit: onEntryMode }]
-      : [];
-    const flightWord = toolWord("flights", dict);
-    if (asking) {
-      return (
-        <CardFrame icon="plane" title={flightWord} sub={t.needFromYou}>
-          <GivenRows given={given} state={s} locale={locale} head={head} onEdit={onEditSlot} />
-          <div className="space-y-2.5 p-3.5" data-c2-ask={asking.slot} data-c2-editing={editingSlot ? "1" : undefined}>
-            <p className="text-[15px] font-bold text-navy-900">{t1[asking.questionKey as keyof typeof t1] as string}</p>
-            <StepInput key={`${turn.k}-${asking.slot}-${editingSlot ?? ""}`} step={asking} state={s} locale={locale} onAnswer={onAnswer} onSkip={() => (editingSlot ? onEditSlot(null) : onSkip(asking.slot))} />
-            {editingSlot && (
-              <button type="button" onClick={() => onEditSlot(null)} className="min-h-[40px] rounded-xl px-3 text-[13px] font-semibold text-navy-600 hover:bg-mist-100" data-c2-edit-cancel>
-                {t.cancel}
-              </button>
-            )}
-          </div>
-        </CardFrame>
-      );
-    }
-    const done = (
-      <CardFrame icon="plane" title={flightWord} sub={t.readyFor}>
-        <GivenRows given={given} state={s} locale={locale} head={head} onEdit={onEditSlot} />
+  // —— Every service (owner 17 Dec, phases 1–3): the form's steps in order, each answer a short
+  // line with «تعديل», the question asked now the only card; then the answer here. ——
+  const flightPath = isFlightPath(s);
+  const asking = askedStep(s, editingSlot);
+  const given = givenSteps(s, editingSlot);
+  // The way chosen first («عندي وجهة / اقترح لي», «فندق باسمه / مدينة / اقترح لي»): one line, «تعديل» asks it again.
+  const entryA = turn.entry?.a ?? [];
+  const way = turn.entry ? (turn.entry.e === "hotels" ? entryA[0] : entryA[1]) : undefined;
+  const wayWord: Record<string, string> = { known: t.entryKnown, suggest: turn.entry?.e === "hotels" ? t.entrySuggestHotel : t.entrySuggest, named: t.entryNamed, city: t.entryCity };
+  const head = way && wayWord[way] ? [{ key: "entryMode", label: (t.p1Sum as Record<string, string>).entryMode, value: wayWord[way], onEdit: onEntryMode }] : [];
+  const cardTitle = flightPath ? toolWord("flights", dict) : title;
+  const cardIcon = flightPath ? "plane" : TOOL_ICON[intent];
+  const told = fromTrip(s, trip).filter((p) => p !== "passport").join(",");
+  if (asking) {
+    return (
+      <CardFrame icon={cardIcon} title={cardTitle} sub={t.needFromYou}>
+        <GivenRows given={given} state={s} locale={locale} head={head} onEdit={onEditSlot} told={told} />
+        <div className="space-y-2.5 p-3.5" data-c2-ask={asking.slot} data-c2-editing={editingSlot ? "1" : undefined}>
+          <p className="text-[15px] font-bold text-navy-900">{t1[asking.questionKey as keyof typeof t1] as string}</p>
+          <StepInput key={`${turn.k}-${asking.slot}-${editingSlot ?? ""}`} step={asking} state={s} locale={locale} onAnswer={onAnswer} onSkip={() => (editingSlot ? onEditSlot(null) : onSkip(asking.slot))} />
+          {editingSlot && (
+            <button type="button" onClick={() => onEditSlot(null)} className="min-h-[44px] rounded-xl px-3 text-[13px] font-semibold text-navy-600 hover:bg-mist-100" data-c2-edit-cancel>
+              {t.cancel}
+            </button>
+          )}
+        </div>
       </CardFrame>
     );
+  }
+  const done =
+    given.length || head.length ? (
+      <CardFrame icon={cardIcon} title={cardTitle} sub={t.readyFor}>
+        <GivenRows given={given} state={s} locale={locale} head={head} onEdit={onEditSlot} told={told} />
+      </CardFrame>
+    ) : null;
+
+  if (flightPath) {
+    const flightWord = cardTitle;
     const path = resultsPath(s, locale, strictIata);
     if (!path) return done;
     if (intent === "flights") {
@@ -1118,48 +1119,27 @@ function TurnView({
     );
   }
 
-  const step = nextStep(s);
+  const body = answerBody();
+  return done ? (
+    <div className="space-y-2.5">
+      {done}
+      {body}
+    </div>
+  ) : (
+    body
+  );
 
-  if (step) {
-    // What the trip already told is not asked again: named here, changed in one tap (owner 16 Dec).
-    const told = fromTrip(s, trip);
-    const partLabel: Record<TripKey, string> = { place: t.partPlace, dates: t.partDates, travelers: t.partTravelers, origin: t.partOrigin, budget: t.partBudget, passport: "" };
-    const toldText = told
-      .filter((p): p is Exclude<TripKey, "passport"> => p !== "passport")
-      .map((p) => partText(p, trip, locale, t) || partLabel[p])
-      .filter(Boolean);
-    return (
-      <CardFrame icon={TOOL_ICON[intent]} title={title} sub={t.needFromYou}>
-        {toldText.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 border-b border-mist-100 bg-mist-50/70 px-3.5 py-2" data-c2-from-trip={told.join(",")}>
-            <span className="text-[12px] font-semibold text-navy-500">{t.fromTrip}</span>
-            {toldText.map((x) => (
-              <span key={x} className="max-w-[12rem] truncate rounded-full bg-white px-2.5 py-1 text-[12px] font-semibold text-navy-800 ring-1 ring-mist-200">
-                {x}
-              </span>
-            ))}
-            <button type="button" onClick={onEditTrip} className="min-h-[32px] rounded-lg px-2 text-[12.5px] font-bold text-sea-700 hover:bg-white" data-c2-from-trip-edit>
-              {t.edit}
-            </button>
-          </div>
-        )}
-        <div className="space-y-2.5 p-3.5" data-c2-ask={step.slot}>
-          <p className="text-[14.5px] font-bold text-navy-900">{t1[step.questionKey as keyof typeof t1] as string}</p>
-          <StepInput key={`${turn.k}-${step.slot}`} step={step} state={s} locale={locale} onAnswer={onAnswer} onSkip={() => onSkip(step.slot)} />
-        </div>
-      </CardFrame>
-    );
-  }
-
+  function answerBody(): React.ReactNode {
   const href = !ANSWERS_HERE.includes(intent) ? resultsPath(s, locale, strictIata) : null;
   const pax = s.slots.travelers;
   const lines = [placeOf(trip), partText("dates", trip, locale, t), partText("travelers", trip, locale, t)];
   // The flight told back: from → to, or every stop of several cities.
   const arrow = locale === "ar" ? " ← " : " → ";
+  const short = (p?: { code: string; label: string }) => (p ? airportShort(p.code, p.label, locale) : "");
   const route =
     s.slots.tripRoute === "multicity"
-      ? [s.slots.origin?.label ?? "", ...(s.slots.legs ?? []).map((l) => l.destination)].filter(Boolean).join(arrow)
-      : [s.slots.origin?.label ?? "", s.slots.destination?.label ?? ""].filter(Boolean).join(arrow);
+      ? [short(s.slots.origin), ...(s.slots.legs ?? []).map((l) => airportShort(l.destination, l.destination, locale))].filter(Boolean).join(arrow)
+      : [short(s.slots.origin), short(s.slots.destination)].filter(Boolean).join(arrow);
   const flightHref = intent === "combo" && href ? flightOnlyHref(href) : href;
   const handoff = flightHref ? (
     <FlightHandoff
@@ -1189,9 +1169,9 @@ function TurnView({
             </ResultParamsProvider>
           </div>
           <div className="border-t border-mist-100 px-3.5 py-2.5">
-            <Link href={href} onClick={() => onExitTo(intent, title, href)} className={`${btnLine} w-full`} data-c2-view-all="hotels">
+            <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => onExitTo(intent, title, href)} className={`${btnLine} w-full`} data-c2-view-all="hotels">
               {t.viewAllHotels}
-            </Link>
+            </a>
           </div>
         </CardFrame>
       );
@@ -1221,9 +1201,9 @@ function TurnView({
               </ResultParamsProvider>
             </div>
             <div className="border-t border-mist-100 px-3.5 py-2.5">
-              <Link href={href} className={`${btnLine} w-full`} data-c2-view-all="suggest">
+              <a href={href} target="_blank" rel="noopener noreferrer" className={`${btnLine} w-full`} data-c2-view-all="suggest">
                 {t.viewAllPlaces}
-              </Link>
+              </a>
             </div>
           </CardFrame>
         </div>
@@ -1249,7 +1229,21 @@ function TurnView({
           : null;
       return (
         <ComboTabs
-          flights={handoff}
+          flights={
+            s.j === 1 && flightHref ? (
+              <FlightCards
+                key={flightHref}
+                href={flightHref}
+                title={route}
+                locale={locale}
+                onOut={(label, h) => onExitTo(flightHandoffTool(intent), label || route, h)}
+                onFullPage={(h) => onExitTo(flightHandoffTool(intent), route || title, h)}
+                onChangeBudget={() => onEditSlot("budget")}
+              />
+            ) : (
+              handoff
+            )
+          }
           hotelsAll={hotelsAll}
           onHotelsAll={(h) => onExitTo("hotels", t.tabHotel, h)}
           hotelBudget={s.slots.hotelPrefs?.hotelBudget ? `${s.slots.hotelPrefs.hotelBudget} ${s.slots.budget?.currency ?? trip.origin?.currency ?? "SAR"}` : ""}
@@ -1304,6 +1298,8 @@ function TurnView({
     case "currency":
       return <CurrencyAnswer state={s} locale={locale} />;
   }
+  return null;
+  }
 }
 
 /** The flight + hotel results address, as flights only: the combo's own keys (combo.ts `comboParams`) dropped. */
@@ -1340,9 +1336,9 @@ function ComboTabs({ flights, hotelsAll, onHotelsAll, hotelBudget, children }: {
         {hotelBudget && <p className="px-1 text-[12.5px] font-semibold text-navy-600">{fill(t.budgetOf, { budget: hotelBudget })}</p>}
         {children}
         {hotelsAll && (
-          <Link href={hotelsAll} onClick={() => onHotelsAll(hotelsAll)} className={`${btnLine} w-full`} data-c2-view-all="combo-hotels">
+          <a href={hotelsAll} target="_blank" rel="noopener noreferrer" onClick={() => onHotelsAll(hotelsAll)} className={`${btnLine} w-full`} data-c2-view-all="combo-hotels">
             {t.viewAllHotels}
-          </Link>
+          </a>
         )}
       </div>
     </div>

@@ -76,7 +76,7 @@ export function SeasonsAnswer({ state, locale }: { state: CompanionState; locale
           <ul className="grid gap-2 sm:grid-cols-2">
             {items.slice(0, limit).map((p) => (
               <li key={`${p.code}-${p.slug}`}>
-                <Link
+                <Link target="_blank" rel="noopener noreferrer"
                   href={cityPagePath(locale, { country: p.code, slug: p.slug })}
                   className="flex min-h-11 items-start gap-2.5 rounded-xl bg-mist-50 p-2.5 ring-1 ring-mist-200 transition hover:ring-sun-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-500"
                 >
@@ -111,7 +111,7 @@ export function SeasonsAnswer({ state, locale }: { state: CompanionState; locale
           )}
         </>
       )}
-      <Link href={`/${locale}/seasons`} className={`${linkBtn} me-2`}>
+      <Link target="_blank" rel="noopener noreferrer" href={`/${locale}/seasons`} className={`${linkBtn} me-2`}>
         {t.seasonsAll}
       </Link>
     </div>
@@ -160,7 +160,7 @@ export function VisaAnswer({ state, locale }: { state: CompanionState; locale: L
             <p className="mt-1 text-[14px] font-semibold text-navy-800">{t.visaUnknown.replace("{country}", country.label)}</p>
           )}
           <ApplyLinks code={country.code} name={country.label} locale={locale} />
-          <Link href={`/${locale}/visa/${country.code}`} className={linkBtn}>
+          <Link target="_blank" rel="noopener noreferrer" href={`/${locale}/visa/${country.code}`} className={linkBtn}>
             {t.visaDetails}
           </Link>
         </>
@@ -263,7 +263,7 @@ export function CurrencyAnswer({ state, locale }: { state: CompanionState; local
           )}
         </div>
       )}
-      <Link href={`/${locale}/currency?${new URLSearchParams({ from: m.from, to: m.to })}`} className={`${linkBtn} me-2`}>
+      <Link target="_blank" rel="noopener noreferrer" href={`/${locale}/currency?${new URLSearchParams({ from: m.from, to: m.to })}`} className={`${linkBtn} me-2`}>
         {t.moneyOpen}
       </Link>
     </div>

@@ -123,3 +123,29 @@ test("«أكمل رحلتك» after flights: hotel · plan · transfer · activi
   assert.deepEqual(continueAfterFlight({}, ["flights"], places), [], "nothing city-bound without a city");
   assert.deepEqual(continueAfterFlight({ city: { country: "SA", slug: "riyadh", label: "الرياض" } }, [], places), ["hotels", "plan", "services", "activities", "esim"], "no visa at home");
 });
+
+test("phase 2 — hotels in a city: city, stay, guests, budget («تخطَّ»), preferences («تخطَّ»); the answers told back in order", () => {
+  const s0 = entryState("hotels", ["city"]);
+  assert.deepEqual(
+    stepsFor(s0).map((x) => `${x.slot}:${x.skippable ? "optional" : "required"}`),
+    ["city:required", "dates:required", "travelers:required", "budget:optional", "hotelPrefs:optional"],
+  );
+  let s = answer(s0, "city", { text: "إسطنبول", cityEntry: { nameEn: "Istanbul", nameAr: "إسطنبول" }, agodaCity: null } as never);
+  s = answer(s, "dates", DATES);
+  assert.deepEqual(givenSteps(s).map((g) => g.step.slot), ["city", "dates"]);
+  assert.equal(askedStep(s)?.slot, "travelers");
+  assert.equal(askedStep(s, "city")?.slot, "city", "«تعديل» reopens the city");
+});
+
+test("phase 2 — a hotel by name: the hotel, the stay, the guests", () => {
+  assert.deepEqual(stepsFor(entryState("hotels", ["named"])).map((x) => x.slot), ["hotelName", "dates", "travelers"]);
+});
+
+test("phase 2 — flight + hotel: from ← to on one card like flights, then the hotel's questions", () => {
+  const steps = stepsFor(entryState("combo", ["roundtrip", "known"])).map((x) => `${x.slot}:${x.input}`);
+  assert.deepEqual(steps.slice(0, 4), ["tripRoute:chips", "origin:routePair", "destination:routePair", "dates:dateRange"]);
+  assert.ok(steps.includes("hotelPrefs:hotelPrefs"));
+  let s = answer(answer(entryState("combo", ["roundtrip", "known"]), "origin", JED), "destination", IST);
+  s = answer(s, "dates", DATES);
+  assert.deepEqual(givenSteps(s).map((g) => g.step.slot), ["tripRoute", "destination", "dates"]);
+});

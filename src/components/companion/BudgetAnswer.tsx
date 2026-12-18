@@ -74,7 +74,7 @@ export default function BudgetAnswer({
         <p className="text-[15px] font-extrabold text-navy-900">🧾 {t.consentTitle}</p>
         <p className="mt-1.5 text-[13.5px] leading-relaxed text-navy-700">
           {t.consentBody}{" "}
-          <Link href={`/${locale}/privacy#ai`} className="font-bold text-sea-700 underline underline-offset-2">
+          <Link target="_blank" rel="noopener noreferrer" href={`/${locale}/privacy#ai`} className="font-bold text-sea-700 underline underline-offset-2">
             {t.consentPrivacy}
           </Link>
         </p>
@@ -110,7 +110,7 @@ export default function BudgetAnswer({
           <button type="button" onClick={() => setAttempt((n) => n + 1)} className={quiet}>
             {t.budgetRetry}
           </button>
-          <Link href={`/${locale}/budget`} className={quiet}>
+          <Link target="_blank" rel="noopener noreferrer" href={`/${locale}/budget`} className={quiet}>
             {t.budgetOpenPage}
           </Link>
         </div>

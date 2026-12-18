@@ -176,10 +176,10 @@ export function stepsFor(s: CompanionState): Step[] {
       if (combo && s.j === 1) {
         return [
           { ...step("tripRoute", "chips", "qTripRoute"), chips: ROUTE_CHIPS },
-          step("origin", "airport", "qOrigin"),
+          step("origin", route === "multicity" ? "airport" : "routePair", route === "multicity" ? "qOrigin" : "qRoutePair"),
           ...(route === "multicity"
             ? [step("legs", "legs", "qLegs")]
-            : [step("destination", "airport", "qDestination"), step("dates", route === "oneway" ? "date" : "dateRange", route === "oneway" ? "qDepart" : "qDates")]),
+            : [step("destination", "routePair", "qRoutePair"), step("dates", route === "oneway" ? "date" : "dateRange", route === "oneway" ? "qDepart" : "qDates")]),
           step("travelers", "travelers", "qTravelers"),
           step("budget", "budget", "qBudget", true),
           step("flightPrefs", "flightPrefs", "qFlightPrefs", true),

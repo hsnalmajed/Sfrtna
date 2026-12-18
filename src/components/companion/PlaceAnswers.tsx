@@ -73,7 +73,7 @@ export function PlanAnswer({ state, locale }: { state: CompanionState; locale: L
         </div>
       )}
       {status !== "working" && (
-        <Link href={cityPlan} className={`${linkBtn} ms-0 me-2`} data-companion-city-page>
+        <Link target="_blank" rel="noopener noreferrer" href={cityPlan} className={`${linkBtn} ms-0 me-2`} data-companion-city-page>
           {t.planOpenCity} — {city.label}
         </Link>
       )}
@@ -131,7 +131,7 @@ export function ActivitiesAnswer({ state, locale }: { state: CompanionState; loc
       ) : (
         <ViatorOffers locale={locale} city={city.slug} n={500} filter={filter} emptyText={empty} />
       )}
-      <Link href={cityPagePath(locale, city, { view: "activities" })} className={linkBtn}>
+      <Link target="_blank" rel="noopener noreferrer" href={cityPagePath(locale, city, { view: "activities" })} className={linkBtn}>
         {t.actAll.replace("{city}", city.label)}
       </Link>
     </div>
@@ -158,7 +158,7 @@ export function ServicesAnswer({ state, locale }: { state: CompanionState; local
           </p>
         }
       />
-      <Link href={`/${locale}/services?${new URLSearchParams({ code: city.country, city: city.slug })}`} className={linkBtn}>
+      <Link target="_blank" rel="noopener noreferrer" href={`/${locale}/services?${new URLSearchParams({ code: city.country, city: city.slug })}`} className={linkBtn}>
         {t.svcAll.replace("{city}", city.label)}
       </Link>
     </div>

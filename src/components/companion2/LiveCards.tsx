@@ -13,7 +13,7 @@ export function CardFrame({ icon, title, sub, children, foot }: { icon: Paramete
         </span>
         <div className="min-w-0">
           <h3 className="font-display text-[15px] font-extrabold leading-tight text-navy-900">{title}</h3>
-          {sub && <p className="truncate text-[12px] text-navy-500">{sub}</p>}
+          {sub && <p className="line-clamp-2 text-[12px] text-navy-500">{sub}</p>}
         </div>
       </header>
       {children}
