@@ -809,7 +809,9 @@ Brief, rules and what each batch holds = `docs/MISSION_CONTROL.md` (read it
 whole, it is short). Order: owner's Telegram steps + live drill (in that file),
 then batch 2 → 3 → 4, each on its own branch, merged only on the owner's word.
 
-**18 Dec — BATCH 2 BUILT (branch `claude/mission-control-batch2`, NOT merged):**
+**18 Dec — BATCH 2 LIVE (merge d7acde96, Release green 00:23Z; live: pages 200,
+privacy text, admin API → Access, a real Chrome tab sent `{"live":1}` once a
+minute). Built on branch `claude/mission-control-batch2`:**
 sections 2 (KPIs: pages open now, visits/searches/clicks 1/7/30 d, accounts,
 funnel, 30-day visits bars, platforms web/iOS/Android, device, source, lang),
 4 (searches by kind, top destinations/origins/hotel cities/hotels, «البحث بلا
@@ -825,6 +827,6 @@ taps, 0 console errors. NOT verified: the ping/errors from a real browser
 (sfrtna.com only) → after merge, read the live tile and error log.
 
 **الخطوة التالية: Opus 5.5** — control centre (docs/MISSION_CONTROL.md):
-owner approves merge of batch 2; Telegram step 1; then batch 3. After it: Sonnet mail chat first: ask Agoda Partners
+Telegram step 1 (owner); then batch 3. After it: Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.
