@@ -29,11 +29,14 @@
 
 import handler from "./.open-next/worker.js";
 import { guardApi, markApiResponse } from "./edge-guard.js";
+import { OPS_CRON, adminHost, handleAdmin, runOps } from "./admin/router.js";
 
 // The site-wide counter behind the HERE daily cap (src/lib/providers/hereQuota.ts).
 export { HereQuota } from "./here-quota.js";
 // Accounts and saved plans (src/lib/accounts.ts).
 export { Accounts } from "./accounts.js";
+// The owner's control centre memory: checks, incidents, subscriptions (ops.js).
+export { Ops } from "./ops.js";
 
 const FRESH_SECONDS = 3600;
 const KEEP_SECONDS = 7 * 24 * 3600;
@@ -131,9 +134,26 @@ async function withRealStatus(request, url, response) {
   return new Response(html, { status: 404, statusText: "Not Found", headers });
 }
 
+/**
+ * Control centre (batch 2): an answer of ours that failed on the server
+ * (HTTP 5xx) goes into the error log — the status and the path, never the
+ * query or the visitor. Written after the answer, never waited for.
+ */
+function noteServerError(env, ctx, src, url, status) {
+  if (status < 500) return;
+  const ns = env?.OPS;
+  if (!ns || !ctx?.waitUntil) return;
+  const path = url.pathname.replace(/\d{5,}/g, "#").slice(0, 100);
+  ctx.waitUntil(ns.get(ns.idFromName("ops")).errorAdd(Date.now(), [[src, `HTTP ${status}`, path]]).catch(() => {}));
+}
+
 const worker = {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // The owner's control centre (admin/router.js): its own hostname, behind
+    // Cloudflare Access, checked again in the Worker. Nothing of the site is
+    // served there, and nothing of it on any other hostname.
+    if (url.hostname === adminHost(env)) return handleAdmin(request, env, ctx, handler);
     // One address per page: http:// and www. are sent to https://sfrtna.com
     // (Search Console 22 Oct 2026 listed http://sfrtna.com/… and
     // http://www.sfrtna.com/… as separate pages). Other hosts (localhost,
@@ -153,6 +173,16 @@ const worker = {
       const token = env?.SMOKE_TOKEN;
       if (!token || request.headers.get("x-sfrtna-smoke") !== token) {
         return Response.redirect(`https://sfrtna.com${url.pathname}${url.search}`, 301);
+      }
+      // The hourly GitHub monitor asks whether the 10-minute checks still run
+      // (a stopped schedule cannot report itself). Times and counts only.
+      if (url.pathname === "/__ops/heartbeat") {
+        const ns = env?.OPS;
+        const beat = ns ? await ns.get(ns.idFromName("ops")).heartbeat().catch(() => null) : null;
+        return new Response(JSON.stringify(beat ?? { error: "no_store" }), {
+          status: beat ? 200 : 503,
+          headers: { "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex" },
+        });
       }
     }
     // impact.com site ownership (owner's partner account, 11 Nov 2026). Their
@@ -202,10 +232,16 @@ const worker = {
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
       const refused = await guardApi(request, url, env);
       if (refused) return refused;
-      return markApiResponse(await handler.fetch(request, env, ctx));
+      const answer = await handler.fetch(request, env, ctx);
+      noteServerError(env, ctx, "api", url, answer.status);
+      return markApiResponse(answer);
     }
     const cache = globalThis.caches?.default;
-    if (!cache || !cacheable(request, url)) return withRealStatus(request, url, await handler.fetch(request, env, ctx));
+    if (!cache || !cacheable(request, url)) {
+      const answer = await withRealStatus(request, url, await handler.fetch(request, env, ctx));
+      noteServerError(env, ctx, "page", url, answer.status);
+      return answer;
+    }
 
     let key;
     try {
@@ -227,6 +263,7 @@ const worker = {
     }
 
     const response = await withRealStatus(request, url, await handler.fetch(request, env, ctx));
+    noteServerError(env, ctx, "page", url, response.status);
     if (key && storable(response)) {
       ctx.waitUntil(store(cache, key, response.clone()).catch(() => {}));
       const res = new Response(response.body, response);
@@ -241,7 +278,15 @@ const worker = {
 // (src/lib/tripMails.ts). Handed to Next's own route, which holds the mail
 // texts and links; the request never leaves the Worker and carries the
 // site-check key the route asks for.
+//
+// Every 10 minutes (OPS_CRON): the control centre's free checks, alerts and
+// renewal reminders (admin/router.js runOps). Each cron is told apart by
+// controller.cron (Cloudflare docs, «Handle multiple cron triggers»).
 worker.scheduled = async function scheduled(controller, env, ctx) {
+  if (controller?.cron === OPS_CRON) {
+    await runOps(env, ctx, handler, "cron");
+    return;
+  }
   const token = env?.SMOKE_TOKEN;
   if (!token) return;
   const request = new Request("https://sfrtna.com/api/trip-mail/run", {

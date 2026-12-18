@@ -109,6 +109,16 @@ await check("flight-fares", "أسعار الطيران من الشريك", async
   return `${j.flightProbe.offers} رحلة`;
 });
 
+// The control centre checks itself every 10 minutes (Worker cron, admin/);
+// a stopped schedule cannot say so, so this hourly watch does.
+await check("ops-cron", "الفحص الدوري لمركز التحكم (كل 10 دقائق)", async () => {
+  const j = await getJson("/__ops/heartbeat");
+  if (!j.lastCronAt) throw new Error("لم تجرِ أي جولة تلقائية بعد");
+  const min = Math.round((Date.now() - j.lastCronAt) / 60000);
+  if (min > 30) throw new Error(`آخر جولة تلقائية قبل ${min} دقيقة`);
+  return `آخر جولة قبل ${min} دقيقة${j.openIncidents ? `، أعطال مفتوحة: ${j.openIncidents}` : ""}`;
+});
+
 let serp = null;
 await check("serpapi", "رصيد أسعار الفنادق (SerpApi)", async () => {
   serp = await getJson("/api/serp-status");

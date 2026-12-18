@@ -370,6 +370,9 @@ export function useAgodaCity({
       setRates({ base, got, asked: 0, done: !parts.length, ok: true });
       const q = new URLSearchParams({ checkIn, checkOut, adults: String(adults) });
       if (childrenAges.length) q.set("childrenAges", childrenAges.join(","));
+      // Which city these hotels are in: the control centre counts Agoda's
+      // priced hotels per city (src/lib/supply.ts); the rates are the same.
+      if (citySlug) q.set("city", citySlug);
       const ask = async (part: number[]) => {
         for (let attempt = 0; attempt < 3 && live; attempt++) {
           const r = await fetch(`/api/agoda-rates?${q.toString()}&ids=${part.join(",")}`).catch(() => null);

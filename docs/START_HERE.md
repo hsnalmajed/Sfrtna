@@ -770,6 +770,61 @@ the «never state a visa outcome» rule (F2), flights source (F3), merge.
 Phase 2 (5 Dec, same branch, §10): RUH skips the widget wait, cabin kept on
 every site link, Travelpayouts sub_id per section; supplier study =
 `docs/SUPPLIER_RESEARCH.md` (Wego API first; drafts unsent).
-**الخطوة التالية: Opus 5.5** — Sonnet mail chat first: ask Agoda Partners
+**17 Dec — MISSION CONTROL batch 1 BUILT (branch `claude/mission-control`, NOT
+merged; owner approved plan + «ابدأ الدفعة 1»):** admin.sfrtna.com, its own host,
+never on the site/apps. Files: `ops.js` (Durable Object `Ops`, migration ops-v1:
+runs/results 35 d, state, incidents, services, reminders, alerts), `admin/access.js`
+(Access JWT checked by WebCrypto in the Worker — ctx.access is NOT given to Workers
+with Static Assets; fails closed 503 without ACCESS_TEAM_DOMAIN + ACCESS_AUD;
+optional ADMIN_EMAILS), `admin/checks.js` (14 FREE checks, no paid search),
+`admin/alerts.js` (Telegram TELEGRAM_BOT_TOKEN/CHAT_ID + Resend to ALERT_EMAIL_TO
+or info@sfrtna.com; alert after 2 fails in a row, daily reminder, «عاد للعمل»;
+renewals 14/7/3 d), `admin/router.js` + `admin/ui.js` (sections 1, 5, 6; PWA; CSP
+self only). Cron `*/10 * * * *` in wrangler.jsonc; monitor.mjs «ops-cron» watches it
+via workers.dev `/__ops/heartbeat`. Tests: `npm run test:admin` (JWT cases), local
+workerd harness (scratch, not in git): 401/403 cases, forced failure → alert after 2
+rounds → recovery, CRUD, renewal, drill, UI 375 px + desktop. **Owner steps after
+merge:** custom domain admin.sfrtna.com on Worker sfrtna → Access app (one-time PIN,
+owner's email) → Runtime vars ACCESS_TEAM_DOMAIN, ACCESS_AUD → Telegram bot secrets.
+Then live: forced failure via «تشغيل فشل مفتعل». Next: batch 2 (tracking).
+**17 Dec — LIVE + owner steps done:** admin.sfrtna.com on Worker sfrtna, Access
+app «admin» (policy «Owner only», sign-in with Cloudflare), Runtime SECRETS
+ACCESS_TEAM_DOMAIN/ACCESS_AUD (Text vars are wiped by each wrangler deploy). Owner
+signed in, 33 rounds green. «0 ms» fixed (da92bda5: Worker clock moves only on I/O
+→ «—»). Left: Telegram bot secrets, live forced-failure test.
+**«التغطية والمخزون» LIVE 17 Dec (918d4156, Release green; check fix cc65171b green
+on re-run — the first run failed on the flaky e2e «companion agent» seller tap):**
+city check now /ar/attractions/TR/istanbul; every page check fails on Next's
+«NEXT_HTTP_ERROR_FALLBACK;404» marker (a streamed notFound() keeps 200 in the Worker).
+`src/lib/supply.ts` records, server-side as routes answer real searches (smoke
+excluded, waitUntil), each DIFFERENT priced item per partner/day → Ops table
+`supply` (35 d): hotels per site (hotel-prices, agoda-hotels/-rates/-sweep; Agoda
+keyed a:<id>), flight sellers + airlines (flight-fallback), Viator activities.
+TP widget flights = not measured (partner frame). Agoda catalogue =
+`public/data/agoda/summary.json` from `scripts/agoda/catalog-summary.mjs` (release).
+Admin `/api/supply` + section; clicks per partner 7 d (stats «partner»).
+
+**18 Dec — OWNER «ابدأ بالكل»: control centre batches 2, 3, 4 APPROVED.**
+Brief, rules and what each batch holds = `docs/MISSION_CONTROL.md` (read it
+whole, it is short). Order: owner's Telegram steps + live drill (in that file),
+then batch 2 → 3 → 4, each on its own branch, merged only on the owner's word.
+
+**18 Dec — BATCH 2 BUILT (branch `claude/mission-control-batch2`, NOT merged):**
+sections 2 (KPIs: pages open now, visits/searches/clicks 1/7/30 d, accounts,
+funnel, 30-day visits bars, platforms web/iOS/Android, device, source, lang),
+4 (searches by kind, top destinations/origins/hotel cities/hotels, «البحث بلا
+نتائج» = our routes' empty answers per kind + places) and the error log in 6
+(browser/app errors + server 5xx, check «error-rate»: ≥10 server or ≥30 client
+in the last complete 10 min, 2 rounds → alert). Files: ops.js (tables live,
+answers, errlog), accounts.js (statsDigest, usersSummary), src/lib/pulse.ts
+(ping once a minute while visible, no id; reportError ≤3/page), opsRecord.ts,
+/api/stats (live, e), edge-worker noteServerError, admin /api/pulse. Privacy
+text updated (18 Dec). Checks: npm run check 194+8/0, eslint, workerd harness
+(401/403, counts, invalid rows refused), admin page 375 px: 0 sideways, 0 small
+taps, 0 console errors. NOT verified: the ping/errors from a real browser
+(sfrtna.com only) → after merge, read the live tile and error log.
+
+**الخطوة التالية: Opus 5.5** — control centre (docs/MISSION_CONTROL.md):
+owner approves merge of batch 2; Telegram step 1; then batch 3. After it: Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
 product of every partner), 3 (flights: owner decision on Scrapingdog plan), 4.

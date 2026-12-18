@@ -131,6 +131,8 @@ jobs:
             zstd -dc /tmp/agoda/agoda-world.tar.zst | tar -C public/data/agoda -xf -
             echo "Agoda world: $(find public/data/agoda -type f | wc -l) files in all"
           fi
+          # Catalogue size for the control centre (admin.sfrtna.com).
+          node scripts/agoda/catalog-summary.mjs public/data/agoda
       - name: Build once
         if: steps.guard.outputs.ready == 'true'
         run: npx opennextjs-cloudflare build 2>&1 | tail -n 40
