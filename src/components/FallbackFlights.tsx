@@ -102,7 +102,8 @@ export function useFallbackFares(
     if (want !== "fares") qs.set(want, "1");
     if (route.childrenAges?.length) qs.set("ages", route.childrenAges.join(","));
     // One more try before «none» (owner 2 Dec: a friend got links only while
-    // the owner, beside him, got flights): a source can miss one answer.
+    // the owner, beside him, got flights): a source can miss one answer. The
+    // sellers too (19 Dec, RUH→IST: empty first, 16 sellers a minute later).
     const ask = (): Promise<FallbackAnswer | "none"> =>
       // Never wait for ever. The sellers' source may be asked up to three
       // times by the server (agencies still quoting), so it gets longer.
@@ -114,7 +115,7 @@ export function useFallbackFares(
         })
         .catch((): "none" => "none");
     ask()
-      .then((a) => (a !== "none" || !live || want !== "fares" ? a : new Promise<FallbackAnswer | "none">((ok) => setTimeout(() => ok(ask()), 2500))))
+      .then((a) => (a !== "none" || !live || want === "merge" ? a : new Promise<FallbackAnswer | "none">((ok) => setTimeout(() => ok(ask()), 2500))))
       .then((a) => live && setAnswer(a));
     return () => {
       live = false;
