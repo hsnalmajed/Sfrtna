@@ -61,7 +61,6 @@ export default function NextStepTabs({
   adults,
   childrenAges = [],
   infants = 0,
-  withCompensation = false,
 }: {
   locale: Locale;
   /** The page's own service — never offered as a next step. */
@@ -72,7 +71,6 @@ export default function NextStepTabs({
   adults: number;
   childrenAges?: number[];
   infants?: number;
-  withCompensation?: boolean;
 }) {
   const dict = useDictionary();
   const t = dict.nextSteps;
@@ -200,10 +198,7 @@ export default function NextStepTabs({
             countryCode={city.countryCode}
             citySlug={city.slug}
             cityName={name}
-            cityNameEn={city.nameEn}
-            withCompensation={withCompensation}
             dates={checkIn && checkOut ? { from: checkIn, to: checkOut } : undefined}
-            t={dict.attractions}
           />
         </ServicesSheet>
       )}

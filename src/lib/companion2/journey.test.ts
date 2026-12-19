@@ -59,7 +59,7 @@ test("an answer that is not one of the chips is not taken", () => {
   assert.equal(entryQuestion("flights", ["sideways"])?.key, "route");
 });
 
-test("start screen: book, plan, ready — every service once, 14 in all", () => {
+test("start screen: book, plan, ready — every service once, 13 in all", () => {
   const all = START_GROUPS.flatMap((g) => g.tools);
   assert.deepEqual(
     START_GROUPS.map((g) => g.key),
@@ -67,7 +67,7 @@ test("start screen: book, plan, ready — every service once, 14 in all", () => 
   );
   assert.deepEqual(START_GROUPS[0].tools, ["flights", "hotels", "combo"]);
   assert.equal(new Set(all).size, all.length);
-  assert.equal(all.length, 14);
+  assert.equal(all.length, 13);
 });
 
 test("a booking started from the start screen carries the journey mark, kept when the trip changes", async () => {

@@ -16,6 +16,7 @@ import { answer, startState } from "../companion/scenarios.ts";
 import type { CompanionState, Intent } from "../companion/types.ts";
 
 /** A start-screen service: the engine's, plus three the conversation answers itself. */
+/** (Car hire is off the screens since 19 Dec: no partner of ours gives its live price; kept conversations may still hold it.) */
 export type Tool = Intent | "destinations" | "esim" | "car";
 
 /** The start screen, in the owner's order: book · plan · get ready. */
@@ -23,7 +24,7 @@ export const START_GROUPS: { key: "book" | "plan" | "ready"; tools: Tool[] }[] =
   { key: "book", tools: ["flights", "hotels", "combo"] },
   // Owner 17 Dec (phase 1): the plan first, then suggest · explore · seasons · budget.
   { key: "plan", tools: ["plan", "suggest", "destinations", "seasons", "budget"] },
-  { key: "ready", tools: ["activities", "services", "esim", "car", "visa", "currency"] },
+  { key: "ready", tools: ["activities", "services", "esim", "visa", "currency"] },
 ];
 
 /** The bookings that start with the forms' first choices. */

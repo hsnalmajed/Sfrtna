@@ -229,6 +229,9 @@ for (const [name, path, mark] of [
   ["Kiwi.com flights", "/api/go/tp?b=kiwi&from=DMM&to=JED&d=2027-01-14&r=2027-01-21&a=2&c=1&i=0&cur=SAR&l=ar", /kiwi\.com|tp\.media|tp\.st/],
   ["Tiqets", "/api/go/tp?b=tiqets&q=Hagia%20Sophia", /tp\.media|tp\.st|marker=|partner=/],
   ["Airalo", "/api/go/tp?b=airalo&c=TR", /tp\.media|tp\.st|marker=|irclickid=/],
+  // One plan and one tour: the link must keep its own page (the price the traveller saw).
+  ["Airalo plan", "/api/go/tp?b=airalo&c=TR&e=merhaba-30days-10gb", /(tp\.media|tp\.st|marker=).*merhaba-30days-10gb/],
+  ["WeGoTrip tour", "/api/go/tp?b=wegotrip&g=paris-d2988507/paris-a-time-travelers-walk-from-louvre-to-boulevards-p12486", /(tp\.media|tp\.st|marker=).*p12486/],
   ["Expedia", `/api/go/expedia?landing=${encodeURIComponent("https://www.expedia.com/Hotel-Search?destination=Istanbul")}`, /camref=/],
   ["Trip.com", `/api/go/trip?s=hotels&landing=${encodeURIComponent("https://www.trip.com/hotels/list?keyword=Istanbul")}`, /Allianceid=11517619&SID=337178549/],
   ["Agoda", `/api/go/agoda?landing=${encodeURIComponent("https://www.agoda.com/search?textToSearch=Istanbul")}`, /cid=1976542/],

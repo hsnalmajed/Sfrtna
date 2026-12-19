@@ -1,10 +1,12 @@
 import pages from "@/data/partnerPages.json";
-import { activityLinks } from "@/lib/activityLinks";
 
 /**
- * Everything a traveller needs around the trip, from every partner we earn
- * from for it (Travelpayouts, GetYourGuide) — not one pick per need: the
- * traveller compares, we don't choose for them.
+ * The partners around the trip that /api/go/tp can open, and which needs the
+ * site shows. Owner 19 Dec 2026: no site is shown without a live price, so
+ * most of BRANDS is NOT on any page today — only Airalo (src/lib/airalo.ts)
+ * and WeGoTrip (src/lib/wegotrip.ts) give us theirs. The others' exits stay
+ * for links already sent by mail, and each returns to the pages the day its
+ * prices do (docs/PARTNERS.md).
  *
  * Two kinds of link:
  *  - a page for this very place (a city's airport transfers, a country's
@@ -17,7 +19,10 @@ import { activityLinks } from "@/lib/activityLinks";
  * the page up again by key — never a free URL.
  */
 
-export type ServiceKind = "activity" | "esim" | "transfer" | "car" | "luggage";
+/** The needs shown: each has a partner with a live price. */
+export type ServiceKind = "activity" | "esim" | "transfer";
+/** What a brand sells (its sub_id in our partner report). */
+type BrandKind = ServiceKind | "car" | "luggage" | "compensation";
 export type PlaceBrand =
   | "airalo"
   | "yesim"
@@ -39,7 +44,7 @@ export type PlaceBrand =
 
 interface BrandInfo {
   name: string;
-  kind: ServiceKind | "compensation";
+  kind: BrandKind;
   /** Checked page per country or per city (partnerPages.json). */
   scope?: "country" | "city";
   /** The partner's own home, when it is itself a search. */
@@ -88,47 +93,7 @@ export function brandPage(brand: PlaceBrand, place: { country?: string; city?: s
   return checked || b.home || null;
 }
 
-export interface ServiceLink {
-  partner: string;
-  name: string;
-  href: string;
+/** The needs we can price in this country: tours and transfers (the answer says if the city has none), eSIM where the seller covers it. */
+export function servicesFor(country: string): ServiceKind[] {
+  return ["activity", ...(brandPage("airalo", { country }) ? (["esim"] as const) : []), "transfer"];
 }
-export interface ServiceGroup {
-  kind: ServiceKind;
-  links: ServiceLink[];
-}
-
-const ORDER: Record<ServiceKind, PlaceBrand[]> = {
-  activity: ["gocity", "kkday", "wegotrip"],
-  esim: ["airalo", "yesim", "saily"],
-  transfer: ["kiwitaxi", "welcomepickups", "intui", "gettransfer"],
-  car: ["localrent", "getrentacar", "economybookings", "qeeq", "autoeurope"],
-  luggage: ["radicalstorage"],
-};
-
-function hrefFor(brand: PlaceBrand, country: string, city: string): string {
-  return `/api/go/tp?b=${brand}&c=${country}&p=${city}`;
-}
-
-/**
- * Every need with at least one partner for this city: place pages first (they
- * land on the city itself), then partners that are a search of their own.
- */
-export function servicesFor(country: string, city: string, cityNameEn: string): ServiceGroup[] {
-  const groups: ServiceGroup[] = [];
-  for (const kind of Object.keys(ORDER) as ServiceKind[]) {
-    const links: ServiceLink[] = [];
-    if (kind === "activity") {
-      for (const l of activityLinks(cityNameEn)) links.push({ partner: l.partner, name: l.name, href: l.href });
-    }
-    const brands = ORDER[kind];
-    const placed = brands.filter((b) => BRANDS[b].scope && brandPage(b, { country, city }) && !BRANDS[b].home);
-    const homes = brands.filter((b) => BRANDS[b].home);
-    for (const b of [...placed, ...homes]) links.push({ partner: b, name: BRANDS[b].name, href: hrefFor(b, country, city) });
-    if (links.length) groups.push({ kind, links });
-  }
-  return groups;
-}
-
-/** A flight that was late or cancelled: compensation claims (flight results only). */
-export const COMPENSATION_LINK: ServiceLink = { partner: "airhelp", name: "AirHelp", href: "/api/go/tp?b=airhelp" };

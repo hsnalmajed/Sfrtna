@@ -60,6 +60,7 @@ export default function TourCard({
         )}
 
         <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <bdi className="rounded-full bg-mist-100 px-2 py-0.5 text-[11px] font-bold text-navy-800">{tour.seller ?? "Viator"}</bdi>
           {typeof tour.rating === "number" && (
             <span className="inline-flex items-center gap-1 rounded-full bg-accent-50 px-2 py-0.5 text-[11px] font-semibold text-accent-800">
               <span aria-hidden="true">★</span>
@@ -99,7 +100,7 @@ export default function TourCard({
             href={tour.url}
             target="_blank"
             rel="noopener noreferrer nofollow sponsored"
-            data-partner="viator"
+            data-partner={(tour.seller ?? "Viator").toLowerCase()}
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-700 to-brand-900 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:shadow-md hover:-translate-y-0.5"
           >
             🎟️ {dict.bookNow}

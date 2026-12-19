@@ -266,3 +266,18 @@ pays us. Researched 3 Dec:
 | Almosafer, Rehlat, Cleartrip, MakeMyTrip | none public / ask directly (mail chat) | link + price, no commission |
 | Vio, Bluepillow, Tripening, goseek, Etrip, dealbase, Wego, Kayak, Trivago, Tripadvisor, Super.com, Prestigia, Cozycozy, Lastminute, Destinia | comparison sites: no public programme found for most; Wego (asked 30 Nov), KAYAK (apply), Tripadvisor (own), Lastminute/Destinia (check Awin once open) | shown with price + link; route when a programme opens |
 | Hotel official sites | none (hotel's own) | shown with price + link |
+
+## 19 Dec 2026 — services: who gives us live prices (owner: none shown without one)
+
+| Partner | Price source | State |
+|---|---|---|
+| Airalo (TP, 12%) | public price file airalo.com/products.xml, no approval | SHOWN, every plan priced (128 of our countries) |
+| WeGoTrip (TP) | open partner API, no approval | SHOWN in the tours list (161 of our cities) |
+| Viator (own) | own API | shown before, tours + transfers |
+| intui.travel (TP) | transfers API, no approval, but needs an API key from Travelpayouts support | hidden; owner asks for the key |
+| Tiqets (TP) | API on request; the feed has no prices | hidden; direct sign-up (owner) |
+| GetTransfer (TP) | API from 100,000 monthly users | hidden |
+| Klook (own), GetYourGuide (own) | API only by their approval | tours hidden; Klook hotels stay (priced) |
+| Yesim, Saily, Kiwitaxi, Welcome Pickups, Localrent, GetRentacar, Economybookings, QEEQ, Auto Europe, KAYAK cars, Radical Storage, Go City, KKday, AirHelp | none listed by Travelpayouts (help centre, 19 Dec) | hidden; ask each directly |
+
+Their exits (/api/go/tp, /gyg, /klook) still answer, for links already sent.

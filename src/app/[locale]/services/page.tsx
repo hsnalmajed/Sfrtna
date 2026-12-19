@@ -23,8 +23,8 @@ const POPULAR: [string, string][] = [
 ];
 
 // Travel tools → «خدمات رحلتك» (owner's section 6): pick a city or type a
-// country, and every partner for each need there — tours and tickets, mobile
-// data, airport transfer, car rental, luggage storage — the same panel the
+// country, and every offer with a live price for each need there — tours and
+// tickets, mobile data, airport transfer — the same panel the
 // city pages and flight results show. `?code=TR&city=istanbul` opens a city.
 export const dynamic = "force-dynamic";
 
@@ -69,8 +69,6 @@ export default async function ServicesPage({ params, searchParams }: PageProps<"
               countryCode={country.code}
               citySlug={city.slug}
               cityName={cityName}
-              cityNameEn={city.nameEn}
-              t={dict.attractions}
             />
           </div>
         ) : (
@@ -78,19 +76,17 @@ export default async function ServicesPage({ params, searchParams }: PageProps<"
             {/* Before a city is chosen: what the page offers, then the
                 cities travellers look for most — one tap opens them. */}
             <h2 className="mt-8 text-center font-display text-lg font-extrabold text-navy-900">{dict.services.whatTitle}</h2>
-            <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
               {(
                 [
                   ["compass", dict.services.itemActivities, dict.services.itemActivitiesSub],
                   ["globe", dict.services.itemEsim, dict.services.itemEsimSub],
                   ["takeoff", dict.services.itemTransfer, dict.services.itemTransferSub],
-                  ["route", dict.services.itemCar, dict.services.itemCarSub],
-                  ["luggage", dict.services.itemLuggage, dict.services.itemLuggageSub],
                 ] as const
-              ).map(([icon, title, sub], i) => (
+              ).map(([icon, title, sub]) => (
                 <li
                   key={title}
-                  className={`flex flex-col items-center rounded-2xl bg-white p-4 text-center shadow-sm ring-1 ring-black/5 ${i === 4 ? "col-span-2 sm:col-span-1" : ""}`}
+                  className="flex flex-col items-center rounded-2xl bg-white p-4 text-center shadow-sm ring-1 ring-black/5"
                 >
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-navy-900 text-sun-400" aria-hidden="true">
                     <Icon name={icon} className="h-5 w-5" />

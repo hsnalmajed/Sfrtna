@@ -529,3 +529,16 @@ sells that flight, each with its live price and button; none without a price.
 - Checked on production answers of Rove Downtown 12–14 Jan 2027 (16 sites)
   and the same answer grown to 52 sites: 360/390 ar, 390 ar ×1.3, iOS app UA,
   1280 en. Every row has its button, card price = page price, 0 sideways.
+
+## Services: nothing without a price (19 Dec 2026, branch `claude/all-sellers`)
+
+- Airalo: the 11 fixed-data Turkey plans in its price file = its page (same
+  dollar prices, Chrome). WeGoTrip: Paris tour 12486 = its page (16.57 EUR).
+- Local: npm run check parts 216 + 8 pass, eslint and tsc clean, next build OK;
+  e2e companion 23 of 24 — «companion agent: flights in the chat…» times out
+  locally before its eSIM step (waits for the flight page in the frame), so run
+  on staging; its eSIM step walked on its own: plans priced, new tab, «حجزت؟».
+- Screens 360/390 ar, 390 ar ×1.3, 390/1280 en, 1280 ar: 0 sideways, 0 cut.
+  City with nothing priced (Havana): said plainly.
+- TO CHECK LIVE: plan + tour links keep their page with our tag (two new Site
+  check lines); airport transfers (Viator has no key locally).

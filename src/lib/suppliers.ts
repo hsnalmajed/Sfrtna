@@ -543,13 +543,3 @@ export function extraHotelSites(s: StayTrip & { slug?: string; locale?: "ar" | "
   );
   return out;
 }
-
-/**
- * Car hire at the city's airport with the trip's dates (KAYAK reads the
- * airport code; a city name alone can land on another place of that name —
- * "Turkey" opened Turkey, North Carolina, checked 8 Nov).
- */
-export function carHireSites(airport: string, from: string, to: string): SupplierLink[] {
-  if (!/^[A-Z]{3}$/.test(airport) || !from || !to) return [];
-  return [{ id: "kayak-cars", name: "KAYAK", href: `https://www.kayak.com/cars/${airport}/${from}/${to}?sort=rank_a` }];
-}

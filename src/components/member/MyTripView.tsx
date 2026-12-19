@@ -231,10 +231,7 @@ export default function MyTripView({ locale }: { locale: Locale }) {
                       countryCode={trip.code}
                       citySlug={trip.slug}
                       cityName={city}
-                      cityNameEn={trip.cityEn || city}
-                      withCompensation
                       bare
-                      t={dict.attractions}
                     />
                   </div>
                 )

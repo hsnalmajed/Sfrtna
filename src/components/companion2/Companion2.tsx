@@ -23,11 +23,11 @@ import { TRIP_NEEDS, continueAfterFlight, covered, fillFrom, nextAfter, rebase, 
 import { finishKey } from "@/lib/statsShared";
 import { EMPTY_CONV, answerBooked, dropPastTrip, finish, isConvId, latestActiveConv, listConvs, loadConv, markExit, newId, reopen, saveConv, setSkipped, shouldAskBooked, skippedTools, type Chosen, type Conv, type OwnTool, type Turn } from "@/lib/companion2/conv";
 import { toTripContext } from "@/lib/companion2/context";
-import { flowOf, fromTrip } from "@/lib/companion2/flows";
+import { fromTrip } from "@/lib/companion2/flows";
 import { guidedOrchestrator, llmOrchestrator } from "@/lib/companion2/orchestrator";
 import { useMember } from "@/lib/useMember";
 import FlightSheet from "./FlightSheet";
-import PartnerCards from "./PartnerCards";
+import EsimCard from "./EsimCard";
 import BookedAsk from "./BookedAsk";
 import { ResultParamsProvider } from "@/lib/resultParams";
 import HotelResultsBody from "@/components/results/HotelResultsBody";
@@ -1001,15 +1001,12 @@ function TurnView({
   const places = tripPlaces2(locale);
   if (turn.tool === "destinations") return <DestinationsAnswer locale={locale} onMakeTrip={onMakeTrip} />;
   if (turn.tool) {
-    // eSIM, car hire (+ luggage, compensation): the partners in the conversation, unpriced and said so (owner 16 Dec).
+    // eSIM: the country's plans with live prices, here (owner 19 Dec). Car hire: a kept turn only, says it has no live price.
     const own = turn.tool;
-    const flow = flowOf(own);
-    if (!flow?.needs) return <ServiceLinkCard tool={own} trip={trip} locale={locale} onOpen={(href) => onOwnOpen(own, href)} />;
+    if (own !== "esim") return <ServiceLinkCard tool={own} trip={trip} locale={locale} onOpen={(href) => onOwnOpen(own, href)} />;
     const ask = startState("plan");
     return (
-      <PartnerCards
-        tool={own}
-        needs={flow.needs}
+      <EsimCard
         trip={trip}
         locale={locale}
         places={places}
@@ -1282,14 +1279,11 @@ function TurnView({
         </ExitCapture>
       );
     case "services":
-      // The transfer at Viator's live prices, then every transfer and luggage partner (no price, said so).
+      // The transfer at Viator's live prices.
       return (
-        <div className="space-y-2.5">
-          <ExitCapture onOut={(label, h) => onExitTo("services", label || title, h)}>
-            <ServicesAnswer state={s} locale={locale} />
-          </ExitCapture>
-          <PartnerCards tool="services" needs={["transfer", "luggage"]} trip={trip} locale={locale} places={places} cityAsk={null} onOut={(label, h) => onExitTo("services", label, h)} onViewAll={(h) => onExitTo("services", title, h)} />
-        </div>
+        <ExitCapture onOut={(label, h) => onExitTo("services", label || title, h)}>
+          <ServicesAnswer state={s} locale={locale} />
+        </ExitCapture>
       );
     case "seasons":
       return <SeasonsAnswer state={s} locale={locale} />;

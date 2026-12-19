@@ -14,7 +14,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { FallbackFlight, HotelResult } from "@/lib/providers/serpapi";
 import type { ViatorTour } from "@/lib/viator";
 
-export type SupplyCat = "hotel" | "flight" | "airline" | "activity";
+export type SupplyCat = "hotel" | "flight" | "airline" | "activity" | "esim";
 export type SupplyRow = [cat: SupplyCat, partner: string, item: string, scope: string];
 
 interface OpsStub {

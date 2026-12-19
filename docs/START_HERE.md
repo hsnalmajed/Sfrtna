@@ -844,8 +844,15 @@ section. NEXT: same window for hotels, then services (unpriced ones hidden).
 **19 Dec — OWNER: no paid data plan now** (few visitors): finish linking every
 site first, then one speed test and a pay / do not pay list. Flights: the
 sellers source is capped at 28 calls a day (7–28 searches); past it a new
-search shows Google alone. Hotels «احجز» = every site: branch
-`claude/all-sellers`, waiting for the owner to approve the release.
+search shows Google alone. Hotels «احجز» = every site: LIVE 19 Dec.
+**19 Dec — SERVICES: NOTHING WITHOUT A PRICE (branch `claude/all-sellers`,
+waiting for the owner's «انشر»).** 17 partners hidden everywhere (+ Klook tours,
+KAYAK cars); car hire, luggage and flight compensation left the pages and
+«رفيق السفر» (13 tiles) until a partner gives live prices. Back WITH prices:
+Airalo (`airalo.ts`, its public price file, 6 h; `/api/esims`, EsimOffers) and
+WeGoTrip (`wegotrip.ts`, 161 cities, one list with Viator). Count now: 12 shown
+with a price, 397 left of 409. NEXT: intui transfers (API key: owner asks
+Travelpayouts support), then phase 2. Register: PARTNERS.md «19 Dec».
 **الخطوة التالية: Opus 5.5** — control centre (docs/MISSION_CONTROL.md):
 Telegram step 1 (owner); then batch 3. After it: Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every

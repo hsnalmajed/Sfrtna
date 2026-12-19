@@ -1,78 +1,96 @@
-import PartnerLink from "@/components/PartnerLink";
-import ServiceTabs from "@/components/ServiceTabs";
+"use client";
+
+import { useState } from "react";
+import EsimOffers from "@/components/EsimOffers";
 import ViatorOffers from "@/components/ViatorOffers";
-import { COMPENSATION_LINK, servicesFor, type ServiceKind } from "@/lib/tripEssentials";
+import { useDictionary } from "@/lib/dict/context";
+import { servicesFor, type ServiceKind } from "@/lib/tripEssentials";
 import type { Locale } from "@/lib/types";
-import { CITY_AIRPORTS } from "@/data/cityAirports";
-import { carHireSites } from "@/lib/suppliers";
+
+const ICON: Record<ServiceKind, string> = { activity: "🎟️", esim: "📶", transfer: "🚖" };
 
 /**
- * Everything around the trip in one compact panel — tours and tickets, mobile
- * data, airport transfers, car rental, luggage storage — one row per need,
- * with every partner for it as a button (see tripEssentials.ts). On a phone
- * each row is one line that scrolls sideways, so the panel stays short.
+ * Everything around the trip that we can show WITH a live price (owner 19 Dec
+ * 2026: no site is shown without one): tours and tickets, eSIM plans and
+ * airport transfers, each offer with its own button. A need with no price
+ * for this city is not drawn at all; a partner joins the day its prices do
+ * (docs/PARTNERS.md).
  */
 export default function TripServices({
   locale,
   countryCode,
   citySlug,
   cityName,
-  cityNameEn,
-  withCompensation = false,
   only,
   except,
   bare = false,
   tabs = false,
   dates,
-  t,
 }: {
   locale: Locale;
   countryCode: string;
   citySlug: string;
   cityName: string;
-  cityNameEn: string;
-  /** Flight results: a row for claiming compensation on a late flight. */
-  withCompensation?: boolean;
-  /** Only these needs (the city page's «الأنشطة» tab: activity). */
+  /** Only these needs (the plan's other cities: activity). */
   only?: ServiceKind[];
-  /** Every need but these (its «خدمات رحلتك» tab: all but activity). */
+  /** Every need but these (the city page's «خدمات رحلتك» tab: all but activity). */
   except?: ServiceKind[];
   /** Inside a tab: no heading of its own. */
   bare?: boolean;
-  /** One need at a time, as small tabs (the plan's «قبل أن تسافر»). */
+  /** One need at a time, as small tabs (the plan's «قبل أن تسافر», owner 8 Dec). */
   tabs?: boolean;
-  /** The trip's dates, when known: suppliers that take them open filled in. */
+  /** The trip's dates, when known: eSIM plans that last it come first. */
   dates?: { from: string; to: string };
-  t: {
-    servicesTitle: string;
-    servicesSub: string;
-    serviceActivity: string;
-    serviceEsim: string;
-    serviceTransfer: string;
-    serviceCar: string;
-    serviceLuggage: string;
-    serviceCompensation: string;
-  };
 }) {
-  const groups = servicesFor(countryCode, citySlug, cityNameEn).filter(
-    (g) => (!only || only.includes(g.kind)) && (!except || !except.includes(g.kind))
-  );
-  const rows: { key: string; icon: string; title: string; links: { partner: string; name: string; href: string }[] }[] =
-    groups.map((g) => ({ key: g.kind, ...LABEL(g.kind, t), links: g.links }));
-  // Suppliers directory (8 Nov): car hire at the city's airport for these dates.
-  const airport = CITY_AIRPORTS[citySlug]?.iata ?? "";
-  const cars = dates ? carHireSites(airport, dates.from, dates.to) : [];
-  if (cars.length && (!only || only.includes("car")) && (!except || !except.includes("car"))) {
-    const extra = cars.map((c) => ({ partner: c.id, name: c.name, href: c.href }));
-    const row = rows.find((r) => r.key === "car");
-    if (row) row.links = [...row.links, ...extra];
-    else rows.push({ key: "car", ...LABEL("car", t), links: extra });
-  }
-  if (withCompensation) rows.push({ key: "compensation", icon: "🛬", title: t.serviceCompensation, links: [COMPENSATION_LINK] });
-  if (!rows.length) return null;
+  const t = useDictionary().attractions;
+  const [empty, setEmpty] = useState<ServiceKind[]>([]);
+  const [picked, setPicked] = useState<ServiceKind | null>(null);
+  const title: Record<ServiceKind, string> = { activity: t.serviceActivity, esim: t.serviceEsim, transfer: t.serviceTransfer };
+  const kinds = servicesFor(countryCode).filter((k) => (!only || only.includes(k)) && (!except || !except.includes(k)) && !empty.includes(k));
+  const drop = (k: ServiceKind) => setEmpty((e) => (e.includes(k) ? e : [...e, k]));
+  const span = dates ? Math.round((Date.parse(dates.to) - Date.parse(dates.from)) / 86_400_000) + 1 : 0;
 
-  // The plan's «قبل أن تسافر»: one need at a time, as tabs (owner 8 Dec).
-  if (tabs) return <ServiceTabs rows={rows} locale={locale} citySlug={citySlug} />;
+  const offers = (k: ServiceKind) =>
+    k === "esim" ? (
+      <EsimOffers key={`${k}-${countryCode}`} locale={locale} country={countryCode} days={span > 0 ? span : undefined} onEmpty={() => drop(k)} />
+    ) : (
+      <ViatorOffers key={`${k}-${citySlug}`} locale={locale} city={citySlug} q={k === "transfer" ? "airport transfer" : undefined} n={4} compact hideEmpty onEmpty={() => drop(k)} />
+    );
+
+  if (!kinds.length) return <p className="mt-3 text-sm font-semibold text-navy-600">{t.noServices}</p>;
+
+  if (tabs) {
+    const on = picked && kinds.includes(picked) ? picked : kinds[0];
+    const panel = `svc-${citySlug}-panel`;
+    return (
+      <div className="mt-3">
+        <div role="tablist" className="grid grid-cols-3 gap-1.5">
+          {kinds.map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="tab"
+              id={`svc-${citySlug}-${k}`}
+              aria-selected={k === on}
+              aria-controls={panel}
+              onClick={() => setPicked(k)}
+              className={`flex min-h-[3.75rem] min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1.5 py-1.5 text-center text-[11px] font-bold leading-tight ring-1 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun-400 ${
+                k === on ? "bg-navy-900 text-white ring-navy-900" : "bg-white text-navy-800 ring-mist-200 hover:ring-navy-300"
+              }`}
+            >
+              <span aria-hidden="true" className="text-base leading-none">
+                {ICON[k]}
+              </span>
+              <span className="break-words">{title[k]}</span>
+            </button>
+          ))}
+        </div>
+        <div role="tabpanel" id={panel} aria-labelledby={`svc-${citySlug}-${on}`} className="mt-2.5 rounded-2xl bg-mist-50/70 p-3 ring-1 ring-mist-200">
+          {offers(on)}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <section className={bare ? "" : "mb-8"} aria-labelledby={bare ? undefined : "trip-services"}>
@@ -84,60 +102,16 @@ export default function TripServices({
           <p className="mt-1 text-xs leading-relaxed text-navy-500 sm:text-sm">{t.servicesSub}</p>
         </>
       )}
-      <div className="mt-3 divide-y divide-mist-100 overflow-hidden rounded-2xl bg-white ring-1 ring-black/5 shadow-sm">
-        {rows.map((r) => (
-          <div key={r.key} className="flex items-start gap-2 px-3 py-2.5 sm:items-center sm:gap-3 sm:px-4">
-            <div className="flex min-h-[1.875rem] w-[6.5rem] shrink-0 items-center gap-1.5 sm:w-44">
-              <span className="text-base" aria-hidden="true">
-                {r.icon}
-              </span>
-              <span className="text-xs font-bold leading-tight text-navy-900 sm:text-sm">{r.title}</span>
-            </div>
-            {/* Every partner in view, on two lines if needed — never hidden off
-                the side of a phone (owner, 22 Oct: «4 transfer sites, the
-                visitor sees 2»). */}
-            <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
-              {r.links.map((l) => (
-                <PartnerLink
-                  key={l.partner}
-                  partner={l.partner}
-                  href={l.href}
-                  data-product={r.key}
-                  data-placement="trip_services"
-                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-mist-50 px-3 py-1.5 text-xs font-bold text-navy-900 ring-1 ring-mist-200 transition hover:bg-white hover:ring-sea-300"
-                >
-                  <span dir="ltr">{l.name}</span>
-                  <span aria-hidden="true" className="text-sea-600">
-                    {locale === "ar" ? "↖" : "↗"}
-                  </span>
-                </PartnerLink>
-              ))}
-              {/* Live prices where our direct partner sells this need (owner 3 Dec:
-                  «everything priced»): airport transfers and tours from Viator. */}
-              {(r.key === "transfer" || r.key === "activity") && (
-                <div className="mt-2 w-full">
-                  <ViatorOffers locale={locale} city={citySlug} q={r.key === "transfer" ? "airport transfer" : undefined} n={4} compact hideEmpty />
-                </div>
-              )}
-            </div>
+      <div className="mt-3 space-y-3">
+        {kinds.map((k) => (
+          <div key={k} data-service={k} className="rounded-2xl bg-mist-50/70 p-3 ring-1 ring-mist-200 sm:p-4">
+            <h3 className="mb-2 flex items-center gap-1.5 text-sm font-extrabold text-navy-900">
+              <span aria-hidden="true">{ICON[k]}</span> {title[k]}
+            </h3>
+            {offers(k)}
           </div>
         ))}
       </div>
     </section>
   );
-}
-
-function LABEL(kind: ServiceKind, t: Record<string, string>): { icon: string; title: string } {
-  switch (kind) {
-    case "activity":
-      return { icon: "🎟️", title: t.serviceActivity };
-    case "esim":
-      return { icon: "📶", title: t.serviceEsim };
-    case "transfer":
-      return { icon: "🚖", title: t.serviceTransfer };
-    case "car":
-      return { icon: "🚗", title: t.serviceCar };
-    case "luggage":
-      return { icon: "🧳", title: t.serviceLuggage };
-  }
 }

@@ -97,14 +97,14 @@ test("the trip bar: every part unknown on an empty trip", () => {
 });
 
 test("«التالي لرحلتك»: after flights the hotel first, after a hotel the flight, in the owner's order", () => {
-  assert.deepEqual(nextAfter(FULL, ["flights"], "flights", places), ["hotels", "plan", "services", "activities", "esim", "visa", "car", "currency"]);
-  assert.deepEqual(nextAfter(FULL, ["hotels"], "hotels", places), ["flights", "plan", "services", "activities", "esim", "visa", "car", "currency"]);
+  assert.deepEqual(nextAfter(FULL, ["flights"], "flights", places), ["hotels", "plan", "services", "activities", "esim", "visa", "currency"]);
+  assert.deepEqual(nextAfter(FULL, ["hotels"], "hotels", places), ["flights", "plan", "services", "activities", "esim", "visa", "currency"]);
   assert.deepEqual(nextAfter(FULL, ["hotel"], "hotel", places)[0], "flights");
-  assert.deepEqual(nextAfter(FULL, ["visa"], "visa", places), ["flights", "hotels", "plan", "services", "activities", "esim", "car", "currency"]);
-  assert.deepEqual(nextAfter(FULL, [], null, places), ["flights", "hotels", "plan", "services", "activities", "esim", "car", "visa", "currency"]);
-  // After a plan or activities (owner 16 Dec): flight/hotel, then transfer, eSIM, car hire.
-  assert.deepEqual(nextAfter(FULL, ["plan"], "plan", places), ["flights", "hotels", "services", "esim", "car", "activities", "visa", "currency"]);
-  assert.deepEqual(nextAfter(FULL, ["activities", "flights"], "activities", places), ["hotels", "services", "esim", "car", "plan", "visa", "currency"]);
+  assert.deepEqual(nextAfter(FULL, ["visa"], "visa", places), ["flights", "hotels", "plan", "services", "activities", "esim", "currency"]);
+  assert.deepEqual(nextAfter(FULL, [], null, places), ["flights", "hotels", "plan", "services", "activities", "esim", "visa", "currency"]);
+  // After a plan or activities (owner 16 Dec): flight/hotel, then transfer, eSIM.
+  assert.deepEqual(nextAfter(FULL, ["plan"], "plan", places), ["flights", "hotels", "services", "esim", "activities", "visa", "currency"]);
+  assert.deepEqual(nextAfter(FULL, ["activities", "flights"], "activities", places), ["hotels", "services", "esim", "plan", "visa", "currency"]);
 });
 
 test("«التالي لرحلتك»: flight + hotel covers both; done services are not offered again", () => {

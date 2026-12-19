@@ -7,8 +7,8 @@ import { useDictionary } from "@/lib/dict/context";
 import TourCard from "@/components/TourCard";
 
 /**
- * Viator's tours and tickets for a city, or for one place in it — asked for
- * by the browser (/api/viator/offers), so Viator's own words and photos are
+ * Tours and tickets for a city, or for one place in it, from every seller we
+ * have live prices from (Viator, WeGoTrip) — asked for by the browser (/api/viator/offers), so Viator's own words and photos are
  * never part of our indexed HTML (their licence). Live prices, ratings,
  * booking links that carry our affiliate id. Nothing when there is nothing.
  */
@@ -90,7 +90,7 @@ export default function ViatorOffers({
               href={o.url}
               target="_blank"
               rel="noopener noreferrer nofollow sponsored"
-              data-partner="viator"
+              data-partner={(o.seller ?? "Viator").toLowerCase()}
               data-product="activity"
               data-placement={q ? "place_offers" : "city_offers"}
               className="flex items-center gap-3 rounded-2xl bg-white p-2 ring-1 ring-mist-200 transition hover:ring-sea-300"
@@ -106,6 +106,7 @@ export default function ViatorOffers({
                   {o.title}
                 </span>
                 <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-navy-600">
+                  <bdi className="font-bold">{o.seller ?? "Viator"}</bdi>
                   {typeof o.rating === "number" && (
                     <span>
                       ★ {o.rating.toFixed(1)}

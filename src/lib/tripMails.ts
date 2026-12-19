@@ -10,7 +10,7 @@
  *   week     5–7 days before leaving    what is still not ticked in «رحلتي»
  *   esim     1–3 days before leaving    the eSIM, so it works on landing
  *   arrival  the day of arrival (or +1) day one of the plan + tickets
- *   after    1–3 days after return      compensation for a late flight, and
+ *   after    1–3 days after return
  *                                      «وين وجهتك القادمة؟»
  *
  * Rules (doc): at most 5 per trip (one of each kind); a step ticked in
@@ -84,7 +84,7 @@ export function dueKind(c: Candidate, now: number): MailKind | null {
 
 // ---- What each mail says ------------------------------------------------
 
-type Line = "visa" | "hotel" | "esim" | "transfer" | "activities" | "plan" | "compensation" | "next";
+type Line = "visa" | "hotel" | "esim" | "transfer" | "activities" | "plan" | "next";
 
 export interface MailLine {
   id: Line;
@@ -103,7 +103,6 @@ const T = {
     transfer: ["التوصيل من المطار", () => "احجز سيارة تنتظرك عند الوصول بسعر معروف مسبقاً.", "قارن التوصيل"],
     activities: ["الأنشطة والتذاكر", () => "تذاكر المعالم والجولات مسبقاً، بلا طوابير.", "اعرض الأنشطة"],
     plan: ["خطة أيامك", (c: string) => `برنامج يومي لمعالم ${c} حسب تواريخ رحلتك.`, "افتح الخطة"],
-    compensation: ["تأخرت رحلتك أو أُلغيت؟", () => "قد يحق لك تعويض عن الرحلة المتأخرة أو الملغاة. تحقق في دقيقتين.", "تحقق من التعويض"],
     next: ["وين وجهتك القادمة؟", () => "اكتب ميزانيتك ونقترح عليك وجهات بأسعار طيران حية.", "اقترح لي وجهة"],
   },
   en: {
@@ -113,7 +112,6 @@ const T = {
     transfer: ["Airport transfer", () => "A car waiting at arrivals, at a price known in advance.", "Compare transfers"],
     activities: ["Activities and tickets", () => "Skip-the-line tickets and tours, booked ahead.", "See activities"],
     plan: ["Your day plan", (c: string) => `A day-by-day plan for ${c} on your dates.`, "Open the plan"],
-    compensation: ["Flight late or cancelled?", () => "You may be owed compensation. Check in two minutes.", "Check compensation"],
     next: ["Where to next?", () => "Enter your budget and we suggest places with live flight fares.", "Suggest a destination"],
   },
 } as const;
@@ -150,7 +148,7 @@ export function linesFor(kind: MailKind, t: Trip, locale: "ar" | "en"): MailLine
     const plan = tripSteps(t).includes("plan") ? stepHref(locale, t, "plan") : null;
     picks.push(line("plan", locale, city, plan), line("activities", locale, city, services));
   } else if (kind === "after") {
-    picks.push(line("compensation", locale, city, "/api/go/tp?b=airhelp"), line("next", locale, city, `/${locale}`));
+    picks.push(line("next", locale, city, `/${locale}`));
   }
   return picks.filter((l): l is MailLine => l !== null);
 }

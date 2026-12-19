@@ -926,11 +926,9 @@ export default function SmartPlanView({
             countryCode={plan.city.code}
             citySlug={plan.city.slug}
             cityName={plan.city.name}
-            cityNameEn={mainCity.nameEn}
             dates={{ from: plan.from, to: plan.to }}
             bare
             tabs
-            t={ct}
           />
         )}
         {/* The route's other cities: folded, opened on a tap (owner 8 Dec:
@@ -951,7 +949,7 @@ export default function SmartPlanView({
                   </span>
                 </summary>
                 <div className="px-3 pb-3">
-                  <TripServices locale={locale} countryCode={l.code} citySlug={l.slug} cityName={l.name} cityNameEn={c.nameEn} only={["activity"]} bare t={ct} />
+                  <TripServices locale={locale} countryCode={l.code} citySlug={l.slug} cityName={l.name} only={["activity"]} bare />
                 </div>
               </details>
             );

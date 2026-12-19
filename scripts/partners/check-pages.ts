@@ -42,6 +42,8 @@ const COUNTRY_ALIASES: Record<string, string[]> = {
   GB: ["united-kingdom", "uk"],
   AE: ["united-arab-emirates", "uae"],
   TR: ["turkey", "turkiye"],
+  MO: ["macao"],
+  CV: ["cape-verde"],
 };
 const CITY_ALIASES: Record<string, string[]> = {
   makkah: ["mecca"],

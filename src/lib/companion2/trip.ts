@@ -225,11 +225,11 @@ export function covered<T extends Tool>(done: T[]): Set<Tool> {
 /** «التالي لرحلتك» (owner 15 Dec): after a flight the hotel first, after a hotel the flight. */
 // Owner 16 Dec: after a flight → hotel · plan · transfer · activities · eSIM · visa; after a hotel → the
 // flight first · plan · transfer · activities · eSIM; after a plan or activities → flight/hotel · transfer ·
-// eSIM · car hire (luggage storage sits with the transfer and car partners in the services card).
-const AFTER_FLIGHT: Tool[] = ["hotels", "plan", "services", "activities", "esim", "visa", "car", "currency"];
-const AFTER_HOTEL: Tool[] = ["flights", "plan", "services", "activities", "esim", "visa", "car", "currency"];
-const AFTER_PLAN: Tool[] = ["flights", "hotels", "services", "esim", "car", "activities", "plan", "visa", "currency"];
-const AFTER_OTHER: Tool[] = ["flights", "hotels", "plan", "services", "activities", "esim", "car", "visa", "currency"];
+// eSIM (car hire joins when a partner gives its live price).
+const AFTER_FLIGHT: Tool[] = ["hotels", "plan", "services", "activities", "esim", "visa", "currency"];
+const AFTER_HOTEL: Tool[] = ["flights", "plan", "services", "activities", "esim", "visa", "currency"];
+const AFTER_PLAN: Tool[] = ["flights", "hotels", "services", "esim", "activities", "plan", "visa", "currency"];
+const AFTER_OTHER: Tool[] = ["flights", "hotels", "plan", "services", "activities", "esim", "visa", "currency"];
 
 /**
  * «أكمل رحلتك إلى …» after the flights (owner 17 Dec, phase 1): hotel · plan ·

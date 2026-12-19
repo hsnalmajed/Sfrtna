@@ -30,14 +30,16 @@ export type ToolName =
   | "calculateBudget"
   | "generateItinerary"
   | "getActivities"
-  | "getTripServices"
+  | "getEsims"
   | "checkVisa"
   | "convertCurrency";
 
-export interface PartnerLinkOut {
-  partner: string;
-  name: string;
-  /** Always our own exit (/api/go/…) or a partner search: opened in a new tab with our tag. */
+export interface EsimOut {
+  id: string;
+  /** null = unlimited. */
+  gb: number | null;
+  days: number;
+  usd: number;
   href: string;
 }
 
@@ -66,7 +68,7 @@ export type ToolResult =
   /** The site's own results page, drawn in the conversation by that page's own body (same requests, same prices). */
   | { kind: "page"; tool: ToolName; href: string; viewAllHref: string; priced: true }
   | { kind: "activities"; tool: ToolName; items: ActivityOut[]; viewAllHref: string; priced: boolean }
-  | { kind: "partners"; tool: ToolName; groups: { need: string; links: PartnerLinkOut[] }[]; viewAllHref: string; priced: false }
+  | { kind: "esims"; tool: ToolName; items: EsimOut[]; viewAllHref: string; priced: true }
   | { kind: "visa"; tool: ToolName; visa: VisaOut; viewAllHref: string }
   | { kind: "rate"; tool: ToolName; from: string; to: string; rate: number; amount: number; result: number; updatedAt: string | null }
   | { kind: "seasons"; tool: ToolName; items: unknown[]; viewAllHref: string }
@@ -78,10 +80,6 @@ export interface ToolDeps {
   locale: "ar" | "en";
   fetch: typeof fetch;
   iata: IataResolver;
-  /** tripEssentials.servicesFor (+ car hire for the dates, + compensation). */
-  servicesFor(country: string, city: string, cityNameEn: string): { kind: string; links: PartnerLinkOut[] }[];
-  carHire(airport: string, from: string, to: string): PartnerLinkOut[];
-  compensation: PartnerLinkOut;
   /** data/visaStatus.ts, Saudi passport only. */
   visaFor(country: string): { category: "free" | "arrival" | "eta" | "required"; source: string; checked: string; until?: string } | null;
   officialVisa(country: string): string | undefined;
@@ -100,7 +98,7 @@ export const TOOL_MANIFEST: Record<ToolName, { description: string; input: strin
   calculateBudget: { description: "A trip's cost from live prices only (flight + hotel).", input: ["route", "origin", "destination|hotel", "dates", "travelers", "style"] },
   generateItinerary: { description: "A day-by-day plan from our own city guide (prayer times, PDF).", input: ["city", "dates", "company", "interests?", "pace?"] },
   getActivities: { description: "Tours and tickets in a city with live prices.", input: ["city", "budget?"] },
-  getTripServices: { description: "Airport transfer (live prices), eSIM, car hire, luggage storage, flight compensation partners (links, no price).", input: ["city"] },
+  getEsims: { description: "A country's eSIM plans with the seller's live prices.", input: ["country"] },
   checkVisa: { description: "Visa status for a Saudi passport from our checked data with its source, and where to apply.", input: ["country", "passport"] },
   convertCurrency: { description: "An amount at today's exchange rate.", input: ["from", "to", "amount"] },
 };
@@ -127,20 +125,12 @@ export function browseDestinations(d: ToolDeps, country?: string): ToolResult {
   return { kind: "json", tool: "browseDestinations", data: { country: country ?? null }, viewAllHref: `/${d.locale}/attractions` };
 }
 
-/** Every partner for the city's needs (links, no price) + flight compensation; transfer prices come from getActivities(q: transfer). */
-export function getTripServices(input: { country: string; city: string; cityNameEn: string; airport?: string; dates?: { from: string; to: string } }, d: ToolDeps, needs?: string[]): ToolResult {
-  const groups = d.servicesFor(input.country, input.city, input.cityNameEn).map((g) => ({ need: g.kind, links: g.links }));
-  const cars = input.airport && input.dates ? d.carHire(input.airport, input.dates.from, input.dates.to) : [];
-  if (cars.length) {
-    const row = groups.find((g) => g.need === "car");
-    if (row) row.links = [...row.links, ...cars];
-    else groups.push({ need: "car", links: cars });
-  }
-  groups.push({ need: "compensation", links: [d.compensation] });
-  const kept = needs ? groups.filter((g) => needs.includes(g.need)) : groups;
-  return kept.length
-    ? { kind: "partners", tool: "getTripServices", groups: kept, viewAllHref: servicesHref(d.locale, input.country, input.city), priced: false }
-    : { kind: "none", tool: "getTripServices", reason: "no_data" };
+/** A country's eSIM plans, cheapest first, each with the seller's live price and our exit to that plan. */
+export async function getEsims(input: { country: string; city?: string }, d: ToolDeps): Promise<ToolResult> {
+  const j = await getJson<{ ok: boolean; plans?: { id: string; gb: number | null; days: number; usd: number }[] }>(d, `/api/esims?c=${input.country}`);
+  if (!j?.ok) return { kind: "none", tool: "getEsims", reason: "failed" };
+  const items: EsimOut[] = (j.plans ?? []).map((p) => ({ ...p, href: `/api/go/tp?b=airalo&c=${input.country}&e=${encodeURIComponent(p.id)}` }));
+  return items.length ? { kind: "esims", tool: "getEsims", items, viewAllHref: servicesHref(d.locale, input.country, input.city), priced: true } : { kind: "none", tool: "getEsims", reason: "no_data" };
 }
 
 export function checkVisa(input: { country: string; passport: "SA" | "other" }, d: ToolDeps): ToolResult {

@@ -672,7 +672,6 @@ function ResultsContent() {
           adults={search.adults}
           childrenAges={search.childrenAges}
           infants={search.infants}
-          withCompensation
         />
       )}
       <QuickFeedback area="flights" className="mt-8" />

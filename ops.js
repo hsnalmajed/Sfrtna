@@ -31,7 +31,7 @@ import { DurableObject } from "cloudflare:workers";
 const DAY = 86_400_000;
 const KEEP_RESULTS_DAYS = 35;
 // Supply counts (section «التغطية والمخزون»): what reached visitors.
-export const SUPPLY_CATS = new Set(["hotel", "flight", "airline", "activity"]);
+export const SUPPLY_CATS = new Set(["hotel", "flight", "airline", "activity", "esim"]);
 const SUPPLY_KEEP_DAYS = 35;
 const SUPPLY_MAX_ROWS = 3000;
 const KEEP_ALERTS_DAYS = 90;

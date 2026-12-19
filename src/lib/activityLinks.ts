@@ -4,9 +4,9 @@
  *
  * We do not have these partners' catalogues or prices (GetYourGuide gives
  * this account links only; Klook is direct (own programme, /api/go/klook)
- * and Tiqets comes through Travelpayouts), so
- * the site links to each partner's own search for the city or the landmark
- * and shows no price — the partner's page shows the live one.
+ * and Tiqets comes through Travelpayouts), so since 19 Dec 2026 no page shows
+ * their buttons (owner: no site without a live price). Their exits stay, for
+ * the day their prices come.
  *
  * Every link goes through our own redirect (/api/go/gyg, /api/go/klook,
  * /api/go/tp), not
@@ -18,13 +18,6 @@
  */
 
 export type ActivityPartner = "getyourguide" | "tiqets" | "klook";
-
-export interface ActivityLink {
-  partner: ActivityPartner;
-  /** Shown on the button. */
-  name: string;
-  href: string;
-}
 
 /** GetYourGuide's public partner tag (rides in the link, not a secret). */
 export const GYG_PARTNER_ID = "NNJW64J";
@@ -55,27 +48,6 @@ export function partnerSearchUrl(partner: ActivityPartner, q: string): string {
       return u.toString();
     }
   }
-}
-
-const NAMES: Record<ActivityPartner, string> = {
-  getyourguide: "GetYourGuide",
-  tiqets: "Tiqets",
-  klook: "Klook",
-};
-
-/** The way out to each partner's search for `q`, through our redirects. */
-export function activityLinks(q: string, partners: ActivityPartner[] = ["getyourguide", "tiqets", "klook"]): ActivityLink[] {
-  const query = encodeURIComponent(q.trim().replace(/\s+/g, " ").slice(0, 120));
-  return partners.map((partner) => ({
-    partner,
-    name: NAMES[partner],
-    href:
-      partner === "getyourguide"
-        ? `/api/go/gyg?q=${query}`
-        : partner === "klook"
-          ? `/api/go/klook?q=${query}`
-          : `/api/go/tp?b=${partner}&q=${query}`,
-  }));
 }
 
 /**

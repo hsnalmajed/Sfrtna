@@ -4,6 +4,8 @@ import { partnerSearchUrl, type ActivityPartner } from "@/lib/activityLinks";
 import { BRANDS, brandPage, type PlaceBrand } from "@/lib/tripEssentials";
 import { travelpayoutsMarker } from "@/lib/providers/travelpayouts";
 import { tpSubId } from "@/lib/tpSubId";
+import { ESIM_ID } from "@/lib/airaloFeed";
+import { WEGOTRIP_PATH } from "@/lib/wegotrip";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,8 @@ export const dynamic = "force-dynamic";
  *   /api/go/tp?b=<brand>&c=<country code>&p=<city slug>
  *       a page checked for that place, or the partner's own home when it is
  *       itself a search (see tripEssentials.ts)
+ *   /api/go/tp?b=airalo&c=<country>&e=<plan>        that eSIM plan's page
+ *   /api/go/tp?b=wegotrip&g=<city>/<tour>           that tour's page
  *
  * Travelpayouts makes the link (POST /links/v1/create, our server token);
  * each one is kept at the edge for 30 days, so a popular search asks once.
@@ -77,6 +81,12 @@ export async function GET(req: NextRequest) {
       country: (sp.get("c") || "").toUpperCase(),
       city: sp.get("p") || "",
     });
+    // One plan or one tour (both listed with their price): its own page, on
+    // the partner's own host — only the path's last part comes from the link.
+    const plan = sp.get("e") || "";
+    if (brand === "airalo" && plan) plain = plain && ESIM_ID.test(plan) ? `${plain}/${encodeURIComponent(plan)}` : null;
+    const tour = sp.get("g") || "";
+    if (brand === "wegotrip" && tour) plain = WEGOTRIP_PATH.test(tour) ? `https://wegotrip.com/${tour}/` : null;
   } else if (brand === "aviasales") {
     // The flight search on the partner's own site, for the trip as
     // flightSearchCode writes it ("RUH1612IST2312c211"). Used by the iPhone

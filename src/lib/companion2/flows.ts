@@ -1,5 +1,5 @@
 /**
- * «رفيق السفر» — FlowRegistry (owner 16 Dec, architecture §2.2): the 14
+ * «رفيق السفر» — FlowRegistry (owner 16 Dec, architecture §2.2): the
  * services of the start screen (docs/COMPANION_DIAGRAMS.docx, «الخدمات الـ14»),
  * each described once: its group, how it starts (the forms' first choices),
  * the engine that asks its questions in the diagrams' order (scenarios.ts —
@@ -35,8 +35,6 @@ export type FlowView =
   | "comboTabs"
   /** Priced cards (tours, transfers) from the partner's live prices. */
   | "pricedCards"
-  /** Partner cards without a price, said so plainly (eSIM, car hire, luggage, compensation). */
-  | "partnerCards"
   /** An answer of ours (plan, visa, currency, seasons, budget, destinations). */
   | "answer";
 
@@ -54,11 +52,9 @@ export interface FlowDef {
   view: FlowView;
   /** Ends at a partner: «احجز» opens a new tab and «حجزت؟» is asked once on return. */
   partnerExit: boolean;
-  /** For partner cards: the needs shown (tripEssentials kinds). */
-  needs?: string[];
 }
 
-/** The 14, in the start screen's order (book · plan · get ready). */
+/** All of them (car hire left on 19 Dec 2026: no live price yet), in the start screen's order (book · plan · get ready). */
 export const FLOWS: FlowDef[] = [
   { tool: "flights", group: "book", entry: "flights", engine: "flights", prefill: ["origin", "place", "dates", "travelers"], tools: ["searchFlights"], view: "flightCards", partnerExit: true },
   { tool: "hotels", group: "book", entry: "hotels", engine: "hotels", prefill: ["place", "dates", "travelers"], tools: ["searchHotels", "getHotelDetails"], view: "pageBody", partnerExit: true },
@@ -69,9 +65,8 @@ export const FLOWS: FlowDef[] = [
   { tool: "seasons", group: "plan", engine: "seasons", prefill: ["dates"], tools: ["getSeasons"], view: "answer", partnerExit: false },
   { tool: "budget", group: "plan", engine: "budget", prefill: ["origin", "place", "dates", "travelers"], tools: ["calculateBudget"], view: "answer", partnerExit: false },
   { tool: "activities", group: "ready", engine: "activities", prefill: ["place"], tools: ["getActivities"], view: "pricedCards", partnerExit: true },
-  { tool: "services", group: "ready", engine: "services", prefill: ["place"], tools: ["getActivities", "getTripServices"], view: "pricedCards", partnerExit: true, needs: ["transfer", "luggage"] },
-  { tool: "esim", group: "ready", engine: null, prefill: ["place"], tools: ["getTripServices"], view: "partnerCards", partnerExit: true, needs: ["esim"] },
-  { tool: "car", group: "ready", engine: null, prefill: ["place", "dates"], tools: ["getTripServices"], view: "partnerCards", partnerExit: true, needs: ["car", "luggage", "compensation"] },
+  { tool: "services", group: "ready", engine: "services", prefill: ["place"], tools: ["getActivities"], view: "pricedCards", partnerExit: true },
+  { tool: "esim", group: "ready", engine: null, prefill: ["place"], tools: ["getEsims"], view: "pricedCards", partnerExit: true },
   { tool: "visa", group: "ready", engine: "visa", prefill: ["place", "passport"], tools: ["checkVisa"], view: "answer", partnerExit: false },
   { tool: "currency", group: "ready", engine: "currency", prefill: ["place", "origin"], tools: ["convertCurrency"], view: "answer", partnerExit: false },
 ];

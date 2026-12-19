@@ -10,7 +10,7 @@ import { EMPTY_CONV, answerBooked, finish, markExit, setSkipped, type Conv } fro
 import { START_GROUPS } from "./journey.ts";
 import { contextLine, toTripContext } from "./context.ts";
 import { FLOWS, flowOf, flowSteps, fromTrip } from "./flows.ts";
-import { checkVisa, convertCurrency, getActivities, getTripServices, searchFlights, type ToolDeps } from "./tools.ts";
+import { checkVisa, convertCurrency, getActivities, getEsims, searchFlights, type ToolDeps } from "./tools.ts";
 import { guidedOrchestrator, llmOrchestrator } from "./orchestrator.ts";
 
 const ISTANBUL: CityRefAnswer = { country: "TR", slug: "istanbul", label: "إسطنبول" };
@@ -37,14 +37,6 @@ function deps(over: Partial<ToolDeps> = {}): ToolDeps {
     locale: "ar",
     fetch: (async () => new Response("{}", { status: 500 })) as typeof fetch,
     iata: (s) => (/^[A-Z]{3}$/.test(s) ? s : null),
-    servicesFor: () => [
-      { kind: "esim", links: [{ partner: "airalo", name: "Airalo", href: "/api/go/tp?b=airalo&c=TR&p=istanbul" }] },
-      { kind: "transfer", links: [{ partner: "kiwitaxi", name: "Kiwitaxi", href: "/api/go/tp?b=kiwitaxi" }] },
-      { kind: "car", links: [{ partner: "localrent", name: "Localrent", href: "/api/go/tp?b=localrent" }] },
-      { kind: "luggage", links: [{ partner: "radicalstorage", name: "Radical Storage", href: "/api/go/tp?b=radicalstorage" }] },
-    ],
-    carHire: (a, f, t) => [{ partner: "kayak-cars", name: "KAYAK", href: `https://www.kayak.com/cars/${a}/${f}/${t}` }],
-    compensation: { partner: "airhelp", name: "AirHelp", href: "/api/go/tp?b=airhelp" },
     visaFor: (c) => (c === "TR" ? { category: "free", source: "https://www.mfa.gov.tr/", checked: "2026-09-26" } : null),
     officialVisa: (c) => (c === "TR" ? "https://www.evisa.gov.tr/" : undefined),
     agencyVisa: () => undefined,
@@ -82,12 +74,13 @@ test("TripContext reads the whole trip, each service's state and the history", (
 
 // —— FlowRegistry ——————————————————————————————————————————————————
 
-test("FlowRegistry holds the 14 services of the diagrams, in the start screen's groups and order", () => {
-  assert.equal(FLOWS.length, 14);
+test("FlowRegistry holds the start screen's 13 services, in the start screen's groups and order", () => {
+  assert.equal(FLOWS.length, 13);
   for (const g of START_GROUPS) assert.deepEqual(FLOWS.filter((f) => f.group === g.key).map((f) => f.tool), g.tools);
   assert.equal(flowOf("flights")?.view, "flightCards");
   assert.equal(flowOf("combo")?.view, "comboTabs");
-  assert.deepEqual(flowOf("esim")?.needs, ["esim"]);
+  assert.equal(flowOf("esim")?.view, "pricedCards");
+  assert.equal(flowOf("car"), null, "no live price: not offered");
   assert.equal(flowOf("hotel")?.engine, "hotel");
   // Every partner-free answer leaves no «حجزت؟».
   for (const t of ["visa", "currency", "seasons", "plan", "destinations", "budget", "suggest"] as const) assert.equal(flowOf(t)?.partnerExit, false, t);
@@ -136,16 +129,15 @@ test("searchFlights: the site's own results page (every seller), or «not ready�
   assert.deepEqual(searchFlights(stateFor("flights", {}, places), deps()), { kind: "none", tool: "searchFlights", reason: "not_ready" });
 });
 
-test("getTripServices: partner cards with no price, our exits, car hire for the dates, compensation; only the needs asked", () => {
-  const all = getTripServices({ country: "TR", city: "istanbul", cityNameEn: "Istanbul", airport: "IST", dates: { from: "2027-01-12", to: "2027-01-18" } }, deps());
-  assert.equal(all.kind, "partners");
-  if (all.kind !== "partners") return;
-  assert.equal(all.priced, false);
-  assert.deepEqual(all.groups.map((g) => g.need), ["esim", "transfer", "car", "luggage", "compensation"]);
-  assert.equal(all.groups.find((g) => g.need === "car")?.links.length, 2);
-  assert.match(all.viewAllHref, /^\/ar\/services\?code=TR&city=istanbul$/);
-  const esim = getTripServices({ country: "TR", city: "istanbul", cityNameEn: "Istanbul" }, deps(), ["esim"]);
-  assert.deepEqual(esim.kind === "partners" && esim.groups.map((g) => g.need), ["esim"]);
+test("getEsims: the seller's live prices, each plan through our exit; nothing when the feed is down or empty", async () => {
+  const answer = (body: unknown) => ({ fetch: (async () => Response.json(body)) as typeof fetch });
+  const r = await getEsims({ country: "TR", city: "istanbul" }, deps(answer({ ok: true, plans: [{ id: "merhaba-3days-1gb", gb: 1, days: 3, usd: 4 }] })));
+  assert.equal(r.kind, "esims");
+  if (r.kind !== "esims") return;
+  assert.deepEqual(r.items, [{ id: "merhaba-3days-1gb", gb: 1, days: 3, usd: 4, href: "/api/go/tp?b=airalo&c=TR&e=merhaba-3days-1gb" }]);
+  assert.match(r.viewAllHref, /^\/ar\/services\?code=TR&city=istanbul$/);
+  assert.deepEqual(await getEsims({ country: "TR" }, deps(answer({ ok: false }))), { kind: "none", tool: "getEsims", reason: "failed" });
+  assert.deepEqual(await getEsims({ country: "TR" }, deps(answer({ ok: true, plans: [] }))), { kind: "none", tool: "getEsims", reason: "no_data" });
 });
 
 test("checkVisa: a status only for a Saudi passport and a country in our data, with its source and date", () => {

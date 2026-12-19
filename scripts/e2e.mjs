@@ -824,15 +824,15 @@ const c2Fresh = async (p) => {
   await p.reload({ waitUntil: "domcontentloaded" });
   await p.locator("[data-c2-welcome]").waitFor({ timeout: 30_000 });
 };
-await check("companion journey: start screen = 3 groups, 14 services; eSIM opens the services page", async (p) => {
+await check("companion journey: start screen = 3 groups, 13 services; eSIM opens the services page", async (p) => {
   await c2Fresh(p);
   const groups = await p.locator("[data-c2-welcome] [data-c2-group]").count();
   const tiles = await p.locator("[data-c2-welcome] [data-c2-tools] button[data-intent]").count();
-  if (groups !== 3 || tiles !== 14) throw new Error(`${groups} groups, ${tiles} services`);
+  if (groups !== 3 || tiles !== 13) throw new Error(`${groups} groups, ${tiles} services`);
   await p.locator('[data-c2-welcome] [data-intent="esim"]').click();
   const href = (await p.locator("[data-c2-service-open]").first().getAttribute("href", { timeout: 10_000 })) || "";
   if (!href.startsWith("/ar/services")) throw new Error(`eSIM link: ${href}`);
-  return `3 groups, 14 services; eSIM → ${href}`;
+  return `3 groups, 13 services; eSIM → ${href}`;
 });
 await check("companion journey: flights asked in the form's order → the flight cards here, «عرض كل الرحلات» in a new tab", async (p) => {
   await c2Fresh(p);
@@ -1076,17 +1076,18 @@ await check("companion agent: flights in the chat → seller → «نعم» → 
   if (planAsked.includes("cityRef") || planAsked.includes("dates")) throw new Error(`the plan asked the trip again: ${planAsked.join(", ")}`);
   if (!planAsked.includes("tailor")) throw new Error(`«تخصيص أدق» not offered: ${planAsked.join(", ")}`);
   await p.locator('[data-companion-answer="plan"]').waitFor({ timeout: 20_000 });
-  // 4 · eSIM: the partners here, unpriced and said so, each through our exit in a new tab.
+  // 4 · eSIM: the country's plans here, each with its live price and our exit in a new tab.
   await p.locator('[data-next-trip="esim"]').first().click();
   const esim = p.locator('[data-c2-service="esim"]').last();
   await esim.waitFor({ timeout: 10_000 });
-  if (Number(await esim.getAttribute("data-c2-partners")) < 1) throw new Error("no eSIM partner in the chat");
-  if (!(await esim.locator("[data-c2-no-price]").count())) throw new Error("the eSIM card does not say it has no price");
+  await esim.locator("[data-esim-plan]").first().waitFor({ timeout: 40_000 });
+  const unpriced = await esim.locator("[data-esim-plan]").evaluateAll((els) => els.filter((e) => !(Number(e.querySelector("[data-esim-price]")?.getAttribute("data-esim-price")) > 0)).length);
+  if (unpriced) throw new Error(`${unpriced} eSIM plans without a price`);
   const link = esim.locator("a[data-partner]").first();
   if ((await link.getAttribute("target")) !== "_blank" || !((await link.getAttribute("href")) || "").startsWith("/api/go/")) throw new Error("an eSIM partner does not open our exit in a new tab");
-  // 5 · Transfer: Viator's live prices (when it has them) + the transfer and luggage partners.
+  // 5 · Transfer: Viator's live prices, or said plainly that there are none; never a partner without a price.
   await p.locator('[data-next-trip="services"]').first().click();
-  await p.locator('[data-c2-service="services"] [data-c2-need="transfer"]').last().waitFor({ timeout: 10_000 });
+  await p.locator('[data-companion-answer="services"]').last().waitFor({ timeout: 10_000 });
   // 6 · Kept: a refresh, «عرض الكل» and back, arriving without the id.
   const turns = await p.locator("[data-c2-turn]").count();
   const id = new URLSearchParams(new URL(p.url()).search).get("c");
@@ -1104,7 +1105,7 @@ await check("companion agent: flights in the chat → seller → «نعم» → 
   await p.locator("[data-c2-turn]").nth(turns - 1).waitFor({ timeout: 20_000 });
   if (new URLSearchParams(new URL(p.url()).search).get("c") !== id) throw new Error("arriving without the id opened another conversation");
   if (!(await p.locator('[data-c2-booked-chip="flights"]').count())) throw new Error("the booked flight was lost");
-  return `sheet + seller kept, «نعم» once, hotel asked only ${asked.join(", ") || "nothing"}, plan asked ${planAsked.join(", ")}, eSIM + transfer partners; ${turns} turns kept`;
+  return `sheet + seller kept, «نعم» once, hotel asked only ${asked.join(", ") || "nothing"}, plan asked ${planAsked.join(", ")}, eSIM plans priced + transfer; ${turns} turns kept`;
 });
 await check("companion agent: flight + hotel = two tabs, each with its own «عرض الكل»; the trip bar stays in view", async (p) => {
   await c2Fresh(p);

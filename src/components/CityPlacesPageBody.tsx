@@ -417,8 +417,6 @@ export default async function CityPlacesPageBody({
             countryCode={country.code}
             citySlug={cityEntry.slug}
             cityName={cityName}
-            cityNameEn={cityEntry.nameEn}
-            t={dict.attractions}
           />
         )}
         {items.length === 0 ? (
@@ -447,7 +445,6 @@ export default async function CityPlacesPageBody({
                 emptyCategory: dict.attractions.emptyCategory,
                 englishOnly: dict.attractions.englishOnly,
                 directions: dict.maps.directions,
-                tickets: dict.attractions.ticketsAndTours,
                 loadMore: dict.attractions.loadMore,
                 searchPlaceholder: dict.attractions.placeSearchPlaceholder,
                 guide: dict.attractions.guide,
@@ -503,20 +500,10 @@ export default async function CityPlacesPageBody({
               restaurants={restaurants}
               activities={
                 <div>
-                  {/* Viator's tours and tickets, asked for by the browser (never in the indexed HTML). */}
+                  {/* Every seller's tours and tickets with live prices, asked for by the browser (never in the indexed HTML). */}
                   <div className="mb-6">
                     <ViatorOffers locale={loc} city={cityEntry.slug} n={500} />
                   </div>
-                  <TripServices
-                    locale={loc}
-                    countryCode={country.code}
-                    citySlug={cityEntry.slug}
-                    cityName={cityName}
-                    cityNameEn={cityEntry.nameEn}
-                    only={["activity"]}
-                    bare
-                    t={dict.attractions}
-                  />
                 </div>
               }
               services={
@@ -525,10 +512,8 @@ export default async function CityPlacesPageBody({
                   countryCode={country.code}
                   citySlug={cityEntry.slug}
                   cityName={cityName}
-                  cityNameEn={cityEntry.nameEn}
                   except={["activity"]}
                   bare
-                  t={dict.attractions}
                 />
               }
             />

@@ -3,8 +3,6 @@
 import ViatorOffers from "@/components/ViatorOffers";
 import { useDictionary } from "@/lib/dict/context";
 import type { Locale } from "@/lib/types";
-import PartnerLink from "@/components/PartnerLink";
-import { activityLinks } from "@/lib/activityLinks";
 import { useMemo, useState } from "react";
 import { PIN_STYLES, type PinCategory } from "@/lib/pinStyles";
 import Photo from "@/components/Photo";
@@ -44,9 +42,9 @@ export interface PlaceListItem {
    */
   bookingLabel?: string;
   /**
-   * What to search the activity partners for ("Hagia Sophia Istanbul") —
+   * What to ask the sellers' live offers for ("Hagia Sophia Istanbul") —
    * only on places a ticket or a tour is usually sold for (see
-   * activityLinks.ts). Absent: no ticket buttons.
+   * activityLinks.ts). Absent: no offers button.
    */
   ticketQuery?: string;
   /**
@@ -104,7 +102,6 @@ interface ExplorerDict {
   englishOnly: string;
   directions: string;
   /** "Tickets & tours" — the label before the partner buttons on a place. */
-  tickets?: string;
   loadMore: string;
   searchPlaceholder: string;
   guide?: GuideLabels;
@@ -395,28 +392,6 @@ export default function CityPlacesExplorer({
                           <ViatorOffers locale={locale} city={citySlug} q={p.ticketQuery} n={3} compact />
                         </div>
                       )}
-                    </div>
-                  )}
-
-                  {p.ticketQuery && dict.tickets && (
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5 sm:mt-3">
-                      <span className="text-[11px] font-bold text-navy-700">
-                        <span aria-hidden="true">🎟️ </span>
-                        {dict.tickets}
-                      </span>
-                      {activityLinks(p.ticketQuery).map((l) => (
-                        <PartnerLink
-                          key={l.partner}
-                          partner={l.partner}
-                          href={l.href}
-                          data-product="activity"
-                          data-placement="place_card"
-                          dir="ltr"
-                          className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-navy-900 ring-1 ring-mist-200 transition hover:ring-sea-300"
-                        >
-                          {l.name}
-                        </PartnerLink>
-                      ))}
                     </div>
                   )}
 

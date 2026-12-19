@@ -80,7 +80,9 @@
    "airalo": "https://www.airalo.com/costa-rica-esim"
   },
   "CU": {},
-  "CV": {},
+  "CV": {
+   "airalo": "https://www.airalo.com/cape-verde-esim"
+  },
   "CY": {
    "airalo": "https://www.airalo.com/cyprus-esim"
   },
@@ -225,7 +227,9 @@
   "MK": {
    "airalo": "https://www.airalo.com/macedonia-esim"
   },
-  "MO": {},
+  "MO": {
+   "airalo": "https://www.airalo.com/macao-esim"
+  },
   "MT": {
    "airalo": "https://www.airalo.com/malta-esim"
   },

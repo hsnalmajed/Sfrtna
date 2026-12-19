@@ -173,6 +173,8 @@ export interface ViatorTour {
   reviewCount?: number;
   durationMinutes?: number;
   url: string;
+  /** Who sells it, when not Viator (the list holds every seller we have prices from). */
+  seller?: "WeGoTrip";
 }
 
 interface RawProduct {
