@@ -833,6 +833,14 @@ opens a new tab; «هل أتممت حجز …؟» per service; «أكمل رحل
 scripts/companion/flight-layout.mjs + services-layout.mjs (paid APIs cut off). Known limit: iOS app opens
 our own target=_blank pages in the main webview (native createWebViewWith) — conversation kept, needs a
 native change to stay. Owner phone check pending.
+**19 Dec — «LINK EVERY SITE» started (owner approved; target 409 sites, 29
+visible today, 380 left).** Rule for every product: card = cheapest price;
+«احجز» = every site with its live price + button; none unpriced. Phase 1
+flights merged (582db869): FlightSellersSheet, src/lib/sellerList.ts,
+flightSellers.ts (own-site links for 6 airlines + Almosafer), sellers asked
+for everyone (`sellers=1`). Checks + what to verify live: TEST_PLAN last
+section. NEXT: same window for hotels, then services (unpriced ones hidden).
+
 **الخطوة التالية: Opus 5.5** — control centre (docs/MISSION_CONTROL.md):
 Telegram step 1 (owner); then batch 3. After it: Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every
