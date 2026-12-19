@@ -56,6 +56,15 @@ export async function GET(request: Request) {
   ) {
     return NextResponse.json(await sdSkyscannerProbe(ask), { headers: { "Cache-Control": "no-store" } });
   }
+  // Our page checks (smoke token, no spend header) read cached answers only
+  // (isOwnCheck in each provider), so an empty answer there proves nothing
+  // about the sources. Say so, for the check alone (8 Dec 2026: the release
+  // gate read «no flight» as a provider failure on every run; the real,
+  // spending flight search runs once a day in scripts/monitor.mjs).
+  const cacheOnly =
+    Boolean(process.env.SMOKE_TOKEN) &&
+    request.headers.get("x-sfrtna-smoke") === process.env.SMOKE_TOKEN &&
+    request.headers.get("x-sfrtna-spend") !== "1";
   // Paid-per-search source first (cheap, prepaid); SerpApi's small free
   // allowance stays for the destination explorer, and answers when the
   // first one is not set up, is out of credit, or finds nothing.
@@ -78,7 +87,8 @@ export async function GET(request: Request) {
       recordSupply(request, flightRows(extra.flights, `${origin}-${destination}`, "Skyscanner"));
       return NextResponse.json(extra, { headers: { "Cache-Control": "no-store" } });
     }
-    return mine ? NextResponse.json({ check: { via: "none", sdError: skyLastWhy() } }) : new NextResponse(null, { status: 204 });
+    if (mine) return NextResponse.json({ check: { via: "none", sdError: skyLastWhy() } });
+    return new NextResponse(null, { status: 204, headers: cacheOnly ? { "x-sfr-check": "cache-only" } : {} });
   }
   // Server-Timing (audit 4 Dec): first prices took 20–30 s and nothing showed
   // which source spent the time. Names only (sky/sd/serp) and milliseconds —
@@ -115,13 +125,6 @@ export async function GET(request: Request) {
     request.headers.get("x-sfrtna-spend") === "1";
   const check = own ? { via: first ? [answers.includes(sky as never) && "sky", answers.includes(sd as never) && "sd"].filter(Boolean).join("+") : result ? "serp" : "none", sdOn: sdConfigured(), sdError: `${sdLastError()} | sky: ${skyLastWhy() || "ok"}` } : undefined;
   const st = timing.join(", ");
-  // Our page checks (smoke token, no spend header) read cached answers only
-  // (isOwnCheck in each provider), so an empty answer there proves nothing
-  // about the sources. Say so, for the check alone (8 Dec 2026: the release
-  // gate read «no flight» as a provider failure on every run; the real,
-  // spending flight search runs once a day in scripts/monitor.mjs).
-  const cacheOnly =
-    !own && Boolean(process.env.SMOKE_TOKEN) && request.headers.get("x-sfrtna-smoke") === process.env.SMOKE_TOKEN;
   // Control centre: this answer, empty or not (src/lib/opsRecord.ts; own checks skipped there).
   recordAnswer(request, "flight", `${origin}-${destination}`, result?.flights.length ?? 0);
   if (!result || result.flights.length === 0) {
