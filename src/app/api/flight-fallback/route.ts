@@ -63,8 +63,12 @@ export async function GET(request: Request) {
   // every seller of every flight, within its daily cap.
   // merge=1 (a visitor who allowed tracking, with the partner's list on
   // screen): Skyscanner only, within its own cap — nothing else is spent.
-  if (q.get("merge") === "1") {
-    const extra = await skyFlights(ask, true);
+  // sellers=1 (19 Dec 2026, Riyadh showed one Google button a flight): the
+  // same, within the whole daily cap, for a visitor whose flights come from us
+  // alone. The page asks it beside the plain call, so the first fares are on
+  // screen while the sellers are still answering.
+  if (q.get("merge") === "1" || q.get("sellers") === "1") {
+    const extra = await skyFlights(ask, q.get("sellers") !== "1");
     const mine =
       Boolean(process.env.SMOKE_TOKEN) &&
       request.headers.get("x-sfrtna-smoke") === process.env.SMOKE_TOKEN &&

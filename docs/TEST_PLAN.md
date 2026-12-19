@@ -496,3 +496,23 @@ Dev server (`next dev`), Chrome via Playwright, dates in Dec 2026.
 | Live comparison chat vs page — hotels Madinah (merged + LIVE 15 Dec, release green) | sfrtna.com, 23–26 Dec, 2 adults: the same API requests (hotel list, Agoda city list + sweep), 30 of 30 first cards the same hotels in the same order; every chat card opens `/ar/hotel-results` (hotel page) |
 | Live comparison — suggest MED 5000, flights RUH→IST | **not yet run** (suggest: same component as the page; flights: the chat hands off to the same /results page) |
 | Live e2e, companion (sfrtna.com, 15 Dec) | 26/26 after fixing the «?companion=0» check: the button hides 0.3–0.5 s after the page's load event, which came 2–12 s in (live, 390 px) — the check now waits for the load, then 10 s; 8/8 live |
+
+## «احجز» = every site that sells the flight (19 Dec, branch claude/all-sellers)
+
+Owner 19 Dec: the card shows the cheapest price; «احجز» lists every site that
+sells that flight, each with its live price and button; none without a price.
+
+- Checked (local dev, test fares): 360/390 ar, 360 ar ×1.3, 1280 en, refused
+  tracking: quick fares first, sellers join; 11 sellers listed (the refused one
+  left out), 0 sideways, 0 cut, 0 targets under 44 px, Escape closes, page scrolls again.
+- Partner cards (stand-in widget): its offers + the other sellers in one list,
+  its window unseen while read; no offers → button opens its own window.
+- Live (Chrome, sfrtna.com, JED→IST 20–27 Jan, reading code only): 2.4–6.8 s a
+  flight; sellers per flight 1, 6, 3, 3, 1 (Mytrip, Flightnetwork, Wingie,
+  Gotogate, Vayama, Trip.com, Kiwi). One card said 1,366 while its only seller
+  now asked 1,505: the list shows the seller's price.
+- Direct links used when a source names the airline with its price (economy):
+  Emirates, flydubai, Pegasus, Qatar Airways, Etihad, Gulf Air, Almosafer.
+- TO CHECK LIVE after deploy: RUH→IST shows sellers (needs the price keys),
+  each of the 7 direct links opens the same trip at the same price; days'
+  calls against SKYSCANNER_DAILY (28).

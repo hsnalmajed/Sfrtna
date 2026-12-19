@@ -71,10 +71,13 @@ export function useFallbackFares(
   currency: string,
   locale: Locale,
   directOnly: boolean,
-  /** Every seller of every flight (the iPhone app with tracking refused). */
-  sky = false,
-  /** Only the sellers and flights the partner's list lacks (visitor allowed tracking). */
-  merge = false
+  /**
+   * What is asked: «fares» = the quick answer (a price a flight); «sellers» =
+   * every seller of every flight, for a visitor whose flights come from us
+   * alone; «merge» = the same beside the partner's own list, under its
+   * smaller daily cap.
+   */
+  want: "fares" | "sellers" | "merge" = "fares"
 ): FallbackAnswer | null | "none" {
   const [answer, setAnswer] = useState<FallbackAnswer | null | "none">(null);
   const key = route
@@ -96,14 +99,14 @@ export function useFallbackFares(
       directOnly: String(directOnly),
     });
     if (route.cabin && route.cabin !== "economy") qs.set("cabin", route.cabin);
-    if (sky) qs.set("sky", "1");
-    if (merge) qs.set("merge", "1");
+    if (want !== "fares") qs.set(want, "1");
     if (route.childrenAges?.length) qs.set("ages", route.childrenAges.join(","));
     // One more try before «none» (owner 2 Dec: a friend got links only while
     // the owner, beside him, got flights): a source can miss one answer.
     const ask = (): Promise<FallbackAnswer | "none"> =>
-      // Never wait for ever: after 45 s the page shows the sites' own links.
-      fetch(`/api/flight-fallback?${qs}`, { signal: AbortSignal.timeout(45_000) })
+      // Never wait for ever. The sellers' source may be asked up to three
+      // times by the server (agencies still quoting), so it gets longer.
+      fetch(`/api/flight-fallback?${qs}`, { signal: AbortSignal.timeout(want === "fares" ? 45_000 : 65_000) })
         .then(async (r): Promise<FallbackAnswer | "none"> => {
           if (r.status !== 200) return "none";
           const a = (await r.json()) as FallbackAnswer;
@@ -111,14 +114,14 @@ export function useFallbackFares(
         })
         .catch((): "none" => "none");
     ask()
-      .then((a) => (a !== "none" || !live || merge ? a : new Promise<FallbackAnswer | "none">((ok) => setTimeout(() => ok(ask()), 2500))))
+      .then((a) => (a !== "none" || !live || want !== "fares" ? a : new Promise<FallbackAnswer | "none">((ok) => setTimeout(() => ok(ask()), 2500))))
       .then((a) => live && setAnswer(a));
     return () => {
       live = false;
     };
     // route is read through `key`
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, key, currency, locale, directOnly, sky, merge]);
+  }, [enabled, key, currency, locale, directOnly, want]);
   return answer;
 }
 

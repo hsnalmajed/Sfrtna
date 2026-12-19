@@ -2,6 +2,7 @@ import { goParam } from "@/lib/goLanding";
 import { findAirport } from "@/lib/airports";
 import { CITY_AIRPORTS } from "@/data/cityAirports";
 import { tripComGoUrl } from "@/lib/affiliateLinks";
+import { sellerKey } from "@/lib/sellerList";
 
 /**
  * Suppliers directory (owner, 8 Nov 2026): trusted sites for each need,
@@ -419,6 +420,19 @@ const OWN_SITE: Record<string, (t: FlightTrip) => string | undefined> = {
 
 /** Pegasus: Istanbul means Sabiha Gökçen, it does not fly to IST. */
 const pegasusPort = (code: string) => (code === "IST" ? "SAW" : code);
+
+/** Sellers' names → OWN_SITE: «Etihad Airways», «Pegasus Airlines», «Fly Dubai»… */
+const OWN_SITE_KEYS = new Map(Object.keys(OWN_SITE).map((n) => [sellerKey(n), n]));
+
+/**
+ * The airline's own results page on this very trip, when it has a checked link
+ * (OWN_SITE, checked in economy only); undefined otherwise.
+ */
+export function airlineOwnSite(name: string, t: FlightTrip): string | undefined {
+  if (t.cabin && t.cabin !== "economy") return undefined;
+  const n = OWN_SITE_KEYS.get(sellerKey(name));
+  return n ? OWN_SITE[n](t) : undefined;
+}
 
 /** Big connecting airlines between the Gulf and the world. */
 const HUB_AIRLINES = ["Emirates", "Qatar Airways", "Etihad", "Turkish Airlines"];

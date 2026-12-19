@@ -72,7 +72,10 @@ async function walk(p, tag, { budget = "" } = {}) {
       const dialog = p.locator("[role=dialog]").last();
       for (const [i, d] of [[0, 10], [1, 15]]) {
         if (!(await dialog.isVisible().catch(() => false))) { const o = a.locator("button[aria-expanded]"); if ((await o.count()) <= i) break; await tap(o.nth(i)); }
-        await dialog.locator("button[aria-label]:not([disabled])").nth(d).click();
+        // Next month first: at the end of a month too few days are left in this one.
+        if (i === 0) await dialog.locator('button[aria-label="الشهر التالي"], button[aria-label="Next month"]').first().click();
+        await p.waitForTimeout(250);
+        await dialog.locator("button[aria-label]:not([disabled]):visible").nth(d).click();
         await p.waitForTimeout(250);
       }
       await audit(p, `${tag} ${slot}`);
@@ -101,7 +104,7 @@ async function feedOne(p) {
     parent.postMessage = (m, o) => (m?.src === "sfr-flights" && !m.test ? undefined : real(m, o));
   });
   await inner.evaluate((f) => parent.postMessage({ test: true, src: "sfr-flights", kind: "list", searching: false, done: true, filtering: false, total: 1, currency: "SAR", budget: 0, travelers: 2, fits: [f], fitsCount: 1, best: f.id, cheapest: f.id, fastest: f.id, overCount: 0, overFrom: null }, location.origin), FLIGHT);
-  await p.locator('[data-c2-fc-book="t1"]').waitFor({ timeout: 10_000 });
+  await p.locator('[data-c2-fc-prices="t1"]').waitFor({ timeout: 10_000 });
 }
 for (const run of runs) {
   const ctx = await browser.newContext({ locale: run.loc === "ar" ? "ar-SA" : "en-US", viewport: { width: run.w, height: 844 }, ...(run.ua ? { userAgent: run.ua } : {}) });
@@ -139,7 +142,7 @@ for (const run of runs) {
     await tap(p.locator('[data-c2-fc-prices="t1"]'));
     await audit(p, `${tag} flight cards + all prices`);
     const before = p.url();
-    const [popup] = await Promise.all([ctx.waitForEvent("page", { timeout: 10_000 }), tap(p.locator('[data-c2-fc-book="t1"]'))]);
+    const [popup] = await Promise.all([ctx.waitForEvent("page", { timeout: 10_000 }), tap(p.locator('[data-c2-fc-sellers="t1"] a').first())]);
     await popup.close();
     if (p.url() !== before) problems.push(`${tag}: «احجز» moved the tab`);
     // He comes back a little later: the question, once.

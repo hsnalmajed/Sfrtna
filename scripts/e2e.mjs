@@ -1019,12 +1019,13 @@ await check("companion agent: flights in the chat → seller → «نعم» → 
     parent.postMessage = (m, o) => (m?.src === "sfr-flights" && !m.test ? undefined : real(m, o));
   });
   await inner.evaluate((f) => parent.postMessage({ test: true, src: "sfr-flights", kind: "list", searching: false, done: true, filtering: false, total: 1, currency: "SAR", budget: 0, travelers: 1, fits: [f], fitsCount: 1, best: f.id, cheapest: f.id, fastest: f.id, overCount: 0, overFrom: null }, location.origin), flight);
-  const book = p.locator('[data-c2-fc-book="t1"]');
-  await book.waitFor({ timeout: 10_000 });
-  if ((await book.getAttribute("target")) !== "_blank" || (await book.getAttribute("href")) !== "/api/go/tp?b=kiwi") throw new Error("«احجز الرحلة» is not the cheapest seller in a new tab");
+  // «احجز الرحلة» opens every site that sells the flight, cheapest first (owner 19 Dec).
   await p.locator('[data-c2-fc-prices="t1"]').click();
-  if ((await p.locator('[data-c2-fc-sellers="t1"] a').count()) !== 2) throw new Error("«كل الأسعار» does not list both sellers");
-  // «احجز الرحلة»: a new tab (the partner is not reached in the check), this tab stays as it is.
+  const book = p.locator('[data-c2-fc-sellers="t1"] a').first();
+  await book.waitFor({ timeout: 10_000 });
+  if ((await p.locator('[data-c2-fc-sellers="t1"] a').count()) !== 2) throw new Error("«احجز الرحلة» does not list both sellers");
+  if ((await book.getAttribute("target")) !== "_blank" || (await book.getAttribute("href")) !== "/api/go/tp?b=kiwi") throw new Error("the first seller is not the cheapest one in a new tab");
+  // Its button: a new tab (the partner is not reached in the check), this tab stays as it is.
   await p.context().route("**/api/go/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<p>partner</p>" }));
   const before = p.url();
   // rel=noopener: the new tab has no opener, so it is a new page of the context, not a «popup».

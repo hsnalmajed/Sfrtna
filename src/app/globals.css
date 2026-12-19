@@ -1107,3 +1107,15 @@ html.embed [data-feedback-floating] {
 html.embed body {
   padding-bottom: 0 !important;
 }
+
+/* «احجز» sheet (FlightSellersSheet): the page under it stays still, and the
+   flight partner's own offers window is unseen while its prices are read or
+   when every flight on screen is ours. */
+html.sfr-sheet-open {
+  overflow: hidden;
+}
+html.sfr-own-fares #tpwl-modals,
+html.sfr-reading-offers #tpwl-modals {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}

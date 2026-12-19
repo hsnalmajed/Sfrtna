@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { cachedJson } from "@/lib/edgeCache";
 import { countUse } from "@/lib/usage";
 import { mergeFlights } from "@/lib/flightMerge";
+import { sellerAllowed } from "@/lib/sellerList";
 import type { FallbackFlight, FallbackFlights } from "@/lib/providers/serpapi";
 
 /**
@@ -486,7 +487,7 @@ export async function skyFlights(q: {
   const given = (q.childrenAges ?? []).slice(0, q.children);
   if (q.infants > 0 || given.some((x) => x < 2)) return null;
   const ages = [...given, ...Array(Math.max(0, q.children - given.length)).fill(8)];
-  const cacheKey = `sky-flights1:${q.locale}:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${ages.join(".")}:${q.currency}:${q.directOnly ? 1 : 0}${q.cabin && q.cabin !== "economy" ? `:${q.cabin}` : ""}`;
+  const cacheKey = `sky-flights2:${q.locale}:${q.origin}:${q.destination}:${q.departDate}:${q.returnDate || "-"}:${q.adults}:${ages.join(".")}:${q.currency}:${q.directOnly ? 1 : 0}${q.cabin && q.cabin !== "economy" ? `:${q.cabin}` : ""}`;
   return cachedJson<FallbackFlights>(cacheKey, 20 * 60, async () => {
     if (await isOwnCheck()) return null;
     if (!(await skyBudgetLeft(merge))) {
@@ -543,18 +544,20 @@ export async function skyFlights(q: {
       skyWhy ||= `sky: 0 itineraries (complete=${a?.search_metadata?.results_complete ?? "-"})`;
       return null;
     }
-    const mapped = its.map((it): FallbackFlight => {
+    const mapped = its.flatMap((it): FallbackFlight[] => {
       const ar = q.locale !== "en";
       const out = skyWay(it.legs![0], ar);
       const back = round && it.legs![1] ? skyWay(it.legs![1], ar) : undefined;
       const byName = new Map<string, NonNullable<FallbackFlight["sellers"]>[number]>();
       for (const b of it.booking_options ?? []) {
-        if (!b.book_with || typeof b.price !== "number" || !https(b.tracking_link)) continue;
+        if (!b.book_with || typeof b.price !== "number" || !https(b.tracking_link) || !sellerAllowed(b.book_with)) continue;
         const had = byName.get(b.book_with);
         if (!had || b.price < had.price) byName.set(b.book_with, { name: b.book_with, price: b.price, href: b.tracking_link!, airline: Boolean(b.is_airline) });
       }
       const sellers = [...byName.values()].sort((x, y) => x.price - y.price).slice(0, 30);
-      return {
+      // Sold only by sellers the owner refused: not a flight we can offer.
+      if (sellers.length === 0 && (it.booking_options ?? []).length > 0) return [];
+      return [{
         price: sellers[0]?.price ?? (it.price as number),
         minutes: out.minutes,
         stops: out.stops,
@@ -563,7 +566,7 @@ export async function skyFlights(q: {
         best: false,
         back,
         sellers,
-      };
+      }];
     });
     const pool = q.directOnly ? mapped.filter((f) => f.stops === 0 && (f.back?.stops ?? 0) === 0) : mapped;
     // The list a person reads: the cheapest 120 and the quickest 20.
