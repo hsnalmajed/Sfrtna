@@ -2,8 +2,10 @@
 
 import ShareButton from "@/components/ShareButton";
 import FlightRecovery, { useFallbackFares, type FallbackAnswer, type FallbackFlight, type FallbackRoute } from "@/components/FallbackFlights";
-import { flightSites } from "@/lib/suppliers";
-import { OUR_FLIGHT_SELLERS } from "@/lib/flightSellers";
+import FlightSellersSheet from "@/components/FlightSellersSheet";
+import { googleFlightsUrl } from "@/lib/suppliers";
+import { routeSellers, sellerRouter } from "@/lib/flightSellers";
+import { joinSellers, type SellerRow } from "@/lib/sellerList";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Locale } from "@/lib/types";
@@ -213,7 +215,7 @@ interface Flight {
    * 2 Dec: «the customer chooses freely, commission or not»). `ours`: the
    * button goes through our programme with that company.
    */
-  sellers?: { name: string; price: number; href: string; airline: boolean; ours: boolean }[];
+  sellers?: SellerRow[];
 }
 
 /** A booking site in the live search, with its cheapest fare. */
@@ -358,6 +360,23 @@ async function readOffers(id: string): Promise<FeedOffer[]> {
   }
   closeModal();
   return offers.sort((x, y) => (x.price ?? Infinity) - (y.price ?? Infinity));
+}
+
+/** One read at a time: the partner has one offers window. */
+let offersQueue: Promise<unknown> = Promise.resolve();
+let offersReading = 0;
+
+/** The same, on the visible page: the partner's window stays unseen while it is read. */
+function readOffersQuietly(id: string): Promise<FeedOffer[]> {
+  offersReading++;
+  document.documentElement.classList.add("sfr-reading-offers");
+  const job = offersQueue.then(() => readOffers(id)).catch((): FeedOffer[] => []);
+  offersQueue = job.then(async () => {
+    // Its closing animation, then visible again for whoever opens it himself.
+    await pause(300);
+    if (--offersReading === 0) document.documentElement.classList.remove("sfr-reading-offers");
+  });
+  return job;
 }
 
 function ticketsRoot(): ShadowRoot | null {
@@ -815,13 +834,33 @@ export default function FlightResultsGuide({
     };
   }, [locale, budget, currency, t]);
 
-  /** The widget opens this flight's offers, as its own button would. */
+  // «احجز» (owner 19 Dec): every site that sells the flight, in one sheet —
+  // the partner's own offers (read from its window) and the other sellers of
+  // the same flight. `offers` null: the partner's are still being read.
+  const [sheet, setSheet] = useState<{ flight: Flight; offers: SellerRow[] | null } | null>(null);
   const book = useCallback(
     (f: Flight) => {
-      onPicked?.(f.bagOn ? f.total : f.price);
-      // The second source's cards are links themselves.
+      // One seller (or the search page itself): the card's button is its link.
+      if (f.href && (f.sellers?.length ?? 0) < 2) {
+        onPicked?.(f.price);
+        return;
+      }
+      track("flight_sellers_open", { sellers: f.sellers?.length ?? 0 });
+      setSheet({ flight: f, offers: f.href ? [] : null });
       if (f.href) return;
-      (cardById(f.id)?.querySelector('[class*="FlightCard-module__cardLeftButton"]') as HTMLElement | null)?.click();
+      void readOffersQuietly(f.id).then((list) => {
+        const offers = list.flatMap((x): SellerRow[] => (x.price === null ? [] : [{ name: x.name, price: x.price, href: x.href, airline: false, ours: true }]));
+        setSheet((s) => (s && s.flight.id === f.id ? { ...s, offers } : s));
+      });
+    },
+    [onPicked]
+  );
+  /** The partner's own offers window, opened as its own button would. */
+  const openPartnerWindow = useCallback(
+    (f: Flight) => {
+      setSheet(null);
+      onPicked?.(f.bagOn ? f.total : f.price);
+      void offersQueue.then(() => (cardById(f.id)?.querySelector('[class*="FlightCard-module__cardLeftButton"]') as HTMLElement | null)?.click());
     },
     [onPicked]
   );
@@ -909,21 +948,34 @@ export default function FlightResultsGuide({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (fbNow) setFbWanted(true);
   }, [fbNow]);
-  const fbAnswer = useFallbackFares(route, fbWanted, currency, locale, directOnly, noPartner);
+  // Two questions at once (19 Dec 2026: from Riyadh every «احجز» opened Google
+  // Flights, because the sellers were asked for the iPhone app only): the
+  // quick fares, drawn as soon as they come, and every seller of every flight,
+  // joined to them when they arrive.
+  const fbQuick = useFallbackFares(route, fbWanted, currency, locale, directOnly, "fares");
+  const fbSellers = useFallbackFares(route, fbWanted, currency, locale, directOnly, "sellers");
+  const fbDone = fbQuick !== null && fbSellers !== null;
+  const fbEmpty = fbQuick === "none" && fbSellers === "none";
   const fbFlights = useMemo(() => {
-    if (!route || !fbAnswer || fbAnswer === "none") return null;
-    const sites = flightSites({ ...route, childrenAges: route.childrenAges ?? [], currency, locale });
-    const google = sites.find((o) => o.id === "google-flights");
-    // A seller we have a programme with: its button through our link (the
-    // same trip on its site), so the booking pays us; the rest go straight.
-    const ours = new Map<string, string>();
-    for (const [name, id] of OUR_FLIGHT_SELLERS) {
-      const site = sites.find((o) => o.id === id);
-      if (site) ours.set(name, site.href);
-    }
-    return fromFallback(fbAnswer, locale, t, fbAnswer.url || google?.href || "", ours);
-  }, [fbAnswer, route, locale, t, currency]);
+    const quick = fbQuick && fbQuick !== "none" ? fbQuick : null;
+    const full = fbSellers && fbSellers !== "none" ? fbSellers : null;
+    if (!route || (!quick && !full)) return null;
+    const trip = { ...route, childrenAges: route.childrenAges ?? [], currency, locale };
+    const google = googleFlightsUrl(trip);
+    const router = sellerRouter(trip);
+    return joinSources(
+      quick ? fromFallback(quick, locale, t, quick.url || google, router) : [],
+      full ? fromFallback(full, locale, t, full.url || google, router, "sky") : []
+    );
+  }, [fbQuick, fbSellers, route, locale, t, currency]);
   const fbShown = fbWanted && fbFlights !== null && state.total === 0;
+  // Our own fares on screen: the partner's windows («the connection is gone»,
+  // when it cannot be reached) must not cover them.
+  useEffect(() => {
+    if (!fbShown) return;
+    document.documentElement.classList.add("sfr-own-fares");
+    return () => document.documentElement.classList.remove("sfr-own-fares");
+  }, [fbShown]);
 
   // Every seller for the visitor who ALLOWED tracking too (owner 2 Dec, plan
   // step 1): once the partner's search has settled, Skyscanner's answer for
@@ -937,17 +989,12 @@ export default function FlightResultsGuide({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (mergeNow) setMergeWanted(true);
   }, [mergeNow]);
-  const skyAnswer = useFallbackFares(route, mergeWanted, currency, locale, directOnly, true, true);
+  const skyAnswer = useFallbackFares(route, mergeWanted, currency, locale, directOnly, "merge");
   const skyExtra = useMemo(() => {
     if (!route || !skyAnswer || skyAnswer === "none") return null;
-    const sites = flightSites({ ...route, childrenAges: route.childrenAges ?? [], currency, locale });
-    const ours = new Map<string, string>();
-    for (const [name, id] of OUR_FLIGHT_SELLERS) {
-      const site = sites.find((o) => o.id === id);
-      if (site) ours.set(name, site.href);
-    }
+    const router = sellerRouter({ ...route, childrenAges: route.childrenAges ?? [], currency, locale });
     const byKey = new Map<string, Flight>();
-    for (const f of fromFallback(skyAnswer, locale, t, skyAnswer.url || "", ours, "sky")) {
+    for (const f of fromFallback(skyAnswer, locale, t, skyAnswer.url || "", router, "sky")) {
       if (!f.sellers?.length) continue;
       const k = sameFlightKey(f);
       const had = byKey.get(k);
@@ -964,7 +1011,11 @@ export default function FlightResultsGuide({
       const sky = skyExtra.get(k);
       if (!sky) return f;
       seen.add(k);
-      return { ...f, sellers: sky.sellers };
+      // The card shows the cheapest site's price (owner 19 Dec) — unless the
+      // partner's fare has the bag in it (the other site's may not), or a
+      // booking site was chosen.
+      const low = sky.sellers?.[0]?.price ?? Infinity;
+      return { ...f, sellers: sky.sellers, price: !siteChosen && f.bag !== "in" && !f.bagOn && low < f.price ? low : f.price };
     };
     const own = [...state.fits, ...state.over].map(add);
     // The partner applies a chosen booking site itself; Skyscanner's own
@@ -985,8 +1036,8 @@ export default function FlightResultsGuide({
     () =>
       fbShown && fbFlights
         ? {
-            searching: false,
-            settled: true,
+            searching: !fbDone,
+            settled: fbDone,
             filtering: true,
             comparable: true,
             total: fbFlights.length,
@@ -996,7 +1047,7 @@ export default function FlightResultsGuide({
             agencies: [],
           }
         : merged,
-    [fbShown, fbFlights, budget, merged]
+    [fbShown, fbFlights, fbDone, budget, merged]
   );
   // What the second source cannot tell: a checked bag, a change of airport.
   const bagKnown = !fbShown;
@@ -1009,7 +1060,7 @@ export default function FlightResultsGuide({
   const reported = useRef(false);
   useEffect(() => {
     if (!st.settled || reported.current) return;
-    if (route && state.total === 0 && fbAnswer === null) return;
+    if (route && state.total === 0 && !fbDone) return;
     reported.current = true;
     const prices = [...st.fits, ...st.over].map((f) => f.price);
     const comparable = hasBudget && st.comparable;
@@ -1022,7 +1073,7 @@ export default function FlightResultsGuide({
       all_over_budget: comparable ? st.fits.length === 0 && st.over.length > 0 : undefined,
       ...lastSearchContext(),
     });
-  }, [st, hasBudget, budget, currency, route, state.total, fbAnswer]);
+  }, [st, hasBudget, budget, currency, route, state.total, fbDone]);
 
   // The traveller's preferences from the search form — direct only, a
   // checked bag in the fare — are held to strictly: a flight that breaks
@@ -1097,7 +1148,7 @@ export default function FlightResultsGuide({
   // companion (`embed=1&feed=1`), tells it what it found — the same list, the
   // same budget held strictly, the same «الأفضل / الأرخص / الأسرع» — so the
   // conversation draws them as its own cards. Same origin only.
-  const feedDone = st.settled && (state.total > 0 || !fbWanted || fbAnswer !== null);
+  const feedDone = st.settled && (state.total > 0 || !fbWanted || fbDone);
   const feedKey = `${st.searching}|${feedDone}|${st.filtering}|${fits.map((f) => `${f.id}:${f.price}:${f.sellers?.length ?? 0}`).join(",")}|${over.length}|${stalled}`;
   const feedRef = useRef({ fits, over, bestFit, cheapestFit, fastestFit, st, feedDone, stalled });
   useEffect(() => {
@@ -1346,13 +1397,13 @@ export default function FlightResultsGuide({
           </button>
         </div>
       )}
-      {route && fbWanted && state.total === 0 && fbAnswer === null && (
+      {route && fbWanted && state.total === 0 && !fbDone && (
         <p className="mb-5 flex items-center gap-2 rounded-2xl bg-white px-5 py-3.5 text-sm font-semibold text-navy-700 shadow-sm ring-1 ring-black/5">
           <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-sun-400" aria-hidden="true" />
-          {t.fallbackLoading}
+          {fbFlights ? t.sellersLoading : t.fallbackLoading}
         </p>
       )}
-      {route && fbWanted && state.total === 0 && fbAnswer === "none" && (
+      {route && fbWanted && state.total === 0 && fbEmpty && (
         <FlightRecovery editHref={editHref} />
       )}
       {!st.settled && !stalled && !(fbWanted && state.total === 0) && (
@@ -1551,6 +1602,21 @@ export default function FlightResultsGuide({
       {st.settled && st.total === 0 && !route && (
         <p className="rounded-2xl bg-white px-5 py-4 text-sm text-navy-600 ring-1 ring-black/5">{t.guideNoResults}</p>
       )}
+
+      {sheet && (
+        <FlightSellersSheet
+          title={sheet.flight.airlines.join(" + ")}
+          trip={sheet.flight.legs.map((l) => `${l.depDay ? `${l.depDay} · ` : ""}${l.depCity} ${l.depTime} ${locale === "ar" ? "←" : "→"} ${l.arrCity} ${l.arrTime}`)}
+          // With the partner's bag added, the other sites' prices are for another fare.
+          rows={joinSellers(sheet.offers ?? [], sheet.flight.bagOn ? [] : (found.find((f) => f.id === sheet.flight.id)?.sellers ?? sheet.flight.sellers ?? []))}
+          loading={sheet.offers === null}
+          t={t}
+          money={money}
+          onPick={(x) => onPicked?.(x.price)}
+          onWindow={!sheet.flight.href && sheet.offers?.length === 0 ? () => openPartnerWindow(sheet.flight) : undefined}
+          onClose={() => setSheet(null)}
+        />
+      )}
     </section>
   );
 }
@@ -1574,12 +1640,46 @@ function sameFlightKey(f: Flight): string {
     .join("|");
 }
 
+/**
+ * The quick fares and the sellers' list as one. The same flight in both: the
+ * sellers' card; if the quick source had a lower fare, that page joins the
+ * list with its own price (the card always shows a price one of its buttons
+ * opens). A quick fare for a round trip names the way out only: left out once
+ * the sellers' list has that way out at the same price or less.
+ */
+function joinSources(quick: Flight[], full: Flight[]): Flight[] {
+  if (!full.length) return quick;
+  const byKey = new Map<string, Flight>();
+  const fromOut = new Map<string, number>();
+  const wayOut = (f: Flight) => sameFlightKey({ ...f, legs: f.legs.slice(0, 1) });
+  for (const f of full) {
+    const k = sameFlightKey(f);
+    const had = byKey.get(k);
+    if (!had || f.price < had.price) byKey.set(k, f);
+    fromOut.set(wayOut(f), Math.min(f.price, fromOut.get(wayOut(f)) ?? Infinity));
+  }
+  for (const f of quick) {
+    if (f.roundTripFare) {
+      if ((fromOut.get(wayOut(f)) ?? Infinity) > f.price) byKey.set(`out:${f.id}`, f);
+      continue;
+    }
+    const k = sameFlightKey(f);
+    const same = byKey.get(k);
+    if (!same) byKey.set(k, f);
+    else if (f.price < same.price && f.href) {
+      const own: SellerRow = { name: "Google Flights", price: f.price, href: f.href, airline: false, ours: false };
+      byKey.set(k, { ...same, price: f.price, total: f.price, href: f.href, sellers: joinSellers([own], same.sellers ?? []) });
+    }
+  }
+  return [...byKey.values()].sort((a, b) => a.price - b.price);
+}
+
 function fromFallback(
   a: FallbackAnswer,
   locale: Locale,
   t: Dict,
   href: string,
-  ours: Map<string, string> = new Map(),
+  router: ReturnType<typeof sellerRouter>,
   prefix = "fb"
 ): Flight[] {
   const isAr = locale === "ar";
@@ -1632,10 +1732,11 @@ function fromFallback(
       const back = f.back && f.back.legs.length > 0 ? toLeg(f.back) : null;
       const legs = back ? [out, back] : [out];
       const all = [...f.legs, ...(f.back?.legs ?? [])];
-      const sellers = (f.sellers ?? []).map((x) => ({ ...x, href: ours.get(x.name) ?? x.href, ours: ours.has(x.name) }));
+      const sellers = routeSellers(f.sellers ?? [], router);
+      const price = sellers[0]?.price ?? f.price;
       return {
         id: `${prefix}-${i}`,
-        price: f.price,
+        price,
         airlines: [...new Set(all.map((l) => l.airline).filter(Boolean))],
         logos: [...new Set(all.map((l) => l.logo).filter(Boolean))].slice(0, 2),
         legs,
@@ -1645,7 +1746,7 @@ function fromFallback(
         bagExtra: null,
         bagAllowance: "",
         bagOn: false,
-        total: f.price,
+        total: price,
         best: f.best,
         warnings: [],
         // «احجز» = the cheapest seller (or Google Flights, without sellers).
@@ -1703,10 +1804,10 @@ function FlightCard({
       : flight.roundTripFare
         ? [t.cardOutbound]
         : flight.legs.map(() => t.cardLeg);
-  // «احجز»: the partner's own button (pressed for us), or — second source —
-  // a plain link to the same search on Google Flights, every seller there.
+  // «احجز»: the sheet with every site that sells this flight; a plain link
+  // when only one does.
   const bookButton = (cls: string) =>
-    flight.href ? (
+    flight.href && (flight.sellers?.length ?? 0) < 2 ? (
       <a
         href={flight.href}
         target="_blank"
@@ -1720,7 +1821,7 @@ function FlightCard({
         <span aria-hidden="true">{isAr ? "←" : "→"}</span>
       </a>
     ) : (
-      <button type="button" onClick={() => onBook(flight)} className={cls}>
+      <button type="button" aria-haspopup="dialog" data-book-sheet="" onClick={() => onBook(flight)} className={cls}>
         {t.cardBook}
         <span aria-hidden="true">{isAr ? "←" : "→"}</span>
       </button>
@@ -1900,6 +2001,11 @@ function FlightCard({
               {flight.bagOn && ` · ${t.bagAdded}`}
               {flight.roundTripFare && ` · ${t.fallbackRoundTrip}`}
             </p>
+            {flight.sellers && flight.sellers.length > 1 && (
+              <p className="mt-0.5 text-xs font-bold text-emerald-700">
+                {countLabel(flight.sellers.length, { one: t.sellersOne, two: t.sellersTwo, few: t.sellersFew, many: t.sellersMany })}
+              </p>
+            )}
           </div>
           {bookButton(
             `flex shrink-0 items-center justify-center gap-2 rounded-xl bg-sun-400 px-5 font-extrabold text-navy-950 shadow-[var(--shadow-sun)] transition hover:bg-sun-300 md:hidden ${
@@ -1907,16 +2013,6 @@ function FlightCard({
             }`
           )}
           </div>
-
-          {/* Second source: the first seller is «احجز» itself; a partner card adds them all. */}
-          {flight.sellers && flight.sellers.length > (flight.href ? 1 : 0) && (
-            <SellerList
-              sellers={flight.sellers}
-              t={t}
-              money={money}
-              onBook={(x) => onBook({ ...flight, price: x.price, total: x.price, bagOn: false, href: x.href })}
-            />
-          )}
 
           {flight.bag === "extra" && flight.bagExtra !== null && (
             <div className="rounded-xl ring-1 ring-mist-200">
@@ -2089,68 +2185,5 @@ function NoneWithinDialog({
       </div>
     </div>,
     document.body
-  );
-}
-
-/**
- * Every seller of one flight with its live price for the party, cheapest
- * first (owner 2 Dec 2026: «the customer chooses freely, commission or not»):
- * five shown, the rest behind «all prices». Each opens the seller's page.
- */
-function SellerList({
-  sellers,
-  t,
-  money,
-  onBook,
-}: {
-  sellers: NonNullable<Flight["sellers"]>;
-  t: Dict;
-  money: (n: number) => string;
-  /** Told which seller was chosen; the link itself opens its site. */
-  onBook: (x: NonNullable<Flight["sellers"]>[number]) => void;
-}) {
-  const [all, setAll] = useState(false);
-  const shown = all ? sellers : sellers.slice(0, 5);
-  return (
-    <div className="rounded-xl ring-1 ring-mist-200" data-sellers={sellers.length}>
-      <p className="px-3 pt-2.5 text-xs font-bold text-navy-600">{t.sellersTitle}</p>
-      <ul className="divide-y divide-mist-100">
-        {shown.map((x, i) => (
-          <li key={x.name} className="flex items-center gap-2 px-3 py-2">
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-sm font-black text-navy-950">
-                <bdi dir="ltr">{money(x.price)}</bdi>
-              </p>
-              <p className="truncate text-xs text-navy-600">
-                <bdi>{x.name}</bdi>
-                {x.airline && <span className="ms-1 text-[10px] font-bold text-emerald-700">· {t.sellerAirline}</span>}
-              </p>
-            </div>
-            <a
-              href={x.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-partner={x.ours ? x.name : "seller"}
-              data-placement="flight_sellers"
-              onClick={() => onBook(x)}
-              className={`shrink-0 rounded-lg px-4 py-1.5 text-xs font-extrabold ${
-                i === 0 ? "bg-sun-400 text-navy-950" : "bg-mist-100 text-navy-900"
-              }`}
-            >
-              {t.sellerBook}
-            </a>
-          </li>
-        ))}
-      </ul>
-      {sellers.length > 5 && (
-        <button
-          type="button"
-          onClick={() => setAll((v) => !v)}
-          className="w-full border-t border-mist-100 px-3 py-2 text-xs font-bold text-navy-700"
-        >
-          {all ? t.sellersLess : t.sellersMore.replace("{n}", String(sellers.length))}
-        </button>
-      )}
-    </div>
   );
 }

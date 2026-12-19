@@ -5,6 +5,7 @@ import { useDictionary } from "@/lib/dict/context";
 import type { Locale } from "@/lib/types";
 import { FEED_ASK, FEED_SRC, type FeedAsk, type FeedFlight, type FeedList, type FeedOffer, type FeedOffers } from "@/components/FlightResultsGuide";
 import { CardFrame, btnLine, btnSun } from "./LiveCards";
+import { sellerAllowed } from "@/lib/sellerList";
 import { fill } from "./parts";
 
 /** Our results page, unseen, telling the conversation what it found (`embed=1&feed=1`, before any `#`). */
@@ -26,9 +27,11 @@ const money = (n: number, currency: string) => `${Math.round(n).toLocaleString("
  * from the very search the flight results page makes (that page runs unseen
  * here and sends its list: the partner's live search, then Skyscanner /
  * Google Flights when it has nothing; nothing priced by us, nothing stored).
- * «احجز الرحلة» is the seller's own link, as on that page — the partner's
- * «شراء» with our marker, or the seller through our programme — in a new
- * tab, so the conversation never leaves; «كل الأسعار» lists every seller.
+ * «احجز الرحلة» opens the list of every site that sells the flight, each with
+ * its price and its own button (owner 19 Dec; one seller only: its link). Each
+ * button is the seller's own link, as on that page — the partner's «شراء» with
+ * our marker, or the seller through our programme — in a new tab, so the
+ * conversation never leaves.
  */
 export default function FlightCards({
   href,
@@ -126,7 +129,9 @@ export default function FlightCards({
     if (f.href) return { main: f.href, all: [], loading: false };
     const got = offers[f.id];
     if (!got) return { main: null, all: [], loading: true };
-    return { main: got.list[0]?.href ?? null, all: got.list, loading: false };
+    // Never a site without its price, nor one the owner refused.
+    const all = got.list.filter((x) => x.price !== null && sellerAllowed(x.name));
+    return { main: all[0]?.href ?? null, all, loading: false };
   };
 
   const isAr = locale === "ar";
@@ -261,7 +266,11 @@ export default function FlightCards({
                     ))}
                   </ul>
                   <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                    {s.main ? (
+                    {s.main && s.all.length > 1 ? (
+                      <button type="button" aria-expanded={pricesOpen} onClick={() => setOpen(pricesOpen ? null : f.id)} className={`${btnSun} flex-1 gap-1.5`} data-c2-fc-prices={f.id}>
+                        {pricesOpen ? t.fcHidePrices : `${t.fcBook} · ${fill(t.fcAllPrices, { n: s.all.length })}`}
+                      </button>
+                    ) : s.main ? (
                       <a
                         href={s.main}
                         target="_blank"
@@ -283,11 +292,6 @@ export default function FlightCards({
                         {t.fcNoLink}
                       </a>
                     )}
-                    {s.all.length > 1 && (
-                      <button type="button" className={btnLine} aria-expanded={pricesOpen} onClick={() => setOpen(pricesOpen ? null : f.id)} data-c2-fc-prices={f.id}>
-                        {pricesOpen ? t.fcHidePrices : fill(t.fcAllPrices, { n: s.all.length })}
-                      </button>
-                    )}
                   </div>
                   {pricesOpen && (
                     <ul className="mt-2 divide-y divide-mist-100 rounded-xl ring-1 ring-mist-200" data-c2-fc-sellers={f.id}>
@@ -304,7 +308,7 @@ export default function FlightCards({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={() => exit(x.name, x.href)}
-                            className="inline-flex min-h-[40px] items-center rounded-xl bg-sun-400 px-3 text-[13px] font-bold text-navy-990 hover:bg-sun-300"
+                            className="inline-flex min-h-[44px] items-center rounded-xl bg-sun-400 px-3 text-[13px] font-bold text-navy-990 hover:bg-sun-300"
                             data-c2-fc-seller={x.name}
                           >
                             {t.book}
