@@ -841,6 +841,11 @@ flightSellers.ts (own-site links for 6 airlines + Almosafer), sellers asked
 for everyone (`sellers=1`). Checks + what to verify live: TEST_PLAN last
 section. NEXT: same window for hotels, then services (unpriced ones hidden).
 
+**19 Dec — OWNER: no paid data plan now** (few visitors): finish linking every
+site first, then one speed test and a pay / do not pay list. Flights: the
+sellers source is capped at 28 calls a day (7–28 searches); past it a new
+search shows Google alone. Hotels «احجز» = every site: branch
+`claude/all-sellers`, waiting for the owner to approve the release.
 **الخطوة التالية: Opus 5.5** — control centre (docs/MISSION_CONTROL.md):
 Telegram step 1 (owner); then batch 3. After it: Sonnet mail chat first: ask Agoda Partners
 support (INBOX «For the mail chat 3 Dec»); then FULL SUPPLY step 2 (every

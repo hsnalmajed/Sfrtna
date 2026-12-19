@@ -516,3 +516,16 @@ sells that flight, each with its live price and button; none without a price.
 - TO CHECK LIVE after deploy: RUH→IST shows sellers (needs the price keys),
   each of the 7 direct links opens the same trip at the same price; days'
   calls against SKYSCANNER_DAILY (28).
+
+## Hotels: «احجز» = every site (19 Dec 2026, branch `claude/all-sellers`)
+
+- Room window: every site's price for the room (was 6 then «المزيد», cut at
+  20), then the sites that price the hotel without naming a room, each with
+  its price and «احجز». The page's list of other sites: all of them (was 8).
+- An offer without a price is not counted on the card; an offer without a
+  link is not shown. While sites still answer, the list says so.
+- Fixed: the window moved sideways on phones (30 px at 360, 86 px at ×1.3
+  text); a site naming one room twice broke React keys (a row could vanish).
+- Checked on production answers of Rove Downtown 12–14 Jan 2027 (16 sites)
+  and the same answer grown to 52 sites: 360/390 ar, 390 ar ×1.3, iOS app UA,
+  1280 en. Every row has its button, card price = page price, 0 sideways.

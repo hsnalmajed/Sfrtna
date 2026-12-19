@@ -947,7 +947,7 @@ function HotelCard({
   const shownPrice = total == null ? null : nightly ? total / c.nights : total;
   const kmText = distance == null ? "" : distance < 10 ? distance.toFixed(1) : String(Math.round(distance));
   const facts = keyAmenities(hotel.amenities, locale).slice(0, 3).map((k) => k.label);
-  const sites = new Set(hotel.offers.map((o) => o.source)).size;
+  const sites = new Set(hotel.offers.filter((o) => o.total || o.perNight || o.perNightBeforeTax).map((o) => o.source)).size;
   const guests = (c.party?.adults ?? c.adults * (c.rooms ?? 1)) + (c.party?.childrenAges.length ?? c.childrenAges.length * (c.rooms ?? 1));
   const stayLine = `${nightsLabel(c.nights, t)}، ${countLabel(guests, { one: t.bkGuestOne, two: t.bkGuestTwo, few: t.bkGuestsFew, many: t.bkGuestsMany })}`;
   const sitesText = countLabel(sites, { one: t.bkSiteOne, two: t.bkSiteTwo, few: t.bkSitesFew, many: t.bkSitesMany });

@@ -141,8 +141,15 @@ const clock = (t?: { hour?: number; minute?: number }) =>
 /** "2026-12-08 00:00:00 +00:00" → { date: "2026-12-08" } (the page words it). */
 const cancelDate = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
 
+/** Sites our own programme links open (HotelPrices PARTNERS), with or without a link in the answer. */
+const OWN_LINK = /^(booking\.com|expedia.*|agoda|hotels\.com|trip\.com)$/i;
+
+/** The site's page for the hotel, or its first room's when only rooms carry a link. */
+const siteLink = (p: DfsPriceItem) => https(p.url) || (p.offers ?? []).map((o) => https(o.url)).find(Boolean) || "";
+
 function hotelOf(h: DfsHotel): HotelResult {
-  const items = (h.prices?.items ?? []).filter((p) => num(p.price));
+  // A price nobody can press is no offer (owner 19 Dec: every site, each with its price and «احجز»).
+  const items = (h.prices?.items ?? []).filter((p) => num(p.price) && (siteLink(p) || OWN_LINK.test(str(p.title, 60) || str(p.domain, 60))));
   const offers: HotelOffer[] = items
     .map((p) => {
       const perNight = num(p.price);
@@ -153,7 +160,7 @@ function hotelOf(h: DfsHotel): HotelResult {
         total: null,
         perNightBeforeTax: null,
         official: p.official_site === true,
-        link: https(p.url) || null,
+        link: siteLink(p) || null,
         freeCancel: Boolean(cancelDate(p.free_cancellation_until)),
       };
     })
@@ -188,7 +195,7 @@ function hotelOf(h: DfsHotel): HotelResult {
     .map((a) => str(a.amenity_label, 60))
     .filter(Boolean);
   return {
-    ...(rooms.length ? { rooms: rooms.sort((a, b) => (a.perNight ?? 0) - (b.perNight ?? 0)).slice(0, 30) } : {}),
+    ...(rooms.length ? { rooms: rooms.sort((a, b) => (a.perNight ?? 0) - (b.perNight ?? 0)).slice(0, 200) } : {}),
     name: str(h.title, 160),
     token: str(h.hotel_identifier, 300) || null,
     stars: num(h.stars),

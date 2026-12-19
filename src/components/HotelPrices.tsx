@@ -311,10 +311,12 @@ function groupRooms(rooms: NonNullable<HotelResult["rooms"]>, c: Common): RoomRo
     row.image ||= r.image;
     row.guests ??= r.guests;
     const rates = r.rates?.length ? r.rates : [{ total: r.total, perNight: r.perNight, guests: r.guests, freeCancel: false, cancelUntil: null, cancelUntilTime: null, breakfast: false }];
-    rates.forEach((x, i) => {
+    rates.forEach((x) => {
       const one = x.total ?? (x.perNight ? x.perNight * c.nights : null);
       if (!one) return;
-      row.opts.push({ key: `${r.source}-${i}`, source: r.source, link: r.link, total: forRooms(one, c), freeCancel: x.freeCancel, cancelUntil: x.cancelUntil, breakfast: x.breakfast, logo: r.logo ?? "" });
+      // The same site can name one room twice: an option is listed once, under its own key.
+      if (row.opts.some((o) => o.source === r.source && o.total === forRooms(one, c) && o.freeCancel === x.freeCancel && o.breakfast === x.breakfast)) return;
+      row.opts.push({ key: `${r.source}-${row.opts.length}`, source: r.source, link: r.link, total: forRooms(one, c), freeCancel: x.freeCancel, cancelUntil: x.cancelUntil, breakfast: x.breakfast, logo: r.logo ?? "" });
     });
     byName.set(r.name, row);
   }
@@ -368,7 +370,7 @@ function SellerRow({
         <SiteLogo src={logo} name={name} />
         <div className="min-w-0">
           <p className="whitespace-nowrap font-display text-lg font-black leading-tight text-navy-950">{money(total, locale)}</p>
-          <p className="truncate text-xs font-semibold text-navy-600">
+          <p className="break-words text-xs font-semibold text-navy-600">
             <bdi>{name}</bdi>
           </p>
           {notes.length > 0 && <p className="mt-0.5 text-[11px] font-bold text-sea-700">{notes.join(" · ")}</p>}
@@ -851,7 +853,7 @@ function HotelDetail({
 
         {/* 3 · Rooms and every site's price, once (owner, 10 Dec: no price above it repeats it). */}
         <section id="hotel-rooms" className={box}>
-          <RoomsSection rows={rows} offers={offers} c={c} hotel={hotel} checkedAt={checkedAt} />
+          <RoomsSection rows={rows} offers={offers} c={c} hotel={hotel} checkedAt={checkedAt} loading={checking ? spinner : null} />
         </section>
 
         {/* 4 · What guests talk about (under Google's rating only). */}
@@ -918,15 +920,13 @@ function cancelDate(d: string, checkIn: string, locale: "ar" | "en"): string | n
  * (Agoda direct, TUI, Clicktrip…), each once: a site already selling a room
  * above is not listed again. No rooms in the answer: every site's price.
  */
-function RoomsSection({ rows, offers, c, hotel, checkedAt }: { rows: RoomRow[]; offers: SiteOffer[]; c: Common; hotel: HotelResult; checkedAt: string }) {
+function RoomsSection({ rows, offers, c, hotel, checkedAt, loading }: { rows: RoomRow[]; offers: SiteOffer[]; c: Common; hotel: HotelResult; checkedAt: string; /** Shown while more sites are still answering: one site alone must not look like all. */ loading?: React.ReactNode }) {
   const { t, locale } = c;
   const [allRooms, setAllRooms] = useState(false);
-  const [moreSites, setMoreSites] = useState(false);
   const [picked, setPicked] = useState<RoomRow | null>(null);
   const roomSites = new Set(rows.flatMap((r) => r.opts.map((o) => siteKey(o.source))));
   const others = rows.length ? offers.filter((o) => !roomSites.has(siteKey(o.source))) : offers;
   const shown = allRooms ? rows : rows.slice(0, 6);
-  const shownOthers = moreSites ? others : others.slice(0, 8);
   const time = new Date(checkedAt).toLocaleTimeString(nf(locale), { hour: "2-digit", minute: "2-digit" });
   const stayText = c.nights === 1 ? t.stayTotalOne : nightsLabel(c.nights, t);
   return (
@@ -1012,7 +1012,7 @@ function RoomsSection({ rows, offers, c, hotel, checkedAt }: { rows: RoomRow[]; 
             </>
           )}
           <ul className="mt-2 divide-y divide-mist-100">
-            {shownOthers.map((o, i) => (
+            {others.map((o, i) => (
               <SellerRow
                 key={`${o.source}-${i}`}
                 logo={o.logo}
@@ -1026,17 +1026,13 @@ function RoomsSection({ rows, offers, c, hotel, checkedAt }: { rows: RoomRow[]; 
               />
             ))}
           </ul>
-          {others.length > 8 && (
-            <button type="button" onClick={() => setMoreSites((v) => !v)} aria-expanded={moreSites} className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-extrabold text-navy-900 hover:underline">
-              {moreSites ? t.fewer : t.moreSellers.replace("{n}", String(others.length - 8))}
-              <span aria-hidden="true">{moreSites ? "⌃" : "⌄"}</span>
-            </button>
-          )}
           {!rows.length && <p className="mt-2 text-[11px] leading-relaxed text-navy-500">{t.roomsAtSite}</p>}
         </div>
       )}
 
-      {!rows.length && !offers.length && (
+      {loading && <div data-sites-loading className="py-3">{loading}</div>}
+
+      {!rows.length && !offers.length && !loading && (
         <div>
           <p className="text-sm font-semibold text-navy-700">{t.noPartnerPrice}</p>
           {c.alternatives && (
@@ -1057,7 +1053,7 @@ function RoomsSection({ rows, offers, c, hotel, checkedAt }: { rows: RoomRow[]; 
           {(c.rooms ?? 1) > 1 && ` · ${t.roomsPriced.replace(/\{count\}/g, String(c.rooms))}`} · {t.checkedAtAll.replace("{time}", time)}
         </p>
       )}
-      {picked && <RoomBooking room={picked} offers={offers} c={c} hotel={hotel} onClose={() => setPicked(null)} />}
+      {picked && <RoomBooking room={picked} offers={offers} others={others} c={c} hotel={hotel} onClose={() => setPicked(null)} />}
     </div>
   );
 }
@@ -1096,11 +1092,11 @@ function BookFact({ ok, children }: { ok: boolean | null; children: React.ReactN
  * (owner, 8 Nov, «نفس الطيران بالضبط»): close and share on top; on one side
  * the room (what it includes) and the stay as a timeline (check-in, nights,
  * check-out); on the other every site's price for this room, cheapest
- * first, each with «احجز» to that site, six and «المزيد».
+ * first, each with «احجز» to that site — all of them, none behind «المزيد»
+ * (owner 19 Dec) — then the sites that price the hotel without naming a room.
  */
-function RoomBooking({ room, offers, c, hotel, onClose }: { room: RoomRow; offers: SiteOffer[]; c: Common; hotel: HotelResult; onClose: () => void }) {
+function RoomBooking({ room, offers, others, c, hotel, onClose }: { room: RoomRow; offers: SiteOffer[]; others: SiteOffer[]; c: Common; hotel: HotelResult; onClose: () => void }) {
   const { t, locale } = c;
-  const [more, setMore] = useState(false);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -1122,8 +1118,7 @@ function RoomBooking({ room, offers, c, hotel, onClose }: { room: RoomRow; offer
   };
   // One line an option, cheapest first: a site with a dearer option that
   // includes free cancellation or breakfast shows it on its own line.
-  const sellers = room.opts.slice(0, 20);
-  const shown = more ? sellers : sellers.slice(0, 6);
+  const sellers = room.opts;
   const anyCancel = room.opts.find((o) => o.freeCancel);
   const cancelBy = anyCancel?.cancelUntil ? cancelDate(anyCancel.cancelUntil, c.checkIn, locale) : null;
   const anyBreakfast = room.opts.some((o) => o.breakfast);
@@ -1158,14 +1153,14 @@ function RoomBooking({ room, offers, c, hotel, onClose }: { room: RoomRow; offer
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 sm:px-8">
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
             {/* The sites selling this room: cheapest first, each with «احجز». */}
             <div className="order-1 rounded-2xl bg-white p-4 shadow-sm lg:sticky lg:top-0 lg:order-2">
               <p className="mb-1 font-display text-base font-extrabold leading-snug text-navy-950" dir="auto">
                 <bdi>{room.name}</bdi>
               </p>
               <ul className="space-y-1">
-                {shown.map((o, i) => {
+                {sellers.map((o, i) => {
                   const go = linkFor(o);
                   return (
                     <SellerRow
@@ -1182,11 +1177,16 @@ function RoomBooking({ room, offers, c, hotel, onClose }: { room: RoomRow; offer
                   );
                 })}
               </ul>
-              {sellers.length > 6 && (
-                <button type="button" onClick={() => setMore((v) => !v)} aria-expanded={more} className="mt-1 inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-extrabold text-navy-900 hover:underline">
-                  {more ? t.fewer : t.moreSellers.replace("{n}", String(sellers.length - 6))}
-                  <span aria-hidden="true">{more ? "⌃" : "⌄"}</span>
-                </button>
+              {others.length > 0 && (
+                <div className="mt-3 border-t border-mist-200 pt-3" data-hotel-only-sites>
+                  <p className="font-display text-sm font-extrabold text-navy-950">{t.otherSitesTitle}</p>
+                  <p className="mt-0.5 text-xs text-navy-600">{t.otherSitesSub}</p>
+                  <ul className="mt-1 space-y-1">
+                    {others.map((o) => (
+                      <SellerRow key={o.source} logo={o.logo} name={o.label} total={o.total} notes={o.freeCancel ? [t.freeCancel] : []} url={o.url} partner={o.partner} first={false} c={c} />
+                    ))}
+                  </ul>
+                </div>
               )}
               <p className="mt-3 border-t border-mist-100 pt-3 text-[11px] leading-relaxed text-navy-500">{t.roomBookingNote}</p>
             </div>
